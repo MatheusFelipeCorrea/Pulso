@@ -5,6 +5,19 @@ jest.mock('../../src/messaging/amqpConnection', () => ({
     onReady: jest.fn(),
 }));
 jest.mock('../../src/jobs/debtAlertJob', () => ({ runDebtAlertJob: jest.fn() }));
+// Idempotência persistente (PULSO-TASK-225) sem banco real: tabela mensagens_processadas em memória.
+jest.mock('../../src/config/database', () => {
+    const rows = new Map();
+    return {
+        mensagemProcessada: {
+            findUnique: jest.fn(async ({ where }) => rows.get(where.id) ?? null),
+            upsert: jest.fn(async ({ where, create }) => {
+                rows.set(where.id, { processadoEm: new Date(), ...create });
+            }),
+            deleteMany: jest.fn(async () => ({ count: 0 })),
+        },
+    };
+});
 
 const connection = require('../../src/messaging/amqpConnection');
 const { runDebtAlertJob } = require('../../src/jobs/debtAlertJob');
