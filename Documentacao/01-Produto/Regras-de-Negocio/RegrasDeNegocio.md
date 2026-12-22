@@ -205,7 +205,7 @@ Documento que define todas as regras de negócio do sistema **Pulso**, organizad
 | RN-097 | Se Google Calendar desconectado, lembretes ficam como "Pendente" (não sincronizado) |
 | RN-098 | Lembrete recorrente gera novo lembrete automaticamente no próximo mês |
 | RN-099 | Ao "Marcar como pago" no lembrete: NÃO gera transação automática (apenas muda status) |
-| RN-100 | Calendário financeiro mostra SOMENTE transações já registradas + lembretes futuros |
+| RN-100 | Calendário financeiro mostra SOMENTE transações já registradas + lembretes futuros (não pagos, vencimento ≥ hoje no fuso do app) por padrão; um filtro "Mostrar vencidos e pagos" (`incluirHistorico=true`) exibe também os lembretes vencidos e pagos |
 | RN-169 | Horário do lembrete é configurável pelo usuário (`horaLembrete`, padrão `10:00`) — usado no evento sincronizado com o Google Agenda |
 
 ---

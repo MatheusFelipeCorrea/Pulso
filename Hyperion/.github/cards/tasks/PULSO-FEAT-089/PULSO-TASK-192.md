@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-192"
 title: "Mostrar só lembretes futuros no calendário (RN-100) (PRD-10)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,9 @@ O calendário marca lembretes vencidos e pagos, e "próximos vencimentos" inclui
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- Decisão do dono: por padrão o calendário mostra **só lembretes futuros** (não pagos, vencimento ≥ hoje no fuso do app), com filtro para exibir também vencidos e pagos.
+- API (`calendarService`): marcadores do mês, detalhe do dia e `proximosVencimentos` aplicam o filtro (`todayInTimezone`/`formatDateOnly`; `listarProximos` ganhou `aPartirDe` opcional, sem afetar a tela de lembretes). Parâmetro opcional `incluirHistorico=true` em `GET /calendario/mes` e `/calendario/dia`, aceito como string ou boolean (também declarado em `queryMesSchema`/`queryDataSchema` para não ser descartado quando o `validateMiddleware` passar a gravar a query validada).
+- Web: `calendarService` envia `incluirHistorico` só quando ligado; `CalendarPage` ganhou o toggle "Mostrar vencidos e pagos" (desligado por padrão) que recarrega mês e dia.
+- RN-100 atualizada em `RegrasDeNegocio.md` e no Scenario 1b da spec FEAT-032.
+- Testes: `api/tests/unit/services/calendarService.test.js` (6 casos novos), `api/tests/unit/schemas/reminderSchemas.test.js`, `web/tests/unit/pages/calendarPage.test.jsx`, `web/tests/unit/services/calendarService.test.js`.

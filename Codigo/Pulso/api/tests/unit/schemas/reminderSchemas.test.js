@@ -1,4 +1,9 @@
-const { criarLembreteSchema, atualizarLembreteSchema } = require('../../../src/schemas/reminderSchemas');
+const {
+    criarLembreteSchema,
+    atualizarLembreteSchema,
+    queryMesSchema,
+    queryDataSchema,
+} = require('../../../src/schemas/reminderSchemas');
 
 describe('reminderSchemas — repetirCadaDias (BUG-10)', () => {
     const corpoCriacao = {
@@ -29,5 +34,23 @@ describe('reminderSchemas — repetirCadaDias (BUG-10)', () => {
         expect(() =>
             criarLembreteSchema.parse({ body: { ...corpoCriacao, repetirCadaDias: valor } })
         ).toThrow();
+    });
+});
+
+describe('reminderSchemas — incluirHistorico do calendário (PRD-10)', () => {
+    it.each([true, 'true', 'false'])('preserva incluirHistorico=%p na visão do mês e no dia', (valor) => {
+        const mes = queryMesSchema.parse({ query: { mes: '2026-01', incluirHistorico: valor } });
+        const dia = queryDataSchema.parse({ query: { data: '2026-01-10', incluirHistorico: valor } });
+
+        expect(mes.query.incluirHistorico).toBe(valor);
+        expect(dia.query.incluirHistorico).toBe(valor);
+    });
+
+    it('incluirHistorico é opcional', () => {
+        expect(queryMesSchema.parse({ query: {} }).query.incluirHistorico).toBeUndefined();
+    });
+
+    it('rejeita valor inválido', () => {
+        expect(() => queryMesSchema.parse({ query: { incluirHistorico: 'talvez' } })).toThrow();
     });
 });

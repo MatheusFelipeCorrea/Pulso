@@ -26,12 +26,16 @@ const listarPorUsuario = async (usuarioId, { inicio, fim } = {}) => {
     });
 };
 
-const listarProximos = async (usuarioId, { limite = 10 } = {}) => {
+const listarProximos = async (usuarioId, { limite = 10, aPartirDe } = {}) => {
+    const where = {
+        usuarioId,
+        pago: false,
+    };
+    if (aPartirDe) {
+        where.dataVencimento = { gte: aPartirDe };
+    }
     return prisma.lembrete.findMany({
-        where: {
-            usuarioId,
-            pago: false,
-        },
+        where,
         orderBy: { dataVencimento: 'asc' },
         take: Math.min(Number(limite) || 10, 50),
     });

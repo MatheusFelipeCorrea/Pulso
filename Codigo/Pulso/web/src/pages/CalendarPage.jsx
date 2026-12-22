@@ -8,6 +8,8 @@ import { Plus } from 'lucide-react'
 
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 
+import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
+
 import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmModal.jsx'
 
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
@@ -95,6 +97,9 @@ export default function CalendarPage() {
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deletingReminder, setDeletingReminder] = useState(false)
 
+  // RN-100 (PULSO-TASK-192): padrão só lembretes futuros; o toggle traz vencidos e pagos.
+  const [incluirHistorico, setIncluirHistorico] = useState(false)
+
 
 
   const monthDate = useMemo(() => parseISO(`${periodo}-01T12:00:00`), [periodo])
@@ -107,7 +112,7 @@ export default function CalendarPage() {
 
     try {
 
-      const data = await calendarService.obterVisaoMes(periodo, { signal })
+      const data = await calendarService.obterVisaoMes(periodo, { signal, incluirHistorico })
 
       setVisaoMes(data)
 
@@ -123,7 +128,7 @@ export default function CalendarPage() {
 
     }
 
-  }, [periodo])
+  }, [periodo, incluirHistorico])
 
 
 
@@ -133,7 +138,7 @@ export default function CalendarPage() {
 
     try {
 
-      const data = await calendarService.obterDetalheDia(dateToApiKey(date), { signal })
+      const data = await calendarService.obterDetalheDia(dateToApiKey(date), { signal, incluirHistorico })
 
       setDetalheDia(data)
 
@@ -149,7 +154,7 @@ export default function CalendarPage() {
 
     }
 
-  }, [])
+  }, [incluirHistorico])
 
 
 
@@ -493,6 +498,15 @@ export default function CalendarPage() {
           <div className="calendar-page__grid-wrap">
 
             <CalendarMonthNav periodo={periodo} onChangePeriodo={setPeriodo} />
+
+            <div className="calendar-page__history-toggle">
+              <Toggle
+                checked={incluirHistorico}
+                onChange={setIncluirHistorico}
+                label="Mostrar vencidos e pagos"
+                description="Por padrão o calendário exibe só lembretes futuros."
+              />
+            </div>
 
             <CalendarMonthGrid
 

@@ -44,6 +44,19 @@ describe('services/calendarService', () => {
     expect(api.get).toHaveBeenNthCalledWith(5, '/calendario/google/sync/pendentes', { signal })
   })
 
+  it('envia incluirHistorico só quando pedido (RN-100, PULSO-TASK-192)', async () => {
+    const signal = new AbortController().signal
+    api.get.mockResolvedValue({ data: {} })
+
+    await obterVisaoMes('2026-06', { signal, incluirHistorico: true })
+    await obterDetalheDia('2026-06-10', { signal, incluirHistorico: true })
+    await obterVisaoMes('2026-06', { signal, incluirHistorico: false })
+
+    expect(api.get).toHaveBeenNthCalledWith(1, '/calendario/mes?mes=2026-06&incluirHistorico=true', { signal })
+    expect(api.get).toHaveBeenNthCalledWith(2, '/calendario/dia?data=2026-06-10&incluirHistorico=true', { signal })
+    expect(api.get).toHaveBeenNthCalledWith(3, '/calendario/mes?mes=2026-06', { signal })
+  })
+
   it('desconecta e sincroniza Google', async () => {
     const signal = new AbortController().signal
     api.post.mockResolvedValueOnce({})

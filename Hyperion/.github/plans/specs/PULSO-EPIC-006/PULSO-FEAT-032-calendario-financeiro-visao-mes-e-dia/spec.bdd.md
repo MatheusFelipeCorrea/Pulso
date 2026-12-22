@@ -10,6 +10,18 @@ And `dias` traz, por chave `YYYY-MM-DD`, somas de receitas/despesas, número de 
 And `proximosVencimentos` traz até 10 lembretes não pagos ordenados por vencimento, com `diasAteVencimento`
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/calendarService.test.js` › "monta visão mensal com resumo e marcadores"
 
+### Scenario 1b: Só lembretes futuros por padrão (RN-100)
+Given hoje é 15/01/2026 no fuso do app e o usuário tem lembretes em 10/01 (vencido, não pago), 15/01 (não pago), 20/01 (pago) e 25/01 (não pago)
+When chama `GET /api/calendario/mes?mes=2026-01` sem `incluirHistorico`
+Then só os dias 15/01 e 25/01 recebem `temLembrete`
+And `proximosVencimentos` busca lembretes não pagos com vencimento a partir de 15/01 00:00 em SP
+And `GET /api/calendario/dia?data=2026-01-10` não lista o lembrete vencido
+When chama as mesmas rotas com `incluirHistorico=true` (string ou boolean)
+Then os lembretes vencidos e pagos também aparecem nos marcadores, no detalhe do dia e em `proximosVencimentos` (não pagos vencidos)
+And `incluirHistorico=false` ou ausente mantém o filtro padrão
+And na tela do calendário o toggle "Mostrar vencidos e pagos" (desligado por padrão) envia `incluirHistorico=true` nas duas chamadas
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/calendarService.test.js` › "marcadores do mês ignoram lembretes vencidos e pagos", "próximos vencimentos partem de hoje no fuso do app", "incluirHistorico=%p mostra vencidos e pagos", "incluirHistorico='false' mantém o filtro padrão", "detalhe do dia esconde lembrete vencido por padrão e mostra com o histórico"; `Codigo/Pulso/api/tests/unit/schemas/reminderSchemas.test.js` › "preserva incluirHistorico=%p na visão do mês e no dia"; `Codigo/Pulso/web/tests/unit/pages/calendarPage.test.jsx` › "carrega só lembretes futuros por padrão e o toggle inclui vencidos e pagos"; `Codigo/Pulso/web/tests/unit/services/calendarService.test.js` › "envia incluirHistorico só quando pedido (RN-100, PULSO-TASK-192)"
+
 ### Scenario 2: Variação em relação ao mês anterior
 Given resumos do mês atual e do anterior
 When a visão do mês é montada

@@ -76,14 +76,29 @@ const obterResumoMes = async (usuarioId, inicio, fim) => {
     };
 };
 
-const obterMarcadoresDias = async (usuarioId, inicio, fim) => {
-    const [transacoes, lembretes] = await Promise.all([
+// PRD-10 (PULSO-TASK-192): por padrão o calendário mostra só lembretes futuros (RN-100):
+// não pagos e com vencimento >= hoje no fuso do app. `incluirHistorico` traz vencidos e pagos.
+const querIncluirHistorico = (query = {}) =>
+    query.incluirHistorico === true || query.incluirHistorico === 'true';
+
+const ehLembreteFuturo = (lembrete, hoje = todayInTimezone()) =>
+    !lembrete.pago && formatDateOnly(lembrete.dataVencimento) >= hoje;
+
+const filtrarLembretes = (lembretes, incluirHistorico) => {
+    if (incluirHistorico) return lembretes;
+    const hoje = todayInTimezone();
+    return lembretes.filter((lembrete) => ehLembreteFuturo(lembrete, hoje));
+};
+
+const obterMarcadoresDias = async (usuarioId, inicio, fim, { incluirHistorico = false } = {}) => {
+    const [transacoes, todosLembretes] = await Promise.all([
         prisma.transacao.findMany({
             where: { usuarioId, data: { gte: inicio, lte: fim } },
             select: { data: true, tipo: true, valor: true },
         }),
         reminderRepository.listarPorUsuario(usuarioId, { inicio, fim }),
     ]);
+    const lembretes = filtrarLembretes(todosLembretes, incluirHistorico);
 
     const dias = {};
 
@@ -123,12 +138,18 @@ const obterVisaoMes = async (usuarioId, query) => {
         mesReferencia.getMonth() + 1
     );
 
+    const incluirHistorico = querIncluirHistorico(query);
+
     const [resumo, resumoAnterior, dias, proximosVencimentos, config] = await Promise.all([
         obterResumoMes(usuarioId, inicio, fim),
         obterResumoMes(usuarioId, inicioAnterior, fimAnterior),
         // obterMarcadoresDias(usuarioId, inicio, fim),
-        obterMarcadoresDias(usuarioId, intervaloDias.inicio, intervaloDias.fim),
-        reminderRepository.listarProximos(usuarioId, { limite: 10 }),
+        obterMarcadoresDias(usuarioId, intervaloDias.inicio, intervaloDias.fim, { incluirHistorico }),
+        // reminderRepository.listarProximos(usuarioId, { limite: 10 }), // PRD-10: incluía vencidos
+        reminderRepository.listarProximos(usuarioId, {
+            limite: 10,
+            aPartirDe: incluirHistorico ? undefined : startOfDay(todayInTimezone()),
+        }),
         prisma.configuracaoUsuario.findUnique({ where: { usuarioId } }),
     ]);
 
@@ -204,7 +225,7 @@ const obterDetalheDia = async (usuarioId, query) => {
     const inicio = startOfDay(query.data);
     const fim = endOfDay(query.data);
 
-    const [transacoes, lembretes, config] = await Promise.all([
+    const [transacoes, todosLembretes, config] = await Promise.all([
         prisma.transacao.findMany({
             where: { usuarioId, data: { gte: inicio, lte: fim } },
             include: includeTransacao,
@@ -213,6 +234,7 @@ const obterDetalheDia = async (usuarioId, query) => {
         reminderRepository.listarPorUsuario(usuarioId, { inicio, fim }),
         prisma.configuracaoUsuario.findUnique({ where: { usuarioId } }),
     ]);
+    const lembretes = filtrarLembretes(todosLembretes, querIncluirHistorico(query));
 
     const recebimentosConfig = obterRecebimentosFixosConfig(config);
     const recebimentosFixos = recebimentosFixosNoDia(

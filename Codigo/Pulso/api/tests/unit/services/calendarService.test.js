@@ -207,4 +207,104 @@ describe('calendarService', () => {
             expect(result.mes).toBe('2026-01');
         });
     });
+
+    describe('só lembretes futuros por padrão (RN-100, PRD-10)', () => {
+        const lembrete = (id, dataVencimento, pago = false) => ({
+            id,
+            titulo: id,
+            dataVencimento: new Date(dataVencimento),
+            antecedencia: 'UM_DIA',
+            categoria: 'OUTRO',
+            valor: null,
+            sincronizado: false,
+            googleEventId: null,
+            repetirMensal: false,
+            diaRecorrencia: null,
+            pago,
+            criadoEm: new Date('2026-01-01T12:00:00.000Z'),
+            atualizadoEm: new Date('2026-01-01T12:00:00.000Z'),
+        });
+
+        const lembretesDoMes = [
+            lembrete('vencido', '2026-01-10T12:00:00.000Z'),
+            lembrete('pago-futuro', '2026-01-20T12:00:00.000Z', true),
+            lembrete('hoje', '2026-01-15T12:00:00.000Z'),
+            lembrete('futuro', '2026-01-25T12:00:00.000Z'),
+        ];
+
+        beforeEach(() => {
+            // 15/01/2026 00:30 em SP = 03:30 UTC
+            jest.useFakeTimers().setSystemTime(new Date('2026-01-15T03:30:00.000Z'));
+            prisma.transacao.groupBy.mockResolvedValue([]);
+            prisma.transacao.findMany.mockResolvedValue([]);
+            prisma.configuracaoUsuario.findUnique.mockResolvedValue({});
+            reminderRepository.listarPorUsuario.mockResolvedValue(lembretesDoMes);
+            reminderRepository.listarProximos.mockResolvedValue([]);
+        });
+
+        afterEach(() => {
+            jest.useRealTimers();
+        });
+
+        const diasComLembrete = (dias) =>
+            Object.entries(dias)
+                .filter(([, marcador]) => marcador.temLembrete)
+                .map(([dia]) => dia)
+                .sort();
+
+        it('marcadores do mês ignoram lembretes vencidos e pagos', async () => {
+            const result = await calendarService.obterVisaoMes('u1', { mes: '2026-01' });
+
+            expect(diasComLembrete(result.dias)).toEqual(['2026-01-15', '2026-01-25']);
+        });
+
+        it('próximos vencimentos partem de hoje no fuso do app', async () => {
+            await calendarService.obterVisaoMes('u1', { mes: '2026-01' });
+
+            expect(reminderRepository.listarProximos).toHaveBeenCalledWith('u1', {
+                limite: 10,
+                aPartirDe: new Date('2026-01-15T03:00:00.000Z'),
+            });
+        });
+
+        it.each([true, 'true'])('incluirHistorico=%p mostra vencidos e pagos', async (valor) => {
+            const result = await calendarService.obterVisaoMes('u1', {
+                mes: '2026-01',
+                incluirHistorico: valor,
+            });
+
+            expect(diasComLembrete(result.dias)).toEqual([
+                '2026-01-10',
+                '2026-01-15',
+                '2026-01-20',
+                '2026-01-25',
+            ]);
+            expect(reminderRepository.listarProximos).toHaveBeenCalledWith('u1', {
+                limite: 10,
+                aPartirDe: undefined,
+            });
+        });
+
+        it("incluirHistorico='false' mantém o filtro padrão", async () => {
+            const result = await calendarService.obterVisaoMes('u1', {
+                mes: '2026-01',
+                incluirHistorico: 'false',
+            });
+
+            expect(diasComLembrete(result.dias)).toEqual(['2026-01-15', '2026-01-25']);
+        });
+
+        it('detalhe do dia esconde lembrete vencido por padrão e mostra com o histórico', async () => {
+            reminderRepository.listarPorUsuario.mockResolvedValue([lembretesDoMes[0]]);
+
+            const padrao = await calendarService.obterDetalheDia('u1', { data: '2026-01-10' });
+            const historico = await calendarService.obterDetalheDia('u1', {
+                data: '2026-01-10',
+                incluirHistorico: 'true',
+            });
+
+            expect(padrao.lembretes).toEqual([]);
+            expect(historico.lembretes.map((l) => l.id)).toEqual(['vencido']);
+        });
+    });
 });
