@@ -294,4 +294,85 @@ describe('reminderService', () => {
 
         expect(reminderRepository.atualizar).toHaveBeenCalledWith('l9', { sincronizado: false });
     });
+
+    describe('BUG-10', () => {
+        const base = {
+            id: 'l10',
+            titulo: 'Conta',
+            dataVencimento: new Date('2026-01-12T12:00:00.000Z'),
+            antecedencia: 'UM_DIA',
+            categoria: 'OUTRO',
+            valor: null,
+            sincronizado: true,
+            googleEventId: 'evt-10',
+            repetirMensal: false,
+            diaRecorrencia: null,
+            pago: false,
+            criadoEm: new Date('2026-01-01T12:00:00.000Z'),
+            atualizadoEm: new Date('2026-01-01T12:00:00.000Z'),
+        };
+
+        it('cria lembrete repassando repetirCadaDias', async () => {
+            reminderRepository.criar.mockResolvedValue({ ...base, repetirCadaDias: 3 });
+
+            await reminderService.criarLembrete('u1', {
+                titulo: 'Conta',
+                dataVencimento: '2026-01-12',
+                repetirCadaDias: 3,
+            });
+
+            expect(reminderRepository.criar).toHaveBeenCalledWith(
+                expect.objectContaining({ repetirCadaDias: 3 })
+            );
+        });
+
+        it('edição grava repetirCadaDias (inclusive null para desligar)', async () => {
+            reminderRepository.buscarPorId.mockResolvedValue({ ...base, sincronizado: false, googleEventId: null });
+            reminderRepository.atualizar.mockResolvedValue({ ...base, repetirCadaDias: null });
+
+            await reminderService.atualizarLembrete('u1', 'l10', { repetirCadaDias: null });
+
+            expect(reminderRepository.atualizar).toHaveBeenCalledWith(
+                'l10',
+                expect.objectContaining({ repetirCadaDias: null })
+            );
+        });
+
+        it('edição com Google desconectado grava e responde sem erro, como a criação', async () => {
+            reminderRepository.buscarPorId.mockResolvedValue(base);
+            reminderRepository.atualizar
+                .mockResolvedValueOnce({ ...base, titulo: 'Nova', sincronizado: false })
+                .mockResolvedValueOnce({ ...base, titulo: 'Nova', sincronizado: false });
+            googleCalendarSync.estaConectado.mockResolvedValue(false);
+
+            const result = await reminderService.atualizarLembrete('u1', 'l10', {
+                titulo: 'Nova',
+                sincronizarGoogle: true,
+            });
+
+            expect(result).toEqual(expect.objectContaining({ titulo: 'Nova', sincronizado: false }));
+            expect(reminderRepository.atualizar).toHaveBeenLastCalledWith('l10', { sincronizado: false });
+            expect(googleCalendarSync.sincronizarLembrete).not.toHaveBeenCalled();
+        });
+
+        it('PATCH com pago: true remove o evento do Google e não re-sincroniza (RN-099)', async () => {
+            reminderRepository.buscarPorId.mockResolvedValue(base);
+            reminderRepository.atualizar
+                .mockResolvedValueOnce({ ...base, pago: true })
+                .mockResolvedValueOnce({ ...base, pago: true, googleEventId: null, sincronizado: false });
+
+            const result = await reminderService.atualizarLembrete('u1', 'l10', {
+                pago: true,
+                sincronizarGoogle: true,
+            });
+
+            expect(googleCalendarSync.removerEventoLembrete).toHaveBeenCalledWith('u1', 'evt-10');
+            expect(googleCalendarSync.sincronizarLembrete).not.toHaveBeenCalled();
+            expect(reminderRepository.atualizar).toHaveBeenLastCalledWith('l10', {
+                googleEventId: null,
+                sincronizado: false,
+            });
+            expect(result).toEqual(expect.objectContaining({ pago: true, googleEventId: null }));
+        });
+    });
 });

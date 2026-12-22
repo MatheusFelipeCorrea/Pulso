@@ -36,8 +36,16 @@ And o erro de sync não é propagado ao cliente
 Given um lembrete sincronizado (`googleEventId` "evt-4")
 When envia `PATCH /api/lembretes/:id` com `{ titulo: "Conta Atualizada", sincronizarGoogle: false }`
 Then o evento Google é removido e o lembrete fica com `googleEventId: null` e `sincronizado: false`
-And, se o sync falhar com `sincronizarGoogle: true`, o lembrete é marcado `sincronizado: false` e o erro é propagado (ex.: `400` "Conecte o Google Agenda para sincronizar lembretes.")
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "atualiza lembrete e remove sync ao desativar sincronização", "reverte sync parcial quando atualização com Google falha"
+And, se o Google estiver desconectado com `sincronizarGoogle: true`, as alterações são gravadas e a resposta `200` traz `sincronizado: false` (mesmo comportamento da criação, RN-097)
+And, se o Google estiver conectado mas a chamada falhar, o lembrete é marcado `sincronizado: false` e o erro é propagado
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "atualiza lembrete e remove sync ao desativar sincronização", "reverte sync parcial quando atualização com Google falha", "edição com Google desconectado grava e responde sem erro, como a criação"
+
+### Scenario 5b: Repetir a cada N dias pela API (BUG-10)
+Given um usuário autenticado
+When envia `POST /api/lembretes` ou `PATCH /api/lembretes/:id` com `repetirCadaDias` inteiro positivo (ou `null` no `PATCH` para desligar)
+Then o valor chega ao service e é gravado no lembrete
+And `repetirCadaDias` 0, negativo ou fracionário responde `400`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/schemas/reminderSchemas.test.js` › "mantém repetirCadaDias na criação", "mantém repetirCadaDias na edição e aceita null para desligar", "rejeita repetirCadaDias inválido (%p)"; `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "cria lembrete repassando repetirCadaDias", "edição grava repetirCadaDias (inclusive null para desligar)"
 
 ### Scenario 6: Marcar como pago e excluir (RN-099)
 Given um lembrete com `googleEventId`
@@ -46,7 +54,9 @@ Then o evento Google é removido e a resposta `200` traz `pago: true`, `googleEv
 And nenhuma transação é criada
 When envia `DELETE /api/lembretes/:id`
 Then o evento Google (se houver) é removido, o lembrete é excluído e a resposta é `204`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "marca lembrete como pago removendo evento google", "remove lembrete e evento google quando vinculado"
+When envia `PATCH /api/lembretes/:id` com `pago: true` (mesmo com `sincronizarGoogle: true`)
+Then o evento Google é removido e o lembrete fica com `googleEventId: null` e `sincronizado: false`, sem re-sincronizar
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "marca lembrete como pago removendo evento google", "remove lembrete e evento google quando vinculado", "PATCH com pago: true remove o evento do Google e não re-sincroniza (RN-099)"
 
 ### Scenario 7: Dados inválidos
 Given um usuário autenticado

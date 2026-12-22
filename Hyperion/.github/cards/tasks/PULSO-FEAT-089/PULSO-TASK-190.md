@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-190"
 title: "Corrigir validação e sincronização da API de lembretes (BUG-10)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -43,5 +43,8 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `api/src/schemas/reminderSchemas.js`: `criarLembreteSchema` e `atualizarLembreteSchema` aceitam `repetirCadaDias` (inteiro positivo, `null` para desligar).
+- `api/src/services/reminderService.js`: a edição grava `repetirCadaDias`; com `sincronizarGoogle` ativo e Google desconectado, grava e responde com `sincronizado: false` (como a criação); `PATCH` com `pago: true` remove o evento do Google e não re-sincroniza (RN-099).
+- Testes: novo `tests/unit/schemas/reminderSchemas.test.js` e casos novos em `tests/unit/services/reminderService.test.js`.
+- Decisão registrada: falhas do Google com a conta conectada continuam propagando o erro na edição (só o caso "desconectado" foi igualado à criação).

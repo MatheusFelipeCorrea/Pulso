@@ -133,6 +133,7 @@ const atualizarLembrete = async (usuarioId, id, body) => {
     if (body.antecedencia != null) data.antecedencia = body.antecedencia;
     if (body.categoria != null) data.categoria = normalizeCategoria(body.categoria);
     if (body.pago !== undefined) data.pago = Boolean(body.pago);
+    if (body.repetirCadaDias !== undefined) data.repetirCadaDias = body.repetirCadaDias; // PULSO-TASK-190
     if (body.repetirMensal !== undefined || body.diaRecorrencia !== undefined) {
         const baseDate = body.dataVencimento != null ? parseVencimentoDate(body.dataVencimento) : existente.dataVencimento;
         Object.assign(
@@ -147,10 +148,15 @@ const atualizarLembrete = async (usuarioId, id, body) => {
         );
     }
 
-    const wantsSync =
-        body.sincronizarGoogle !== undefined
-            ? Boolean(body.sincronizarGoogle)
-            : Boolean(existente.sincronizado || existente.googleEventId);
+    // PULSO-TASK-190 (BUG-10): marcar pago pelo PATCH segue a RN-099 (remove o evento
+    // do Google e não re-sincroniza), igual a `POST /:id/pagar`.
+    const marcandoPago = body.pago === true;
+
+    const wantsSync = marcandoPago
+        ? false
+        : body.sincronizarGoogle !== undefined
+          ? Boolean(body.sincronizarGoogle)
+          : Boolean(existente.sincronizado || existente.googleEventId);
 
     if (wantsSync && camposAfetamSync(body)) {
         data.sincronizado = false;
@@ -158,6 +164,13 @@ const atualizarLembrete = async (usuarioId, id, body) => {
 
     const parcial = await reminderRepository.atualizar(id, data);
     const merged = { ...existente, ...parcial };
+
+    // PULSO-TASK-190 (BUG-10): com o Google desconectado a edição se comporta como a
+    // criação (RN-097) — grava e responde com `sincronizado: false` em vez de `400`.
+    if (wantsSync && !(await googleCalendarSync.estaConectado(usuarioId))) {
+        const final = await reminderRepository.atualizar(id, { sincronizado: false });
+        return mapLembreteComContagem({ ...merged, ...final, sincronizado: false });
+    }
 
     try {
         const syncData = await aplicarSyncGoogle(usuarioId, merged, wantsSync);

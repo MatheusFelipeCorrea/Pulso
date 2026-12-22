@@ -16,20 +16,21 @@
 | Scenario 3 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` | ⚠️ parcial (limite 1–28 sem teste) |
 | Scenario 4 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` | ✅ coberto |
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` | ✅ coberto |
+| Scenario 5b | `Codigo/Pulso/api/tests/unit/schemas/reminderSchemas.test.js`, `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` | ✅ coberto |
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` | ✅ coberto |
 | Scenario 7 | — | ⚠️ lacuna |
 | Scenario 8 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js`, `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` | ⚠️ parcial |
 
 ## Divergências entre card e código
-- `repetirCadaDias` é citado como opcional no card, mas `criarLembreteSchema` e `atualizarLembreteSchema` não o declaram: o Zod descarta o campo e ele nunca chega ao service pela API de lembretes (só é gravado por outros fluxos, como a Divisão de Despesas).
-- Na edição com `sincronizarGoogle: true` e Google desconectado, a API responde `400`, mas as alterações já foram gravadas antes do sync (a requisição "falha" com os dados persistidos). Na criação, o mesmo cenário responde `201` com `sincronizado: false`; o comportamento é assimétrico.
-- `PATCH` aceita `pago` no corpo: marcar pago por essa rota não remove o evento Google (se o sync estiver ativo, o evento é re-sincronizado), ao contrário de `POST /:id/pagar` (RN-099).
+- ~~`repetirCadaDias` é citado como opcional no card, mas `criarLembreteSchema` e `atualizarLembreteSchema` não o declaram: o Zod descarta o campo e ele nunca chega ao service pela API de lembretes.~~ ✅ Corrigido em PULSO-TASK-190.
+- ~~Na edição com `sincronizarGoogle: true` e Google desconectado, a API responde `400`, mas as alterações já foram gravadas antes do sync. Na criação, o mesmo cenário responde `201` com `sincronizado: false`; o comportamento é assimétrico.~~ ✅ Corrigido em PULSO-TASK-190 (falhas do Google com a conta conectada continuam sendo propagadas na edição).
+- ~~`PATCH` aceita `pago` no corpo: marcar pago por essa rota não remove o evento Google, ao contrário de `POST /:id/pagar` (RN-099).~~ ✅ Corrigido em PULSO-TASK-190.
 - O filtro `?mes=` monta o intervalo com `new Date(ano, mes-1, 1)` no fuso do servidor, enquanto o restante do módulo usa os utilitários de fuso (`dateTimezone`); lembretes nas bordas do mês podem cair no mês vizinho.
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-190 (BUG-10) — Corrigir validação e sincronização da API de lembretes
+- PULSO-TASK-190 (BUG-10) — Corrigir validação e sincronização da API de lembretes — ✅ corrigido: os schemas aceitam `repetirCadaDias` (inteiro positivo ou `null`) e a edição o grava; editar com Google desconectado responde `200` com `sincronizado: false`; `PATCH` com `pago: true` remove o evento do Google sem re-sincronizar.
 - PULSO-TASK-193 (BUG-21) — Usar o fuso do app em datas de lembretes, calendário e metas
 - PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários
