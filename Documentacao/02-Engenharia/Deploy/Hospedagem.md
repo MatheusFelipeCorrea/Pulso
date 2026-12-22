@@ -76,6 +76,36 @@ Enquanto o app não for publicado nas lojas, o APK assinado é distribuído por 
 2. Copie a URL `AMQP URL` (`amqps://...`) para a variável `AMQP_URL` do respectivo serviço no Render.
 3. **Resiliência:** caso `AMQP_URL` ainda não esteja preenchida ou o broker oscile, a API opera normalmente executando os jobs localmente em fallback (`publishOrRun`).
 
+### Topologia e comportamento
+
+| Item | Detalhe |
+| :--- | :--- |
+| **Exchange** | `pulso.jobs` (topic, durável) |
+| **Filas de jobs (11)** | `<prefixo>.budget-alert`, `debt-alert`, `debt-cleanup`, `expense-split-cleanup`, `recurring-transactions`, `reminder-alert`, `reminder-recurrence`, `token-cleanup`, `unverified-cleanup`, `notification-cleanup`, `chat-cleanup` |
+| **Filas de eventos (4)** | `<prefixo>.event.notification`, `event.email`, `event.calendar-sync`, `event.ai-insights` (stub até a Fase 4) |
+| **Dead letter** | `<prefixo>.dlq` — recebe mensagens inválidas ou que falharam 3 retentativas (header `x-retries`) |
+| **Agendamento** | `node-cron` apenas **publica**; os consumidores (prefetch 5) executam. Catálogo em `src/jobs/registry.js` |
+| **Idempotência** | Deduplicação por `messageId` + verificações de duplicidade nos próprios jobs |
+| **Reconexão** | Backoff exponencial (1 s → 60 s); enquanto isso, tudo roda localmente |
+
+O prefixo (`AMQP_QUEUE_PREFIX`) isola `prod`, `dev` e `local` mesmo que compartilhem um vhost.
+
+### Tempo real (Socket.IO)
+
+- Servidor no mesmo `http.Server` da API, no path **`/api/socket.io`** (o cookie `pulso_access` tem `path: '/api'`).
+- Handshake autenticado pelo cookie de acesso, por `auth.token` (app mobile) ou `Authorization: Bearer`.
+- Salas: `user:{id}` (automática) e `group:{id}` (via `chat:join`, só para membros).
+- Eventos: `notification:new`, `chat:message`, `chat:typing`, `group:updated`.
+- No front, `VITE_WS_URL` é opcional: sem ela a origem é derivada de `VITE_API_URL`. O polling antigo só roda enquanto o socket estiver desconectado.
+
+### Health
+
+`GET /api/health` nunca falha por causa do broker; apenas informa:
+
+```json
+{ "status": "ok", "broker": "up | down | connecting | disabled", "websocket": { "status": "up", "conexoes": 3 } }
+```
+
 ---
 
 ## 3. API — Render (`pulso-api-prod` e `pulso-api-dev`)
