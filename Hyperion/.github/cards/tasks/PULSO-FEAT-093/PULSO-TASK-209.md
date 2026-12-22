@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-209"
 title: "Garantir armazenamento persistente das imagens de compra (BUG-25)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,9 @@ Sem Vercel Blob, as imagens ficam em `uploads/compras`, que some a cada deploy n
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- Verificado `render.yaml`: os serviços `pulso-api-prod` e `pulso-api-dev` já declaram `BLOB_READ_WRITE_TOKEN` (`sync: false`) e `@vercel/blob` já está instalado em `Codigo/Pulso/api/package.json`.
+- `Codigo/Pulso/api/src/services/purchaseItemImageStorageService.js`: repassado `token: env.BLOB_READ_WRITE_TOKEN` explicitamente ao `put` do `@vercel/blob` e bloqueado o fallback silencioso em disco efêmero (`uploads/compras`) quando rodando no Render (`RENDER` / `RENDER_SERVICE_ID`, cobrindo prod e dev) ou em `NODE_ENV=production` sem `BLOB_READ_WRITE_TOKEN`, recusando com `503` e mensagem clara. O disco local fica restrito ao desenvolvimento local fora de ambientes hospedados.
+- **Nota operacional:** confirmar no painel do Render que a variável secreta `BLOB_READ_WRITE_TOKEN` (`sync: false`) está preenchida tanto em `pulso-api-prod` quanto em `pulso-api-dev`.
+- `Codigo/Pulso/api/tests/unit/services/purchaseItemImageStorageService.test.js`: testes cobrindo upload via `@vercel/blob`, recusa `503` no Render (dev/prod) e em `NODE_ENV=production` sem token, e fallback local apenas fora de ambiente hospedado.
+- Spec `PULSO-FEAT-055` (`spec.bdd.md` e `tasks.md`) atualizada.
