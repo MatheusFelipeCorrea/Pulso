@@ -4,12 +4,18 @@ const http = require('http');
 const jwt = require('jsonwebtoken');
 const { io: connectClient } = require('socket.io-client');
 const env = require('../../src/config/env');
+const authRepository = require('../../src/repositories/authRepository');
+const authService = require('../../src/services/authService');
 const grupoRepository = require('../../src/repositories/grupoRepository');
 const { initSocket, closeSocket, getSocketStatus, SOCKET_PATH } = require('../../src/realtime/socketServer');
 const { emitToGroup } = require('../../src/realtime/emitters');
 const { handleNotificationEvent } = require('../../src/messaging/consumers/notificationConsumer');
 
-const tokenFor = (sub, nome = 'Teste') => jwt.sign({ sub, nome, email: `${sub}@pulso.dev` }, env.JWT_SECRET);
+const tokenFor = (sub, nome = 'Teste', options = {}) =>
+    jwt.sign({ type: 'access', sub, nome, email: `${sub}@pulso.dev` }, env.JWT_SECRET, {
+        expiresIn: '15m',
+        ...options,
+    });
 
 const waitFor = (socket, event, timeout = 2000) =>
     new Promise((resolve, reject) => {
@@ -72,10 +78,57 @@ describe('realtime (Socket.IO)', () => {
     });
 
     it('rejeita JWT assinado com outro segredo', async () => {
-        const token = jwt.sign({ sub: 'u1' }, 'outro-segredo');
+        const token = jwt.sign({ type: 'access', sub: 'u1' }, 'outro-segredo');
         const socket = connect({ auth: { token } });
         const error = await waitFor(socket, 'connect_error');
         expect(error.message).toBe('unauthorized');
+    });
+
+    it('rejeita token de outro tipo (ex.: oauth_exchange ou sem type) e token já expirado no handshake', async () => {
+        const oauthExchange = jwt.sign(
+            { type: 'oauth_exchange', sub: 'u1' },
+            env.JWT_SECRET,
+            { expiresIn: '60s' }
+        );
+        const semTipo = jwt.sign({ sub: 'u1' }, env.JWT_SECRET, { expiresIn: '15m' });
+        const expirado = jwt.sign({ type: 'access', sub: 'u1' }, env.JWT_SECRET, {
+            expiresIn: -10,
+        });
+
+        for (const token of [oauthExchange, semTipo, expirado]) {
+            const socket = connect({ auth: { token } });
+            const error = await waitFor(socket, 'connect_error');
+            expect(error.message).toBe('unauthorized');
+        }
+    });
+
+    it('desconecta o socket automaticamente quando o access token expira', async () => {
+        const shortToken = tokenFor('u-expira', 'Expira', { expiresIn: 2 });
+        const socket = connect({ auth: { token: shortToken } });
+        await waitFor(socket, 'connect');
+        expect(socket.connected).toBe(true);
+
+        const reason = await waitFor(socket, 'disconnect', 3500);
+        expect(reason).toBe('io server disconnect');
+        expect(socket.connected).toBe(false);
+    });
+
+    it('desconecta os sockets do usuário ao fazer logout', async () => {
+        authRepository.revokeRefreshToken.mockResolvedValue({
+            id: 'rt-logout',
+            usuarioId: 'u-logout',
+            revogado: true,
+        });
+
+        const alvo = await connectAs('u-logout');
+        const outro = await connectAs('u-outro');
+
+        const desconectado = waitFor(alvo, 'disconnect');
+        await authService.logoutUser('rt-logout');
+
+        await expect(desconectado).resolves.toBe('io server disconnect');
+        expect(alvo.connected).toBe(false);
+        expect(outro.connected).toBe(true);
     });
 
     it('aceita o cookie de acesso e o token do handshake', async () => {

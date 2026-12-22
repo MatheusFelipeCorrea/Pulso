@@ -3,7 +3,7 @@
 ## Feature: WebSocket autenticado por JWT com salas por usuário e por grupo
 
 ### Scenario 1: Conexão autenticada por cookie ou token do handshake
-Given um access JWT válido assinado com `JWT_SECRET` e com `sub`
+Given um access JWT válido assinado com `JWT_SECRET`, com `type: "access"` e `sub`
 When o cliente conecta em `/api/socket.io` enviando o cookie `pulso_access` ou `auth.token`
 Then a conexão é aceita, `socket.data.user` recebe `{ id, email, nome }` e o socket entra em `user:{id}`
 And o status do servidor de socket é `up`
@@ -15,11 +15,12 @@ When tenta conectar
 Then recebe `connect_error` com mensagem `unauthorized`
 - **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "rejeita handshake sem JWT"
 
-### Scenario 3: JWT inválido é rejeitado (segurança)
-Given um token assinado com outro segredo, expirado ou sem `sub`
+### Scenario 3: JWT inválido, expirado ou de outro tipo é rejeitado e sessão ativa é encerrada ao expirar ou no logout (segurança)
+Given um token assinado com outro segredo, expirado, sem `sub` ou com `type` diferente de `"access"` (ex.: `oauth_exchange`)
 When o cliente tenta conectar
 Then recebe `connect_error` com mensagem `unauthorized`
-- **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "rejeita JWT assinado com outro segredo" (⚠️ Lacuna: token expirado e sem `sub` sem teste)
+And para um socket já conectado, quando o access token expira ou o usuário realiza logout, o servidor desconecta o socket (`io server disconnect`)
+- **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "rejeita JWT assinado com outro segredo", "rejeita token de outro tipo (ex.: oauth_exchange ou sem type) e token já expirado no handshake", "desconecta o socket automaticamente quando o access token expira", "desconecta os sockets do usuário ao fazer logout"
 
 ### Scenario 4: Isolamento da sala do usuário (segurança)
 Given dois usuários conectados, `u1` e `u2`

@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const AppError = require('../utils/appError');
 const authRepository = require('../repositories/authRepository');
 const { emitEvent, EVENT_QUEUES } = require('../messaging/events');
+const { disconnectUserSockets } = require('../realtime/emitters');
 const categoryService = require('./categoryService');
 const logger = require('../utils/logger');
 const env = require('../config/env');
@@ -338,8 +339,19 @@ const refreshAccessToken = async (refreshToken) => {
     };
 };
 
-const logoutUser = async (refreshToken) => {
-    await authRepository.revokeRefreshToken(refreshToken);
+const logoutUser = async (refreshToken, usuarioId = null) => {
+    // PULSO-TASK-170 (SEC-05): revogar refresh token e encerrar conexões ativas no Socket.IO
+    let resolvedUserId = usuarioId;
+    if (refreshToken) {
+        const revoked = await authRepository.revokeRefreshToken(refreshToken);
+        if (!resolvedUserId && revoked?.usuarioId) {
+            resolvedUserId = revoked.usuarioId;
+        }
+    }
+
+    if (resolvedUserId) {
+        disconnectUserSockets(resolvedUserId);
+    }
 
     return {
         message: 'Logout realizado com sucesso.',
@@ -431,6 +443,7 @@ const resetPassword = async (token, { senha, confirmarSenha }) => {
     });
 
     await authRepository.revokeAllRefreshTokensForUser(usuario.id);
+    disconnectUserSockets(usuario.id);
 
     return {
         message: 'Senha alterada com sucesso.',

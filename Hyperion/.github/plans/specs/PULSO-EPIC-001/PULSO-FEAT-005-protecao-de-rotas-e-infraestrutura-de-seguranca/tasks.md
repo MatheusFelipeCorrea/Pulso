@@ -29,5 +29,5 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-170 (SEC-05) — Validar o tipo do JWT e revalidar a sessão do socket
+- PULSO-TASK-170 (SEC-05) — Validar o tipo do JWT e revalidar a sessão do socket — ✅ corrigido: `signAccessToken` inclui `type: 'access'` e `authMiddleware` rejeita qualquer JWT cujo `type` não seja `'access'`.
 - PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados

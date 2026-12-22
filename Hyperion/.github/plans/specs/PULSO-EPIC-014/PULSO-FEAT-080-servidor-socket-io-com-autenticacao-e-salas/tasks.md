@@ -10,7 +10,7 @@
 |---------|-------|----------|
 | Scenario 1 | `Codigo/Pulso/api/tests/integration/realtime.test.js` | ✅ coberto |
 | Scenario 2 | `Codigo/Pulso/api/tests/integration/realtime.test.js` | ✅ coberto |
-| Scenario 3 | `Codigo/Pulso/api/tests/integration/realtime.test.js` | ⚠️ parcial (expirado / sem `sub`) |
+| Scenario 3 | `Codigo/Pulso/api/tests/integration/realtime.test.js` | ✅ coberto |
 | Scenario 4 | `Codigo/Pulso/api/tests/integration/realtime.test.js` | ✅ coberto |
 | Scenario 5 | `Codigo/Pulso/api/tests/integration/realtime.test.js` | ✅ coberto |
 | Scenario 6 | — | ⚠️ lacuna |
@@ -18,12 +18,12 @@
 
 ## Divergências entre card e código
 - **Segurança:** a associação ao grupo só é validada no `chat:join`; não há código que remova sockets da sala `group:{id}` quando um membro sai ou é removido do grupo, então ele continua recebendo `chat:message`/`group:updated` até desconectar ou recarregar a página.
-- **Segurança:** o JWT é verificado só no handshake; uma conexão aberta continua ativa depois que o access token (15 min) expira ou após logout em outra aba.
-- O handshake aceita qualquer JWT assinado com `JWT_SECRET` que tenha `sub` (não checa `type`), igual ao `authMiddleware` HTTP; isso inclui o token de troca OAuth (`type: 'oauth_exchange'`).
+- ~~**Segurança:** o JWT é verificado só no handshake; uma conexão aberta continua ativa depois que o access token (15 min) expira ou após logout em outra aba.~~ — **Corrigido em PULSO-TASK-170:** `socketServer` agenda desconexão no `exp` do access token (e bloqueia pacotes expirados), e `logoutUser`/`resetPassword` desconectam todos os sockets do usuário.
+- ~~O handshake aceita qualquer JWT assinado com `JWT_SECRET` que tenha `sub` (não checa `type`), igual ao `authMiddleware` HTTP; isso inclui o token de troca OAuth (`type: 'oauth_exchange'`).~~ — **Corrigido em PULSO-TASK-170:** `authMiddleware` e `authenticateSocket` exigem `type === 'access'`.
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-170 (SEC-05) — Validar o tipo do JWT e revalidar a sessão do socket
+- PULSO-TASK-170 (SEC-05) — Validar o tipo do JWT e revalidar a sessão do socket — ✅ corrigido: HTTP e Socket.IO exigem `type === 'access'` e conexões de socket são desconectadas ao expirar o token ou no logout.
 - PULSO-TASK-177 (SEC-04) — Remover da sala do socket quem sai ou é removido do grupo

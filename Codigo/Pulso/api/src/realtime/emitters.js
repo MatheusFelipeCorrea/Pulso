@@ -22,4 +22,15 @@ const emitToRoom = (room, event, payload) => {
 const emitToUser = (usuarioId, event, payload) => emitToRoom(userRoom(usuarioId), event, payload);
 const emitToGroup = (grupoId, event, payload) => emitToRoom(groupRoom(grupoId), event, payload);
 
-module.exports = { setIO, emitToUser, emitToGroup };
+const disconnectUserSockets = (usuarioId) => {
+    if (!io || !usuarioId) return false;
+    try {
+        io.in(userRoom(usuarioId)).disconnectSockets(true);
+        return true;
+    } catch (error) {
+        logger.warn(`Falha ao desconectar sockets de ${usuarioId}: ${error.message}`);
+        return false;
+    }
+};
+
+module.exports = { setIO, emitToUser, emitToGroup, disconnectUserSockets };

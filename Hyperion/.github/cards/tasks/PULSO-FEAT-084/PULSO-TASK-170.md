@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-170"
 title: "Validar o tipo do JWT e revalidar a sessão do socket (SEC-05)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -44,5 +44,9 @@ O `authMiddleware` HTTP e o handshake do Socket.IO aceitam qualquer JWT com `sub
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/utils/tokenUtils.js`: `signAccessToken` passa a incluir `type: 'access'` (`ACCESS_TOKEN_TYPE`) e expõe `getUserIdFromAccessToken`.
+- `Codigo/Pulso/api/src/middlewares/authMiddleware.js` e `Codigo/Pulso/api/src/realtime/socketAuth.js`: exigem `decoded.type === 'access'`, rejeitando tokens de troca OAuth (`oauth_exchange`) ou sem tipo.
+- `Codigo/Pulso/api/src/realtime/socketServer.js`, `emitters.js`, `authService.js` e `authController.js`: conexões Socket.IO são desconectadas automaticamente quando o access token atinge `exp` (além de bloquear pacotes de sessões expiradas) e quando o usuário faz logout ou redefine a senha (`disconnectUserSockets`).
+- Testes adicionados em `tests/unit/tokenUtils.test.js`, `tests/unit/middlewares/authMiddleware.test.js` e `tests/integration/realtime.test.js` cobrindo token de outro tipo, expiração e desconexão no logout.
+- Specs `PULSO-FEAT-005` e `PULSO-FEAT-080` atualizadas.
