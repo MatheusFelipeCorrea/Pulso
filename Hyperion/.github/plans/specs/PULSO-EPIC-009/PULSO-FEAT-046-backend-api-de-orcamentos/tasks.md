@@ -22,7 +22,7 @@
 | Scenario 9 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js`, `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
-- Não há migration que crie a tabela `orcamentos`: a `init` não a contém e `20260714150000_add_orcamento_rollover` só faz `ALTER TABLE`. Um `prisma migrate deploy` em banco novo tende a falhar nessa migration.
+- ~~Não há migration que crie a tabela `orcamentos`~~ — ✅ corrigido (PULSO-TASK-183): `20260714140000_orcamentos_tabela` cria a tabela de forma idempotente; `prisma migrate deploy` agora sobe num Postgres vazio.
 - ~~`salvarOrcamentos` faz os upserts e a remoção fora da lista sem transação: uma falha no meio deixa o mês parcialmente salvo.~~ ✅ Corrigido em PULSO-TASK-204
 - `categoriaId` repetida no mesmo lote cai no `403` ("não pertence ao usuário"), mensagem enganosa para o caso.
 - `DELETE /orcamentos/:id` existe, mas o web não o usa (a remoção acontece pelo `POST` com a lista sem a categoria).

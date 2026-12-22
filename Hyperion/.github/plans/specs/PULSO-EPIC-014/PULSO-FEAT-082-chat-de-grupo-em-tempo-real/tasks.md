@@ -22,7 +22,6 @@
 - A PULSO-TASK-164 lista `chat:message` como evento de envio pelo socket com persistência via Prisma; o servidor não trata `chat:message` vindo do cliente. O envio segue pelo REST e o socket só distribui. O arquivo `src/services/groupChatService.js` citado não existe: a lógica está em `grupoService.js`.
 - O evento de leitura ("lido") não foi implementado.
 - ~~**Segurança:** membro que sai ou é removido do grupo (`sairDoGrupo`/`removerMembroGrupo`) não é retirado da sala `group:{id}` e continua recebendo mensagens até desconectar.~~ — **Corrigido em PULSO-TASK-177:** `removeUserFromGroup` retira os sockets do ex-membro da sala `group:{id}`.
-- **Segurança:** membro que sai ou é removido do grupo (`sairDoGrupo`/`removerMembroGrupo`) não é retirado da sala `group:{id}` e continua recebendo mensagens até desconectar.
 - ~~O front ignora o ack do `chat:join`: se a entrada for negada, a página não volta ao polling (fica sem atualização de chat até reconectar).~~ ✅ Corrigido em PULSO-TASK-181.
 - Não há teste Vitest para `GroupDetailPage` nem para `mesclarMensagensChat`.
 
