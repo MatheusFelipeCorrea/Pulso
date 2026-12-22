@@ -17,6 +17,7 @@ Quick decisions that do not warrant a full ADR. For architecture, use `.github/d
 | D-011 | 2026-12-22 | Transporte multimodal gratuito em Viagens (`RF-198` Voos, `RF-199` Ônibus/Buser, `RF-200` Trens) entra como trilha de estudo | Mantém estimativa atual intacta enquanto estudamos APIs 100% gratuitas ou agregador próprio antes de redesenhar back e front |
 | D-012 | 2026-12-22 | App mobile em **React Native** (Android + iOS), distribuído por **APK direto na homepage** (sem lojas) por ora | Login Google nativo por ID token com clientes OAuth Android/iOS dev/prod; APK assinado com o keystore de upload (SHA-1 já registrado no cliente Android Prod). iOS não permite sideload livre: depende de conta Apple Developer/TestFlight (decidir depois) |
 | D-013 | 2026-12-22 | Migrations automáticas por ambiente via prisma migrate deploy no start do Render (main→Neon production, dev→Neon dev) + job de CI que aplica todas as migrations em Postgres efêmero | Elimina execução manual na Neon; migration quebrada é barrada no PR |
+| D-014 | 2026-12-22 | Specs BDD versionadas e aninhadas por épico (`plans/specs/PULSO-EPIC-NNN/PULSO-FEAT-NNN-slug/`) | Fase 6: specs retroativas de todas as features entregues viram a fonte da verdade do comportamento. Ajustes locais no kit: `Hyperion/.gitignore` deixa de ignorar `plans/specs/` e o `process-guard` procura specs também um nível abaixo (pasta do card pai). Reaplicar após `hyperion:upgrade` |
 
 ## Migration 2026-08-26
 
