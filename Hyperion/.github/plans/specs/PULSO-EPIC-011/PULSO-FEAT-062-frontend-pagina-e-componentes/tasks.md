@@ -21,8 +21,8 @@
 
 ## Divergências entre card e código
 - O card pede "detalhes (pagar/despagar)": o modal de detalhes é somente leitura; marcar como pago existe só no card ativo e `desmarcarParticipantePago` do client nunca é chamado — RF-118 (desfazer pagamento) não é alcançável pela UI.
-- Na edição o formulário sempre reenvia `participantes` e `pagoPor`: qualquer edição (até só o título) falha com `400` quando já há pagamento manual, e participantes são recriados mesmo sem mudança (o que solta lembretes ativos).
-- Na edição a categoria volta para vazio e o payload envia `icone: null` e `cor: null`, apagando ícone e cor da divisão se o usuário não reescolher a categoria.
+- ~~Na edição o formulário sempre reenvia `participantes` e `pagoPor`: qualquer edição (até só o título) falha com `400` quando já há pagamento manual, e participantes são recriados mesmo sem mudança (o que solta lembretes ativos).~~ ✅ Corrigido em PULSO-TASK-194.
+- ~~Na edição a categoria volta para vazio e o payload envia `icone: null` e `cor: null`, apagando ícone e cor da divisão se o usuário não reescolher a categoria.~~ ✅ Corrigido em PULSO-TASK-194.
 - Em "Outra pessoa", o nome digitado precisa coincidir com um participante adicionado; a UI não valida nem adiciona o pagador, e a API responde `400` "Quem pagou a conta precisa ser um dos participantes (ou \"Você\")".
 - A fórmula "R$ X ÷ N = R$ Y por pessoa" usa `valorTotal / n` sem distribuir centavos, enquanto o preview usa `splitEqual`; a nota "Valores negativos indicam que a pessoa deve receber" não corresponde a nenhum caso possível.
 
@@ -30,5 +30,5 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-194 (BUG-12) — Corrigir a edição da divisão de despesas
+- PULSO-TASK-194 (BUG-12) — Corrigir a edição da divisão de despesas — ✅ corrigido: o formulário só reenvia participantes/valores quando mudam (`montarPayloadEdicaoDivisao`), pré-seleciona a categoria e não apaga ícone/cor; a API remove os lembretes vinculados ao recriar participantes.
 - PULSO-TASK-197 (PRD-04) — Permitir desfazer pagamento pela UI (RF-118)

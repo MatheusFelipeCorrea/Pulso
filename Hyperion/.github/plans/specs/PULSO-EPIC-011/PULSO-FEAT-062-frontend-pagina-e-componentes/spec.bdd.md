@@ -32,7 +32,9 @@ Then o preview mostra a parte de cada um com o mesmo `splitEqual` da API (ordem:
 And o envio valida no cliente "Informe uma descrição.", "Informe um valor total maior que zero.", "Adicione ao menos 1 participante além de você." e "Informe o nome de quem pagou."
 And em sucesso fecha o modal, mostra o toast "Divisão criada!" (ou "Divisão atualizada!") e recarrega resumo, ativas e histórico
 And erros da API aparecem no próprio formulário e em toast
-- **Evidência:** `Codigo/Pulso/web/tests/unit/utils/expenseSplitUtils.test.js` › "splitEqual", "validarSomaPersonalizada" (⚠️ parcial: só helpers; o modal não tem teste)
+And na edição a categoria vem pré-selecionada pelo ícone/cor salvos e, se nenhuma for escolhida, `icone`/`cor` não são enviados (ficam como estão)
+And na edição `valorTotal`, `tipo`, `participantes`, `pagoPor` e `valorOrganizador` só são enviados se algum deles mudou; editar só o título de uma divisão com pagamento registrado funciona (PULSO-TASK-194)
+- **Evidência:** `Codigo/Pulso/web/tests/unit/utils/expenseSplitUtils.test.js` › "splitEqual", "validarSomaPersonalizada", "montarPayloadEdicaoDivisao (PULSO-TASK-194)" (⚠️ parcial: só helpers; o modal não tem teste)
 
 ### Scenario 5: Card de divisão ativa e marcar como pago
 Given uma divisão ativa em que "Você" pagou a conta e "João" está pendente

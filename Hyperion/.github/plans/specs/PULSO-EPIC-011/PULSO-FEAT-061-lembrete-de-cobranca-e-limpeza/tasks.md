@@ -19,7 +19,7 @@
 | Scenario 8 | — | ⚠️ lacuna |
 
 ## Divergências entre card e código
-- Editar os participantes de uma divisão (`substituirParticipantes`) apaga os vínculos N:N e deixa o lembrete ativo órfão no calendário — o card pede que não sobrem lembretes órfãos, mas só a exclusão trata isso.
+- ~~Editar os participantes de uma divisão (`substituirParticipantes`) apaga os vínculos N:N e deixa o lembrete ativo órfão no calendário — o card pede que não sobrem lembretes órfãos, mas só a exclusão trata isso.~~ ✅ Corrigido em PULSO-TASK-194.
 - O job de 180 dias exclui a divisão, mas não os lembretes vinculados (já marcados como pagos); eles permanecem no módulo Lembretes sem vínculo.
 - O lembrete é criado antes do vínculo N:N, fora de transação: se o vínculo falhar, sobra um lembrete sem participantes.
 
@@ -27,6 +27,6 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-194 (BUG-12) — Corrigir a edição da divisão de despesas
+- PULSO-TASK-194 (BUG-12) — Corrigir a edição da divisão de despesas — ✅ corrigido: ao recriar os participantes, a API remove os lembretes de cobrança vinculados (sem órfãos no calendário/Google Agenda).
 - PULSO-TASK-195 (BUG-13) — Limpar e reativar lembretes de cobrança corretamente
 - PULSO-TASK-196 (BUG-15e) — Gravar pagamentos e lembrete de cobrança em transação

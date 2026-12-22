@@ -247,6 +247,13 @@ const editarDivisao = async (usuarioId, divisaoId, dados) => {
             valorOrganizador: dados.valorOrganizador,
         });
 
+        // PULSO-TASK-194 (BUG-12): recriar as linhas derruba o vínculo N:N; sem isso o lembrete
+        // de cobrança ficava órfão no calendário (mesmo cuidado de excluirDivisao).
+        const lembretes = await expenseSplitRepository.listarLembretesDaDivisao(divisaoId);
+        for (const lembrete of lembretes) {
+            await reminderService.removerLembrete(usuarioId, lembrete.id);
+        }
+
         await expenseSplitRepository.atualizar(divisaoId, usuarioId, payload);
         await expenseSplitRepository.substituirParticipantes(divisaoId, linhas);
     } else {

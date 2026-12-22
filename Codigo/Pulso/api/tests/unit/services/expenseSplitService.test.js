@@ -407,6 +407,54 @@ describe('expenseSplitService', () => {
             ).rejects.toMatchObject({ statusCode: 400 });
             expect(expenseSplitRepository.substituirParticipantes).not.toHaveBeenCalled();
         });
+
+        it('edita só o título de divisão com pagamento manual sem mexer em participantes (PULSO-TASK-194)', async () => {
+            const divisaoComPagamentoManual = divisaoBase({
+                icone: 'Utensils',
+                cor: '#f00',
+                participantes: [
+                    participante({ status: 'PAGO', pagouAConta: false }),
+                    participante({ id: 'p2', nome: 'Maria', status: 'PENDENTE' }),
+                    organizador({ pagouAConta: true, status: 'PAGO' }),
+                ],
+            });
+            expenseSplitRepository.buscarPorId
+                .mockResolvedValueOnce(divisaoComPagamentoManual)
+                .mockResolvedValueOnce({ ...divisaoComPagamentoManual, titulo: 'Novo' });
+            expenseSplitRepository.atualizar.mockResolvedValueOnce({});
+
+            const resultado = await expenseSplitService.editarDivisao('u1', 'd1', { titulo: 'Novo' });
+
+            expect(expenseSplitRepository.atualizar).toHaveBeenCalledWith('d1', 'u1', { titulo: 'Novo' });
+            expect(expenseSplitRepository.substituirParticipantes).not.toHaveBeenCalled();
+            expect(reminderService.removerLembrete).not.toHaveBeenCalled();
+            expect(resultado).toMatchObject({ icone: 'Utensils', cor: '#f00' });
+        });
+
+        it('remove os lembretes de cobrança ao recriar os participantes (PULSO-TASK-194)', async () => {
+            expenseSplitRepository.buscarPorId
+                .mockResolvedValueOnce(
+                    divisaoBase({
+                        participantes: [participante(), organizador({ pagouAConta: true, status: 'PAGO' })],
+                    })
+                )
+                .mockResolvedValueOnce(divisaoBase());
+            expenseSplitRepository.listarLembretesDaDivisao.mockResolvedValueOnce([{ id: 'lembrete-1' }]);
+            expenseSplitRepository.atualizar.mockResolvedValueOnce({});
+            expenseSplitRepository.substituirParticipantes.mockResolvedValueOnce([]);
+
+            await expenseSplitService.editarDivisao('u1', 'd1', {
+                valorTotal: 90,
+                participantes: [{ nome: 'João' }, { nome: 'Maria' }],
+                pagoPor: 'VOCE',
+            });
+
+            expect(reminderService.removerLembrete).toHaveBeenCalledWith('u1', 'lembrete-1');
+            expect(expenseSplitRepository.substituirParticipantes).toHaveBeenCalled();
+            expect(reminderService.removerLembrete.mock.invocationCallOrder[0]).toBeLessThan(
+                expenseSplitRepository.substituirParticipantes.mock.invocationCallOrder[0]
+            );
+        });
     });
 
     describe('calcularResumo', () => {

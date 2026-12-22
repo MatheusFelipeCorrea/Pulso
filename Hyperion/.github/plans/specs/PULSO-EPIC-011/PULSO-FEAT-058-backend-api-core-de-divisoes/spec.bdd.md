@@ -22,7 +22,10 @@ And `limite` acima de 50 é rejeitado com `400` pelo schema Zod
 Given uma divisão `ATIVA` do usuário
 When envia `PATCH /api/divisoes/:id` só com `{ titulo: "Novo título" }`
 Then a API responde `200` com a divisão atualizada, sem recriar participantes
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` › "excluirDivisao / editarDivisao" › "permite editar campos simples (sem participantes/valorTotal) livremente"
+And isso vale mesmo com pagamento manual já registrado, e ícone/cor não enviados são preservados
+When reenvia `participantes` (participantes recriados)
+Then os lembretes de cobrança vinculados à divisão são removidos antes de recriar as linhas, sem sobrar lembrete órfão (PULSO-TASK-194)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` › "excluirDivisao / editarDivisao" › "permite editar campos simples (sem participantes/valorTotal) livremente", "edita só o título de divisão com pagamento manual sem mexer em participantes (PULSO-TASK-194)", "remove os lembretes de cobrança ao recriar os participantes (PULSO-TASK-194)"
 
 ### Scenario 4: Edição bloqueada por regra de consistência
 Given uma divisão do usuário

@@ -25,7 +25,7 @@ import { Badge } from '@/design-system/components/data-display/Badge/Badge.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { categoriaToSelectOption } from '@/utils/filterOptions.js'
 import { listarCategorias } from '@/services/categoryService.js'
-import { splitEqual, getPagador } from '@/utils/expenseSplitUtils.js'
+import { splitEqual, getPagador, montarPayloadEdicaoDivisao } from '@/utils/expenseSplitUtils.js'
 
 const emptyForm = () => ({
   titulo: '',
@@ -84,6 +84,13 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
   }, [open, divisao])
 
   const categoriaOptions = useMemo(() => categorias.map(categoriaToSelectOption), [categorias])
+
+  // A divisão guarda só ícone/cor; na edição pré-seleciona a categoria equivalente.
+  const categoriaOriginalId = useMemo(() => {
+    if (!isEdit || !divisao?.icone) return null
+    return categorias.find((c) => c.icone === divisao.icone && c.cor === divisao.cor)?.id ?? null
+  }, [isEdit, divisao, categorias])
+  const categoriaIdAtual = form.categoriaId ?? categoriaOriginalId
 
   const todosOsNomes = useMemo(() => ['Você', ...form.participantesOutros], [form.participantesOutros])
   const n = todosOsNomes.length
@@ -150,9 +157,9 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
       return
     }
 
-    const categoria = categorias.find((c) => c.id === form.categoriaId)
+    const categoria = categorias.find((c) => c.id === categoriaIdAtual)
 
-    const payload = {
+    const payloadCompleto = {
       titulo: form.titulo.trim(),
       valorTotal: form.valorTotal,
       tipo: form.tipo,
@@ -168,6 +175,14 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
         ? { valorOrganizador: Number(form.valoresPersonalizados.__organizador__ ?? 0) }
         : {}),
     }
+
+    // PULSO-TASK-194 (BUG-12): na edição, sem categoria escolhida mantém ícone/cor salvos
+    // e só reenvia participantes quando a divisão mudou de fato.
+    if (isEdit && !categoria) {
+      delete payloadCompleto.icone
+      delete payloadCompleto.cor
+    }
+    const payload = isEdit ? montarPayloadEdicaoDivisao(divisao, payloadCompleto) : payloadCompleto
 
     try {
       await onSubmit?.(payload)
@@ -209,7 +224,7 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
               />
               <Select
                 label={<FormFieldLabel icon={Folder}>Categoria</FormFieldLabel>}
-                value={form.categoriaId}
+                value={categoriaIdAtual}
                 onChange={(valor) => setForm((prev) => ({ ...prev, categoriaId: valor }))}
                 options={categoriaOptions}
                 placeholder="Selecione..."

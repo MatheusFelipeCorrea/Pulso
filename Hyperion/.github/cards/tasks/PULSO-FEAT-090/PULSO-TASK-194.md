@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-194"
 title: "Corrigir a edição da divisão de despesas (BUG-12)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -46,5 +46,9 @@ A edição sempre reenvia participantes: falha com `400` se já houver pagamento
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- Web `utils/expenseSplitUtils.js`: `divisaoEstruturaMudou` e `montarPayloadEdicaoDivisao` — na edição, `valorTotal`, `tipo`, `participantes`, `pagoPor` e `valorOrganizador` só são enviados quando algum deles mudou (nomes comparados sem diferenciar maiúsculas).
+- Web `ExpenseSplitFormModal.jsx`: pré-seleciona a categoria pelo ícone/cor salvos; sem categoria escolhida não envia `icone`/`cor` (preserva os valores).
+- API `expenseSplitService.editarDivisao`: ao recriar participantes, remove antes os lembretes de cobrança vinculados (mesmo cuidado de `excluirDivisao`), sem lembrete órfão.
+- Testes: `web/tests/unit/utils/expenseSplitUtils.test.js` › "montarPayloadEdicaoDivisao (PULSO-TASK-194)"; `api/tests/unit/services/expenseSplitService.test.js` › edição só do título com pagamento registrado e remoção dos lembretes ao recriar participantes.
+- Specs atualizadas: FEAT-058, FEAT-061 e FEAT-062.
