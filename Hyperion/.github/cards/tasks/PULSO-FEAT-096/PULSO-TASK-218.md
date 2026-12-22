@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-218"
 title: "Responder 400 para mapeamento de importação inválido (BUG-18)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -41,5 +41,7 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/schemas/importSchemas.js` e `Codigo/Pulso/api/src/controllers/importController.js`: validado que `mapeamento` em `/importacoes/analisar` é um JSON válido representando um objeto plano, respondendo `400` com `"Mapeamento de colunas inválido"` em vez de propagar `SyntaxError`/`TypeError` como `500`.
+- `Codigo/Pulso/api/tests/unit/schemas/importSchemas.test.js` e `Codigo/Pulso/api/tests/unit/controllers/importController.test.js`: testes cobrindo JSON malformado e valores não-objeto (`null`, array, número, string) com resposta `400`, além do fluxo válido.
+- Spec `PULSO-FEAT-010` (`spec.bdd.md` e `tasks.md`) atualizada.

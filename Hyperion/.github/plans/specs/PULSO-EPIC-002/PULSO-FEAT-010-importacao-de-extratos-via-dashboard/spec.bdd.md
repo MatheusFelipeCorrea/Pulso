@@ -43,10 +43,10 @@ And cota esgotada vira `429`; PDF sem transações reconhecidas vira `422`
 
 ### Scenario 6: Arquivo e payload inválidos
 Given um usuário autenticado
-When envia um arquivo fora de PDF/OFX/CSV/XLSX, um arquivo acima de 8 MB, nenhum arquivo, ou origem fora de CONTA/VT/VA/VR
-Then a API responde `400` com "Formato inválido. Envie um arquivo PDF, OFX, CSV ou XLSX.", "Arquivo deve ter no máximo 8 MB", "Arquivo é obrigatório" ou "Origem de importação inválida"
+When envia um arquivo fora de PDF/OFX/CSV/XLSX, um arquivo acima de 8 MB, nenhum arquivo, origem fora de CONTA/VT/VA/VR, ou `mapeamento` com JSON inválido / não-objeto
+Then a API responde `400` com "Formato inválido. Envie um arquivo PDF, OFX, CSV ou XLSX.", "Arquivo deve ter no máximo 8 MB", "Arquivo é obrigatório", "Origem de importação inválida" ou "Mapeamento de colunas inválido"
 And o web já bloqueia extensões não suportadas com o toast "Use um arquivo PDF, OFX, CSV ou XLSX para {tipo}."
-- **Evidência:** `Codigo/Pulso/api/tests/unit/middlewares/statementImportUploadMiddleware.test.js`; `Codigo/Pulso/api/tests/unit/services/importService.test.js` › "rejeita origem inválida"; `Codigo/Pulso/api/tests/unit/schemas/importSchemas.test.js` › "aceita origem VR quando enviada em req.body"; `Codigo/Pulso/web/tests/unit/components/importStatementModal.test.jsx`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/middlewares/statementImportUploadMiddleware.test.js`; `Codigo/Pulso/api/tests/unit/controllers/importController.test.js`; `Codigo/Pulso/api/tests/unit/services/importService.test.js` › "rejeita origem inválida"; `Codigo/Pulso/api/tests/unit/schemas/importSchemas.test.js`; `Codigo/Pulso/web/tests/unit/components/importStatementModal.test.jsx`
 
 ### Scenario 7: Erros na confirmação
 Given um payload de confirmação
