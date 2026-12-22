@@ -3,6 +3,7 @@ const app = require('./app');
 const env = require('./config/env');
 const logger = require('./utils/logger');
 const prisma = require('./config/database');
+const messaging = require('./messaging');
 const cron = require('node-cron');
 const { runTokenCleanup } = require('./jobs/tokenCleanupJob');
 const { runRecurringTransactions } = require('./jobs/recurringTransactions');
@@ -210,6 +211,14 @@ const start = async () => {
         await prisma.$connect();
         logger.info('🗄️  Banco de dados conectado');
 
+        if (env.NODE_ENV !== 'test') {
+            if (messaging.getStatus() === 'disabled') {
+                logger.info('🐇 RabbitMQ desativado (sem AMQP_URL) — jobs executam localmente');
+            } else {
+                messaging.start().catch(() => {});
+            }
+        }
+
         // Na Vercel os jobs rodam via /api/cron/* (vercel.json crons)
         if (!process.env.VERCEL) {
             startTokenCleanupScheduler();
@@ -238,6 +247,7 @@ const start = async () => {
         const shutdown = (signal) => {
             logger.info(`🛑 Sinal ${signal} recebido — encerrando Pulso API graciosamente...`);
             httpServer.close(async () => {
+                await messaging.stop().catch(() => {});
                 await prisma.$disconnect().catch(() => {});
                 process.exit(0);
             });
