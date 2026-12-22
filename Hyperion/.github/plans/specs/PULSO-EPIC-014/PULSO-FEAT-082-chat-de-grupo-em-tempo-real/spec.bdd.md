@@ -23,11 +23,12 @@ Then a API responde `400` ("Mensagem não pode estar vazia" para vazio; o limite
 And o campo do front já limita a digitação com `maxLength={2000}`
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
-### Scenario 4: Quem não é membro não envia nem entra na sala (permissão)
+### Scenario 4: Quem não é membro ou deixou de ser membro não envia nem recebe eventos da sala (permissão)
 Given um usuário que não participa do grupo `g1`
 When envia `POST /api/grupos/g1/mensagens` ou emite `chat:join { grupoId: 'g1' }`
 Then a API responde `404` "Grupo não encontrado" e o socket recebe ack `{ ok: false, error: 'FORBIDDEN' }`
-- **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "não deixa quem não é membro entrar na sala do grupo" (⚠️ Lacuna: `404` do REST sem teste)
+And quando um membro sai do grupo (`sairDoGrupo`) ou é removido (`removerMembroGrupo`), seus sockets saem da sala `group:g1` e não recebem mais `chat:message` nem `group:updated`
+- **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "não deixa quem não é membro entrar na sala do grupo", "retira da sala do grupo quem sai (sairDoGrupo) e quem é removido (removerMembroGrupo)" (⚠️ Lacuna: `404` do REST sem teste)
 
 ### Scenario 5: Digitação de quem não está na sala é ignorada (segurança)
 Given um usuário conectado que não entrou em `group:g2`

@@ -20,7 +20,7 @@
 ## Divergências entre card e código
 - A PULSO-TASK-164 lista `chat:message` como evento de envio pelo socket com persistência via Prisma; o servidor não trata `chat:message` vindo do cliente. O envio segue pelo REST e o socket só distribui. O arquivo `src/services/groupChatService.js` citado não existe: a lógica está em `grupoService.js`.
 - O evento de leitura ("lido") não foi implementado.
-- **Segurança:** membro que sai ou é removido do grupo (`sairDoGrupo`/`removerMembroGrupo`) não é retirado da sala `group:{id}` e continua recebendo mensagens até desconectar.
+- ~~**Segurança:** membro que sai ou é removido do grupo (`sairDoGrupo`/`removerMembroGrupo`) não é retirado da sala `group:{id}` e continua recebendo mensagens até desconectar.~~ — **Corrigido em PULSO-TASK-177:** `removeUserFromGroup` retira os sockets do ex-membro da sala `group:{id}`.
 - O front ignora o ack do `chat:join`: se a entrada for negada, a página não volta ao polling (fica sem atualização de chat até reconectar).
 - Não há teste Vitest para `GroupDetailPage` nem para `mesclarMensagensChat`.
 
@@ -28,5 +28,5 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-177 (SEC-04) — Remover da sala do socket quem sai ou é removido do grupo
+- PULSO-TASK-177 (SEC-04) — Remover da sala do socket quem sai ou é removido do grupo — ✅ corrigido: `sairDoGrupo` e `removerMembroGrupo` removem os sockets do usuário de `group:{id}` via `socketsLeave`.
 - PULSO-TASK-181 (BUG-23) — Voltar ao polling quando o chat:join é negado

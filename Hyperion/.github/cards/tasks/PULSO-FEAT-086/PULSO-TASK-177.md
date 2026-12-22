@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-177"
 title: "Remover da sala do socket quem sai ou é removido do grupo (SEC-04)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -43,5 +43,8 @@ Quem sai ou é removido continua na sala `group:{id}` e recebe `chat:message`/`g
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/realtime/emitters.js`: adicionados `removeUserFromGroup(usuarioId, grupoId)` (`io.in(userRoom).socketsLeave(groupRoom)`) e `clearGroupRoom(grupoId)`.
+- `Codigo/Pulso/api/src/services/grupoService.js`: `sairDoGrupo` e `removerMembroGrupo` retiram os sockets do usuário da sala `group:{id}` imediatamente antes de disparar `notificarGrupoAtividade` (`group:updated`); `excluirGrupo` esvazia a sala do grupo.
+- `Codigo/Pulso/api/tests/integration/realtime.test.js`: teste de integração cobrindo saída voluntária (múltiplas abas) e remoção por administrador, garantindo que `group:updated` e `chat:message` não chegam mais ao ex-membro.
+- Specs `PULSO-FEAT-080` e `PULSO-FEAT-082` atualizadas.

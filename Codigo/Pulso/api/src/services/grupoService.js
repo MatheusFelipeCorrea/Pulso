@@ -5,7 +5,7 @@ const viagemRepository = require('../repositories/viagemRepository');
 const { attachCoverImage } = require('./tripDestinationImageService');
 const tripFlightPriceService = require('./tripFlightPriceService');
 const grupoNotificationService = require('./grupoNotificationService');
-const { emitToGroup } = require('../realtime/emitters');
+const { emitToGroup, removeUserFromGroup, clearGroupRoom } = require('../realtime/emitters');
 const { mapGrupoResumo, mapGrupoDetalhe, mapGrupoPreview } = require('../utils/grupoMapper');
 
 const CODIGO_REGEX = /^PULSO-[A-Z0-9]{4}$/;
@@ -171,6 +171,7 @@ const excluirGrupo = async (usuarioId, grupoId) => {
     await buscarMembroAdmin(grupoId, usuarioId);
     const grupo = await buscarGrupoDoUsuario(grupoId, usuarioId);
     await grupoRepository.excluir(grupoId);
+    clearGroupRoom(grupoId);
     await grupoNotificationService.notificarExclusaoGrupo(grupo, usuarioId);
 };
 
@@ -193,10 +194,13 @@ const sairDoGrupo = async (usuarioId, grupoId) => {
 
     if (grupo.membros.length === 1) {
         await grupoRepository.excluir(grupoId);
+        removeUserFromGroup(usuarioId, grupoId);
         return;
     }
 
     await grupoRepository.removerMembro(grupoId, usuarioId);
+    // PULSO-TASK-177 (SEC-04): retirar sockets do ex-membro da sala antes de emitir group:updated
+    removeUserFromGroup(usuarioId, grupoId);
     await grupoNotificationService.notificarGrupoAtividade(
         grupo,
         usuarioId,
@@ -219,6 +223,8 @@ const removerMembroGrupo = async (adminId, grupoId, membroId) => {
 
     const nome = grupoNotificationService.nomeUsuarioNoGrupo(grupo, membroId);
     await grupoRepository.removerMembro(grupoId, membroId);
+    // PULSO-TASK-177 (SEC-04): retirar sockets do membro removido da sala antes de emitir group:updated
+    removeUserFromGroup(membroId, grupoId);
 
     await grupoNotificationService.notificarGrupoAtividade(
         grupo,

@@ -1,4 +1,12 @@
-jest.mock('../../src/repositories/grupoRepository', () => ({ buscarMembro: jest.fn() }));
+jest.mock('../../src/repositories/grupoRepository', () => ({
+    buscarMembro: jest.fn(),
+    buscarPorId: jest.fn(),
+    removerMembro: jest.fn(),
+    excluir: jest.fn(),
+}));
+jest.mock('../../src/services/notificationService', () => ({
+    criarNotificacao: jest.fn().mockResolvedValue(null),
+}));
 
 const http = require('http');
 const jwt = require('jsonwebtoken');
@@ -7,6 +15,7 @@ const env = require('../../src/config/env');
 const authRepository = require('../../src/repositories/authRepository');
 const authService = require('../../src/services/authService');
 const grupoRepository = require('../../src/repositories/grupoRepository');
+const grupoService = require('../../src/services/grupoService');
 const { initSocket, closeSocket, getSocketStatus, SOCKET_PATH } = require('../../src/realtime/socketServer');
 const { emitToGroup } = require('../../src/realtime/emitters');
 const { handleNotificationEvent } = require('../../src/messaging/consumers/notificationConsumer');
@@ -196,5 +205,68 @@ describe('realtime (Socket.IO)', () => {
         await new Promise((r) => setTimeout(r, 150));
 
         expect(recebeu).not.toHaveBeenCalled();
+    });
+
+    it('retira da sala do grupo quem sai (sairDoGrupo) e quem é removido (removerMembroGrupo)', async () => {
+        const grupoMock = {
+            id: 'g-sec',
+            nome: 'Grupo Sec',
+            membros: [
+                { usuarioId: 'admin', papel: 'ADMIN', usuario: { id: 'admin', nome: 'Admin' } },
+                { usuarioId: 'saindo', papel: 'MEMBRO', usuario: { id: 'saindo', nome: 'Saindo' } },
+                { usuarioId: 'removido', papel: 'MEMBRO', usuario: { id: 'removido', nome: 'Removido' } },
+            ],
+        };
+
+        grupoRepository.buscarMembro.mockImplementation(async (_gid, uid) =>
+            grupoMock.membros.find((m) => m.usuarioId === uid) ?? null
+        );
+        grupoRepository.buscarPorId.mockResolvedValue(grupoMock);
+        grupoRepository.removerMembro.mockResolvedValue(undefined);
+
+        const admin = await connectAs('admin');
+        const saindoAba1 = await connectAs('saindo');
+        const saindoAba2 = await connectAs('saindo');
+        const removido = await connectAs('removido');
+
+        for (const s of [admin, saindoAba1, saindoAba2, removido]) {
+            await expect(emitWithAck(s, 'chat:join', { grupoId: 'g-sec' })).resolves.toEqual({ ok: true });
+        }
+
+        const saindoRecebeuUpdate = jest.fn();
+        const saindoRecebeuMsg = jest.fn();
+        saindoAba1.on('group:updated', saindoRecebeuUpdate);
+        saindoAba2.on('group:updated', saindoRecebeuUpdate);
+        saindoAba1.on('chat:message', saindoRecebeuMsg);
+        saindoAba2.on('chat:message', saindoRecebeuMsg);
+
+        const adminUpdateSaida = waitFor(admin, 'group:updated');
+        await grupoService.sairDoGrupo('saindo', 'g-sec');
+        await expect(adminUpdateSaida).resolves.toMatchObject({ grupoId: 'g-sec', actorId: 'saindo' });
+
+        const adminMsg1 = waitFor(admin, 'chat:message');
+        emitToGroup('g-sec', 'chat:message', { grupoId: 'g-sec', mensagem: { id: 'm-pos-saida' } });
+        await expect(adminMsg1).resolves.toMatchObject({ mensagem: { id: 'm-pos-saida' } });
+        await new Promise((r) => setTimeout(r, 100));
+
+        expect(saindoRecebeuUpdate).not.toHaveBeenCalled();
+        expect(saindoRecebeuMsg).not.toHaveBeenCalled();
+
+        const removidoRecebeuUpdate = jest.fn();
+        const removidoRecebeuMsg = jest.fn();
+        removido.on('group:updated', removidoRecebeuUpdate);
+        removido.on('chat:message', removidoRecebeuMsg);
+
+        const adminUpdateRemocao = waitFor(admin, 'group:updated');
+        await grupoService.removerMembroGrupo('admin', 'g-sec', 'removido');
+        await expect(adminUpdateRemocao).resolves.toMatchObject({ grupoId: 'g-sec', actorId: 'admin' });
+
+        const adminMsg2 = waitFor(admin, 'chat:message');
+        emitToGroup('g-sec', 'chat:message', { grupoId: 'g-sec', mensagem: { id: 'm-pos-remocao' } });
+        await expect(adminMsg2).resolves.toMatchObject({ mensagem: { id: 'm-pos-remocao' } });
+        await new Promise((r) => setTimeout(r, 100));
+
+        expect(removidoRecebeuUpdate).not.toHaveBeenCalled();
+        expect(removidoRecebeuMsg).not.toHaveBeenCalled();
     });
 });

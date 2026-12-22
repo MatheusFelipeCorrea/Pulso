@@ -28,12 +28,13 @@ When um evento é emitido para `user:u1`
 Then só o socket de `u1` recebe; `u2` não recebe nada
 - **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "entrega notification:new apenas na sala do usuário"
 
-### Scenario 5: Entrada na sala do grupo exige associação (permissão)
+### Scenario 5: Entrada na sala do grupo exige associação e saída/remoção retira da sala (permissão)
 Given um usuário conectado
 When emite `chat:join` com `{ grupoId }`
 Then, se for membro, entra em `group:{grupoId}` e recebe ack `{ ok: true }`
 And, se não for membro (ou `grupoId` inválido), recebe ack `{ ok: false, error: 'FORBIDDEN' }`; erro inesperado retorna `{ ok: false, error: 'INTERNAL' }`
-- **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "não deixa quem não é membro entrar na sala do grupo", "membros recebem mensagens e o aviso de digitação do grupo"
+And quando o usuário sai do grupo (`sairDoGrupo`) ou é removido (`removerMembroGrupo`), todos os seus sockets são retirados imediatamente de `group:{grupoId}` e deixam de receber `group:updated` e `chat:message`
+- **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "não deixa quem não é membro entrar na sala do grupo", "membros recebem mensagens e o aviso de digitação do grupo", "retira da sala do grupo quem sai (sairDoGrupo) e quem é removido (removerMembroGrupo)"
 
 ### Scenario 6: CORS alinhado ao CORS_ORIGIN com credenciais
 Given `CORS_ORIGIN` com uma ou mais origens, inclusive padrões com `*`

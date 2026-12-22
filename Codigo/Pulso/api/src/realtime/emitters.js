@@ -33,4 +33,35 @@ const disconnectUserSockets = (usuarioId) => {
     }
 };
 
-module.exports = { setIO, emitToUser, emitToGroup, disconnectUserSockets };
+const removeUserFromGroup = (usuarioId, grupoId) => {
+    if (!io || !usuarioId || !grupoId) return false;
+    try {
+        io.in(userRoom(usuarioId)).socketsLeave(groupRoom(grupoId));
+        return true;
+    } catch (error) {
+        logger.warn(
+            `Falha ao remover usuário ${usuarioId} da sala do grupo ${grupoId}: ${error.message}`
+        );
+        return false;
+    }
+};
+
+const clearGroupRoom = (grupoId) => {
+    if (!io || !grupoId) return false;
+    try {
+        io.in(groupRoom(grupoId)).socketsLeave(groupRoom(grupoId));
+        return true;
+    } catch (error) {
+        logger.warn(`Falha ao esvaziar sala do grupo ${grupoId}: ${error.message}`);
+        return false;
+    }
+};
+
+module.exports = {
+    setIO,
+    emitToUser,
+    emitToGroup,
+    disconnectUserSockets,
+    removeUserFromGroup,
+    clearGroupRoom,
+};
