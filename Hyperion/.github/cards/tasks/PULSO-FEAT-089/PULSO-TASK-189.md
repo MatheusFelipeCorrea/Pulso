@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-189"
 title: "Manter a recorrência mensal após pagar o lembrete original (RN-098) (BUG-09)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -44,5 +44,8 @@ Marcar o lembrete original como pago interrompe a geração mensal; instâncias 
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `api/src/jobs/reminderRecurrenceJob.js`: `gerarInstanciasMensais` não filtra mais `pago: false` (filtro comentado), então pagar o lembrete original não encerra a recorrência; a deduplicação pelo próprio template no mês continua valendo.
+- Instâncias copiam `horaLembrete` do template e, quando o Google do usuário está conectado, são sincronizadas (`googleEventId` + `sincronizado: true`). Falha no Google é registrada em log e a instância fica pendente para o resync manual. O retorno do job ganhou `sincronizadas`.
+- Testes em `tests/unit/jobs/reminderRecurrenceJob.test.js`: template pago gera instância, cópia da hora, sync quando conectado, falha de sync sem interromper o job.
+- Decisão registrada: a instância sincroniza quando o Google está conectado, mesmo que o template não estivesse sincronizado (seguindo o critério do card); `repetirCadaDias` não é copiado.

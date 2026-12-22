@@ -7,8 +7,13 @@ jest.mock('../../../src/config/database', () => ({
     },
 }));
 jest.mock('../../../src/utils/logger', () => ({ info: jest.fn() }));
+jest.mock('../../../src/services/googleCalendarSyncService', () => ({
+    estaConectado: jest.fn(),
+    sincronizarLembrete: jest.fn(),
+}));
 
 const prisma = require('../../../src/config/database');
+const googleCalendarSync = require('../../../src/services/googleCalendarSyncService');
 const {
     gerarInstanciasMensais,
     runReminderRecurrenceJob,
@@ -37,9 +42,94 @@ describe('reminderRecurrenceJob', () => {
         prisma.lembrete.create.mockResolvedValue({});
 
         const result = await gerarInstanciasMensais();
-        expect(result).toEqual({ criadas: 1, templates: 1 });
+        expect(result).toEqual({ criadas: 1, templates: 1, sincronizadas: 0 });
         expect(prisma.lembrete.create).toHaveBeenCalled();
         jest.useRealTimers();
+    });
+
+    describe('RN-098 (BUG-09)', () => {
+        const template = {
+            id: 'tpl-1',
+            usuarioId: 'u1',
+            titulo: 'Conta',
+            valor: 100,
+            horaLembrete: '08:30',
+            antecedencia: 'UM_DIA',
+            categoria: 'OUTRO',
+            diaRecorrencia: 10,
+            pago: true,
+        };
+
+        beforeEach(() => {
+            jest.useFakeTimers().setSystemTime(new Date('2026-02-05T12:00:00.000Z'));
+            prisma.lembrete.findFirst.mockResolvedValue(null);
+        });
+
+        afterEach(() => {
+            jest.useRealTimers();
+        });
+
+        it('não filtra templates pagos ao buscar a recorrência', async () => {
+            prisma.lembrete.findMany.mockResolvedValue([]);
+
+            await gerarInstanciasMensais();
+
+            const { where } = prisma.lembrete.findMany.mock.calls[0][0];
+            expect(where).toEqual({ repetirMensal: true, lembreteTemplateId: null });
+        });
+
+        it('template pago continua gerando instância e a instância copia a hora', async () => {
+            prisma.lembrete.findMany.mockResolvedValue([template]);
+            prisma.lembrete.create.mockResolvedValue({ id: 'inst-1', usuarioId: 'u1' });
+            googleCalendarSync.estaConectado.mockResolvedValue(false);
+
+            const result = await gerarInstanciasMensais();
+
+            expect(result).toEqual({ criadas: 1, templates: 1, sincronizadas: 0 });
+            expect(prisma.lembrete.create).toHaveBeenCalledWith({
+                data: expect.objectContaining({
+                    horaLembrete: '08:30',
+                    lembreteTemplateId: 'tpl-1',
+                    sincronizado: false,
+                }),
+            });
+            expect(googleCalendarSync.sincronizarLembrete).not.toHaveBeenCalled();
+        });
+
+        it('sincroniza a instância quando o Google está conectado', async () => {
+            const instancia = { id: 'inst-1', usuarioId: 'u1', horaLembrete: '08:30' };
+            prisma.lembrete.findMany.mockResolvedValue([template]);
+            prisma.lembrete.create.mockResolvedValue(instancia);
+            googleCalendarSync.estaConectado.mockResolvedValue(true);
+            googleCalendarSync.sincronizarLembrete.mockResolvedValue({ googleEventId: 'ev-1' });
+            prisma.lembrete.update.mockResolvedValue({});
+
+            const result = await gerarInstanciasMensais();
+
+            expect(result.sincronizadas).toBe(1);
+            expect(googleCalendarSync.sincronizarLembrete).toHaveBeenCalledWith('u1', instancia);
+            expect(prisma.lembrete.update).toHaveBeenCalledWith({
+                where: { id: 'inst-1' },
+                data: { googleEventId: 'ev-1', sincronizado: true },
+            });
+        });
+
+        it('falha no Google não interrompe o job e mantém a instância pendente', async () => {
+            prisma.lembrete.findMany.mockResolvedValue([template, { ...template, id: 'tpl-2' }]);
+            prisma.lembrete.create
+                .mockResolvedValueOnce({ id: 'inst-1', usuarioId: 'u1' })
+                .mockResolvedValueOnce({ id: 'inst-2', usuarioId: 'u1' });
+            googleCalendarSync.estaConectado.mockResolvedValue(true);
+            googleCalendarSync.sincronizarLembrete
+                .mockRejectedValueOnce(new Error('quota'))
+                .mockResolvedValueOnce({ googleEventId: 'ev-2' });
+            prisma.lembrete.update.mockResolvedValue({});
+
+            const result = await gerarInstanciasMensais();
+
+            expect(result).toEqual({ criadas: 2, templates: 2, sincronizadas: 1 });
+            expect(googleCalendarSync.estaConectado).toHaveBeenCalledTimes(1);
+        });
     });
 
     it('executa job recorrente com retorno agregado', async () => {
@@ -49,6 +139,7 @@ describe('reminderRecurrenceJob', () => {
         await expect(runReminderRecurrenceJob()).resolves.toEqual({
             criadas: 0,
             templates: 0,
+            sincronizadas: 0,
             repeticaoPorDias: { avancados: 0, candidatos: 0 },
         });
     });

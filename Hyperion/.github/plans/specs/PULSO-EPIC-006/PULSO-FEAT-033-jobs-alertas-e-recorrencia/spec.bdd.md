@@ -18,12 +18,21 @@ And, se já existe notificação com o mesmo `lembreteId` e `dataAlerta` nos met
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderAlertService.test.js` › "calcula data de alerta por antecedência"; `Codigo/Pulso/api/tests/unit/services/notificationService.test.js` › "verifica duplicidade de lembrete apenas com metadados completos" (⚠️ Lacuna: o caminho "duplicada → não cria" em `reminderAlertService` sem teste)
 
 ### Scenario 3: Gerar instância mensal do template (RN-098)
-Given hoje é 05/01/2026 e um template não pago com `repetirMensal: true` e `diaRecorrencia: 10`
+Given hoje é 05/01/2026 e um template (pago ou não) com `repetirMensal: true` e `diaRecorrencia: 10`
 And não existe lembrete do template (nem o próprio template) em 10/01/2026
 When o job de recorrência roda
-Then é criado um lembrete em 10/01/2026 com título, valor, antecedência e categoria do template, `lembreteTemplateId` = id do template, `repetirMensal: false` e `sincronizado: false`
+Then é criado um lembrete em 10/01/2026 com título, valor, hora (`horaLembrete`), antecedência e categoria do template, `lembreteTemplateId` = id do template, `repetirMensal: false` e `sincronizado: false`
 And sem `diaRecorrencia` usa o dia 1, limitado ao último dia do mês
-- **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/reminderRecurrenceJob.test.js` › "gera instância para template sem ocorrência no mês", "usa dia 1 quando diaRecorrencia não informado"
+And o retorno inclui `sincronizadas` (instâncias enviadas ao Google)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/reminderRecurrenceJob.test.js` › "gera instância para template sem ocorrência no mês", "usa dia 1 quando diaRecorrencia não informado", "não filtra templates pagos ao buscar a recorrência", "template pago continua gerando instância e a instância copia a hora"
+
+### Scenario 3b: Instância gerada sincroniza com o Google (BUG-09)
+Given um template recorrente de um usuário com o Google Agenda conectado
+When o job de recorrência cria a instância do mês
+Then a instância é sincronizada e gravada com `googleEventId` e `sincronizado: true`
+And se o Google falhar para uma instância, o job continua e ela fica `sincronizado: false` para o resync manual
+And a conexão do usuário é consultada uma única vez por execução
+- **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/reminderRecurrenceJob.test.js` › "sincroniza a instância quando o Google está conectado", "falha no Google não interrompe o job e mantém a instância pendente"
 
 ### Scenario 4: Não duplicar instância no mês
 Given um template que já tem ocorrência na data alvo do mês

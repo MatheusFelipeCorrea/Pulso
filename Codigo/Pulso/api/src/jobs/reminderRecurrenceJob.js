@@ -1,23 +1,58 @@
 const prisma = require('../config/database');
 const { parseVencimentoDate } = require('../utils/dateTimezone');
 const logger = require('../utils/logger');
+const googleCalendarSync = require('../services/googleCalendarSyncService');
 
 const diasNoMes = (year, month) => new Date(year, month, 0).getDate();
+
+/**
+ * PULSO-TASK-189 (BUG-09): sincroniza a instância recém-criada quando o Google do
+ * usuário está conectado. Falhas não interrompem o job — a instância fica pendente
+ * de sync (`sincronizado: false`) para o resync manual.
+ */
+const sincronizarInstancia = async (instancia, conexaoPorUsuario) => {
+    try {
+        if (!conexaoPorUsuario.has(instancia.usuarioId)) {
+            conexaoPorUsuario.set(
+                instancia.usuarioId,
+                await googleCalendarSync.estaConectado(instancia.usuarioId)
+            );
+        }
+        if (!conexaoPorUsuario.get(instancia.usuarioId)) return false;
+
+        const { googleEventId } = await googleCalendarSync.sincronizarLembrete(
+            instancia.usuarioId,
+            instancia
+        );
+        await prisma.lembrete.update({
+            where: { id: instancia.id },
+            data: { googleEventId, sincronizado: true },
+        });
+        return true;
+    } catch (error) {
+        logger.info(
+            `⚠️ Instância ${instancia.id} criada, mas não sincronizada com o Google: ${error.message}`
+        );
+        return false;
+    }
+};
 
 const gerarInstanciasMensais = async () => {
     const templates = await prisma.lembrete.findMany({
         where: {
             repetirMensal: true,
             lembreteTemplateId: null,
-            pago: false,
+            // pago: false, // PULSO-TASK-189 (BUG-09): pagar o original não encerra a recorrência (RN-098)
         },
     });
+    const conexaoPorUsuario = new Map();
 
     const hoje = new Date();
     const year = hoje.getFullYear();
     const month = hoje.getMonth() + 1;
     const ultimoDia = diasNoMes(year, month);
     let criadas = 0;
+    let sincronizadas = 0;
 
     for (const template of templates) {
         const dia = Math.min(template.diaRecorrencia ?? 1, ultimoDia);
@@ -34,12 +69,13 @@ const gerarInstanciasMensais = async () => {
 
         if (instanciaExistente) continue;
 
-        await prisma.lembrete.create({
+        const instancia = await prisma.lembrete.create({
             data: {
                 usuarioId: template.usuarioId,
                 titulo: template.titulo,
                 valor: template.valor,
                 dataVencimento: dataAlvo,
+                ...(template.horaLembrete ? { horaLembrete: template.horaLembrete } : {}), // PULSO-TASK-189
                 antecedencia: template.antecedencia,
                 categoria: template.categoria,
                 repetirMensal: false,
@@ -50,9 +86,13 @@ const gerarInstanciasMensais = async () => {
             },
         });
         criadas += 1;
+
+        if (instancia?.id && (await sincronizarInstancia(instancia, conexaoPorUsuario))) {
+            sincronizadas += 1;
+        }
     }
 
-    return { criadas, templates: templates.length };
+    return { criadas, templates: templates.length, sincronizadas };
 };
 
 // Teto de segurança: mesmo com repetirCadaDias > 0 validado, um lembrete muito
