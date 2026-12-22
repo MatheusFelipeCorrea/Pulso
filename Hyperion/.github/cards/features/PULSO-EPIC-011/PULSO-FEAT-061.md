@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-061"
 title: "Lembrete de cobrança e limpeza"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

@@ -4,7 +4,7 @@ title: "Notificações em tempo real"
 status: "Backlog"
 type: "Feature"
 priority: "High"
-sprint: null
+sprint: "Sprint-8"
 story_points: null
 reporter: null
 parent: "PULSO-EPIC-014"

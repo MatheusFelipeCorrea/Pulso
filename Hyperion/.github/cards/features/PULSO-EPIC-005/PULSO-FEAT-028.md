@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-028"
 title: "Frontend — detalhe da viagem"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

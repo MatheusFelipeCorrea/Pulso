@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-074"
 title: "Frontend — landingData.js"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

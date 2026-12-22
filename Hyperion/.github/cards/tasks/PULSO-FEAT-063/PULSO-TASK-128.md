@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-128"
 title: "QA — testes de divisão de despesas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

@@ -4,7 +4,7 @@ title: "Servidor Socket.IO com autenticação e salas"
 status: "Backlog"
 type: "Feature"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-8"
 story_points: null
 reporter: null
 parent: "PULSO-EPIC-014"

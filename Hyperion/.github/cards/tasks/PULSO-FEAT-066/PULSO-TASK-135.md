@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-135"
 title: "Backend — resumo consolidado e contadores"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

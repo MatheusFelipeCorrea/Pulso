@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-056"
 title: "Frontend — TripFormModal, TripList e TripCard"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-120"
 title: "Backend — service CRUD e rotas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

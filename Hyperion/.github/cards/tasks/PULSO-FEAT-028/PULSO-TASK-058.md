@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-058"
 title: "Frontend — pretensões, observações e transporte"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-004"
 title: "Metas Financeiras"
-status: "Backlog"
+status: "Done"
 type: "Epic"
 priority: "Highest"
 sprint: null

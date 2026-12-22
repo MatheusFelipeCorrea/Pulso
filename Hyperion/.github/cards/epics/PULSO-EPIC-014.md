@@ -1,10 +1,10 @@
 ---
 card_id: "PULSO-EPIC-014"
 title: "Mensageria e Tempo Real"
-status: "Backlog"
+status: "In Progress"
 type: "Epic"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-8"
 story_points: null
 reporter: null
 parent: null

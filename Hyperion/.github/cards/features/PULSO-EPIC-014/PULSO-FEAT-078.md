@@ -4,7 +4,7 @@ title: "Migração dos 11 jobs para filas"
 status: "Backlog"
 type: "Feature"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-8"
 story_points: null
 reporter: null
 parent: "PULSO-EPIC-014"

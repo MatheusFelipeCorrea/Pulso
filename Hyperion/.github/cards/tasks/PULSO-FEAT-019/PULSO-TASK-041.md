@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-041"
 title: "Backend — sugestão reserva de emergência (RF-142)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

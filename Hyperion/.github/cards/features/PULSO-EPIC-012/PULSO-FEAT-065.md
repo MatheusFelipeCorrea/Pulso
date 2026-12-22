@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-065"
 title: "Pagamentos parciais, quitar e reabrir"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

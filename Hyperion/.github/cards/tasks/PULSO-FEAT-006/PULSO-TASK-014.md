@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-014"
 title: "Backend — controller, routes e mount /dashboard"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

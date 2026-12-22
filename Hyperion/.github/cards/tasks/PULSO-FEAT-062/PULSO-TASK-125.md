@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-125"
 title: "Frontend — ExpenseSplitPage e client"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

@@ -4,7 +4,7 @@ title: "Backend — jobs de alertas e recorrência via fila"
 status: "Backlog"
 type: "Task"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-8"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-078"

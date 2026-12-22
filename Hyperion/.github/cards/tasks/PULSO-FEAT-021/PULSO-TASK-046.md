@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-046"
 title: "Frontend — aportes, exclusão e GoalAportesSection"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

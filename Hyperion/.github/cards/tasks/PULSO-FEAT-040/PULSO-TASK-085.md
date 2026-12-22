@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-085"
 title: "Backend — upload imagem do grupo"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

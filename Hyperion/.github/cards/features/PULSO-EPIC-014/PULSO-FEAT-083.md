@@ -4,7 +4,7 @@ title: "Observabilidade, documentação e testes de contrato da mensageria"
 status: "Backlog"
 type: "Feature"
 priority: "Medium"
-sprint: null
+sprint: "Sprint-8"
 story_points: null
 reporter: null
 parent: "PULSO-EPIC-014"

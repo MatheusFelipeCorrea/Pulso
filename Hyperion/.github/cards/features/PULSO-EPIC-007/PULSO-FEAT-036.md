@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-036"
 title: "Shell e roteamento público"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

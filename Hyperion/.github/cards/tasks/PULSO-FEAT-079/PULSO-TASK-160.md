@@ -4,7 +4,7 @@ title: "Backend — event.calendar-sync e event.ai-insights (stub)"
 status: "Backlog"
 type: "Task"
 priority: "High"
-sprint: null
+sprint: "Sprint-8"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-079"

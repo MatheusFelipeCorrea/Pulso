@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-020"
 title: "Backend — importação de extratos"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

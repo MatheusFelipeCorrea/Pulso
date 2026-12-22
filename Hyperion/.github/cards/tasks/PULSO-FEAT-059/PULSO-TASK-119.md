@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-119"
 title: "Backend — expenseSplitUtils (centavos)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

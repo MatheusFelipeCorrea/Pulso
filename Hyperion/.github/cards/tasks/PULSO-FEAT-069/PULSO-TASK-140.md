@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-140"
 title: "QA — testes de dívidas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

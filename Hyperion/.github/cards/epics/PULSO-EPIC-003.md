@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-003"
 title: "Gerenciamento de Transações"
-status: "Backlog"
+status: "Done"
 type: "Epic"
 priority: "Highest"
 sprint: null

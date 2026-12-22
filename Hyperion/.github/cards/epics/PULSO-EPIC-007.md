@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-007"
 title: "Homepage Pública"
-status: "Backlog"
+status: "Done"
 type: "Epic"
 priority: "High"
 sprint: null

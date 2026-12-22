@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-054"
 title: "Backend — destinos, capas e media-passagem"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-077"
 title: "Frontend — PublicHeader e LandingFooter"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

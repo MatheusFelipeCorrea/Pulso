@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-034"
 title: "Frontend — TransactionFormModal"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

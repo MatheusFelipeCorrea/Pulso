@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-021"
 title: "Frontend — página de metas"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-134"
 title: "Backend — quitar, reabrir e excluir"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

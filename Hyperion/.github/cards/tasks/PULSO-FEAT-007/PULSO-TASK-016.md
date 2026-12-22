@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-016"
 title: "Frontend — saldos e ResourceCard"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

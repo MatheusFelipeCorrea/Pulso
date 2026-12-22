@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-011"
 title: "Divisão de Despesas"
-status: "Backlog"
+status: "Done"
 type: "Epic"
 priority: "Highest"
 sprint: null
