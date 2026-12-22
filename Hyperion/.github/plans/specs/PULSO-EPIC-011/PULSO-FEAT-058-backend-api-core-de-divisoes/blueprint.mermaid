@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant W as Web
+    participant R as Rotas /api/divisoes
+    participant S as expenseSplitService
+    participant DB as Prisma (divisoes, divisao_participantes)
+    participant L as reminderService
+
+    W->>R: POST / (authMiddleware + Zod)
+    R->>S: criarDivisao(usuarioId, body)
+    S->>S: construirParticipantes (outros + "Você", rateio, pagoPor)
+    S->>DB: create Divisao ATIVA + participantes
+    S-->>W: 201 divisão mapeada
+
+    W->>R: PATCH /:id
+    R->>S: editarDivisao
+    alt QUITADA ou valorTotal sem participantes ou pagamento manual
+        S-->>W: 400
+    else ok
+        S->>DB: atualizar (+ substituirParticipantes se enviados)
+        S-->>W: 200
+    end
+
+    W->>R: DELETE /:id
+    R->>S: excluirDivisao
+    alt QUITADA
+        S-->>W: 400
+    else ATIVA
+        S->>L: removerLembrete (cada lembrete vinculado)
+        S->>DB: delete Divisao (cascade participantes)
+        S-->>W: 204
+    end

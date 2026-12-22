@@ -1,0 +1,20 @@
+flowchart TD
+    A["POST /api/divisoes/:id/lembrete"] --> B{"Divisão do usuário?"}
+    B -- não --> E404["404 Divisão não encontrada"]
+    B -- sim --> C{"participanteIds vazio?"}
+    C -- sim --> E400a["400 Selecione ao menos um participante"]
+    C -- não --> D{"Todos pertencem à divisão?"}
+    D -- não --> E404b["404 Participante não encontrado"]
+    D -- sim --> F{"Algum PAGO ou pagouAConta?"}
+    F -- sim --> E400b["400 {Nome} já pagou..."]
+    F -- não --> G{"Algum já tem lembrete ativo?"}
+    G -- sim --> E400c["400 {Nome} já tem um lembrete de cobrança pendente"]
+    G -- não --> H["reminderService.criarLembrete (título, soma, +2 dias)"]
+    H --> I["Vincular N:N aos participantes"]
+    I --> J["201 lembrete"]
+
+    K["PATCH .../pagar"] --> L{"Todos os cobertos pelo lembrete quitaram?"}
+    L -- sim --> M["reminderService.marcarComoPago"]
+    L -- não --> N["Lembrete segue ativo"]
+
+    O["Job diário 02:30 BRT"] --> P["Excluir QUITADA com quitadaEm < hoje - 180 dias"]
