@@ -1,215 +1,72 @@
-# Hospedagem Pulso — Vercel (web + API)
+# Hospedagem Pulso — Arquitetura $0 Isolada (`PROD` vs `DEV` Lab)
 
-Deploy unificado: **frontend e backend no mesmo projeto Vercel**.
+Arquitetura gratuita com isolamento completo entre **Produção (`main`)** e **Lab de Testes (`dev`)**:
 
-```text
-https://pulso-psi-five.vercel.app/           → React (estático)
-https://pulso-psi-five.vercel.app/api/...    → Express (serverless)
-```
+| Camada | Provedor ($0) | Produção (`main`) | Lab de Homologação (`dev`) |
+|---|---|---|---|
+| **Frontend (React/Vite)** | **Vercel (Hobby)** | Deploy da `main` (`Production`) | Deploy da branch `dev` (`Preview` fixo de `dev`) |
+| **API + Jobs + WebSocket** | **Render (Free Web Service)** | `pulso-api-prod` (branch `main`) | `pulso-api-dev` (branch `dev` — hiberna após 15 min ocioso) |
+| **Banco PostgreSQL** | **Neon (Free + Branching)** | Branch `main` no Neon | Branch `dev` isolada no Neon (com seed de testes) |
+| **Filas (RabbitMQ)** | **CloudAMQP (Little Lemur)** | Instância/vhost `prod` (`AMQP_QUEUE_PREFIX=prod`) | Instância/vhost `dev` (`AMQP_QUEUE_PREFIX=dev`) |
 
-(Substitua pelo domínio customizado se houver.)
-
-Banco: **Neon** (PostgreSQL). Jobs: **Vercel Cron** → `/api/cron/*`.
-
----
-
-## Estrutura no repositório
-
-```text
-Pulso/
-├── vercel.json           ← build, rewrites, crons
-├── package.json          ← serverless-http + scripts de build
-├── api/index.js          ← entrada serverless (wrap Express)
-└── Codigo/Pulso/
-    ├── web/              ← Vite → dist
-    └── api/src/app.js    ← Express (exportado)
-```
-
-**Dev local** (inalterado): dois terminais em `Codigo/Pulso/api` e `Codigo/Pulso/web`.
+> **Cota de 750 horas/mês do Render Free:** `pulso-api-dev` deve permanecer sem ping externo para hibernar automaticamente quando ninguém estiver testando, deixando toda a margem mensal livre para `pulso-api-prod`.
 
 ---
 
-## 1. Vercel — importar projeto
+## 1. Banco de Dados — Neon (Branching `main` e `dev`)
 
-1. [vercel.com/new](https://vercel.com/new) → repositório **Pulso**
-2. **Root Directory:** raiz do repo (`.`) — **não** `Codigo/Pulso/web`
-3. Framework detecta Vite via `vercel.json`
-4. **Production Branch:** `main`
-
-O `vercel.json` na raiz já define install, build e output.
-
----
-
-## 2. Variáveis de ambiente (Vercel)
-
-**Settings → Environment Variables** — marque Production (e Preview se quiser).
-
-### Frontend
-
-| Variável | Production |
-|----------|------------|
-| `VITE_API_URL` | `/api` |
-| `VITE_GOOGLE_CLIENT_ID` | seu Client ID |
-
-### API (mesmo projeto)
-
-| Variável | Exemplo |
-|----------|---------|
-| `NODE_ENV` | `production` |
-| `DATABASE_URL` | Neon **pooler** |
-| `DIRECT_URL` | Neon **direct** (migrations no build) |
-| `JWT_SECRET` | string longa |
-| `JWT_REFRESH_SECRET` | string longa |
-| `GOOGLE_CLIENT_ID` | `xxx.apps.googleusercontent.com` |
-| `GOOGLE_CLIENT_SECRET` | `GOCSPX-xxx` |
-| `GOOGLE_CALLBACK_URL` | `https://pulso-psi-five.vercel.app/api/auth/google/callback` |
-| `GOOGLE_CALENDAR_CALLBACK_URL` | `https://pulso-psi-five.vercel.app/api/calendario/google/callback` |
-| `GOOGLE_TOKENS_ENCRYPTION_KEY` | hex 64 chars (`openssl rand -hex 32`) |
-| `GEMINI_API_KEY_PDF` | chave Gemini para importação de PDF |
-| `GEMINI_PDF_MODEL` | opcional — default `gemini-3.1-flash-lite` |
-| `SMTP_HOST` / `PORT` / `USER` / `PASS` / `FROM` | Gmail ou Mailtrap |
-| `CORS_ORIGIN` | `https://pulso-psi-five.vercel.app` (+ previews separados por vírgula) |
-| `FRONTEND_URL` | `https://pulso-psi-five.vercel.app` |
-| `API_PUBLIC_URL` | `https://pulso-psi-five.vercel.app` |
-| `CRON_SECRET` | `openssl rand -hex 32` |
-| `BLOB_READ_WRITE_TOKEN` | opcional — Vercel Blob (imagens de grupo em prod) |
-
-### Opcionais (viagens / passagens)
-
-| Variável | Uso |
-|----------|-----|
-| `GEONAMES_USERNAME` | Busca global de destinos |
-| `DUFFEL_ACCESS_TOKEN` | Cotações ao vivo de voo (sandbox `duffel_test_…`) |
-| `AMADEUS_CLIENT_ID` / `AMADEUS_CLIENT_SECRET` | Fallback de voo (contas novas podem não ter acesso) |
-
-Sem essas chaves, o módulo de viagens usa estimativas sazonais (avião, ônibus, trem onde há ferrovia).
-
-**Preview branches:** adicione URLs preview no `CORS_ORIGIN` separadas por vírgula, ou use a URL fixa do ambiente de staging.
+1. No painel do [Neon](https://console.neon.tech/), mantenha a branch **`main`** exclusivamente para Produção.
+2. Em **Branches → Create Branch**, crie a branch **`dev`** a partir de `main` (copia o schema e histórico de migrations instantaneamente sem afetar os dados de produção).
+3. Copie o par de strings de cada branch:
+   - `DATABASE_URL` (**Pooled connection**, host com `-pooler`)
+   - `DIRECT_URL` (**Direct connection**, usada no `prisma migrate deploy`)
 
 ---
 
-## 3. Jobs agendados (Vercel Cron)
+## 2. Mensageria — CloudAMQP (RabbitMQ Gratuito)
 
-| Cron | Rota | O que faz |
-|------|------|-----------|
-| `5 0 * * *` (1×/dia) | `GET /api/cron/daily` | Alertas de orçamento + limpeza de tokens + transações recorrentes |
-
-Protegidos por `CRON_SECRET` — a Vercel envia `Authorization: Bearer <CRON_SECRET>` automaticamente.
-
-**Plano Hobby:** só crons **diários** (máx. 1× por dia cada). Alertas de orçamento passam a rodar 1×/dia às 00:05 UTC.
-
-**Dev local:** `node-cron` no `server.js` mantém intervalos curtos (20 min, hourly).
-
-**Opcional (alertas mais frequentes em prod):** serviço externo gratuito ([cron-job.org](https://cron-job.org)) chamando `GET /api/cron/tick` a cada 20 min com header `Authorization: Bearer <CRON_SECRET>`.
-
-**Plano Pro Vercel:** permite crons a cada minuto — pode restaurar `*/20 * * * *` em `/api/cron/tick`.
+1. Acesse [cloudamqp.com](https://www.cloudamqp.com/) e crie instâncias gratuitas no plano **Little Lemur** (`pulso-prod` e `pulso-dev`) na região `us-east-1` ou `sa-east-1`.
+2. Copie a URL `AMQP URL` (`amqps://...`) para a variável `AMQP_URL` do respectivo serviço no Render.
+3. **Resiliência:** caso `AMQP_URL` ainda não esteja preenchida ou o broker oscile, a API opera normalmente executando os jobs localmente em fallback (`publishOrRun`).
 
 ---
 
-## 4. Google Cloud OAuth
+## 3. API — Render (`pulso-api-prod` e `pulso-api-dev`)
 
-### Tela de consentimento
+O arquivo [`render.yaml`](../../../render.yaml) na raiz declara os dois Web Services (`rootDir: Codigo/Pulso/api`, bind em `0.0.0.0:$PORT`, healthcheck `/api/health`).
 
-- Política: `https://pulso-psi-five.vercel.app/privacidade`
-- Termos: `https://pulso-psi-five.vercel.app/termos`
-- Domínio autorizado: `vercel.app` (ou domínio custom)
+### Variáveis obrigatórias em cada serviço Render
 
-### Credenciais → Cliente OAuth
-
-**Origens JavaScript autorizadas:**
-
-```text
-http://localhost:5173
-https://pulso-psi-five.vercel.app
-```
-
-**URIs de redirecionamento** (mesmo domínio Vercel):
-
-```text
-http://localhost:3333/api/auth/google/callback
-http://localhost:3333/api/calendario/google/callback
-https://pulso-psi-five.vercel.app/api/auth/google/callback
-https://pulso-psi-five.vercel.app/api/calendario/google/callback
-```
-
-### Em teste vs Produção
-
-- **Em teste:** só usuários na lista de teste
-- **Produção:** qualquer Google; escopo **Calendar** pode exigir verificação do app
+| Variável | `pulso-api-prod` (`main`) | `pulso-api-dev` (`dev`) |
+|---|---|---|
+| `NODE_ENV` | `production` | `development` |
+| `AMQP_QUEUE_PREFIX` | `prod` | `dev` |
+| `DATABASE_URL` | Neon `main` (pooler) | Neon `dev` (pooler) |
+| `DIRECT_URL` | Neon `main` (direct) | Neon `dev` (direct) |
+| `AMQP_URL` | CloudAMQP `prod` *(opcional no boot inicial)* | CloudAMQP `dev` *(opcional no boot inicial)* |
+| `JWT_SECRET` / `JWT_REFRESH_SECRET` | Segredos exclusivos de Prod | Segredos exclusivos de Dev |
+| `FRONTEND_URL` | `https://pulso-matheusfelipecorreas-projects.vercel.app` *(ou URL prod final)* | `https://pulso-git-dev-matheusfelipecorreas-projects.vercel.app` |
+| `CORS_ORIGIN` | URL Prod da Vercel | `https://pulso-git-dev-matheusfelipecorreas-projects.vercel.app,https://pulso-*-matheusfelipecorreas-projects.vercel.app` |
+| `API_PUBLIC_URL` | URL pública do `pulso-api-prod` | URL pública do `pulso-api-dev` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Cliente OAuth Google Cloud | Cliente OAuth Google Cloud |
+| `GOOGLE_CALLBACK_URL` | `<API_PUBLIC_URL>/api/auth/google/callback` | `<API_PUBLIC_URL>/api/auth/google/callback` |
+| `GOOGLE_CALENDAR_CALLBACK_URL` | `<API_PUBLIC_URL>/api/calendario/google/callback` | `<API_PUBLIC_URL>/api/calendario/google/callback` |
+| `GOOGLE_TOKENS_ENCRYPTION_KEY` | Hex 32 bytes (`openssl rand -hex 32`) | Hex 32 bytes (`openssl rand -hex 32`) |
 
 ---
 
-## 5. Deploy e validação
+## 4. Frontend — Vercel (`vercel.json` Front-only)
 
-1. Push na `main` → deploy automático
-2. `https://pulso-psi-five.vercel.app/api/health` → `{ "status": "ok", ... }`
-3. Login email/senha e Google
-4. Conectar Google Calendar em `/calendar`
-5. E-mail (registro / reset)
+O [`vercel.json`](../../../vercel.json) compila exclusivamente `Codigo/Pulso/web`. Configure as variáveis no painel da Vercel separando **Production (`main`)** de **Preview (`dev`)**:
 
-### Migrations
-
-Rodam **uma vez** no Neon (local), não no build da Vercel:
-
-```bash
-cd Codigo/Pulso/api
-npm run db:migrate:deploy
-```
-
-Se aparecer `P3009` (migration falhou no meio), marque como aplicada ou revertida:
-
-```bash
-# se a tabela já existe no banco:
-npx prisma migrate resolve --applied 20260610140000_notificacoes
-
-# se a migration falhou e nada foi criado:
-npx prisma migrate resolve --rolled-back 20260610140000_notificacoes
-npm run db:migrate:deploy
-```
+| Variável | Escopo `Production` (`main`) | Escopo `Preview` (branch `dev`) |
+|---|---|---|
+| `VITE_API_URL` | `https://<url-pulso-api-prod>.onrender.com/api` | `https://<url-pulso-api-dev>.onrender.com/api` |
+| `VITE_WS_URL` | `https://<url-pulso-api-prod>.onrender.com` | `https://<url-pulso-api-dev>.onrender.com` |
+| `VITE_GOOGLE_CLIENT_ID` | Seu `GOOGLE_CLIENT_ID` | Seu `GOOGLE_CLIENT_ID` |
 
 ---
 
-## 6. Branches
+## 5. Google Cloud Console (OAuth Redirects)
 
-| Branch | Uso |
-|--------|-----|
-| `main` | Produção |
-| `dev` | Integração; Preview na Vercel |
-| `sprint/*` | PR → preview URL automática |
-
----
-
-## 7. Limitações (Hobby)
-
-| Item | Detalhe |
-|------|---------|
-| Cold start | 1–3 s na API após idle |
-| Timeout | Hobby ~10 s; projeto configura `maxDuration: 30` em `vercel.json` para a função API |
-| Crons | 1 job/dia (limite Hobby) |
-| Gemini | Cota da API Google separada |
-
-**Dependabot:** [`.github/dependabot.yml`](../../../.github/dependabot.yml) existe, mas `open-pull-requests-limit: 0` — atualizações via `npm audit` / bump manual, sem PRs automáticos.
-
-**Viagens / capa:** resolução de imagem de destino (Wikipedia/Commons) roda no **criar/editar** viagem, não no `GET /viagens` (evita timeout no Preview).
-
----
-
-## 8. Dev local vs Vercel
-
-| | Local | Vercel |
-|--|-------|--------|
-| API | `npm run dev` → `server.js` + node-cron | `api/index.js` serverless |
-| Web | `npm run dev` → proxy `/api` | build estático |
-| `VITE_API_URL` | `http://localhost:3333/api` | `/api` |
-
----
-
-## Checklist rápido
-
-- [ ] Projeto Vercel na **raiz** do repo
-- [ ] Todas env vars no painel
-- [ ] `VITE_API_URL=/api`
-- [ ] Google redirects no domínio Vercel
-- [ ] `CRON_SECRET` definido
-- [ ] `/api/health` ok
-- [ ] OAuth login + Calendar testados
+Adicione em **Origens JavaScript autorizadas** os domínios da Vercel (`prod` e `git-dev`) e em **URIs de redirecionamento autorizados** os callbacks `/api/auth/google/callback` e `/api/calendario/google/callback` dos dois serviços do Render (`prod` e `dev`).

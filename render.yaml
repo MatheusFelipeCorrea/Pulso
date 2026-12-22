@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Blueprint da API do Pulso — ambientes isolados PROD (main) e DEV Lab (dev) no plano Free.
+# Front fica na Vercel; Banco no Neon (branches main e dev); Filas no CloudAMQP (Little Lemur).
+
+services:
+  - type: web
+    name: pulso-api-prod
+    runtime: node
+    region: oregon
+    plan: free
+    repo: https://github.com/MatheusFelipeCorrea/Pulso
+    branch: main
+    rootDir: Codigo/Pulso/api
+    autoDeployTrigger: commit
+    healthCheckPath: /api/health
+    buildCommand: npm ci && npx prisma generate
+    startCommand: npx prisma migrate deploy && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AMQP_QUEUE_PREFIX
+        value: prod
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: AMQP_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
+        sync: false
+      - key: GOOGLE_CALENDAR_CALLBACK_URL
+        sync: false
+      - key: GOOGLE_TOKENS_ENCRYPTION_KEY
+        sync: false
+      - key: GEMINI_API_KEY_PDF
+        sync: false
+      - key: GEMINI_API_KEYS
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: GEONAMES_USERNAME
+        sync: false
+      - key: BLOB_READ_WRITE_TOKEN
+        sync: false
+
+  - type: web
+    name: pulso-api-dev
+    runtime: node
+    region: oregon
+    plan: free
+    repo: https://github.com/MatheusFelipeCorrea/Pulso
+    branch: dev
+    rootDir: Codigo/Pulso/api
+    autoDeployTrigger: commit
+    healthCheckPath: /api/health
+    buildCommand: npm ci && npx prisma generate
+    startCommand: npx prisma migrate deploy && npm start
+    envVars:
+      - key: NODE_ENV
+        value: development
+      - key: AMQP_QUEUE_PREFIX
+        value: dev
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: AMQP_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
+        sync: false
+      - key: GOOGLE_CALENDAR_CALLBACK_URL
+        sync: false
+      - key: GOOGLE_TOKENS_ENCRYPTION_KEY
+        sync: false
+      - key: GEMINI_API_KEY_PDF
+        sync: false
+      - key: GEMINI_API_KEYS
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: GEONAMES_USERNAME
+        sync: false
+      - key: BLOB_READ_WRITE_TOKEN
+        sync: false

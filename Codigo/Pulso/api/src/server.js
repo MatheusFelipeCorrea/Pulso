@@ -1,3 +1,4 @@
+const http = require('http');
 const app = require('./app');
 const env = require('./config/env');
 const logger = require('./utils/logger');
@@ -225,11 +226,25 @@ const start = async () => {
             logger.info('⏭️  Cron local desativado (ambiente Vercel)');
         }
 
-        app.listen(env.PORT, () => {
-            logger.info(`💜 Pulso API rodando na porta ${env.PORT}`);
-            logger.info(`📚 Docs: http://localhost:${env.PORT}/api/docs`);
-            logger.info(`🏥 Health: http://localhost:${env.PORT}/api/health`);
+        const port = Number(env.PORT) || 3333;
+        const httpServer = http.createServer(app);
+
+        httpServer.listen(port, '0.0.0.0', () => {
+            logger.info(`💜 Pulso API rodando em 0.0.0.0:${port}`);
+            logger.info(`📚 Docs: http://localhost:${port}/api/docs`);
+            logger.info(`🏥 Health: http://localhost:${port}/api/health`);
         });
+
+        const shutdown = (signal) => {
+            logger.info(`🛑 Sinal ${signal} recebido — encerrando Pulso API graciosamente...`);
+            httpServer.close(async () => {
+                await prisma.$disconnect().catch(() => {});
+                process.exit(0);
+            });
+        };
+
+        process.on('SIGTERM', () => shutdown('SIGTERM'));
+        process.on('SIGINT', () => shutdown('SIGINT'));
     } catch (error) {
         logger.error('❌ Falha ao iniciar o servidor:');
         logger.error(error.message);
