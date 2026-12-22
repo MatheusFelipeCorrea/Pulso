@@ -5,12 +5,14 @@ const REFRESH_COOKIE = 'pulso_refresh';
 
 const ACCESS_MAX_AGE_MS = 15 * 60 * 1000;
 
-const isProduction = env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+const isHttpsCloud =
+    env.NODE_ENV === 'production' || Boolean(process.env.VERCEL) || Boolean(process.env.RENDER);
 
 const baseCookieOptions = () => ({
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
+    secure: isHttpsCloud,
+    sameSite: isHttpsCloud ? 'none' : 'lax',
+    ...(isHttpsCloud ? { partitioned: true } : {}),
     path: '/api',
 });
 
