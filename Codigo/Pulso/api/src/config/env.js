@@ -65,6 +65,6 @@ module.exports = {
     AMQP_URL: process.env.AMQP_URL,
     AMQP_QUEUE_PREFIX: process.env.AMQP_QUEUE_PREFIX || process.env.NODE_ENV || 'local',
     GEMINI_API_KEYS: process.env.GEMINI_API_KEYS,
-    GROQ_API_KEY: process.env.GROQ_API_KEY,
-    GROQ_MODEL: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+    OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+    OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || 'openrouter/free',
 };

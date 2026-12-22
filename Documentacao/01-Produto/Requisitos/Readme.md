@@ -1,8 +1,8 @@
-﻿# 📋 Pulso — Requisitos do Sistema
+# 📋 Pulso — Requisitos do Sistema
 
 Documento de rastreamento de todos os requisitos funcionais e não funcionais do sistema **Pulso**.
 
-> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/Groq) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens) e **RNF-017 a RNF-021**.  
+> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens) e **RNF-017 a RNF-021**.  
 > Auditoria PO: [03-Auditorias/Product Owner/00-Sumario-Executivo.md](../03-Auditorias/Product%20Owner/00-Sumario-Executivo.md) · Técnico: [Web](../02-Engenharia/Web/Readme.md) · [API](../02-Engenharia/API/Readme.md) · [Banco](../02-Engenharia/API/Database.md) · Kit: [`Hyperion/CLAUDE.md`](../../Hyperion/CLAUDE.md)
 
 ---
@@ -515,7 +515,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [ ] | RNF-017 | Cada job agendado e evento assíncrono deve operar em fila dedicada no RabbitMQ (Topic Exchange + Dead-Letter Queue), com fallback automático (`publishOrRun`) para execução direta caso o broker fique indisponível | Mensageria | 🔴 Essencial |
 | - [ ] | RNF-018 | A camada de mensageria deve operar em conexão TCP singleton compartilhada com `prefetch` controlado, retry com backoff exponencial e chave de idempotência para evitar duplicidade | Escalabilidade | 🔴 Essencial |
 | - [ ] | RNF-019 | Notificações in-app e mensagens do chat de grupos devem ser entregues em tempo real via WebSocket autenticado por JWT (salas por usuário e por grupo), eliminando polling HTTP periódico | Tempo Real | 🔴 Essencial |
-| - [ ] | RNF-020 | Funcionalidades baseadas em LLM (Chatbot e Insights) devem operar sob roteador resiliente com rotação de chaves Gemini e fallback automático para provedor gratuito secundário (ex.: Groq Llama 3.3) | Confiabilidade | 🔴 Essencial |
+| - [ ] | RNF-020 | Funcionalidades baseadas em LLM (Chatbot e Insights) devem operar sob roteador resiliente com rotação de chaves Gemini e fallback automático para provedor gratuito secundário (OpenRouter, modelos gratuitos) | Confiabilidade | 🔴 Essencial |
 | - [ ] | RNF-021 | Os ambientes `DEV` (Lab de homologação) e `PROD` (`main`) devem ser estritamente isolados em Front (Vercel), API (Render), Banco (Neon branches) e Filas (CloudAMQP), seguindo o fluxo `dev → Sprint-X → card → Sprint-X → dev → main` | DevOps | 🔴 Essencial |
 
 > **⚠️ Arquitetura free tier revisada (dez/2026):** Front hospedado na **Vercel** (`main` = Produção, `dev` = Lab), API Node persistente no **Render Free** (`pulso-api-prod` + `pulso-api-dev` hibernando quando ocioso para respeitar as 750h/mês), banco no **Neon** (branches `main` e `dev` isoladas) e filas no **CloudAMQP Little Lemur** (até 100 filas / 1M msgs/mês). RNF-001 (≤2s exceto cold start após hibernação), RNF-007 e RNF-009 permanecem condicionados aos limites de plano gratuito.
