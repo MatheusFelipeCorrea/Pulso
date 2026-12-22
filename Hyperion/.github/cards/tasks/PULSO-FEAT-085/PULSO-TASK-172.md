@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-172"
 title: "Apagar os tokens do Google ao desconectar a agenda (SEC-10)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -42,5 +42,8 @@ Desconectar revoga no Google, mas os tokens criptografados continuam no banco.
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `googleCalendarService.desconectar` grava `tokensGoogle: Prisma.DbNull` junto com `googleCalendarAtivo: false`; falha ao ler/revogar os tokens não impede a limpeza local.
+- Usuários já desconectados que ainda tinham tokens no banco têm os tokens apagados ao chamar desconectar novamente (sem mexer no Google).
+- Testes em `tests/unit/services/googleCalendarService.test.js`: limpeza ao desconectar, limpeza com tokens ilegíveis, limpeza de tokens legados e caso sem integração.
+- Observação: tokens que sobraram de desconexões anteriores a esta correção só são apagados se o usuário desconectar de novo; uma limpeza em lote (`UPDATE ... SET tokens_google = NULL WHERE google_calendar_ativo = false`) fica a critério do time.

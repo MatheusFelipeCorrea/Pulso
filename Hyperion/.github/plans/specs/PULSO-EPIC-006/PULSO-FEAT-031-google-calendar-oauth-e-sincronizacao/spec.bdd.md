@@ -50,9 +50,9 @@ Given um usuário com integração ativa
 When chama `POST /api/calendario/google/desconectar`
 Then o calendário "Pulso" é excluído no Google (404/410 ignorados)
 And todos os lembretes do usuário ficam com `sincronizado: false` e `googleEventId: null`
-And o token é revogado no Google (falha de revogação é ignorada) e a config fica com `googleCalendarAtivo: false`, `googleCalendarId` e `googleCalendarEmail` nulos
-And a API responde `204`; sem integração ativa, não faz nada
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/googleCalendarService.test.js` › "desconecta limpando vínculo e lembretes"; `Codigo/Pulso/api/tests/unit/services/googleCalendarSyncService.test.js` › "remove calendário pulso quando existe"
+And o token é revogado no Google (falha de revogação, inclusive tokens ilegíveis, é ignorada) e a config fica com `googleCalendarAtivo: false`, `googleCalendarId`, `googleCalendarEmail` e `tokensGoogle` nulos
+And a API responde `204`; sem integração ativa, apenas apaga `tokensGoogle` que tenham sobrado de desconexões antigas
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/googleCalendarService.test.js` › "desconecta limpando vínculo e lembretes", "zera tokensGoogle ao desconectar", "zera tokensGoogle mesmo se os tokens não puderem ser lidos para revogar", "limpa tokens que ficaram de desconexões antigas", "não faz nada sem integração nem tokens"; `Codigo/Pulso/api/tests/unit/services/googleCalendarSyncService.test.js` › "remove calendário pulso quando existe"
 
 ### Scenario 7: Erros do Google e usuário desconectado
 Given um usuário sem integração ativa

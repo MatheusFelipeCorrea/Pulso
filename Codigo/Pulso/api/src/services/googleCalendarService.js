@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { oauth2_v2 } = require('@googleapis/oauth2');
+const { Prisma } = require('@prisma/client');
 const prisma = require('../config/database');
 const AppError = require('../utils/appError');
 const env = require('../config/env');
@@ -225,6 +226,15 @@ const revogarTokensNoGoogle = async (tokensGoogle) => {
 const desconectar = async (usuarioId) => {
     const config = await prisma.configuracaoUsuario.findUnique({ where: { usuarioId } });
 
+    // PULSO-TASK-172 (SEC-10): desconexões antigas deixavam os tokens no banco.
+    if (!config?.googleCalendarAtivo && config?.tokensGoogle) {
+        await prisma.configuracaoUsuario.update({
+            where: { usuarioId },
+            data: { tokensGoogle: Prisma.DbNull },
+        });
+        return;
+    }
+
     if (!config?.googleCalendarAtivo) return;
 
     await googleCalendarSync.removerCalendarioPulso(usuarioId);
@@ -235,7 +245,11 @@ const desconectar = async (usuarioId) => {
     });
 
     if (config.tokensGoogle) {
-        await revogarTokensNoGoogle(config.tokensGoogle);
+        try {
+            await revogarTokensNoGoogle(config.tokensGoogle);
+        } catch {
+            // Tokens ilegíveis não podem impedir a limpeza local (PULSO-TASK-172).
+        }
     }
 
     await prisma.configuracaoUsuario.update({
@@ -244,6 +258,7 @@ const desconectar = async (usuarioId) => {
             googleCalendarAtivo: false,
             googleCalendarId: null,
             googleCalendarEmail: null,
+            tokensGoogle: Prisma.DbNull, // PULSO-TASK-172 (SEC-10)
         },
     });
 };

@@ -23,6 +23,7 @@ jest.mock('../../../src/services/googleCalendarSyncService', () => ({
     removerCalendarioPulso: jest.fn(),
 }));
 
+const { Prisma } = require('@prisma/client');
 const prisma = require('../../../src/config/database');
 const { createOAuthClient } = require('../../../src/utils/googleOAuth');
 const googleCalendarSync = require('../../../src/services/googleCalendarSyncService');
@@ -167,5 +168,70 @@ describe('googleCalendarService', () => {
         expect(prisma.lembrete.updateMany).toHaveBeenCalled();
         expect(clientMock.revokeToken).toHaveBeenCalledWith('r1');
         expect(prisma.configuracaoUsuario.update).toHaveBeenCalled();
+    });
+
+    describe('limpeza de tokens ao desconectar (SEC-10)', () => {
+        it('zera tokensGoogle ao desconectar', async () => {
+            prisma.configuracaoUsuario.findUnique.mockResolvedValue({
+                googleCalendarAtivo: true,
+                tokensGoogle: { refresh_token: 'r1' },
+            });
+            prisma.lembrete.updateMany.mockResolvedValue({});
+            prisma.configuracaoUsuario.update.mockResolvedValue({});
+
+            await googleCalendarService.desconectar('u1');
+
+            expect(prisma.configuracaoUsuario.update).toHaveBeenCalledWith({
+                where: { usuarioId: 'u1' },
+                data: expect.objectContaining({
+                    googleCalendarAtivo: false,
+                    tokensGoogle: Prisma.DbNull,
+                }),
+            });
+        });
+
+        it('zera tokensGoogle mesmo se os tokens não puderem ser lidos para revogar', async () => {
+            prisma.configuracaoUsuario.findUnique.mockResolvedValue({
+                googleCalendarAtivo: true,
+                tokensGoogle: { __enc: 1, iv: 'x', tag: 'y', data: 'corrompido' },
+            });
+            prisma.lembrete.updateMany.mockResolvedValue({});
+            prisma.configuracaoUsuario.update.mockResolvedValue({});
+
+            await googleCalendarService.desconectar('u1');
+
+            expect(prisma.configuracaoUsuario.update).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    data: expect.objectContaining({ tokensGoogle: Prisma.DbNull }),
+                })
+            );
+        });
+
+        it('limpa tokens que ficaram de desconexões antigas', async () => {
+            prisma.configuracaoUsuario.findUnique.mockResolvedValue({
+                googleCalendarAtivo: false,
+                tokensGoogle: { refresh_token: 'antigo' },
+            });
+            prisma.configuracaoUsuario.update.mockResolvedValue({});
+
+            await googleCalendarService.desconectar('u1');
+
+            expect(googleCalendarSync.removerCalendarioPulso).not.toHaveBeenCalled();
+            expect(prisma.configuracaoUsuario.update).toHaveBeenCalledWith({
+                where: { usuarioId: 'u1' },
+                data: { tokensGoogle: Prisma.DbNull },
+            });
+        });
+
+        it('não faz nada sem integração nem tokens', async () => {
+            prisma.configuracaoUsuario.findUnique.mockResolvedValue({
+                googleCalendarAtivo: false,
+                tokensGoogle: null,
+            });
+
+            await googleCalendarService.desconectar('u1');
+
+            expect(prisma.configuracaoUsuario.update).not.toHaveBeenCalled();
+        });
     });
 });
