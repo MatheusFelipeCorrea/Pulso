@@ -1,7 +1,9 @@
 {
-  "upgraded_at": "2026-09-02T19:45:33.627Z",
+  "upgraded_at": "2026-12-22T13:46:13.118Z",
   "kit_name": "hyperion",
-  "source": "c:\\Users\\dti-\\Desktop\\Agents Manipulation\\Dev-Kit",
-  "kit_description": "Hyperion — portable AI agents and skills for software projects",
-  "commit": "0fa7966aadd2b2eed2bd2cf7133107d19399cd30"
+  "source": "github.com/MatheusFelipeCorrea/Hyperion@main (ab8e1bc1718d)",
+  "repo": "MatheusFelipeCorrea/Hyperion",
+  "ref": "main",
+  "commit": "ab8e1bc1718d1c0f17aaf8ef34c442747e6a3a32",
+  "kit_description": "Hyperion — portable AI agents and skills for software projects"
 }

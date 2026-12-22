@@ -2,6 +2,8 @@
 
 **Persona:** PM, PO ou analista de negócios — precisa de cards, board e visibilidade **sem** mergulhar em CI ou scripts.
 
+**English:** [pm-track-en.md](./pm-track-en.md)
+
 | Passo | Comando / ação | Tempo |
 |-------|----------------|-------|
 | 1 | Leia [GETTING-STARTED.md](../../../GETTING-STARTED.md) — glossário + visão | 10 min |
@@ -28,6 +30,6 @@ Ver árvore de decisão em [card-refiner SKILL](../../skills/planning/card-refin
 
 ## English
 
-[learning-path-en.md](./learning-path-en.md) · PM section: same flow with `/refine` + `/sync`.
+[pm-track-en.md](./pm-track-en.md) — same flow, in English.
 
 **Back:** [trilha-de-aprendizado.md](./trilha-de-aprendizado.md)

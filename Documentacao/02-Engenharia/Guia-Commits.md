@@ -217,3 +217,29 @@ Toda documentação markdown do projeto vive em **`Documentacao/`**:
 | `04-Diagramas/` · `05-Prototipos/` | UML e telas PNG |
 
 Índice: [../README.md](../README.md) · Commits só de docs: `docs(estrutura): …`
+
+---
+
+## Fluxo Oficial de Branches e PRs (dez/2026)
+
+O repositório segue separação estrita entre **Produção (`main`)** e **Lab de Homologação (`dev`)**:
+
+```text
+dev (Lab) ──► Sprint-X ──► feat/PULSO-XXX-slug (card)
+   ▲             ▲                │
+   │             └────── PR ──────┘
+   └──── PR ─────┘
+   │
+   ▼ PR de promoção (após validação no Lab DEV)
+main (Produção)
+```
+
+| Origem | Destino do PR | Regra |
+|--------|---------------|-------|
+| `<tipo>/<PULSO-ID-slug>` (`feat/*`, `fix/*`, `refactor/*`, `test/*`) | `Sprint-X` | Todo card nasce da `Sprint-X` ativa e volta para ela via PR |
+| `Sprint-X` | `dev` | Consolida a entrega da sprint e publica no ambiente Lab (`dev`) |
+| `dev` | `main` | Promoção para Produção somente após aprovação dos testes em `dev` |
+| `hotfix/<slug>` | `main` (e backport p/ `dev`) | Apenas correção crítica emergencial em produção |
+
+O workflow [`.github/workflows/branch-flow.yml`](../../.github/workflows/branch-flow.yml) valida automaticamente a origem, o destino e o título (Conventional Commits) de todos os PRs, e o template [`.github/pull_request_template.md`](../../.github/pull_request_template.md) padroniza o preenchimento.
+
