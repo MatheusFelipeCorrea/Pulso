@@ -1,0 +1,61 @@
+# Spec BDD — Backend — API de orçamentos
+
+## Feature: Ciclo de vida dos limites mensais em `/api/orcamentos`
+
+### Scenario 1: Salvar limites do mês em lote
+Given um usuário autenticado com as categorias de despesa `c1` e `c2`
+And nenhum orçamento no mês `2026-02`
+When envia `POST /api/orcamentos` com `{ mesReferencia: "2026-02-01", limites: [{ categoriaId: "c1", limiteValor: 100 }, { categoriaId: "c2", limiteValor: 200 }] }`
+Then cada limite é gravado por upsert (`usuarioId + categoriaId + mesReferencia`) com `rolloverAtivo=false` e `valorRollover=0`
+And orçamentos do mês cujas categorias não estão na lista são removidos
+And a API responde `200` com `{ mesReferencia: "2026-02-01", orcamentos: [...] }`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "budgetService" › "salva orçamentos válidos e remove fora da lista"
+
+### Scenario 2: Listar orçamentos do mês
+Given o usuário tem orçamentos em `2026-02`
+When envia `GET /api/orcamentos?mes=2026-02`
+Then a API responde `200` com a lista mapeada (`id`, `categoriaId`, `categoriaNome`, `limiteValor` numérico, `rolloverAtivo`, `valorRollover`, ...) ordenada pelo nome da categoria
+And sem `mes` usa o mês corrente
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "lista orçamentos mapeados"
+
+### Scenario 3: Lista vazia zera o mês
+Given o usuário tem orçamentos em `2026-02`
+When envia `POST /api/orcamentos` com `{ mesReferencia: "2026-02-01", limites: [] }`
+Then todos os orçamentos do mês são removidos
+And a API responde `200` com `orcamentos: []`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "salva vazio removendo orçamentos fora da lista"
+
+### Scenario 4: Copiar orçamento para mês vazio
+Given o mês de origem `2026-01` tem limites e o destino `2026-02` não tem
+When envia `POST /api/orcamentos/copiar` com `{ mesOrigem: "2026-01-01", mesDestino: "2026-02-01" }`
+Then os limites são recriados no destino (com rollover quando ativo na origem)
+And a API responde `200` com `{ mesDestino, orcamentos, quantidadeCopiada }`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "copia orçamento quando origem possui limites e destino está vazio"
+
+### Scenario 5: Cópia com destino ocupado ou origem vazia
+Given um pedido de cópia
+When o destino já possui orçamentos
+Then a API responde `409` "Mês de destino já possui orçamentos. Edite-os ou remova antes de copiar."
+And quando a origem não tem orçamentos responde `404` "Nenhum orçamento encontrado no mês de origem"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "rejeita cópia quando destino já possui orçamento", "rejeita cópia quando origem não possui orçamento"
+
+### Scenario 6: Validação de formato e valor
+Given um usuário autenticado
+When envia `mes` fora de `YYYY-MM`, `mesReferencia` fora de `YYYY-MM-01` ou `limiteValor <= 0`
+Then a API responde `400` com a primeira mensagem do Zod ("Formato inválido. Use YYYY-MM", "Formato inválido. Use YYYY-MM-01" ou "Limite deve ser maior que zero")
+- **Evidência:** ⚠️ Lacuna: `budgetSchemas` sem teste próprio (só o mecanismo genérico em `Codigo/Pulso/api/tests/unit/middlewares/validateMiddleware.test.js` › "chama next com AppError quando schema falha")
+
+### Scenario 7: Categoria de outro usuário ou de receita (segurança)
+Given um lote em que alguma `categoriaId` não é `DESPESA` do usuário autenticado
+When envia `POST /api/orcamentos`
+Then a API responde `403` "Categoria não pertence ao usuário ou não é de despesa"
+And nenhum limite é gravado (a validação ocorre antes dos upserts)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "rejeita salvar quando categoria não pertence ao usuário"
+
+### Scenario 8: Remover orçamento e isolamento por usuário (segurança)
+Given um orçamento `o1` do usuário autenticado
+When envia `DELETE /api/orcamentos/o1`
+Then o orçamento é removido e a API responde `204`
+And para id inexistente ou de outro usuário (`findFirst` por `id + usuarioId`) responde `404` "Orçamento não encontrado"
+And qualquer rota sem token válido responde `401` (`authMiddleware`)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "remove orçamento existente", "rejeita remover orçamento inexistente"; `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` › "rejeita quando header não existe" (⚠️ Lacuna: sem teste de rota/controller de orçamento)

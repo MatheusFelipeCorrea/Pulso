@@ -1,0 +1,24 @@
+# Tasks — Frontend — edição de limites e estilos
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-103 | Frontend — BudgetEditModal, CSS e utils | Modal de edição em lote (adicionar/remover, `InputMoney`, toggle de rollover, resumo vs renda), label truncado com tooltip, folha de estilos do módulo e utilitários de mês e filtro. | Web | `Codigo/Pulso/web/src/components/features/budget/BudgetEditModal.jsx`, `Codigo/Pulso/web/src/components/features/budget/BudgetTruncatedLabel.jsx`, `Codigo/Pulso/web/src/styles/budget.css`, `Codigo/Pulso/web/src/utils/budgetUtils.js`, `Codigo/Pulso/web/src/utils/budgetFilterUtils.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | `Codigo/Pulso/web/tests/unit/services/budgetService.test.js` | ⚠️ parcial (só o client HTTP) |
+| Scenario 2 | — | ⚠️ lacuna |
+| Scenario 3 | — | ⚠️ lacuna |
+| Scenario 4 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ⚠️ parcial (só o backend) |
+| Scenario 5 | — | ⚠️ lacuna |
+| Scenario 6 | — | ⚠️ lacuna |
+| Scenario 7 | — | ⚠️ lacuna |
+
+## Divergências entre card e código
+- Categoria adicionada entra com limite R$ 0 e não há validação no cliente: salvar sem preencher gera `400` da API.
+- Sem renda configurada (renda = 0), o modal mostra "Ótimo! Seu orçamento está dentro da sua renda." e sobra negativa, o que é enganoso.
+- Ao falhar, `BudgetPage.handleSalvar` relança o erro e o modal não o trata (rejeição de promise não tratada no clique).
+- O limite exibido para editar já inclui o rollover herdado; salvar mantém o valor inflado como novo limite (sem separar base e sobra).
+- O teste do client usa payload fora do contrato real (`limite` em vez de `limiteValor` e `mesReferencia` `YYYY-MM`), então não protege o formato enviado.
