@@ -12,7 +12,8 @@
  *   --status                    Print card/spec/pending state (exit 0).
  *
  * Card id: --card CARD_ID, else first id in argv, else branch name.
- * Spec: .github/plans/specs/{card_id}/ (or {card_id}-*) with Scenario/Cenário.
+ * Spec: .github/plans/specs/{card_id}/ (or {card_id}-*), optionally nested under the
+ * parent card folder (.github/plans/specs/{parent_id}/{card_id}-*), with Scenario/Cenário.
  * Pending state lives under .git/hyperion-state/ (local only).
  *
  * Bypass: HYPERION_SKIP_PROCESS_GUARD=1
@@ -106,16 +107,24 @@ export function clearPending(workspaceRoot) {
   }
 }
 
+function collectSpecDirs(dir, cardId, out) {
+  for (const name of fs.readdirSync(dir)) {
+    if (name !== cardId && !name.startsWith(`${cardId}-`)) continue;
+    const p = path.join(dir, name);
+    if (fs.statSync(p).isDirectory()) out.push(p);
+  }
+}
+
+// Specs may sit at the root or nested one level under their parent card (e.g. specs/EPIC-1/FEAT-2-slug/).
 function listSpecDirs(specsRoot, cardId) {
   if (!cardId || !fs.existsSync(specsRoot)) return [];
-  const exact = path.join(specsRoot, cardId);
   const out = [];
-  if (fs.existsSync(exact) && fs.statSync(exact).isDirectory()) out.push(exact);
   try {
+    collectSpecDirs(specsRoot, cardId, out);
     for (const name of fs.readdirSync(specsRoot)) {
-      if (name === cardId || !name.startsWith(`${cardId}-`)) continue;
       const p = path.join(specsRoot, name);
-      if (fs.statSync(p).isDirectory()) out.push(p);
+      if (out.includes(p) || !fs.statSync(p).isDirectory()) continue;
+      collectSpecDirs(p, cardId, out);
     }
   } catch {
     /* missing */
