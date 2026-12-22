@@ -20,7 +20,7 @@
 ## Divergências entre card e código
 - O card usa `DIVISAO_IGUAL`; o enum, o schema Zod e o front usam `IGUAL`.
 - O card cita `calcularSaldosViagem` como regra do RF-095, mas ela existe só no web (`Codigo/Pulso/web/src/utils/groupDetailUtils.js`). A API não calcula saldos.
-- RN-114 diz que o admin gerencia a viagem, mas vincular viagem (`POST /viagem`) e trocar `modoDivisao` não exigem admin: qualquer membro pode fazer isso. Só editar e desvincular exigem admin.
+- ~~RN-114 diz que o admin gerencia a viagem, mas vincular viagem (`POST /viagem`) e trocar `modoDivisao` não exigem admin: qualquer membro pode fazer isso. Só editar e desvincular exigem admin.~~ ✅ Corrigido em PULSO-TASK-178.
 - Embora a RN-117 seja atendida na API (as pretensões permanecem e entram no `totalGrupo`), o front (`mergeTripMemberColumns`) monta as colunas só com os membros atuais. Assim, as pretensões de quem saiu somem das colunas, mas continuam no total e no cálculo da parte igual.
 - Desvincular a viagem apaga as pretensões em cascata.
 
@@ -28,4 +28,4 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-178 (SEC-11) — Restringir ao admin a gestão de viagem, divisão e metas do grupo (RN-114)
+- PULSO-TASK-178 (SEC-11) — Restringir ao admin a gestão de viagem, divisão e metas do grupo (RN-114) — ✅ corrigido: `POST /viagem` e `PATCH /modo-divisao` passam a exigir admin (403 para membro comum, 404 para não membro); no front o botão de vincular some e o seletor de divisão fica só leitura para membro comum.

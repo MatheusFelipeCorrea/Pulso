@@ -3,7 +3,7 @@
 ## Feature: Viagem do grupo, pretensões e modo de divisão
 
 ### Scenario 1: Vincular viagem e registrar pretensão
-Given um grupo sem viagem e um membro autenticado
+Given um grupo sem viagem e o admin do grupo autenticado
 When ele envia `POST /api/grupos/:id/viagem` com `{ "destino": "Lisboa", "moeda": "eur", "dataPrevista": "2027-03-10" }`
 Then a API responde 201 com `viagem` preenchida (moeda `EUR`, `totalGrupo: "0.00"`)
 When ele envia `POST /api/grupos/:id/viagem/despesas` com `{ "categoria": "HOSPEDAGEM", "valorEstimado": 300 }`
@@ -12,7 +12,7 @@ And os demais membros recebem `GRUPO_ATIVIDADE` "<nome> adicionou pretensão no 
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
 ### Scenario 2: Alternar o modo de divisão (RF-095)
-Given um membro de um grupo com `modoDivisao: "PRETENSAO"`
+Given o admin de um grupo com `modoDivisao: "PRETENSAO"`
 When ele envia `PATCH /api/grupos/:id/modo-divisao` com `{ "modoDivisao": "IGUAL" }`
 Then a API responde 200 com `modoDivisao: "IGUAL"` persistido no grupo
 And um valor diferente de `PRETENSAO`/`IGUAL` é recusado com 400 "Modo de divisão deve ser PRETENSAO ou IGUAL"
@@ -50,14 +50,16 @@ When o membro B chama `PATCH` ou `DELETE /api/grupos/:id/viagem/despesas/P`
 Then a API responde 404 "Pretensão não encontrada"
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
-### Scenario 7: Editar e desvincular viagem são exclusivos do admin
+### Scenario 7: Gestão da viagem e do modo de divisão é exclusiva do admin (RN-114)
 Given um membro com papel `MEMBRO`
-When ele chama `PATCH` ou `DELETE /api/grupos/:id/viagem`
-Then a API responde 403 "Apenas administradores podem realizar esta ação"
+When ele chama `POST`, `PATCH` ou `DELETE /api/grupos/:id/viagem` ou `PATCH /api/grupos/:id/modo-divisao`
+Then a API responde 403 "Apenas administradores podem realizar esta ação" e nada é gravado
+And no front o botão "Vincular viagem" não aparece e o seletor de modo de divisão fica desabilitado (só leitura)
+And o membro comum continua adicionando, editando e excluindo as próprias pretensões
 Given o admin
 When ele chama `DELETE /api/grupos/:id/viagem`
 Then a API responde 200, a viagem e as pretensões são removidas e os membros recebem "A viagem foi desvinculada do grupo."
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/grupoService.test.js` › "membro comum não troca o modo de divisão (403)", "membro comum não vincula viagem (403)", "admin vincula viagem"; `Codigo/Pulso/web/tests/unit/components/groupDetailAdminControls.test.jsx` (PULSO-TASK-178). Editar/desvincular ainda sem teste.
 
 ### Scenario 8: Não membro não acessa a viagem do grupo
 Given um usuário que não participa do grupo

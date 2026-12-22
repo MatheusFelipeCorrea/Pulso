@@ -26,6 +26,7 @@ export function GroupDetailTripCard({
   onLinkTrip,
   onAddExpense,
   onEditExpense,
+  isAdmin = true,
 }) {
   const handleAdd = () => {
     if (!viagem) return
@@ -96,13 +97,21 @@ export function GroupDetailTripCard({
           bordered
           icon={<Plane size={20} strokeWidth={1.75} />}
           title="Nenhuma viagem vinculada"
-          description="Crie ou vincule uma viagem para planejar os gastos do grupo em conjunto."
-          action={{
-            label: 'Vincular viagem',
-            variant: 'secondary',
-            onClick: onLinkTrip,
-            leftIcon: <Link2 size={14} aria-hidden />,
-          }}
+          description={
+            isAdmin
+              ? 'Crie ou vincule uma viagem para planejar os gastos do grupo em conjunto.'
+              : 'Um administrador do grupo pode vincular uma viagem para planejar os gastos em conjunto.'
+          }
+          action={
+            isAdmin
+              ? {
+                  label: 'Vincular viagem',
+                  variant: 'secondary',
+                  onClick: onLinkTrip,
+                  leftIcon: <Link2 size={14} aria-hidden />,
+                }
+              : undefined
+          }
         />
       ) : (
         <div className="group-detail-trip">
@@ -200,7 +209,8 @@ export function GroupDetailTripCard({
                       role="tab"
                       aria-selected={modoDivisao === 'PRETENSAO'}
                       className={modoDivisao === 'PRETENSAO' ? 'is-active' : ''}
-                      onClick={() => onModoDivisaoChange?.('PRETENSAO')}
+                      disabled={!isAdmin}
+                      onClick={() => isAdmin && onModoDivisaoChange?.('PRETENSAO')}
                     >
                       Por pretensão
                     </button>
@@ -209,7 +219,8 @@ export function GroupDetailTripCard({
                       role="tab"
                       aria-selected={modoDivisao === 'IGUAL'}
                       className={modoDivisao === 'IGUAL' ? 'is-active' : ''}
-                      onClick={() => onModoDivisaoChange?.('IGUAL')}
+                      disabled={!isAdmin}
+                      onClick={() => isAdmin && onModoDivisaoChange?.('IGUAL')}
                     >
                       Divisão igual
                     </button>

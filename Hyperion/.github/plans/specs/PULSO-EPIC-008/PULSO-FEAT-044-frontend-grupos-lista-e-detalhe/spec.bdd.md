@@ -26,7 +26,7 @@ And no modal de convite, o link exibido é `<host>/groups/join/PULSO-AB12` e há
 - **Evidência:** `Codigo/Pulso/web/tests/unit/utils/groupInvite.test.js` › "monta link de convite", "formata link de convite para exibição"
 
 ### Scenario 4: Painel do grupo e divisão RF-095
-Given um membro em `/groups/:id` com viagem vinculada
+Given o admin em `/groups/:id` com viagem vinculada
 When ele alterna entre "Por pretensão" e "Divisão igual"
 Then a UI atualiza na hora (otimista) e persiste via `PATCH /grupos/:id/modo-divisao`
 And se a API falhar, volta ao modo anterior e mostra "Não foi possível salvar o modo de divisão"
@@ -50,9 +50,12 @@ Then aparece um toast com a mensagem da API ("Grupo não encontrado") e ele volt
 ### Scenario 7: Ações conforme o papel
 Given um usuário com papel `ADMIN`
 Then ele vê "Excluir" no card, "Alterar foto", "Editar grupo", "Excluir grupo", gerenciar membros e "Gerar novo código"
+And ele vê "Vincular viagem", "Nova meta"/"Criar meta do grupo" e consegue alternar o modo de divisão (RN-114)
 Given um usuário com papel `MEMBRO`
 Then ele vê apenas "Sair" no card e "Sair do grupo" no detalhe
-- **Evidência:** ⚠️ parcial: `Codigo/Pulso/web/e2e/groups.spec.js` › "detalhe do grupo — admin vê alterar foto" (só o admin; condicionado a `E2E_API_READY`)
+And não vê "Vincular viagem" nem "Nova meta"/"Criar meta do grupo", e o seletor de modo de divisão aparece desabilitado
+And continua vendo "Adicionar minha pretensão" e "Fazer meu aporte"
+- **Evidência:** ⚠️ parcial: `Codigo/Pulso/web/e2e/groups.spec.js` › "detalhe do grupo — admin vê alterar foto" (só o admin; condicionado a `E2E_API_READY`); `Codigo/Pulso/web/tests/unit/components/groupDetailAdminControls.test.jsx` (viagem, divisão e metas — PULSO-TASK-178)
 
 ### Scenario 8: Visitante não autenticado
 Given um visitante sem sessão

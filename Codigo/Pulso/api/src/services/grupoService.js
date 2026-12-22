@@ -104,6 +104,16 @@ const buscarMembroAdmin = async (grupoId, usuarioId) => {
     return membro;
 };
 
+// RN-114 (PULSO-TASK-178): quem não é membro recebe 404; membro comum recebe 403.
+const buscarGrupoComoAdmin = async (grupoId, usuarioId) => {
+    const grupo = await buscarGrupoDoUsuario(grupoId, usuarioId);
+    const membro = grupo.membros?.find((m) => m.usuarioId === usuarioId);
+    if (membro?.papel !== 'ADMIN') {
+        throw new AppError('Apenas administradores podem realizar esta ação', 403);
+    }
+    return grupo;
+};
+
 const listarGrupos = async (usuarioId) => {
     const grupos = await grupoRepository.listarPorUsuario(usuarioId);
     return grupos.map((grupo) => mapGrupoResumo(grupo, usuarioId));
@@ -153,7 +163,9 @@ const editarGrupo = async (usuarioId, grupoId, dados) => {
 };
 
 const atualizarModoDivisao = async (usuarioId, grupoId, modoDivisao) => {
-    await buscarGrupoDoUsuario(grupoId, usuarioId);
+    // PULSO-TASK-178 (SEC-11): antes qualquer membro trocava o modo de divisão.
+    // await buscarGrupoDoUsuario(grupoId, usuarioId);
+    await buscarGrupoComoAdmin(grupoId, usuarioId);
     await grupoRepository.atualizar(grupoId, { modoDivisao });
     const grupo = await buscarGrupoDoUsuario(grupoId, usuarioId);
     return mapGrupoDetalhe(grupo, usuarioId);
@@ -276,7 +288,9 @@ const renovarCodigoConvite = async (usuarioId, grupoId) => {
 };
 
 const criarViagemGrupo = async (usuarioId, grupoId, dados) => {
-    await buscarGrupoDoUsuario(grupoId, usuarioId);
+    // PULSO-TASK-178 (SEC-11): antes qualquer membro vinculava a viagem.
+    // await buscarGrupoDoUsuario(grupoId, usuarioId);
+    await buscarGrupoComoAdmin(grupoId, usuarioId);
 
     const existentes = await grupoRepository.contarViagens(grupoId);
     if (existentes > 0) {
@@ -332,7 +346,9 @@ const criarViagemGrupo = async (usuarioId, grupoId, dados) => {
 };
 
 const criarMetasGrupo = async (usuarioId, grupoId, metasInput) => {
-    await buscarGrupoDoUsuario(grupoId, usuarioId);
+    // PULSO-TASK-178 (SEC-11): antes qualquer membro criava metas; aportes seguem liberados a membros.
+    // await buscarGrupoDoUsuario(grupoId, usuarioId);
+    await buscarGrupoComoAdmin(grupoId, usuarioId);
 
     const ativas = await grupoRepository.contarMetasAtivas(grupoId);
     if (ativas >= 5) {

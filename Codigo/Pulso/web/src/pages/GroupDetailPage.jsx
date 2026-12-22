@@ -518,6 +518,7 @@ export default function GroupDetailPage() {
           onLinkTrip={() => setTripOpen(true)}
           onAddExpense={openNewExpense}
           onEditExpense={openEditExpense}
+          isAdmin={isAdmin}
         />
         <GroupDetailGoalCard
           meta={grupo.meta}
@@ -526,6 +527,7 @@ export default function GroupDetailPage() {
           onCreateGoal={() => setGoalsOpen(true)}
           onContribute={openContribution}
           canAddMeta={metasAtivas.length < 5}
+          isAdmin={isAdmin}
         />
         <GroupDetailChatCard
           mensagens={chatMensagens}

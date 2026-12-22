@@ -16,12 +16,12 @@
 | Scenario 4 | `Codigo/Pulso/web/tests/unit/utils/groupDetailUtils.test.js`, `Codigo/Pulso/web/tests/unit/services/grupoService.test.js` | ⚠️ parcial (cálculo e client; rollback otimista sem teste) |
 | Scenario 5 | — | ⚠️ lacuna |
 | Scenario 6 | — | ⚠️ lacuna |
-| Scenario 7 | `Codigo/Pulso/web/e2e/groups.spec.js` | ⚠️ parcial |
+| Scenario 7 | `Codigo/Pulso/web/e2e/groups.spec.js`, `Codigo/Pulso/web/tests/unit/components/groupDetailAdminControls.test.jsx` | ⚠️ parcial |
 | Scenario 8 | `Codigo/Pulso/web/e2e/groups.spec.js` | ✅ coberto |
 
 ## Divergências entre card e código
 - Não há UI para editar nem desvincular a viagem do grupo: `editarViagemGrupo` e `desvincularViagemGrupo` existem em `Codigo/Pulso/web/src/services/grupoService.js`, mas nenhum componente os chama.
-- O toggle RF-095 e o botão de vincular viagem aparecem para qualquer membro (coerente com a API, divergente da RN-114).
+- ~~O toggle RF-095 e o botão de vincular viagem aparecem para qualquer membro (coerente com a API, divergente da RN-114).~~ ✅ Corrigido em PULSO-TASK-178.
 - "Gerar novo código" só existe no modal de convite do detalhe; na lista, o `InviteGroupModal` é aberto sem `isAdmin`/`onRegenerateCode`.
 - Existem arquivos legados não roteados (`Codigo/Pulso/web/src/pages/Groups.jsx`, `Codigo/Pulso/web/src/pages/GroupDetail.jsx` e as subpastas `GroupCard/`, `GroupList/`, `GroupDetail/` etc. em `components/features/groups/`). O `App.jsx` usa `GroupsPage` e `GroupDetailPage`.
 - `GroupDetailFooter.jsx` existe, mas não é usado: excluir e sair ficam no header.
@@ -31,6 +31,6 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-178 (SEC-11) — Restringir ao admin a gestão de viagem, divisão e metas do grupo (RN-114)
+- PULSO-TASK-178 (SEC-11) — Restringir ao admin a gestão de viagem, divisão e metas do grupo (RN-114) — ✅ corrigido: `GroupDetailTripCard` e `GroupDetailGoalCard` recebem `isAdmin`; membro comum não vê vincular viagem nem criar meta e o seletor de divisão fica desabilitado.
 - PULSO-TASK-182 (PRD-13a) — Criar a UI para editar e desvincular a viagem do grupo
 - PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web

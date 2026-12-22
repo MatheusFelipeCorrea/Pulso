@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-178"
 title: "Restringir ao admin a gestão de viagem, divisão e metas do grupo (RN-114) (SEC-11)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -46,5 +46,9 @@ Qualquer membro vincula viagem, troca o modo de divisão e cria metas.
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- API (`grupoService.js`): novo helper `buscarGrupoComoAdmin` (404 para não membro, 403 para membro comum) aplicado a `criarViagemGrupo` (`POST /viagem`), `atualizarModoDivisao` (`PATCH /modo-divisao`) e `criarMetasGrupo` (`POST /metas`). Editar/desvincular viagem já exigiam admin.
+- Capacidades mantidas para membro comum: pretensões próprias, aportes em metas, chat, média de passagem e sair do grupo.
+- Web: `GroupDetailTripCard` e `GroupDetailGoalCard` recebem `isAdmin` (passado por `GroupDetailPage`); membro comum não vê "Vincular viagem", "Nova meta" e "Criar meta do grupo", e o seletor de modo de divisão fica desabilitado (só leitura).
+- Testes: `api/tests/unit/services/grupoService.test.js` (403 para membro comum em viagem, divisão e metas; admin vincula; membro segue aportando) e `web/tests/unit/components/groupDetailAdminControls.test.jsx`.
+- Specs atualizadas: FEAT-041, FEAT-042 e FEAT-044.

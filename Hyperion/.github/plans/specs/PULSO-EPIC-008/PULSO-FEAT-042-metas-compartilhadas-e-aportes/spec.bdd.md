@@ -3,7 +3,7 @@
 ## Feature: Metas do grupo e aportes individuais
 
 ### Scenario 1: Criar metas em lote
-Given um grupo com 0 metas ativas e um membro autenticado
+Given um grupo com 0 metas ativas e o admin do grupo autenticado
 When ele envia `POST /api/grupos/:id/metas` com 2 metas `{ nome, valorAlvo, prazo }`
 Then a API responde 201 com `metasLista` contendo as 2 metas `ATIVA`
 And os demais membros recebem `GRUPO_ATIVIDADE` "<nome> criou 2 metas no grupo."
@@ -44,6 +44,15 @@ Given uma meta `CONCLUIDA` ou um `metaId` que não pertence ao grupo
 When um membro tenta aportar
 Then a API responde 404 "Meta do grupo não encontrada"
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
+
+### Scenario 8: Só o admin cria metas; membro comum segue aportando (RN-114)
+Given um membro com papel `MEMBRO` no grupo
+When ele envia `POST /api/grupos/:id/metas`
+Then a API responde 403 "Apenas administradores podem realizar esta ação" e nenhuma meta é criada
+And no front os botões "Nova meta" e "Criar meta do grupo" não aparecem para ele
+When ele envia `POST /api/grupos/:id/metas/:metaId/aportes` com um valor válido
+Then o aporte é registrado normalmente
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/grupoService.test.js` › "membro comum não cria metas (403)", "membro comum continua registrando aporte em meta do grupo"; `Codigo/Pulso/web/tests/unit/components/groupDetailAdminControls.test.jsx` (PULSO-TASK-178)
 
 ### Scenario 7: Não membro não cria metas nem aporta
 Given um usuário que não participa do grupo
