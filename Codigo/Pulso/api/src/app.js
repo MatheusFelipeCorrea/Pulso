@@ -9,17 +9,24 @@ const errorMiddleware = require('./middlewares/errorMiddleware');
 
 const app = express();
 
-// Vercel (e outros proxies) enviam X-Forwarded-For — necessário para rate-limit e IP real
-if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+// Proxies reversos (Render, Vercel, etc.) enviam X-Forwarded-For — necessário para rate-limit e IP real
+if (process.env.VERCEL || process.env.RENDER || process.env.NODE_ENV === 'production') {
     app.set('trust proxy', 1);
 }
 
 // Middlewares globais
 app.use(helmet());
+const toOriginMatcher = (pattern) => {
+    if (!pattern.includes('*')) return pattern;
+    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[a-zA-Z0-9-]+');
+    return new RegExp(`^${escaped}$`);
+};
+
 const corsOrigins = (env.CORS_ORIGIN || '')
     .split(',')
     .map((o) => o.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map(toOriginMatcher);
 
 app.use(cors({
     origin: corsOrigins.length <= 1 ? corsOrigins[0] : corsOrigins,

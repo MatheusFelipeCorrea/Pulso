@@ -62,4 +62,9 @@ module.exports = {
     CRON_SECRET: process.env.CRON_SECRET,
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
     API_PUBLIC_URL: process.env.API_PUBLIC_URL,
+    AMQP_URL: process.env.AMQP_URL,
+    AMQP_QUEUE_PREFIX: process.env.AMQP_QUEUE_PREFIX || process.env.NODE_ENV || 'local',
+    GEMINI_API_KEYS: process.env.GEMINI_API_KEYS,
+    GROQ_API_KEY: process.env.GROQ_API_KEY,
+    GROQ_MODEL: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
 };

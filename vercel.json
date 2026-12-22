@@ -1,27 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install",
-  "buildCommand": "npm run build",
-  "build": {
-    "env": {
-      "VITE_API_URL": "/api"
-    }
-  },
+  "framework": "vite",
+  "installCommand": "npm ci --prefix Codigo/Pulso/web",
+  "buildCommand": "npm run build --prefix Codigo/Pulso/web",
   "outputDirectory": "Codigo/Pulso/web/dist",
-  "functions": {
-    "api/index.js": {
-      "maxDuration": 30,
-      "excludeFiles": "{Codigo/Pulso/api/{tests,Documents,scripts,prisma/migrations}/**,Codigo/Pulso/web/**}"
-    }
-  },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/daily",
-      "schedule": "0 13 * * *"
-    }
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
