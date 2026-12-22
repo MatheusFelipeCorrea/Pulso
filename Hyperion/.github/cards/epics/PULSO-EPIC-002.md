@@ -75,6 +75,6 @@ categories:
 ### ⏳ Pendente
 - Implementar endpoint agregado e todos os widgets frontend
 - Fluxo completo de importação via modal
-- RF-139 quick-add (depende módulo Chatbot)
+- RF-139 quick-add (depende do módulo Chatbot, PULSO-EPIC-015)
 - RF-159 aprendizado de categorização na importação (fora do escopo mínimo deste epic)
 - Testes unitários dedicados para `dashboardService`
