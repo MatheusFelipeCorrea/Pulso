@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant W as Web
+    participant R as GET /api/dashboard
+    participant S as dashboardService
+    participant X as Services/Repos
+
+    W->>R: ?mes=YYYY-MM (cookie JWT)
+    R->>R: authMiddleware (401 se inválido)
+    R->>S: obterDashboard(req.user.id, query)
+    S->>S: mesReferenciaFromQuery (400 se formato inválido)
+    par Promise.all
+        S->>X: calcularResumo (mês e mês anterior)
+        S->>X: série diária + gastos por categoria
+        S->>X: listarPorUsuario (25 transações)
+        S->>X: transações para saldos
+        S->>X: metas ATIVAS (4)
+        S->>X: obterStatusOrcamento
+    end
+    S->>X: obterSaldosRecursos (VT via transportService)
+    S->>S: alertas >= 80% + calcularSaudeFinanceira
+    S-->>W: 200 payload agregado
