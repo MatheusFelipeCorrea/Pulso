@@ -254,6 +254,49 @@ describe('debtService', () => {
         expect(result.nomePessoa).toBe('Novo Nome');
     });
 
+    describe('editar só a data do empréstimo (PULSO-TASK-211)', () => {
+        const dividaComPrazo = () =>
+            dividaBase({
+                dataEmprestimo: new Date('2026-01-01T12:00:00.000Z'),
+                prazoDevolucao: new Date('2026-01-05T12:00:00.000Z'),
+            });
+
+        it('rejeita nova data do empréstimo igual ou posterior ao prazo já salvo', async () => {
+            debtRepository.buscarPorId.mockResolvedValue(dividaComPrazo());
+
+            await expect(
+                debtService.editarDivida('usr-1', 'div-1', { dataEmprestimo: '2026-01-08' })
+            ).rejects.toMatchObject({
+                statusCode: 400,
+                message: 'Prazo de devolução deve ser posterior à data do empréstimo',
+            });
+            await expect(
+                debtService.editarDivida('usr-1', 'div-1', { dataEmprestimo: '2026-01-05' })
+            ).rejects.toMatchObject({ statusCode: 400 });
+            expect(debtRepository.atualizar).not.toHaveBeenCalled();
+        });
+
+        it('aceita nova data do empréstimo anterior ao prazo salvo, sem alterar o prazo', async () => {
+            debtRepository.buscarPorId.mockResolvedValue(dividaComPrazo());
+            debtRepository.atualizar.mockResolvedValue(dividaComPrazo());
+
+            await debtService.editarDivida('usr-1', 'div-1', { dataEmprestimo: '2026-01-03' });
+
+            const payload = debtRepository.atualizar.mock.calls[0][2];
+            expect(payload.dataEmprestimo).toEqual(expect.any(Date));
+            expect(payload).not.toHaveProperty('prazoDevolucao');
+        });
+
+        it('aceita qualquer data do empréstimo quando não há prazo', async () => {
+            debtRepository.buscarPorId.mockResolvedValue(dividaBase({ prazoDevolucao: null }));
+            debtRepository.atualizar.mockResolvedValue(dividaBase({ prazoDevolucao: null }));
+
+            await debtService.editarDivida('usr-1', 'div-1', { dataEmprestimo: '2026-01-10' });
+
+            expect(debtRepository.atualizar).toHaveBeenCalled();
+        });
+    });
+
     it('bloqueia quitação de dívida já quitada', async () => {
         debtRepository.buscarPorId.mockResolvedValue(dividaBase({ quitada: true }));
 

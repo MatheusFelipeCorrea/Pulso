@@ -47,7 +47,10 @@ And nada é gravado
 Given um usuário autenticado
 When ele cria uma dívida com `dataEmprestimo: "2026-01-09"` e `prazoDevolucao: "2026-01-09"`
 Then a API responde 400 com a mensagem "Prazo de devolução deve ser posterior à data do empréstimo"
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "rejeita prazo de devolução no mesmo dia do empréstimo"
+When ele edita uma dívida com prazo salvo em 05/01/2026 enviando só `dataEmprestimo: "2026-01-08"` (ou igual ao prazo)
+Then a API responde 400 com a mesma mensagem e nada é gravado (PULSO-TASK-211)
+And se a nova data for anterior ao prazo salvo, ou se a dívida não tiver prazo, a edição é aceita sem alterar o prazo
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "rejeita prazo de devolução no mesmo dia do empréstimo", "editar só a data do empréstimo (PULSO-TASK-211)"
 
 ### Scenario 7: Bloquear edição de dívida quitada ou com valor abaixo do já pago
 Given uma dívida já quitada do usuário

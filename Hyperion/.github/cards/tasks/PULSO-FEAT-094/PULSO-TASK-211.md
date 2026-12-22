@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-211"
 title: "Revalidar o prazo ao editar a data do empréstimo (BUG-17)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,7 @@ Editar só `dataEmprestimo` não revalida o prazo salvo; o prazo pode ficar ante
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `debtService.editarDivida`: quando só `dataEmprestimo` muda e a dívida tem prazo salvo, valida o prazo contra a nova data e responde `400` "Prazo de devolução deve ser posterior à data do empréstimo"; o prazo salvo não é alterado.
+- Testes: describe "editar só a data do empréstimo (PULSO-TASK-211)" em `debtService.test.js` (rejeita data igual/posterior, aceita data anterior, aceita quando não há prazo).
+- Spec FEAT-064 (Scenario 6 e `tasks.md`) atualizada.

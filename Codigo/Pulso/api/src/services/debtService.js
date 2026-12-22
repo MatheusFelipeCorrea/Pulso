@@ -235,6 +235,9 @@ const editarDivida = async (usuarioId, dividaId, dados) => {
 
     if (dados.prazoDevolucao !== undefined) {
         payload.prazoDevolucao = validarPrazoDevolucao(dados.prazoDevolucao, dataEmprestimo);
+    } else if (dados.dataEmprestimo !== undefined && divida.prazoDevolucao) {
+        // PULSO-TASK-211 (BUG-17): a nova data do empréstimo não pode passar do prazo já salvo.
+        validarPrazoDevolucao(divida.prazoDevolucao, dataEmprestimo);
     }
 
     const atualizada = await debtRepository.atualizar(dividaId, usuarioId, payload);

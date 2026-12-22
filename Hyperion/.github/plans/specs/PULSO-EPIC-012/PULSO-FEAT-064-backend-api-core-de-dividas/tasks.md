@@ -22,7 +22,7 @@
 Mapper: `Codigo/Pulso/api/tests/unit/utils/debtMapper.test.js` cobre formatação, campos nulos, capitalização do nome e saldo com pagamentos parciais.
 
 ## Divergências entre card e código
-- Ao editar apenas `dataEmprestimo`, o `prazoDevolucao` já salvo não é revalidado; é possível ficar com prazo anterior à nova data do empréstimo.
+- ~~Ao editar apenas `dataEmprestimo`, o `prazoDevolucao` já salvo não é revalidado; é possível ficar com prazo anterior à nova data do empréstimo.~~ ✅ Corrigido em PULSO-TASK-211.
 - ~~`listarDividas` aplica um filtro em memória depois da paginação do banco, mas `total`/`X-Total-Count` vêm do `count` sem esse filtro: a página pode vir com menos itens que o `limite`.~~ ✅ Corrigido em PULSO-TASK-210.
 - O código tem filtros não citados no card: `status` (`vencida`/`vence_breve`) e período de prazo (`prazoInicio`/`prazoFim`). O filtro "valor" do card é só ordenação (`ordenarValor`), não faixa de valor.
 - O card da TASK-130 cita `contarPorAba` e o mapper de pagamento como parte do core; ambos existem, mas `contarPorAba` serve ao resumo (PULSO-FEAT-066).
@@ -32,5 +32,5 @@ Mapper: `Codigo/Pulso/api/tests/unit/utils/debtMapper.test.js` cobre formataçã
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-210 (BUG-16b) — Corrigir a paginação da lista de dívidas — ✅ corrigido: o controller passa os filtros convertidos pelo schema (no Express 5 `quitada` chegava como string e não filtrava no banco); antes de paginar, a coluna `quitada` das dívidas com pagamentos é alinhada ao saldo; o filtro em memória deixou de descartar tudo com `direcao=TODOS`.
-- PULSO-TASK-211 (BUG-17) — Revalidar o prazo ao editar a data do empréstimo
+- PULSO-TASK-211 (BUG-17) — Revalidar o prazo ao editar a data do empréstimo — ✅ corrigido: `editarDivida` valida o prazo já salvo contra a nova `dataEmprestimo` e responde `400` se ele ficar igual ou anterior (o prazo salvo não é alterado).
 - PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários
