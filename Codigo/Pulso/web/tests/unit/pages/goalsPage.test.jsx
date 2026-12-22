@@ -28,10 +28,27 @@ vi.mock('@/design-system/components/feedback/Toast/useToast.js', () => ({
   }),
 }))
 
+if (!window.matchMedia) {
+  window.matchMedia = vi.fn().mockImplementation((query) => ({
+    matches: false,
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+  }))
+}
+
 describe('GoalsPage', () => {
   it('renderiza sem quebrar', async () => {
     Element.prototype.scrollIntoView = vi.fn()
     render(<GoalsPage />)
     expect(await screen.findByText('Metas Financeiras')).toBeInTheDocument()
+  })
+
+  it('exibe o campo de filtro por prazo (PRD-12)', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    render(<GoalsPage />)
+    expect(await screen.findByText('Data início → Data fim')).toBeInTheDocument()
   })
 })

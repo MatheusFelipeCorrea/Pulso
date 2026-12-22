@@ -26,6 +26,13 @@ export function calcValorMensalSugerido(valorAlvo, valorAtual, prazo) {
   return roundMoney(restante / meses)
 }
 
+/** RF-029: equivalente semanal do valor mensal (12 meses / 52 semanas). */
+export function calcValorSemanalSugerido(valorMensal) {
+  const mensal = Number(valorMensal) || 0
+  if (mensal <= 0) return 0
+  return roundMoney((mensal * 12) / 52)
+}
+
 export function calcMesesAtePrazo(prazo) {
   if (!prazo) return null
   return Math.max(1, differenceInMonths(startOfDay(new Date(prazo)), startOfDay(new Date())))

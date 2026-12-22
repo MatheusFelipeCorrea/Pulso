@@ -26,8 +26,10 @@ import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import {
   calcMesesAtePrazo,
   calcValorMensalSugerido,
+  calcValorSemanalSugerido,
   inferirTipoMeta,
 } from '@/utils/goalBalanceUtils.js'
+import { datesIguais } from '@/utils/dateRangeFilterUtils.js'
 import * as metaService from '@/services/metaService.js'
 import { GoalAportesSection } from './GoalAportesSection.jsx'
 
@@ -55,6 +57,9 @@ export function GoalFormModal({
   const [sugerindoReserva, setSugerindoReserva] = useState(false)
   const [reservaInfo, setReservaInfo] = useState(null)
   const isEdit = Boolean(meta)
+  // PRD-12 (PULSO-TASK-201): meta concluída abre só para corrigir aportes; ao remover um aporte
+  // a meta é reaberta (status ATIVA) e o formulário volta a ser editável.
+  const isConcluida = meta?.status === 'CONCLUIDA'
 
   useEffect(() => {
     if (!open) return
@@ -102,6 +107,8 @@ export function GoalFormModal({
     return calcValorMensalSugerido(form.valorAlvo, 0, form.prazo.toISOString())
   }, [form.prazo, form.valorAlvo])
 
+  const previewSemanal = useMemo(() => calcValorSemanalSugerido(previewMensal), [previewMensal])
+
   const previewMeses = useMemo(() => {
     if (!form.prazo) return null
     return calcMesesAtePrazo(form.prazo.toISOString())
@@ -114,6 +121,7 @@ export function GoalFormModal({
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
+    if (isConcluida) return
 
     if (!form.nome.trim()) {
       setError('Informe o nome da meta.')
@@ -136,6 +144,12 @@ export function GoalFormModal({
       descricao: form.descricao.trim() || null,
     }
 
+    // PRD-12: na edição o prazo só vai quando muda — meta vencida salva outros campos sem
+    // precisar trocar a data (a API exige prazo futuro apenas quando ele é enviado).
+    if (isEdit && meta?.prazo && datesIguais(form.prazo, new Date(meta.prazo))) {
+      delete payload.prazo
+    }
+
     try {
       await onSubmit?.(payload)
     } catch (err) {
@@ -148,8 +162,12 @@ export function GoalFormModal({
       <form className="goal-form" onSubmit={handleSubmit} noValidate>
         <header className="goal-form__header">
           <div>
-            <h2>{isEdit ? 'Editar Meta' : 'Nova Meta'}</h2>
-            <p>Defina seu objetivo e acompanhe o progresso.</p>
+            <h2>{isConcluida ? 'Meta concluída' : isEdit ? 'Editar Meta' : 'Nova Meta'}</h2>
+            <p>
+              {isConcluida
+                ? 'Os dados ficam bloqueados. Remova um aporte lançado por engano para reabrir a meta.'
+                : 'Defina seu objetivo e acompanhe o progresso.'}
+            </p>
           </div>
           <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
         </header>
@@ -193,6 +211,7 @@ export function GoalFormModal({
             onChange={(event) => setForm((prev) => ({ ...prev, nome: event.target.value }))}
             placeholder="Ex: Viagem para Macaé"
             maxLength={100}
+            disabled={isConcluida}
           />
 
           <InputMoney
@@ -203,6 +222,7 @@ export function GoalFormModal({
             }
             value={form.valorAlvo}
             onChange={(valor) => setForm((prev) => ({ ...prev, valorAlvo: valor }))}
+            disabled={isConcluida}
           />
 
           <DatePicker
@@ -221,6 +241,7 @@ export function GoalFormModal({
             }
             minDate={new Date()}
             placeholder="Selecione uma data futura"
+            disabled={isConcluida}
           />
 
           <Textarea
@@ -236,6 +257,7 @@ export function GoalFormModal({
             maxLength={200}
             rows={3}
             resize="vertical"
+            disabled={isConcluida}
           />
 
           <fieldset className="goal-form__tipo">
@@ -251,6 +273,7 @@ export function GoalFormModal({
                   name="goal-form-tipo"
                   checked={form.tipo === 'CURTO_PRAZO'}
                   onChange={() => handleTipoChange('CURTO_PRAZO')}
+                  disabled={isConcluida}
                 />
                 <Zap size={16} aria-hidden />
                 <span>
@@ -263,6 +286,7 @@ export function GoalFormModal({
                   name="goal-form-tipo"
                   checked={form.tipo === 'LONGO_PRAZO'}
                   onChange={() => handleTipoChange('LONGO_PRAZO')}
+                  disabled={isConcluida}
                 />
                 <Target size={16} aria-hidden />
                 <span>
@@ -283,6 +307,9 @@ export function GoalFormModal({
                   <p>
                     Se guardar <strong>{formatCurrency(previewMensal)}/mês</strong>, atinge em{' '}
                     <strong>{previewMeses} {previewMeses === 1 ? 'mês' : 'meses'}</strong>
+                  </p>
+                  <p data-testid="goal-form-preview-semanal">
+                    Ou cerca de <strong>{formatCurrency(previewSemanal)}/semana</strong>.
                   </p>
                   <small>Este cálculo é uma estimativa.</small>
                 </div>
@@ -322,9 +349,11 @@ export function GoalFormModal({
                 Excluir
               </Button>
             ) : null}
-            <Button type="submit" variant="primary" loading={submitting}>
-              {isEdit ? 'Salvar alterações' : 'Criar Meta'}
-            </Button>
+            {isConcluida ? null : (
+              <Button type="submit" variant="primary" loading={submitting}>
+                {isEdit ? 'Salvar alterações' : 'Criar Meta'}
+              </Button>
+            )}
           </div>
         </footer>
       </form>

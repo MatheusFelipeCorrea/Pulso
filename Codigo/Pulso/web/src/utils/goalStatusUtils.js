@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { calcValorMensalSugerido } from './goalBalanceUtils.js'
+import { calcValorMensalSugerido, calcValorSemanalSugerido } from './goalBalanceUtils.js'
 
 export function getGoalProgressVariant(status) {
   if (status === 'CONCLUIDA') return 'success'
@@ -40,7 +40,8 @@ export function getGoalInsight(meta) {
   const mensal = Number(meta.valorMensalSugerido) || calcValorMensalSugerido(meta.valorAlvo, meta.valorAtual, meta.prazo)
 
   if (mensal > 0) {
-    return `Guarde ${formatCurrency(mensal)}/mês para atingir no prazo.`
+    const semanal = calcValorSemanalSugerido(mensal)
+    return `Guarde ${formatCurrency(mensal)}/mês (≈ ${formatCurrency(semanal)}/semana) para atingir no prazo.`
   }
 
   return 'Você já atingiu o valor alvo desta meta.'

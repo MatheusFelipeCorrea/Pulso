@@ -14,12 +14,12 @@
 | Scenario 3 | `Codigo/Pulso/api/tests/unit/utils/metaBalanceUtils.test.js` | ✅ coberto |
 | Scenario 4 | — | ⚠️ lacuna |
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/services/metaService.test.js` | ⚠️ parcial |
-| Scenario 6 | — | ⚠️ lacuna |
+| Scenario 6 | `Codigo/Pulso/web/tests/unit/components/goalFormModal.test.jsx` | ⚠️ parcial (semanal coberto) |
 | Scenario 7 | — | ⚠️ lacuna |
 | Scenario 8 | `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js`, `Codigo/Pulso/api/tests/unit/services/metaService.test.js` | ⚠️ parcial |
 
 ## Divergências entre card e código
-- RF-029 pede sugestão "por mês/semana"; só existe o valor mensal.
+- ~~RF-029 pede sugestão "por mês/semana"; só existe o valor mensal.~~ ✅ Corrigido em PULSO-TASK-201 (equivalente semanal calculado no web a partir do mensal).
 - A média de gasto sempre divide por 3, mesmo que o usuário tenha menos de 3 meses de histórico, o que subestima a sugestão para contas novas.
 - ~~A janela da sugestão usa `new Date()` (fuso do servidor), enquanto o restante do módulo usa `todayInTimezone()`; na virada do mês o período analisado pode deslocar um mês.~~ ✅ Corrigido em PULSO-TASK-193.
 - `diffMesesAte` retorna no mínimo 1: metas vencidas exibem `mesesRestantes: 1` e `valorMensalSugerido` igual ao valor restante inteiro.
@@ -30,4 +30,4 @@
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-193 (BUG-21) — Usar o fuso do app em datas de lembretes, calendário e metas — ✅ corrigido (parte de metas): `sugerirReservaEmergencia` calcula o mês corrente com `todayInTimezone()` e os limites da janela com `monthRangeInTimezone` (fuso do app).
-- PULSO-TASK-201 (PRD-12) — Ajustar a tela de metas (concluída, vencida, filtro de prazo, RF-029)
+- PULSO-TASK-201 (PRD-12) — Ajustar a tela de metas (concluída, vencida, filtro de prazo, RF-029) — ✅ corrigido: sugestão semanal (RF-029) exibida no insight do card e na prévia do formulário (Scenario 6).

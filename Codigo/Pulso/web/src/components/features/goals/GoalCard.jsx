@@ -68,8 +68,21 @@ export function GoalCard({
         </div>
 
         {status === 'CONCLUIDA' ? (
-          <aside className="goal-card__completed-badge" aria-label="Meta concluída">
-            CONCLUÍDA
+          <aside className="goal-card__actions">
+            <span className="goal-card__completed-badge" aria-label="Meta concluída">
+              CONCLUÍDA
+            </span>
+            {/* PRD-12 (PULSO-TASK-201): abre o modal com o histórico para corrigir aportes (reabre a meta). */}
+            <div className="goal-card__toolbar" role="group" aria-label={`Ações de ${meta.nome}`}>
+              <IconButton
+                variant="ghost"
+                size="sm"
+                className="goal-card__toolbar-btn goal-card__edit"
+                ariaLabel={`Ver aportes da meta ${meta.nome}`}
+                icon={<Pencil size={14} />}
+                onClick={() => onEdit?.(meta)}
+              />
+            </div>
           </aside>
         ) : (
           <aside className="goal-card__actions">
