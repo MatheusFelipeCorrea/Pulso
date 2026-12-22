@@ -35,8 +35,12 @@ Corrigir os achados abaixo, registrados no relatório `Documentacao/03-Auditoria
 - PULSO-TASK-228
 - PULSO-TASK-229
 - PULSO-TASK-230
+- PULSO-TASK-231
 
 ## 📋 Resumo
+
+### ✅ Entregue
+- PULSO-TASK-231 — BUG-26: Aplicar a validação de query string no Express 5
 
 ### ⏳ Pendente
 - PULSO-TASK-226 — TST-01: Criar testes HTTP de autenticação e isolamento entre usuários
