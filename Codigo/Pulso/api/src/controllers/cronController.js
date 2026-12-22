@@ -1,21 +1,12 @@
-const { runBudgetAlertJob } = require('../jobs/budgetAlertJob');
-const { runReminderAlertJob } = require('../jobs/reminderAlertJob');
-const { runReminderRecurrenceJob } = require('../jobs/reminderRecurrenceJob');
-const { runDebtAlertJob } = require('../jobs/debtAlertJob');
-const { runDebtCleanupJob } = require('../jobs/debtCleanupJob');
-const { runNotificationCleanup } = require('../jobs/notificationCleanupJob');
-const { runChatCleanupJob } = require('../jobs/chatCleanupJob');
-const { runExpenseSplitCleanupJob } = require('../jobs/expenseSplitCleanupJob');
-const { runTokenCleanup } = require('../jobs/tokenCleanupJob');
-const { runUnverifiedAccountCleanup } = require('../jobs/unverifiedAccountCleanupJob');
-const { runRecurringTransactions } = require('../jobs/recurringTransactions');
+const { dispatchJob } = require('../jobs/dispatcher');
+const { JOB_QUEUES } = require('../messaging/queues');
 const logger = require('../utils/logger');
 
 const tick = async (req, res, next) => {
     try {
         const [budget, cleanup] = await Promise.all([
-            runBudgetAlertJob(),
-            runTokenCleanup(),
+            dispatchJob(JOB_QUEUES.BUDGET_ALERT),
+            dispatchJob(JOB_QUEUES.TOKEN_CLEANUP),
         ]);
 
         res.status(200).json({
@@ -33,18 +24,18 @@ const tick = async (req, res, next) => {
 const daily = async (req, res, next) => {
     try {
         const [budget, cleanup, reminders, debts] = await Promise.all([
-            runBudgetAlertJob(),
-            runTokenCleanup(),
-            runReminderAlertJob(),
-            runDebtAlertJob(),
+            dispatchJob(JOB_QUEUES.BUDGET_ALERT),
+            dispatchJob(JOB_QUEUES.TOKEN_CLEANUP),
+            dispatchJob(JOB_QUEUES.REMINDER_ALERT),
+            dispatchJob(JOB_QUEUES.DEBT_ALERT),
         ]);
-        const recurringReminders = await runReminderRecurrenceJob();
-        const debtCleanup = await runDebtCleanupJob();
-        const unverifiedAccounts = await runUnverifiedAccountCleanup();
-        const notificationCleanup = await runNotificationCleanup();
-        const chatCleanup = await runChatCleanupJob();
-        const expenseSplitCleanup = await runExpenseSplitCleanupJob();
-        await runRecurringTransactions();
+        const recurringReminders = await dispatchJob(JOB_QUEUES.REMINDER_RECURRENCE);
+        const debtCleanup = await dispatchJob(JOB_QUEUES.DEBT_CLEANUP);
+        const unverifiedAccounts = await dispatchJob(JOB_QUEUES.UNVERIFIED_CLEANUP);
+        const notificationCleanup = await dispatchJob(JOB_QUEUES.NOTIFICATION_CLEANUP);
+        const chatCleanup = await dispatchJob(JOB_QUEUES.CHAT_CLEANUP);
+        const expenseSplitCleanup = await dispatchJob(JOB_QUEUES.EXPENSE_SPLIT_CLEANUP);
+        await dispatchJob(JOB_QUEUES.RECURRING_TRANSACTIONS);
 
         res.status(200).json({
             status: 'ok',
