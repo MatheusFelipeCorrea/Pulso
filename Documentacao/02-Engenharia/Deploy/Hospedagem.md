@@ -11,6 +11,19 @@ Arquitetura gratuita com isolamento completo entre **Produção (`main`)** e **L
 
 > **Cota de 750 horas/mês do Render Free:** `pulso-api-dev` deve permanecer sem ping externo para hibernar automaticamente quando ninguém estiver testando, deixando toda a margem mensal livre para `pulso-api-prod`.
 
+## Links Oficiais dos Ambientes
+
+| Ambiente | Frontend (Vercel) | API (Render) | Health check | Painel |
+|---|---|---|---|---|
+| **PROD** (`main`) | https://pulso-three-kohl.vercel.app | https://pulso-api-prod.onrender.com | https://pulso-api-prod.onrender.com/api/health | [Render](https://dashboard.render.com/web/srv-dcl89q5bedkc73969gig) |
+| **DEV Lab** (`dev`) | https://pulso-lab-dev.vercel.app | https://pulso-api-dev.onrender.com | https://pulso-api-dev.onrender.com/api/health | [Render](https://dashboard.render.com/web/srv-dcl89q29lscs73bm8ptg) |
+
+- Vercel (projeto `pulso`): https://vercel.com/matheusfelipecorreas-projects/pulso
+- O domínio `pulso-lab-dev.vercel.app` fica fixo na branch `dev`; deploys de preview das demais branches ficam protegidos por SSO da Vercel.
+- `pulso-api-dev` hiberna após 15 min sem tráfego: a primeira requisição leva ~30-60 s (cold start).
+- Postman: ambientes **DEV** e **PROD** + coleção *Pulso API — Smoke & Contract* (health e guardas 401).
+- Segredos (JWT, banco, Google, AMQP) ficam apenas nos painéis Render/Vercel, nunca no repositório.
+
 ---
 
 ## 1. Banco de Dados — Neon (Branching `main` e `dev`)
@@ -45,8 +58,8 @@ O arquivo [`render.yaml`](../../../render.yaml) na raiz declara os dois Web Serv
 | `DIRECT_URL` | Neon `main` (direct) | Neon `dev` (direct) |
 | `AMQP_URL` | CloudAMQP `prod` *(opcional no boot inicial)* | CloudAMQP `dev` *(opcional no boot inicial)* |
 | `JWT_SECRET` / `JWT_REFRESH_SECRET` | Segredos exclusivos de Prod | Segredos exclusivos de Dev |
-| `FRONTEND_URL` | `https://pulso-matheusfelipecorreas-projects.vercel.app` *(ou URL prod final)* | `https://pulso-git-dev-matheusfelipecorreas-projects.vercel.app` |
-| `CORS_ORIGIN` | URL Prod da Vercel | `https://pulso-git-dev-matheusfelipecorreas-projects.vercel.app,https://pulso-*-matheusfelipecorreas-projects.vercel.app` |
+| `FRONTEND_URL` | `https://pulso-three-kohl.vercel.app` | `https://pulso-lab-dev.vercel.app` |
+| `CORS_ORIGIN` | URL Prod da Vercel | `https://pulso-lab-dev.vercel.app,https://pulso-*-matheusfelipecorreas-projects.vercel.app` |
 | `API_PUBLIC_URL` | URL pública do `pulso-api-prod` | URL pública do `pulso-api-dev` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Cliente OAuth Google Cloud | Cliente OAuth Google Cloud |
 | `GOOGLE_CALLBACK_URL` | `<API_PUBLIC_URL>/api/auth/google/callback` | `<API_PUBLIC_URL>/api/auth/google/callback` |
@@ -61,8 +74,8 @@ O [`vercel.json`](../../../vercel.json) compila exclusivamente `Codigo/Pulso/web
 
 | Variável | Escopo `Production` (`main`) | Escopo `Preview` (branch `dev`) |
 |---|---|---|
-| `VITE_API_URL` | `https://<url-pulso-api-prod>.onrender.com/api` | `https://<url-pulso-api-dev>.onrender.com/api` |
-| `VITE_WS_URL` | `https://<url-pulso-api-prod>.onrender.com` | `https://<url-pulso-api-dev>.onrender.com` |
+| `VITE_API_URL` | `https://pulso-api-prod.onrender.com/api` | `https://pulso-api-dev.onrender.com/api` |
+| `VITE_WS_URL` | `https://pulso-api-prod.onrender.com` | `https://pulso-api-dev.onrender.com` |
 | `VITE_GOOGLE_CLIENT_ID` | Seu `GOOGLE_CLIENT_ID` | Seu `GOOGLE_CLIENT_ID` |
 
 ---
