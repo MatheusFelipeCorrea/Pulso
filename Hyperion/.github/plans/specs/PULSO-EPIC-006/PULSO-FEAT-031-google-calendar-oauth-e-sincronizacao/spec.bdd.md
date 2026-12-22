@@ -5,12 +5,12 @@
 ### Scenario 1: Conectar o Google Agenda
 Given um usuário autenticado sem integração ativa
 When chama `GET /api/calendario/google/url`
-Then recebe `{ url, redirectUri }` com `state` igual ao seu `usuarioId`
+Then recebe `{ url, redirectUri }` com `state` assinado (HMAC derivado do `JWT_SECRET`), com nonce, validade de 10 minutos e vinculado ao seu `usuarioId` — o id não vai em claro
 When o Google redireciona para `GET /api/calendario/google/callback?code=...&state=...`
-Then os tokens são gravados criptografados em `tokensGoogle`, `googleCalendarAtivo=true` e o email da conta é salvo
+Then o `state` é validado e consumido, e os tokens são gravados criptografados em `tokensGoogle`, `googleCalendarAtivo=true` e o email da conta é salvo
 And o calendário "Pulso" é criado ou reaproveitado (dono, mesmo nome) e marcado como visível
 And a API redireciona para `${FRONTEND_URL}/calendar?google=connected`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/googleCalendarService.test.js` › "gera url de conexão com state do usuário", "processa callback e persiste tokens"; `Codigo/Pulso/api/tests/unit/services/googleCalendarSyncService.test.js` › "garante calendário existente sem recriar"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/googleCalendarService.test.js` › "gera url de conexão com state assinado (sem o id em claro)", "aceita state válido e devolve o usuário que iniciou o fluxo", "processa callback e persiste tokens"; `Codigo/Pulso/api/tests/unit/controllers/calendarController.test.js` › "vincula o usuário do state válido e redireciona com sucesso"; `Codigo/Pulso/api/tests/unit/services/googleCalendarSyncService.test.js` › "garante calendário existente sem recriar"
 
 ### Scenario 2: Consultar status da conexão
 Given um usuário com ou sem integração
@@ -60,8 +60,8 @@ When chama `POST /api/calendario/google/sync`
 Then a API responde `400` "Conecte o Google Agenda para sincronizar lembretes."
 And erros do Google são traduzidos: escopo insuficiente → `400` "Reconecte o Google Agenda para autorizar a sincronização com o calendário Pulso."; `401`/`invalid_grant` → `401` "Sessão do Google expirada. Reconecte o Google Agenda."; `403` → `403` "Sem permissão no Google Agenda. Reconecte sua conta Google."
 And se nenhum lembrete do lote sincronizar, responde `400` "Não foi possível sincronizar os lembretes: <motivo>"
-And o callback sem `code` ou `state` responde `400` "Autorização do Google inválida"
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/googleCalendarSyncService.test.js` › "sincronizarPendentes falha quando usuário não conectado" (⚠️ Lacuna: `mapGoogleError` e callback inválido sem teste)
+And qualquer falha no callback (erro devolvido pelo Google, `state` inválido ou `code` rejeitado) redireciona para `${FRONTEND_URL}/calendar?google=error` em vez de devolver JSON
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/googleCalendarSyncService.test.js` › "sincronizarPendentes falha quando usuário não conectado"; `Codigo/Pulso/api/tests/unit/controllers/calendarController.test.js` › "erro devolvido pelo Google redireciona com falha sem consumir o state", "falha na troca do code redireciona com falha" (⚠️ Lacuna: `mapGoogleError` sem teste)
 
 ### Scenario 8: Tokens em repouso e proteção do callback (segurança)
 Given tokens OAuth do Google
@@ -69,5 +69,12 @@ When são persistidos
 Then são gravados como envelope `{ __enc: 1, iv, tag, data }` (AES-256-GCM, IV aleatório) com a chave `GOOGLE_TOKENS_ENCRYPTION_KEY` (32 bytes hex), e um envelope adulterado falha ao descriptografar
 And tokens legados em texto puro continuam legíveis
 And todas as rotas `/api/calendario/google/*`, exceto o callback, exigem access token válido (`401`)
-And o callback é público e confia no `state` (= `usuarioId`) sem assinatura ou nonce
-- **Evidência:** `Codigo/Pulso/api/tests/unit/utils/googleTokenCrypto.test.js` › "criptografa e descriptografa mantendo os dados originais", "gera um IV diferente a cada chamada (mesmo texto claro, ciphertext distinto)", "rejeita descriptografar um envelope adulterado (authTag inválido)", "mantém compatibilidade com tokens legados salvos em texto puro (sem envelope)" (⚠️ Lacuna: proteção do callback/`state` sem teste e sem mecanismo anti-CSRF)
+And o callback é público, mas só vincula a conta ao usuário do `state` assinado gerado em `/google/url`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/utils/googleTokenCrypto.test.js` › "criptografa e descriptografa mantendo os dados originais", "gera um IV diferente a cada chamada (mesmo texto claro, ciphertext distinto)", "rejeita descriptografar um envelope adulterado (authTag inválido)", "mantém compatibilidade com tokens legados salvos em texto puro (sem envelope)"
+
+### Scenario 9: `state` forjado, expirado ou reutilizado no callback (SEC-01)
+Given um atacante que conhece o `usuarioId` da vítima
+When conclui o fluxo do Google e chama o callback com `state` igual ao id em claro, com payload adulterado, expirado (mais de 10 minutos) ou já consumido
+Then o `state` é rejeitado e nenhuma conta Google é vinculada
+And a API redireciona para `${FRONTEND_URL}/calendar?google=error`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/googleCalendarService.test.js` › "rejeita state forjado com o id em claro", "rejeita state com payload adulterado", "rejeita state ausente", "rejeita state reutilizado", "rejeita state expirado"; `Codigo/Pulso/api/tests/unit/controllers/calendarController.test.js` › "state forjado não vincula e redireciona com falha"

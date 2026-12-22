@@ -4,6 +4,7 @@ const googleCalendarService = require('../services/googleCalendarService');
 const googleCalendarSync = require('../services/googleCalendarSyncService');
 
 const env = require('../config/env');
+const logger = require('../utils/logger');
 
 
 
@@ -88,11 +89,20 @@ const obterUrlGoogle = async (req, res, next) => {
 
 
 
-const callbackGoogle = async (req, res, next) => {
+// PULSO-TASK-171 (SEC-01): rota pública (redirecionamento do Google). O usuário vem
+// do `state` assinado e de uso único; qualquer falha volta ao front com `google=error`.
+const callbackGoogle = async (req, res) => {
 
     try {
 
-        const { code, state: usuarioId } = req.query;
+        // const { code, state: usuarioId } = req.query; // PULSO-TASK-171: state era o id em claro
+        const { code, state, error: erroGoogle } = req.query;
+
+        if (erroGoogle) {
+            throw new Error(`Google retornou erro na autorização: ${erroGoogle}`);
+        }
+
+        const usuarioId = googleCalendarService.consumirStateOAuth(state);
 
         const redirectUri = googleCalendarService.buildRedirectUri(req);
 
@@ -102,7 +112,9 @@ const callbackGoogle = async (req, res, next) => {
 
     } catch (error) {
 
-        next(error);
+        logger.warn(`Falha no callback do Google Agenda: ${error.message}`);
+
+        res.redirect(`${env.FRONTEND_URL}/calendar?google=error`);
 
     }
 

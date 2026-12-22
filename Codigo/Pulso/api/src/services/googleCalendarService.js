@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const { oauth2_v2 } = require('@googleapis/oauth2');
 const prisma = require('../config/database');
 const AppError = require('../utils/appError');
@@ -25,6 +26,75 @@ const buildRedirectUri = (req) => {
 };
 
 const getOAuthClient = (redirectUri) => createOAuthClient(redirectUri);
+
+// PULSO-TASK-171 (SEC-01): `state` do OAuth assinado, curto e de uso único.
+// A chave é derivada do JWT_SECRET com rótulo próprio para que o `state` nunca
+// seja aceito como token de acesso (e vice-versa).
+const STATE_TTL_MS = 10 * 60 * 1000;
+const statesConsumidos = new Map();
+
+const chaveState = () =>
+    crypto.createHmac('sha256', env.JWT_SECRET).update('pulso:google-calendar:oauth-state').digest();
+
+const assinarState = (payload) =>
+    crypto.createHmac('sha256', chaveState()).update(payload).digest('base64url');
+
+const limparStatesExpirados = (agora) => {
+    for (const [nonce, expiraEm] of statesConsumidos) {
+        if (expiraEm <= agora) statesConsumidos.delete(nonce);
+    }
+};
+
+const gerarStateOAuth = (usuarioId) => {
+    const payload = Buffer.from(
+        JSON.stringify({
+            u: usuarioId,
+            n: crypto.randomBytes(16).toString('hex'),
+            e: Date.now() + STATE_TTL_MS,
+        })
+    ).toString('base64url');
+
+    return `${payload}.${assinarState(payload)}`;
+};
+
+/**
+ * Valida o `state` recebido no callback e o marca como usado.
+ * O controle de reuso fica em memória até a expiração do `state`.
+ * @returns {string} usuarioId que iniciou o fluxo
+ */
+const consumirStateOAuth = (state) => {
+    const invalido = () => new AppError('Autorização do Google inválida ou expirada', 400);
+
+    if (typeof state !== 'string' || state.length > 1024) throw invalido();
+
+    const [payload, assinatura, ...resto] = state.split('.');
+    if (!payload || !assinatura || resto.length > 0) throw invalido();
+
+    const esperada = Buffer.from(assinarState(payload));
+    const recebida = Buffer.from(assinatura);
+    if (esperada.length !== recebida.length || !crypto.timingSafeEqual(esperada, recebida)) {
+        throw invalido();
+    }
+
+    let dados;
+    try {
+        dados = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    } catch {
+        throw invalido();
+    }
+
+    const agora = Date.now();
+    limparStatesExpirados(agora);
+
+    if (!dados?.u || !dados?.n || typeof dados.e !== 'number' || dados.e <= agora) {
+        throw invalido();
+    }
+
+    if (statesConsumidos.has(dados.n)) throw invalido();
+    statesConsumidos.set(dados.n, dados.e);
+
+    return dados.u;
+};
 
 const parseTokens = (tokensGoogle) => decryptTokens(tokensGoogle);
 
@@ -83,7 +153,8 @@ const obterUrlConexao = async (usuarioId, req) => {
         access_type: 'offline',
         prompt: 'consent',
         scope: SCOPES,
-        state: usuarioId,
+        // state: usuarioId, // PULSO-TASK-171 (SEC-01): id em claro permitia CSRF
+        state: gerarStateOAuth(usuarioId),
     });
 
     return { url, redirectUri };
@@ -180,6 +251,7 @@ const desconectar = async (usuarioId) => {
 module.exports = {
     obterStatus,
     obterUrlConexao,
+    consumirStateOAuth,
     processarCallback,
     desconectar,
     buildRedirectUri,

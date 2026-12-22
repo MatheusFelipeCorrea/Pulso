@@ -15,14 +15,15 @@
 | Scenario 4 | `Codigo/Pulso/api/tests/unit/services/googleCalendarSyncService.test.js` | ✅ coberto |
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/services/googleCalendarSyncService.test.js` | ⚠️ parcial (só o caso desconectado) |
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/services/googleCalendarService.test.js`, `Codigo/Pulso/api/tests/unit/services/googleCalendarSyncService.test.js` | ✅ coberto |
-| Scenario 7 | `Codigo/Pulso/api/tests/unit/services/googleCalendarSyncService.test.js` | ⚠️ parcial (`mapGoogleError` e callback inválido sem teste) |
-| Scenario 8 | `Codigo/Pulso/api/tests/unit/utils/googleTokenCrypto.test.js` | ⚠️ parcial (callback/`state` sem teste) |
+| Scenario 7 | `Codigo/Pulso/api/tests/unit/services/googleCalendarSyncService.test.js`, `Codigo/Pulso/api/tests/unit/controllers/calendarController.test.js` | ⚠️ parcial (`mapGoogleError` sem teste) |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/utils/googleTokenCrypto.test.js` | ✅ coberto |
+| Scenario 9 | `Codigo/Pulso/api/tests/unit/services/googleCalendarService.test.js`, `Codigo/Pulso/api/tests/unit/controllers/calendarController.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
-- **Segurança:** o `state` do OAuth é o `usuarioId` em claro e o callback é público (sem `authMiddleware`). Não há nonce, assinatura nem vínculo com a sessão. Quem conhece o id de outro usuário pode concluir o fluxo com a própria conta Google e vincular esse calendário à conta da vítima, recebendo os lembretes dela (CSRF de vinculação de conta).
+- ~~**Segurança:** o `state` do OAuth é o `usuarioId` em claro e o callback é público (sem `authMiddleware`). Não há nonce, assinatura nem vínculo com a sessão.~~ ✅ Corrigido em PULSO-TASK-171: `state` assinado, com nonce, validade de 10 minutos e uso único.
 - O card diz "Revoga; limpa tokens": `desconectar` revoga no Google, mas não zera `tokensGoogle`. O envelope criptografado fica no banco e `estaConectado` passa a depender só de `googleCalendarAtivo=false`.
 - A task diz "opcionalmente remove calendário Pulso", mas o código sempre exclui o calendário "Pulso" no Google ao desconectar.
-- Erros no callback (ex.: `code` inválido) seguem para o handler de erro e devolvem JSON na aba do navegador, em vez de redirecionar ao front com um status de falha.
+- ~~Erros no callback (ex.: `code` inválido) seguem para o handler de erro e devolvem JSON na aba do navegador, em vez de redirecionar ao front com um status de falha.~~ ✅ Corrigido em PULSO-TASK-171: redireciona para `/calendar?google=error` (o front ainda não exibe aviso específico para esse status).
 - O escopo `futuros_nao_pagos` existe na API (inclui lembretes já sincronizados), mas não é usado pela UI.
 - A importação (RF-058b) cobre no máximo 250 eventos, na janela de −90 a +365 dias.
 
@@ -30,5 +31,5 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-171 (SEC-01) — Corrigir CSRF na vinculação do Google Agenda
+- PULSO-TASK-171 (SEC-01) — Corrigir CSRF na vinculação do Google Agenda — ✅ corrigido: o `state` passou a ser assinado (HMAC com chave derivada do `JWT_SECRET`), com nonce, validade de 10 minutos e uso único (controle em memória); o callback rejeita `state` inválido/expirado/reutilizado e redireciona ao front com `google=error`.
 - PULSO-TASK-172 (SEC-10) — Apagar os tokens do Google ao desconectar a agenda

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-171"
 title: "Corrigir CSRF na vinculação do Google Agenda (SEC-01)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -45,5 +45,9 @@ O `state` do OAuth é o `usuarioId` em claro e `GET /api/calendar/google/callbac
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `googleCalendarService.js`: `obterUrlConexao` gera `state` assinado (HMAC-SHA256 com chave derivada do `JWT_SECRET` e rótulo próprio, para não ser confundido com token de acesso), com `usuarioId`, nonce aleatório e validade de 10 minutos; novo `consumirStateOAuth` valida assinatura e validade e marca o nonce como usado (controle em memória com expiração).
+- `calendarController.js`: o callback obtém o usuário só pelo `state` validado; erro devolvido pelo Google, `state` inválido/expirado/reutilizado ou falha na troca do `code` redirecionam para `${FRONTEND_URL}/calendar?google=error`.
+- `calendarRoutes.js`: comentário documentando por que o callback é público.
+- Testes: `tests/unit/services/googleCalendarService.test.js` (state forjado, adulterado, ausente, reutilizado, expirado) e novo `tests/unit/controllers/calendarController.test.js` (redirects de sucesso/falha).
+- Observação: o controle de reuso é por instância (memória); em ambiente com várias instâncias o `state` continua assinado e expira em 10 minutos.

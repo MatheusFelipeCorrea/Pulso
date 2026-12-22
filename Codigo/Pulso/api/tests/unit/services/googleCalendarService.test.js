@@ -63,18 +63,76 @@ describe('googleCalendarService', () => {
         expect(prisma.configuracaoUsuario.update).toHaveBeenCalled();
     });
 
-    it('gera url de conexão com state do usuário', async () => {
+    const reqMock = {
+        protocol: 'https',
+        get: (k) => (k === 'host' ? 'pulso.dev' : null),
+    };
+
+    const gerarState = async (usuarioId = 'u1') => {
+        prisma.configuracaoUsuario.findUnique.mockResolvedValue({ usuarioId });
+        await googleCalendarService.obterUrlConexao(usuarioId, reqMock);
+        return clientMock.generateAuthUrl.mock.calls.at(-1)[0].state;
+    };
+
+    it('gera url de conexão com state assinado (sem o id em claro)', async () => {
         prisma.configuracaoUsuario.findUnique.mockResolvedValue({ usuarioId: 'u1' });
 
-        const result = await googleCalendarService.obterUrlConexao('u1', {
-            protocol: 'https',
-            get: (k) => (k === 'host' ? 'pulso.dev' : null),
+        const result = await googleCalendarService.obterUrlConexao('u1', reqMock);
+
+        const { state } = clientMock.generateAuthUrl.mock.calls[0][0];
+        expect(state).not.toBe('u1');
+        expect(state).toMatch(/^[\w-]+\.[\w-]+$/);
+        expect(result.url).toBe('https://google/auth');
+    });
+
+    describe('state do OAuth (SEC-01)', () => {
+        it('aceita state válido e devolve o usuário que iniciou o fluxo', async () => {
+            const state = await gerarState('u1');
+            expect(googleCalendarService.consumirStateOAuth(state)).toBe('u1');
         });
 
-        expect(clientMock.generateAuthUrl).toHaveBeenCalledWith(
-            expect.objectContaining({ state: 'u1' })
-        );
-        expect(result.url).toBe('https://google/auth');
+        it('rejeita state forjado com o id em claro', () => {
+            expect(() => googleCalendarService.consumirStateOAuth('u-vitima')).toThrow(
+                'Autorização do Google inválida ou expirada'
+            );
+        });
+
+        it('rejeita state com payload adulterado', async () => {
+            const state = await gerarState('u1');
+            const [, assinatura] = state.split('.');
+            const payloadForjado = Buffer.from(
+                JSON.stringify({ u: 'u-vitima', n: 'abc', e: Date.now() + 60_000 })
+            ).toString('base64url');
+
+            expect(() =>
+                googleCalendarService.consumirStateOAuth(`${payloadForjado}.${assinatura}`)
+            ).toThrow('Autorização do Google inválida ou expirada');
+        });
+
+        it('rejeita state ausente', () => {
+            expect(() => googleCalendarService.consumirStateOAuth(undefined)).toThrow();
+        });
+
+        it('rejeita state reutilizado', async () => {
+            const state = await gerarState('u1');
+            googleCalendarService.consumirStateOAuth(state);
+
+            expect(() => googleCalendarService.consumirStateOAuth(state)).toThrow(
+                'Autorização do Google inválida ou expirada'
+            );
+        });
+
+        it('rejeita state expirado', async () => {
+            const agora = Date.now();
+            const spy = jest.spyOn(Date, 'now').mockReturnValue(agora);
+            const state = await gerarState('u1');
+
+            spy.mockReturnValue(agora + 11 * 60 * 1000);
+
+            expect(() => googleCalendarService.consumirStateOAuth(state)).toThrow(
+                'Autorização do Google inválida ou expirada'
+            );
+        });
     });
 
     it('processa callback e persiste tokens', async () => {
