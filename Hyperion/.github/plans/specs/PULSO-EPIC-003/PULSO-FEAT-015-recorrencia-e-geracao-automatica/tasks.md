@@ -28,7 +28,7 @@
 - ~~**Transferência recorrente:** as filhas não recebem `recursoDestino` (ver PULSO-FEAT-014).~~ ✅ Corrigido em PULSO-TASK-184.
 - `MONTHLY` exige o mesmo dia do mês: séries no dia 29–31 pulam meses mais curtos.
 - O card fala em agendamento em `server.js`; o cron está em `jobs/registry.js` (`'5 0 * * *'`, sem `timezone`, ou seja, no fuso do servidor) e `server.js` só chama `startJobSchedulers` fora da Vercel.
-- O formulário de edição mostra o checkbox "Repetir automaticamente", mas a API não aceita alterar `recorrente`/`regraRecorrencia` no `PATCH`.
+- ~~O formulário de edição mostra o checkbox "Repetir automaticamente", mas a API não aceita alterar `recorrente`/`regraRecorrencia` no `PATCH`.~~ ✅ Corrigido em PULSO-TASK-187 (checkbox removido da edição).
 
 ## Correções registradas (PULSO-EPIC-016)
 

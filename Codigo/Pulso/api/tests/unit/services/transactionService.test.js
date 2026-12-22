@@ -343,19 +343,64 @@ describe('transactionService', () => {
             .mockResolvedValueOnce({ id: 'tx1' });
         categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'DESPESA' });
         tagRepository.buscarPorIds.mockResolvedValue([{ id: 'tag1' }, { id: 'tag2' }]);
-        transactionRepository.atualizar.mockResolvedValue(undefined);
-        transactionRepository.desvincularTags.mockResolvedValue(undefined);
-        transactionRepository.vincularTags.mockResolvedValue(undefined);
+        transactionRepository.atualizarComTags.mockResolvedValue(undefined);
 
         const result = await transactionService.editarTransacao('u1', 'tx1', {
             valor: 55,
             tags: ['tag1', 'tag2'],
         });
 
-        expect(transactionRepository.atualizar).toHaveBeenCalledWith('tx1', { valor: 55 });
-        expect(transactionRepository.desvincularTags).toHaveBeenCalledWith('tx1');
-        expect(transactionRepository.vincularTags).toHaveBeenCalledWith('tx1', ['tag1', 'tag2']);
+        expect(transactionRepository.atualizarComTags).toHaveBeenCalledWith(
+            'tx1',
+            { valor: 55 },
+            ['tag1', 'tag2']
+        );
+        expect(transactionRepository.atualizar).not.toHaveBeenCalled();
         expect(result).toEqual({ id: 'tx1', mapped: true });
+    });
+
+    it('não grava nada ao editar com tag inexistente (BUG-07)', async () => {
+        transactionRepository.buscarPorId.mockResolvedValueOnce({
+            id: 'tx1',
+            tipo: 'DESPESA',
+            categoriaId: 'c1',
+            recurso: 'DINHEIRO',
+            recorrente: false,
+        });
+        categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'DESPESA' });
+        tagRepository.buscarPorIds.mockResolvedValue([{ id: 'tag1' }]);
+
+        await expect(
+            transactionService.editarTransacao('u1', 'tx1', {
+                valor: 99,
+                descricao: 'novo nome',
+                tags: ['tag1', 'tag-de-outro-usuario'],
+            })
+        ).rejects.toMatchObject({ statusCode: 404 });
+
+        expect(transactionRepository.atualizar).not.toHaveBeenCalled();
+        expect(transactionRepository.atualizarComTags).not.toHaveBeenCalled();
+        expect(transactionRepository.desvincularTags).not.toHaveBeenCalled();
+        expect(transactionRepository.vincularTags).not.toHaveBeenCalled();
+    });
+
+    it('edita sem tags usando atualização simples e sem mexer nas tags', async () => {
+        transactionRepository.buscarPorId
+            .mockResolvedValueOnce({
+                id: 'tx1',
+                tipo: 'DESPESA',
+                categoriaId: 'c1',
+                recurso: 'DINHEIRO',
+                recorrente: false,
+            })
+            .mockResolvedValueOnce({ id: 'tx1' });
+        categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'DESPESA' });
+
+        await transactionService.editarTransacao('u1', 'tx1', { valor: 12 });
+
+        expect(tagRepository.buscarPorIds).not.toHaveBeenCalled();
+        expect(transactionRepository.atualizar).toHaveBeenCalledWith('tx1', { valor: 12 });
+        expect(transactionRepository.atualizarComTags).not.toHaveBeenCalled();
     });
 
     it('rejeita criação com categoria incompatível', async () => {

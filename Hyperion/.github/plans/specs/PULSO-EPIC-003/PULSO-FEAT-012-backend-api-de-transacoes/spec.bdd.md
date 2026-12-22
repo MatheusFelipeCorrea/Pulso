@@ -34,10 +34,18 @@ Then a API responde `200` com `categorias`, `tags` (apenas `id`, `nome`, `icone`
 ### Scenario 5: Editar parcialmente uma transação
 Given uma DESPESA existente do usuário com categoria "c1"
 When ele envia `PATCH /api/transacoes/:id` com `valor=55` e `tags=["tag1","tag2"]`
-Then só o campo `valor` é atualizado e as tags são substituídas (desvincula todas e vincula as novas)
+Then só o campo `valor` é atualizado e as tags são substituídas (desvincula todas e vincula as novas) na mesma transação de banco
 And a API responde `200` com a transação atualizada
 And um `PATCH` com corpo vazio retorna `400` "Informe ao menos um campo para atualizar"
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` › "edita transação e atualiza tags quando informado" (⚠️ corpo vazio sem teste)
+And `recorrente`/`regraRecorrencia` não são editáveis pelo `PATCH` (descartados pelo schema; a tela de edição não oferece o checkbox)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` › "edita transação e atualiza tags quando informado", "edita sem tags usando atualização simples e sem mexer nas tags" (⚠️ corpo vazio sem teste)
+
+### Scenario 5b: Editar com tag inexistente não grava nada
+Given uma DESPESA existente do usuário
+When ele envia `PATCH /api/transacoes/:id` com `valor=99`, nova descrição e uma tag que não existe (ou é de outro usuário)
+Then a API responde `404` "Uma ou mais tags não foram encontradas"
+And nenhum campo nem vínculo de tag é alterado (as tags são validadas antes de qualquer escrita)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` › "não grava nada ao editar com tag inexistente (BUG-07)" (PULSO-TASK-187)
 
 ### Scenario 6: Rejeitar data futura e dados inválidos na criação
 Given um usuário autenticado

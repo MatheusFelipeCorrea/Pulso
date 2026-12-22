@@ -15,6 +15,7 @@
 | Scenario 3 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ✅ coberto |
 | Scenario 4 | `Codigo/Pulso/api/tests/unit/services/transactionFilterService.test.js` | ✅ coberto |
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ⚠️ parcial |
+| Scenario 5b | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ✅ coberto |
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ⚠️ parcial |
 | Scenario 7 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ⚠️ parcial |
 | Scenario 8 | `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` | ⚠️ parcial |
@@ -22,8 +23,8 @@
 Não há testes de integração HTTP para `/api/transacoes` (schemas Zod, headers e status codes não são exercitados ponta a ponta).
 
 ## Divergências entre card e código
-- `editarTransacaoSchema` não aceita `recorrente` nem `regraRecorrencia`: o formulário web envia esses campos na edição, mas o Zod os descarta silenciosamente.
-- Em `editarTransacao`, a transação é atualizada **antes** de validar as tags; se uma tag não existir, a API retorna `404` mas os demais campos já foram gravados (atualização parcial sem transação de banco).
+- ~~`editarTransacaoSchema` não aceita `recorrente` nem `regraRecorrencia`: o formulário web envia esses campos na edição, mas o Zod os descarta silenciosamente.~~ ✅ Corrigido em PULSO-TASK-187: a recorrência segue não editável no `PATCH`, e o formulário deixou de exibir o checkbox e de enviar esses campos na edição.
+- ~~Em `editarTransacao`, a transação é atualizada **antes** de validar as tags; se uma tag não existir, a API retorna `404` mas os demais campos já foram gravados (atualização parcial sem transação de banco).~~ ✅ Corrigido em PULSO-TASK-187.
 - A task cita `transactionFilterService.obterOpcoes`; o nome real é `obterOpcoesFiltro`.
 - O resumo também exclui lançamentos de "ajuste de saldo de importação" (`whereExcluiAjusteSaldoImportacao`), comportamento não previsto no card.
 
@@ -31,5 +32,5 @@ Não há testes de integração HTTP para `/api/transacoes` (schemas Zod, header
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-187 (BUG-07) — Corrigir a edição de transação (recorrência e tags)
+- PULSO-TASK-187 (BUG-07) — Corrigir a edição de transação (recorrência e tags) — ✅ corrigido: `editarTransacao` valida as tags antes de gravar e grava campos + tags em `prisma.$transaction` (`atualizarComTags`); recorrência continua fora do `PATCH` (Scenarios 5 e 5b).
 - PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-187"
 title: "Corrigir a edição de transação (recorrência e tags) (BUG-07)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -44,5 +44,8 @@ O `PATCH` descarta `recorrente`/`regraRecorrencia` (a tela mostra o checkbox) e 
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `api/src/services/transactionService.js` (`editarTransacao`): as tags são validadas antes de qualquer escrita; com `tags` no corpo, campos e tags são gravados juntos via novo `transactionRepository.atualizarComTags` (`prisma.$transaction`); sem `tags`, segue o `atualizar` simples. Fluxo antigo mantido comentado.
+- Recorrência: escolhida a opção que não altera dados gravados — o `PATCH` continua sem editar `recorrente`/`regraRecorrencia`, e o `TransactionFormModal` não mostra mais o checkbox "Repetir automaticamente" na edição (mostra aviso quando a transação é de uma série) nem envia esses campos.
+- Testes: api `transactionService.test.js` › "não grava nada ao editar com tag inexistente (BUG-07)", "edita sem tags usando atualização simples e sem mexer nas tags" (e o teste de edição com tags ajustado para `atualizarComTags`); web `tests/unit/components/transactionFormModal.test.jsx` (3 casos).
+- Specs: PULSO-FEAT-012 (Scenario 5/5b), PULSO-FEAT-016 (Scenario 5) e PULSO-FEAT-015 (divergência).

@@ -368,18 +368,28 @@ const editarTransacao = async (usuarioId, transacaoId, dados) => {
         updateData.recursoDestino = null;
     }
 
-    await transactionRepository.atualizar(transacaoId, updateData);
-
+    // BUG-07 (PULSO-TASK-187): as tags são validadas antes de qualquer escrita e, quando
+    // informadas, campos + tags são gravados na mesma transação de banco.
     if (dados.tags !== undefined) {
         const tags = await validarTags(usuarioId, dados.tags);
-        await transactionRepository.desvincularTags(transacaoId);
-        if (tags.length) {
-            await transactionRepository.vincularTags(
-                transacaoId,
-                tags.map((t) => t.id)
-            );
-        }
+        await transactionRepository.atualizarComTags(
+            transacaoId,
+            updateData,
+            tags.map((t) => t.id)
+        );
+    } else {
+        await transactionRepository.atualizar(transacaoId, updateData);
     }
+
+    // Fluxo anterior (gravava os campos antes de validar as tags — atualização parcial em 404):
+    // await transactionRepository.atualizar(transacaoId, updateData);
+    // if (dados.tags !== undefined) {
+    //     const tags = await validarTags(usuarioId, dados.tags);
+    //     await transactionRepository.desvincularTags(transacaoId);
+    //     if (tags.length) {
+    //         await transactionRepository.vincularTags(transacaoId, tags.map((t) => t.id));
+    //     }
+    // }
 
     const atualizada = await transactionRepository.buscarPorId(transacaoId, usuarioId);
     return mapTransacao(atualizada);

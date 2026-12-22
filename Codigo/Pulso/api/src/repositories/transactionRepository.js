@@ -143,6 +143,21 @@ const atualizar = async (transacaoId, dados) =>
         include: includeRelacionamentos,
     });
 
+/** Atualiza os campos e substitui as tags numa única transação de banco (sem atualização parcial). */
+const atualizarComTags = async (transacaoId, dados, tagIds = []) =>
+    prisma.$transaction(async (tx) => {
+        if (Object.keys(dados).length) {
+            await tx.transacao.update({ where: { id: transacaoId }, data: dados });
+        }
+        await tx.transacaoTag.deleteMany({ where: { transacaoId } });
+        if (tagIds.length) {
+            await tx.transacaoTag.createMany({
+                data: tagIds.map((tagId) => ({ transacaoId, tagId })),
+                skipDuplicates: true,
+            });
+        }
+    });
+
 const excluir = async (transacaoId) => {
     await prisma.transacao.delete({ where: { id: transacaoId } });
 };
@@ -270,6 +285,7 @@ module.exports = {
     desvincularTags,
     buscarPorId,
     atualizar,
+    atualizarComTags,
     excluir,
     excluirRecorrentesFilhasAPartirDe,
     excluirMaeEFilhasAPartirDe,
