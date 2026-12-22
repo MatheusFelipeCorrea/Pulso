@@ -65,3 +65,24 @@ describe('conteúdo da homepage (PULSO-TASK-222 / PRD-07)', { timeout: 20000 }, 
     expect(within(nav).queryByText('Roadmap')).not.toBeInTheDocument()
   })
 })
+
+describe('homepage — seções e CTAs (PULSO-TASK-227 / PULSO-FEAT-039)', { timeout: 20000 }, () => {
+  it('renderiza o hero e um card para cada módulo', () => {
+    renderLanding()
+
+    expect(document.querySelector('.landing-hero__title')).not.toBeNull()
+    FEATURES.forEach((feature) => {
+      expect(screen.getAllByText(feature.title).length).toBeGreaterThan(0)
+    })
+  })
+
+  it('todos os "Começar Grátis" e "Criar Conta Grátis →" levam ao cadastro; "Entrar" ao login', () => {
+    renderLanding()
+
+    const comecar = screen.getAllByRole('link', { name: 'Começar Grátis' })
+    expect(comecar.length).toBeGreaterThanOrEqual(2)
+    comecar.forEach((link) => expect(link).toHaveAttribute('href', '/register'))
+    expect(screen.getByRole('link', { name: 'Criar Conta Grátis →' })).toHaveAttribute('href', '/register')
+    expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login')
+  })
+})

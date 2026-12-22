@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-227"
 title: "Escrever os testes prometidos pelas features de QA (TST-02)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -47,5 +47,11 @@ Features de QA marcadas Done sem os testes: homepage, grupos, compras e metas; `
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- **Dashboard (PULSO-FEAT-006):** `Codigo/Pulso/api/tests/unit/services/dashboardService.test.js` passou a testar `obterDashboard` (contrato do payload, mês histórico e anterior, mês inválido, série diária, gastos por categoria, exclusão do ajuste de importação, VT do transporte e fallback, alertas de orçamento ≥ 80%, isolamento por usuário) e mais faixas da saúde financeira; `dashboardService.js` voltou à cobertura no `jest.config.js` (exclusão comentada).
+- **Metas (PULSO-FEAT-022):** `metaBalanceUtils.test.js` cobre progresso (teto 100%), sugestão mensal (RN-067), tipo inferido e vencimento (RN-068); `metaService.test.js` cobre pausar/retomar/concluir, bloqueios de status e de valor alvo, recálculo do tipo, listagem paginada, exclusão e `404` para meta de outro usuário.
+- **Homepage (PULSO-FEAT-039):** CTAs e seções em `landingContent.test.jsx`; navegação fora da homepage, CTA desabilitado no cadastro e toggle de tema em `publicHeader.test.jsx`; novo `tests/unit/pages/landingPage.redirect.test.jsx` para o `GuestRoute` em `/login` e `/register`.
+- **Grupos (PULSO-FEAT-045):** novo `tests/unit/services/grupoService.fluxos.test.js` (criação, entrada por código, sair/remover/alterar papel, metas com limite de 5, aportes com aviso de conclusão, chat); novo `tests/unit/components/joinGroupModal.test.jsx`; `mesclarMensagensChat` em `groupDetailUtils.test.js`.
+- **Compras (PULSO-FEAT-057):** `purchasePlanningService.test.js` cobre painel completo, criação, edição, exclusão, desvínculo, erros da compra e `404` para item de outro usuário.
+- Nenhum código de produção alterado. Specs PULSO-FEAT-006, 022, 039, 045 e 057 atualizadas (evidências, cobertura e divergências).
+- Lacunas que ficaram: `calcularResumo` de metas, rate limit de convites, pretensões de viagem do grupo e `purchaseItemImageService`.

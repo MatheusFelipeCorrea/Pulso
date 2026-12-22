@@ -254,4 +254,200 @@ describe('purchasePlanningService', () => {
             expect(painel.resumo.totalImpactoRenda).toBe(30);
         });
     });
+
+    describe('listarPainel — painel completo (PULSO-TASK-227)', () => {
+        it('ordena por prioridade, resume categorias e lista os comprados recentes', async () => {
+            purchasePlanningRepository.listarDesejados.mockResolvedValue([
+                itemBase({ id: 'baixa', prioridade: 'BAIXA', valorEstimado: 100 }),
+                itemBase({ id: 'alta', prioridade: 'ALTA', valorEstimado: 200 }),
+                itemBase({ id: 'media', prioridade: 'MEDIA', valorEstimado: 300 }),
+            ]);
+            purchasePlanningRepository.listarComprados.mockResolvedValue([
+                itemBase({
+                    id: 'comprado',
+                    categoria: 'ELETRONICOS',
+                    status: 'COMPRADO',
+                    criadoEm: new Date('2026-01-01T12:00:00.000Z'),
+                    compradoEm: new Date('2026-01-11T12:00:00.000Z'),
+                }),
+            ]);
+            purchasePlanningRepository.contarPorCategoria.mockResolvedValue([
+                { categoria: 'ELETRONICOS', _count: { id: 3 }, _sum: { valorEstimado: 600 } },
+            ]);
+
+            const painel = await purchasePlanningService.listarPainel('u1');
+
+            expect(purchasePlanningRepository.listarDesejados).toHaveBeenCalledWith('u1');
+            expect(purchasePlanningRepository.listarComprados).toHaveBeenCalledWith('u1', 8);
+            expect(painel.itens.map((i) => i.id)).toEqual(['alta', 'media', 'baixa']);
+            expect(painel.resumo).toMatchObject({
+                totalValor: '600.00',
+                totalItens: 3,
+                rendaMensal: '5000.00',
+                categorias: { ELETRONICOS: { label: 'Eletrônicos', quantidade: 3, total: '600.00' } },
+            });
+            expect(painel.resumo.dicas).toHaveLength(4);
+            expect(painel.comprados).toEqual([
+                expect.objectContaining({ id: 'comprado', diasNaLista: 10, categoriaLabel: 'Eletrônicos' }),
+            ]);
+        });
+    });
+
+    describe('criarItem (PULSO-TASK-227)', () => {
+        beforeEach(() => {
+            purchasePlanningRepository.criar.mockImplementation(async (dados) => ({ id: 'novo', status: 'DESEJADO', ...dados }));
+        });
+
+        it('capitaliza o nome, infere a categoria e aplica os padrões', async () => {
+            const item = await purchasePlanningService.criarItem('u1', {
+                nome: '  notebook gamer ',
+                valorEstimado: 4500,
+            });
+
+            expect(purchasePlanningRepository.criar).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    usuarioId: 'u1',
+                    nome: 'Notebook gamer',
+                    valorEstimado: 4500,
+                    prioridade: 'MEDIA',
+                    categoria: 'ELETRONICOS',
+                    simularParcelas: true,
+                    parcelas: 12,
+                    metaId: null,
+                })
+            );
+            expect(item).toMatchObject({ nome: 'Notebook gamer', categoriaLabel: 'Eletrônicos' });
+        });
+
+        it('limita as parcelas entre 1 e 48', async () => {
+            await purchasePlanningService.criarItem('u1', { nome: 'Sofá', valorEstimado: 2000, parcelas: 60 });
+            expect(purchasePlanningRepository.criar.mock.calls[0][0].parcelas).toBe(48);
+        });
+
+        it.each([
+            [{ nome: '   ', valorEstimado: 100 }, 'Nome do item é obrigatório'],
+            [{ nome: 'Fone', valorEstimado: 0 }, 'Valor deve ser maior que zero'],
+        ])('rejeita payload inválido %#', async (dados, mensagem) => {
+            await expect(purchasePlanningService.criarItem('u1', dados)).rejects.toMatchObject({
+                statusCode: 400,
+                message: mensagem,
+            });
+            expect(purchasePlanningRepository.criar).not.toHaveBeenCalled();
+        });
+
+        it('cria a meta junto quando pedido (vincularMeta + criarMeta)', async () => {
+            metaRepository.criar.mockResolvedValue({ id: 'meta-nova' });
+
+            await purchasePlanningService.criarItem('u1', {
+                nome: 'Bicicleta',
+                valorEstimado: 1500,
+                vincularMeta: true,
+                criarMeta: { prazo: '2030-01-10' },
+            });
+
+            expect(metaRepository.criar).toHaveBeenCalledWith(
+                expect.objectContaining({ usuarioId: 'u1', nome: 'Comprar: Bicicleta', valorAlvo: 1500 })
+            );
+            expect(purchasePlanningRepository.criar).toHaveBeenCalledWith(
+                expect.objectContaining({ metaId: 'meta-nova', categoria: 'VEICULO' })
+            );
+        });
+    });
+
+    describe('editarItem, excluirItem e desvincularMeta (PULSO-TASK-227)', () => {
+        it('edita só os campos enviados', async () => {
+            purchasePlanningRepository.buscarPorId.mockResolvedValue(itemBase());
+            purchasePlanningRepository.atualizar.mockResolvedValue(itemBase({ prioridade: 'BAIXA' }));
+
+            const item = await purchasePlanningService.editarItem('u1', 'item-1', { prioridade: 'BAIXA' });
+
+            expect(purchasePlanningRepository.atualizar).toHaveBeenCalledWith('item-1', { prioridade: 'BAIXA' });
+            expect(item.prioridade).toBe('BAIXA');
+        });
+
+        it('bloqueia edição de item comprado', async () => {
+            purchasePlanningRepository.buscarPorId.mockResolvedValue(itemBase({ status: 'COMPRADO' }));
+
+            await expect(
+                purchasePlanningService.editarItem('u1', 'item-1', { nome: 'Outro' })
+            ).rejects.toMatchObject({ statusCode: 400, message: 'Itens comprados não podem ser editados' });
+            expect(purchasePlanningRepository.atualizar).not.toHaveBeenCalled();
+        });
+
+        it('corpo vazio responde 400', async () => {
+            purchasePlanningRepository.buscarPorId.mockResolvedValue(itemBase());
+
+            await expect(purchasePlanningService.editarItem('u1', 'item-1', {})).rejects.toMatchObject({
+                statusCode: 400,
+                message: 'Informe ao menos um campo para atualizar',
+            });
+        });
+
+        it.each([
+            ['editarItem', () => purchasePlanningService.editarItem('u2', 'item-1', { nome: 'X' })],
+            ['excluirItem', () => purchasePlanningService.excluirItem('u2', 'item-1')],
+            ['desvincularMeta', () => purchasePlanningService.desvincularMeta('u2', 'item-1')],
+            ['marcarComprado', () => purchasePlanningService.marcarComprado('u2', 'item-1', {})],
+        ])('%s de item de outro usuário responde 404 sem gravar', async (_nome, acao) => {
+            purchasePlanningRepository.buscarPorId.mockImplementation(async (id, usuarioId) =>
+                usuarioId === 'u1' ? itemBase({ id }) : null
+            );
+
+            await expect(acao()).rejects.toMatchObject({ statusCode: 404, message: 'Item não encontrado' });
+            expect(purchasePlanningRepository.buscarPorId).toHaveBeenCalledWith('item-1', 'u2');
+            expect(purchasePlanningRepository.atualizar).not.toHaveBeenCalled();
+            expect(purchasePlanningRepository.excluir).not.toHaveBeenCalled();
+        });
+
+        it('exclui item do próprio usuário', async () => {
+            purchasePlanningRepository.buscarPorId.mockResolvedValue(itemBase());
+
+            await purchasePlanningService.excluirItem('u1', 'item-1');
+
+            expect(purchasePlanningRepository.excluir).toHaveBeenCalledWith('item-1');
+        });
+
+        it('desvincula a meta do item', async () => {
+            purchasePlanningRepository.buscarPorId.mockResolvedValue(itemBase({ metaId: 'meta-1' }));
+            purchasePlanningRepository.atualizar.mockResolvedValue(itemBase({ metaId: null }));
+
+            const item = await purchasePlanningService.desvincularMeta('u1', 'item-1');
+
+            expect(purchasePlanningRepository.atualizar).toHaveBeenCalledWith('item-1', { metaId: null });
+            expect(item.meta).toBeNull();
+        });
+    });
+
+    describe('marcarComprado — erros (PULSO-TASK-227)', () => {
+        it('recusa item já comprado', async () => {
+            purchasePlanningRepository.buscarPorId.mockResolvedValue(itemBase({ status: 'COMPRADO' }));
+
+            await expect(purchasePlanningService.marcarComprado('u1', 'item-1', {})).rejects.toMatchObject({
+                statusCode: 400,
+                message: 'Item já foi marcado como comprado',
+            });
+            expect(prisma.$transaction).not.toHaveBeenCalled();
+        });
+
+        it('recusa categoria de receita (ou de outro usuário) para a despesa', async () => {
+            purchasePlanningRepository.buscarPorId.mockResolvedValue(itemBase());
+            categoryRepository.buscarPorId.mockResolvedValue({ id: 'cat-salario', tipo: 'RECEITA' });
+
+            await expect(
+                purchasePlanningService.marcarComprado('u1', 'item-1', { categoriaId: 'cat-salario' })
+            ).rejects.toMatchObject({ statusCode: 400, message: 'Categoria inválida para despesa' });
+            expect(categoryRepository.buscarPorId).toHaveBeenCalledWith('cat-salario', 'u1');
+            expect(prisma.$transaction).not.toHaveBeenCalled();
+        });
+
+        it('sem categoria Compras cadastrada responde 404', async () => {
+            purchasePlanningRepository.buscarPorId.mockResolvedValue(itemBase());
+            categoryRepository.listarPorUsuario.mockResolvedValue([{ id: 'c1', nome: 'Mercado', tipo: 'DESPESA' }]);
+
+            await expect(purchasePlanningService.marcarComprado('u1', 'item-1', {})).rejects.toMatchObject({
+                statusCode: 404,
+                message: 'Categoria Compras não encontrada',
+            });
+        });
+    });
 });

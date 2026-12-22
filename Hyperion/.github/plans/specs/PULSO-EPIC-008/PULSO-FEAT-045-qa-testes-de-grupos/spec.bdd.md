@@ -43,3 +43,31 @@ When um visitante sem sessão abre `/groups`
 Then é redirecionado para `/login`
 And com `E2E_API_READY=1` e o usuário demo logado, o modal "Criar novo grupo" mostra "Escolher da galeria" e "JPG, PNG ou WEBP", e o admin vê "Alterar foto" no detalhe
 - **Evidência:** `Codigo/Pulso/web/e2e/groups.spec.js` › "redireciona visitante não autenticado", "modal criar grupo exibe seletor de foto", "detalhe do grupo — admin vê alterar foto"
+
+### Scenario 7: Criação e entrada por código (PULSO-TASK-227)
+Given o repository de grupos mockado
+When um usuário cria um grupo ou entra com um código de convite
+Then o grupo é criado com o usuário como criador e código no formato `PULSO-XXXX`
+And código inválido ou inexistente responde `404` "Código inválido ou grupo não encontrado"; quem já é membro não é adicionado de novo; o novo membro entra como `MEMBRO` e o grupo é avisado
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/grupoService.fluxos.test.js` › "criação e entrada por código"; `Codigo/Pulso/web/tests/unit/components/joinGroupModal.test.jsx` › "JoinGroupModal (PULSO-TASK-227 / PULSO-FEAT-045)"
+
+### Scenario 8: Membros — sair, remover e alterar papel (RN-113, RN-114)
+Given um grupo com um admin e um membro comum
+When membros saem, são removidos ou têm o papel alterado
+Then o único admin não sai enquanto houver outros membros, o último membro ao sair exclui o grupo e quem sai ou é removido perde a sala do chat
+And o admin não remove a si mesmo, não rebaixa o único admin e não usa papel inválido; membro comum recebe `403`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/grupoService.fluxos.test.js` › "membros (RN-113, RN-114)"
+
+### Scenario 9: Metas do grupo e aportes (RN-119)
+Given um grupo com metas
+When o admin cria metas e os membros registram aportes
+Then o limite de 5 metas ativas é respeitado (inclusive no lote) e metas sem valor ou prazo são recusadas
+And o aporte que conclui a meta notifica o grupo; aporte com valor zero, sem data ou em meta inexistente não é gravado; quem não é membro recebe `404`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/grupoService.fluxos.test.js` › "metas do grupo e aportes (RN-119)"; `Codigo/Pulso/api/tests/unit/repositories/grupoRepository.criarAporte.test.js` (conclusão com `concluidaEm`, PULSO-TASK-180)
+
+### Scenario 10: Chat do grupo
+Given um membro do grupo
+When envia ou lista mensagens
+Then a mensagem é aparada, gravada e transmitida em `chat:message` para a sala do grupo; mensagem vazia ou acima de 2000 caracteres responde `400`
+And a listagem é paginada e só membros a acessam; no web, `mesclarMensagensChat` une histórico e polling sem duplicar e em ordem cronológica
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/grupoService.fluxos.test.js` › "chat do grupo"; `Codigo/Pulso/web/tests/unit/utils/groupDetailUtils.test.js` › "groupDetailUtils — mesclarMensagensChat (PULSO-TASK-227)"

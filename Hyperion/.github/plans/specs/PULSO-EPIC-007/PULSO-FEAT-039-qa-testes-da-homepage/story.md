@@ -8,11 +8,11 @@
 Como time de desenvolvimento, quero suítes de regressão da homepage pública (render, CTAs, redirect autenticado e header), para garantir que mudanças futuras não quebrem a porta de entrada do produto.
 
 ## Critérios de Aceite (alto nível)
-- [ ] `tests/unit/pages/landingPage.test.jsx` — render das seções e CTAs para `/register`
-- [ ] `tests/unit/pages/landingPage.redirect.test.jsx` — redirect para `/dashboard` quando autenticado
-- [ ] `tests/unit/components/publicHeader.test.jsx` — links de navegação e toggle de tema
+- [x] `tests/unit/pages/landingPage.test.jsx` — render das seções e CTAs para `/register` (seções e CTAs ficaram em `tests/unit/components/landing/landingContent.test.jsx`)
+- [x] `tests/unit/pages/landingPage.redirect.test.jsx` — redirect para `/dashboard` quando autenticado
+- [x] `tests/unit/components/publicHeader.test.jsx` — links de navegação e toggle de tema (em `tests/unit/components/landing/publicHeader.test.jsx`)
 
-Nenhum desses arquivos existe em `Codigo/Pulso/web/tests/`; não há qualquer teste que importe componentes de `components/features/landing/`, `LandingPage`, `GuestRoute` ou as páginas legais.
+~~Nenhum desses arquivos existe em `Codigo/Pulso/web/tests/`.~~ Suíte entregue na PULSO-TASK-227 (TST-02), somada aos testes das PULSO-TASK-221 a 223. As páginas legais seguem sem teste.
 
 ## Fora de Escopo
 - Testes E2E/visuais de responsividade

@@ -15,15 +15,16 @@
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` | ✅ coberto |
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` | ✅ coberto |
 | Scenario 7 | `Codigo/Pulso/web/tests/unit/utils/purchasePlanningUtils.test.js` | ✅ coberto |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js`, `Codigo/Pulso/api/tests/integration/authIsolation.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
-- A PULSO-TASK-116 promete cobrir "painel, CRUD, comprar" no service; só existem 2 testes (sobra e RN-093). `listarPainel`, `criarItem`, `editarItem`, `excluirItem`, `vincularMeta`, `desvincularMeta` e os erros de `marcarComprado` não têm teste.
-- Não há testes de integração HTTP do módulo (rotas, 401, isolamento por usuário) nem testes de `purchasePlanningMapper`, `purchaseItemImageService` ou componentes React.
+- ~~A PULSO-TASK-116 promete cobrir "painel, CRUD, comprar" no service; só existem 2 testes (sobra e RN-093). `listarPainel`, `criarItem`, `editarItem`, `excluirItem`, `vincularMeta`, `desvincularMeta` e os erros de `marcarComprado` não têm teste.~~ ✅ Corrigido em PULSO-TASK-227 (Scenario 8); `vincularMeta` já tinha testes da PULSO-TASK-173.
+- ~~Não há testes de integração HTTP do módulo (rotas, 401, isolamento por usuário)~~ ✅ Corrigido em PULSO-TASK-226; seguem sem teste `purchasePlanningMapper` isolado, `purchaseItemImageService` e componentes React (a página tem `purchasePlanningPage.test.jsx`).
 - O mock `itemBase` usa `categoria: 'TECNOLOGIA'`, valor fora do enum `CategoriaItemCompra` (inofensivo no teste, mas não representa dado real).
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-227 (TST-02) — Escrever os testes prometidos pelas features de QA
+- PULSO-TASK-227 (TST-02) — Escrever os testes prometidos pelas features de QA — ✅ corrigido: `purchasePlanningService.test.js` cobre painel completo, criação (padrões, limites, meta junto), edição, exclusão, desvínculo, erros da compra e `404` para item de outro usuário (Scenario 8).
 - PULSO-TASK-228 (TST-03) — Corrigir dados fora do domínio nos testes

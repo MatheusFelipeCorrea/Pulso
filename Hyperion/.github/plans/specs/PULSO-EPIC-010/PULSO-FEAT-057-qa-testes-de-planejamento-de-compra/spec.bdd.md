@@ -43,3 +43,12 @@ Given as funções de `web/src/utils/purchasePlanningUtils.js`
 When a suíte Vitest roda
 Then o comprometimento bate com o da API (6,7%), renda 0 retorna `saudavel` sem erro, parcelas 0 viram 1, níveis seguem 20/30% e `shouldShowImpactAlert` é `false` em 20 e `true` em 20,1
 - **Evidência:** `Codigo/Pulso/web/tests/unit/utils/purchasePlanningUtils.test.js` › "purchasePlanningUtils" › "calcula parcela e percentual de comprometimento", "marca nível de atenção e arriscado conforme o percentual", "retorna saudável sem estourar quando não há renda cadastrada", "usa parcelas mínimas de 1 mesmo com valor inválido", "mostra o alerta de impacto apenas acima de 20%", "classifica o nível de comprometimento pelos mesmos limiares do backend"
+
+### Scenario 8: Painel, CRUD e vínculo de meta no service (PULSO-TASK-227)
+Given os repositories mockados
+When o painel é listado e itens são criados, editados, excluídos e desvinculados
+Then o painel ordena por prioridade (ALTA, MEDIA, BAIXA), resume as categorias com rótulo e lista os comprados com `diasNaLista`
+And a criação capitaliza o nome, infere a categoria, usa prioridade MEDIA e 12 parcelas por padrão (limite 1–48) e pode criar a meta junto; nome vazio ou valor 0 respondem `400`
+And item comprado não é editado, corpo vazio responde `400` e item de outro usuário responde `404` sem gravar (editar, excluir, desvincular e comprar)
+And comprar item já comprado, com categoria de receita ou sem a categoria "Compras" é recusado antes da transação
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` › "listarPainel — painel completo (PULSO-TASK-227)", "criarItem (PULSO-TASK-227)", "editarItem, excluirItem e desvincularMeta (PULSO-TASK-227)", "marcarComprado — erros (PULSO-TASK-227)"; rotas (401 e isolamento) em `Codigo/Pulso/api/tests/integration/authIsolation.test.js`

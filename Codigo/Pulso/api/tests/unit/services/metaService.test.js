@@ -375,4 +375,139 @@ describe('metaService', () => {
             message: 'Aporte não encontrado',
         });
     });
+
+    describe('transições de status na edição (PULSO-TASK-227)', () => {
+        beforeEach(() => {
+            jest.setSystemTime(new Date('2026-06-10T12:00:00.000Z'));
+        });
+
+        const atualizarEcoando = () =>
+            metaRepository.atualizar.mockImplementation(async (_id, _u, payload) =>
+                metaBase({ ...payload })
+            );
+
+        it('pausa meta ativa', async () => {
+            metaRepository.buscarPorId.mockResolvedValue(metaBase({ status: 'ATIVA' }));
+            atualizarEcoando();
+
+            const result = await metaService.editarMeta('usr-1', 'meta-1', { status: 'PAUSADA' });
+
+            expect(metaRepository.atualizar).toHaveBeenCalledWith('meta-1', 'usr-1', { status: 'PAUSADA' });
+            expect(result.status).toBe('PAUSADA');
+        });
+
+        it('retoma meta pausada limpando concluidaEm', async () => {
+            metaRepository.buscarPorId.mockResolvedValue(metaBase({ status: 'PAUSADA' }));
+            atualizarEcoando();
+
+            await metaService.editarMeta('usr-1', 'meta-1', { status: 'ATIVA' });
+
+            expect(metaRepository.atualizar).toHaveBeenCalledWith('meta-1', 'usr-1', {
+                status: 'ATIVA',
+                concluidaEm: null,
+            });
+        });
+
+        it.each([
+            ['PAUSADA', 'PAUSADA', 'Somente metas ativas podem ser pausadas'],
+            ['ATIVA', 'ATIVA', 'Somente metas pausadas podem ser retomadas'],
+            ['ATIVA', 'CANCELADA', 'Use a exclusão para remover metas. Metas canceladas não podem ser reativadas'],
+            ['ATIVA', 'CONCLUIDA', 'Meta só pode ser concluída quando o valor alvo for atingido'],
+        ])('meta %s não aceita status %s', async (atual, novo, mensagem) => {
+            metaRepository.buscarPorId.mockResolvedValue(
+                metaBase({ status: atual, valorAlvo: 1000, valorAtual: 200 })
+            );
+
+            await expect(metaService.editarMeta('usr-1', 'meta-1', { status: novo })).rejects.toMatchObject({
+                statusCode: 400,
+                message: mensagem,
+            });
+            expect(metaRepository.atualizar).not.toHaveBeenCalled();
+        });
+
+        it('conclui manualmente quando o valor alvo já foi atingido', async () => {
+            metaRepository.buscarPorId.mockResolvedValue(metaBase({ valorAlvo: 500, valorAtual: 500 }));
+            atualizarEcoando();
+
+            await metaService.editarMeta('usr-1', 'meta-1', { status: 'CONCLUIDA' });
+
+            expect(metaRepository.atualizar).toHaveBeenCalledWith('meta-1', 'usr-1', {
+                status: 'CONCLUIDA',
+                concluidaEm: expect.any(Date),
+            });
+        });
+
+        it('meta cancelada não pode ser editada', async () => {
+            metaRepository.buscarPorId.mockResolvedValue(metaBase({ status: 'CANCELADA' }));
+
+            await expect(metaService.editarMeta('usr-1', 'meta-1', { nome: 'Nova' })).rejects.toMatchObject({
+                statusCode: 400,
+                message: 'Meta cancelada não pode ser editada. Crie uma nova meta',
+            });
+        });
+
+        it('recusa valor alvo menor que o já acumulado', async () => {
+            metaRepository.buscarPorId.mockResolvedValue(metaBase({ valorAlvo: 1000, valorAtual: 500 }));
+
+            await expect(metaService.editarMeta('usr-1', 'meta-1', { valorAlvo: 400 })).rejects.toMatchObject({
+                statusCode: 400,
+                message: 'Valor alvo não pode ser menor que o valor já acumulado',
+            });
+        });
+
+        it('alterar o prazo sem tipo recalcula o tipo', async () => {
+            metaRepository.buscarPorId.mockResolvedValue(metaBase({ tipo: 'LONGO_PRAZO' }));
+            atualizarEcoando();
+
+            await metaService.editarMeta('usr-1', 'meta-1', { prazo: '2026-09-10' });
+
+            expect(metaRepository.atualizar).toHaveBeenCalledWith(
+                'meta-1',
+                'usr-1',
+                expect.objectContaining({ tipo: 'CURTO_PRAZO', prazo: expect.any(Date) })
+            );
+        });
+    });
+
+    describe('isolamento por usuário (PULSO-TASK-227)', () => {
+        it.each([
+            ['editarMeta', () => metaService.editarMeta('usr-2', 'meta-1', { nome: 'X' })],
+            ['excluirMeta', () => metaService.excluirMeta('usr-2', 'meta-1')],
+            ['registrarAporte', () => metaService.registrarAporte('usr-2', 'meta-1', { valor: 10, data: '2026-06-10' })],
+            ['excluirAporte', () => metaService.excluirAporte('usr-2', 'meta-1', 'ap-1')],
+        ])('%s de meta de outro usuário responde 404 sem gravar', async (_nome, acao) => {
+            metaRepository.buscarPorId.mockImplementation(async (id, usuarioId) =>
+                usuarioId === 'usr-1' ? metaBase({ id }) : null
+            );
+
+            await expect(acao()).rejects.toMatchObject({ statusCode: 404, message: 'Meta não encontrada' });
+            expect(metaRepository.buscarPorId.mock.calls[0].slice(0, 2)).toEqual(['meta-1', 'usr-2']);
+            expect(metaRepository.atualizar).not.toHaveBeenCalled();
+            expect(metaRepository.excluir).not.toHaveBeenCalled();
+            expect(metaRepository.registrarAporteComSoma).not.toHaveBeenCalled();
+            expect(metaRepository.excluirAporte).not.toHaveBeenCalled();
+        });
+
+        it('exclui a meta do próprio usuário', async () => {
+            metaRepository.buscarPorId.mockResolvedValue(metaBase());
+
+            await metaService.excluirMeta('usr-1', 'meta-1');
+
+            expect(metaRepository.excluir).toHaveBeenCalledWith('meta-1', 'usr-1');
+        });
+
+        it('listarMetas consulta só o usuário informado e calcula as páginas', async () => {
+            metaRepository.listarPorUsuario.mockResolvedValue({ metas: [metaBase()], total: 21 });
+
+            const result = await metaService.listarMetas('usr-1', { pagina: '2', limite: '10' });
+
+            expect(metaRepository.listarPorUsuario).toHaveBeenCalledWith(
+                'usr-1',
+                { pagina: '2', limite: '10' },
+                { pagina: 2, limite: 10 }
+            );
+            expect(result).toMatchObject({ total: 21, paginas: 3, pagina: 2 });
+            expect(result.metas[0].id).toBe('meta-1');
+        });
+    });
 });

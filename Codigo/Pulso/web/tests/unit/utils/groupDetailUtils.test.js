@@ -1,5 +1,34 @@
 import { describe, expect, it } from 'vitest'
-import { calcularSaldosViagem, mergeTripMemberColumns } from '@/utils/groupDetailUtils.js'
+import {
+  calcularSaldosViagem,
+  mergeTripMemberColumns,
+  mesclarMensagensChat,
+} from '@/utils/groupDetailUtils.js'
+
+describe('groupDetailUtils — mesclarMensagensChat (PULSO-TASK-227)', () => {
+  const msg = (id, criadoEm, conteudo = id) => ({ id, criadoEm, conteudo })
+
+  it('mantém o histórico antigo e acrescenta as recentes em ordem cronológica', () => {
+    const atuais = [msg('m1', '2026-12-01T10:00:00.000Z'), msg('m2', '2026-12-01T10:05:00.000Z')]
+    const recentes = [msg('m4', '2026-12-01T10:20:00.000Z'), msg('m3', '2026-12-01T10:10:00.000Z')]
+
+    expect(mesclarMensagensChat(atuais, recentes).map((m) => m.id)).toEqual(['m1', 'm2', 'm3', 'm4'])
+  })
+
+  it('não duplica mensagem recebida pelo socket e pelo polling; a versão recente prevalece', () => {
+    const atuais = [msg('m1', '2026-12-01T10:00:00.000Z', 'antiga')]
+    const recentes = [msg('m1', '2026-12-01T10:00:00.000Z', 'atualizada')]
+
+    expect(mesclarMensagensChat(atuais, recentes)).toEqual([
+      msg('m1', '2026-12-01T10:00:00.000Z', 'atualizada'),
+    ])
+  })
+
+  it('aceita listas vazias', () => {
+    expect(mesclarMensagensChat([], [])).toEqual([])
+    expect(mesclarMensagensChat([], [msg('m1', '2026-12-01T10:00:00.000Z')])).toHaveLength(1)
+  })
+})
 
 describe('groupDetailUtils — divisão de viagem', () => {
   const membros = [
