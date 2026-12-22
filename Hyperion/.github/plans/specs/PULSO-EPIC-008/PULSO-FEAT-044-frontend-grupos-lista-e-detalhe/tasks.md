@@ -24,7 +24,7 @@
 - ~~Não há UI para editar nem desvincular a viagem do grupo: `editarViagemGrupo` e `desvincularViagemGrupo` existem em `Codigo/Pulso/web/src/services/grupoService.js`, mas nenhum componente os chama.~~ ✅ Corrigido em PULSO-TASK-182.
 - ~~O toggle RF-095 e o botão de vincular viagem aparecem para qualquer membro (coerente com a API, divergente da RN-114).~~ ✅ Corrigido em PULSO-TASK-178.
 - "Gerar novo código" só existe no modal de convite do detalhe; na lista, o `InviteGroupModal` é aberto sem `isAdmin`/`onRegenerateCode`.
-- Existem arquivos legados não roteados (`Codigo/Pulso/web/src/pages/Groups.jsx`, `Codigo/Pulso/web/src/pages/GroupDetail.jsx` e as subpastas `GroupCard/`, `GroupList/`, `GroupDetail/` etc. em `components/features/groups/`). O `App.jsx` usa `GroupsPage` e `GroupDetailPage`.
+- ~~Existem arquivos legados não roteados (`Codigo/Pulso/web/src/pages/Groups.jsx`, `Codigo/Pulso/web/src/pages/GroupDetail.jsx` e as subpastas `GroupCard/`, `GroupList/`, `GroupDetail/` etc. em `components/features/groups/`). O `App.jsx` usa `GroupsPage` e `GroupDetailPage`.~~ ✅ Corrigido em PULSO-TASK-229 (arquivos de 0 bytes removidos).
 - `GroupDetailFooter.jsx` existe, mas não é usado: excluir e sair ficam no header.
 - Desde o PULSO-EPIC-014, os pollings de 30 s e 3 s só rodam quando o Socket.IO está desconectado.
 
@@ -34,4 +34,4 @@ Achados desta spec com correção registrada no relatório `Documentacao/03-Audi
 
 - PULSO-TASK-178 (SEC-11) — Restringir ao admin a gestão de viagem, divisão e metas do grupo (RN-114) — ✅ corrigido: `GroupDetailTripCard` e `GroupDetailGoalCard` recebem `isAdmin`; membro comum não vê vincular viagem nem criar meta e o seletor de divisão fica desabilitado.
 - PULSO-TASK-182 (PRD-13a) — Criar a UI para editar e desvincular a viagem do grupo — ✅ corrigido: botão "Editar viagem" (só admin) no card abre o `TripFormModal` em modo de edição do grupo; "Desvincular" pede confirmação (`UnlinkGroupTripModal`) avisando que as pretensões serão apagadas.
-- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web
+- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web — ✅ corrigido: removidos `pages/Groups.jsx`, `pages/GroupDetail.jsx` e as subpastas vazias de `components/features/groups/` (nada os importava; build verde); `tests/unit/legacyEmptyFiles.test.js` impede que voltem.

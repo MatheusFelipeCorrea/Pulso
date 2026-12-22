@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-229"
 title: "Remover arquivos vazios legados do web (TST-04)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -46,5 +46,9 @@ Há arquivos de 0 bytes não usados em transações, metas, viagens, lembretes e
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- Removidos 85 arquivos de 0 bytes dos módulos de transações, metas, viagens/moedas, lembretes e grupos: subpastas vazias de `components/features/{transactions,goals,trips,reminders,groups}/`, páginas legadas (`Transactions`, `Goals`, `Trips`, `TripDetail`, `Reminders`, `Groups`, `GroupDetail`), hooks, slices, schemas e services vazios desses módulos.
+- Nenhum arquivo removido era importado (busca por caminho e por nome de pasta em `src`, `tests` e `e2e`); `npm run build` verde.
+- Novo `Codigo/Pulso/web/tests/unit/legacyEmptyFiles.test.js` falha se um arquivo de 0 bytes voltar a esses módulos.
+- **Mantidos de propósito** (placeholders de fases futuras ou fora do escopo do card): chatbot, insights, gamification, reports, transport, dashboard, auth, homepage, layouts, `InputText.styles.jsx`, hooks/services/slices de chatbot, insights, gamification, reports, transport, auth e tema, e `utils/{constants,formatCurrency,formatDate,helpers}.js`.
+- Specs PULSO-FEAT-016, 021, 027, 034 e 044 atualizadas.

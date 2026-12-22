@@ -24,11 +24,11 @@ Nenhum componente da página (`TransactionsPage`, `TransactionFormModal`, `Trans
 - Card fala em "botões Filtrar/Limpar"; a UI tem um único botão que alterna entre "Filtrar" e "Limpar filtros".
 - O `DatePicker` do formulário não limita datas futuras; o bloqueio de data futura (não recorrente) só acontece na API.
 - ~~No modo edição o checkbox "Repetir automaticamente" é exibido, mas a recorrência não é alterada pela API (campo descartado no `PATCH`).~~ ✅ Corrigido em PULSO-TASK-187: o checkbox só aparece na criação; na edição de série há um aviso.
-- Existem arquivos vazios legados (ex.: `Codigo/Pulso/web/src/pages/Transactions.jsx`, `Codigo/Pulso/web/src/hooks/useTransactions.js`, pastas `TransactionForm/`, `TransactionItem/`) que não fazem parte da implementação real.
+- ~~Existem arquivos vazios legados (ex.: `Codigo/Pulso/web/src/pages/Transactions.jsx`, `Codigo/Pulso/web/src/hooks/useTransactions.js`, pastas `TransactionForm/`, `TransactionItem/`) que não fazem parte da implementação real.~~ ✅ Corrigido em PULSO-TASK-229.
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-187 (BUG-07) — Corrigir a edição de transação (recorrência e tags) — ✅ corrigido: `TransactionFormModal` esconde "Repetir automaticamente" no modo edição, mostra aviso para transações de série e não envia `recorrente`/`regraRecorrencia` no `PATCH` (Scenario 5).
-- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web
+- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web — ✅ corrigido: removidos `pages/Transactions.jsx`, `hooks/useTransactions.js`, `store/slices/transactionSlice.js`, `schemas/transactionSchemas.js` e as subpastas vazias de `components/features/transactions/` (0 bytes, sem import); guarda em `tests/unit/legacyEmptyFiles.test.js`.

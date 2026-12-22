@@ -26,11 +26,11 @@
 - Na edição, o toggle de sync inicia com `lembrete.sincronizado`. Um lembrete com `googleEventId` mas `sincronizado: false` (ex.: após edição com falha) é salvo com `sincronizarGoogle: false`, e o evento Google é removido.
 - O fluxo OAuth só trata `?google=connected`; falhas no callback não voltam para a tela (a API responde JSON direto, ver PULSO-FEAT-031).
 - Não há UI para `repetirCadaDias` nem para o escopo `futuros_nao_pagos` da API.
-- Os arquivos legados vazios `Codigo/Pulso/web/src/pages/Reminders.jsx`, `Codigo/Pulso/web/src/hooks/useReminders.js`, `Codigo/Pulso/web/src/store/slices/reminderSlice.js`, `Codigo/Pulso/web/src/schemas/reminderSchemas.js` e `Codigo/Pulso/web/src/components/features/reminders/**` (0 bytes) continuam no repositório, mas não são usados.
+- ~~Os arquivos legados vazios `Codigo/Pulso/web/src/pages/Reminders.jsx`, `Codigo/Pulso/web/src/hooks/useReminders.js`, `Codigo/Pulso/web/src/store/slices/reminderSlice.js`, `Codigo/Pulso/web/src/schemas/reminderSchemas.js` e `Codigo/Pulso/web/src/components/features/reminders/**` (0 bytes) continuam no repositório, mas não são usados.~~ ✅ Corrigido em PULSO-TASK-229.
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-191 (BUG-11) — Mostrar o resultado real da sincronização no toast — ✅ corrigido: `CalendarPage` usa o `sincronizado` devolvido pela API (via `getReminderSaveFeedback`) e mostra aviso quando o sync falhou, na criação e na edição.
-- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web
+- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web — ✅ corrigido: os arquivos de 0 bytes de lembretes (página, hook, slice, schema e `components/features/reminders/**`) foram removidos sem afetar o build; guarda em `tests/unit/legacyEmptyFiles.test.js`.

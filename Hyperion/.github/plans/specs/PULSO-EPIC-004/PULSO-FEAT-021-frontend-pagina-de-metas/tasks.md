@@ -32,11 +32,11 @@
 - A descrição aceita 200 caracteres no web e 500 na API.
 - ~~O toast "Aporte removido. Meta reaberta." aparece sempre que o status final é ATIVA, mesmo se a meta já estava ativa.~~ ✅ Corrigido em PULSO-TASK-201.
 - Não há o texto literal "Meta vencida" (RN-068); o alerta é o label "Venceu em …" mais o insight "Prazo vencido. …".
-- Arquivos legados não referenciados continuam no repositório (`pages/Goals.jsx`, `services/goalService.js`, `store/slices/goalSlice.js`, `components/features/goals/GoalForm/`, `components/features/goals/ContributionForm/`).
+- ~~Arquivos legados não referenciados continuam no repositório (`pages/Goals.jsx`, `services/goalService.js`, `store/slices/goalSlice.js`, `components/features/goals/GoalForm/`, `components/features/goals/ContributionForm/`).~~ ✅ Corrigido em PULSO-TASK-229.
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-201 (PRD-12) — Ajustar a tela de metas (concluída, vencida, filtro de prazo, RF-029) — ✅ corrigido: card de meta concluída ganhou "Ver aportes" (modal bloqueado, só correção de aportes com reabertura); edição envia `prazo` só se mudou; campo de prazo na barra de filtros; sugestão semanal no insight e na prévia (Scenarios 2b, 4, 4b, 5 e 7).
-- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web
+- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web — ✅ corrigido: removidos `pages/Goals.jsx`, `hooks/useGoals.js`, `services/goalService.js`, `store/slices/goalSlice.js`, `schemas/goalSchemas.js` e as subpastas vazias de `components/features/goals/` (0 bytes, sem import); guarda em `tests/unit/legacyEmptyFiles.test.js`.
