@@ -42,10 +42,12 @@ And o link "Voltar ao cadastro" leva a `/register`, e o rodapé do documento tra
 ### Scenario 6: Layout em telas pequenas
 Given um visitante com tela de largura < 900px
 When ele acessa `/`
-Then a navegação por âncoras e o link "Entrar" do header ficam ocultos (`display: none`), restando o toggle de tema e "Começar Grátis"
+Then a navegação por âncoras e o link "Entrar" saem da barra do header, que mostra o toggle de tema, "Começar Grátis" e o botão "Abrir menu" (hambúrguer)
+And ao tocar em "Abrir menu" abre o "Menu mobile" com os itens de navegação e "Entrar" (`aria-expanded`); escolher um item ou pressionar Escape fecha o menu (PULSO-TASK-221 / PRD-06 / RF-085)
+And a partir de 900px o hambúrguer e o menu mobile ficam ocultos e a navegação volta à barra
 And os grids passam a 2 colunas ou 1 coluna (features em 1 coluna abaixo de 640px) e o hero empilha em uma coluna abaixo de 640px
 And abaixo de 640px a sidebar do preview do dashboard é ocultada
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/web/tests/unit/components/landing/publicHeader.test.jsx` (menu mobile; ⚠️ parcial: breakpoints CSS sem teste automatizado)
 
 ### Scenario 7: Download do app Android (PULSO-TASK-220 / PRD-05)
 Given um visitante na seção "Leve o Pulso com você"

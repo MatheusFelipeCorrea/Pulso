@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-221"
 title: "Criar o menu mobile da homepage (RF-085) (PRD-06)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,8 @@ Abaixo de 900px somem a navegação e o "Entrar", sem menu hambúrguer.
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/web/src/components/features/landing/PublicHeader.jsx`: botão "Abrir menu"/"Fechar menu" (`aria-expanded`, `aria-controls`) que abre o "Menu mobile" com os itens de navegação (scroll na homepage, links `/#id` fora dela) e "Entrar"; fecha ao escolher um item ou com Escape.
+- `Codigo/Pulso/web/src/styles/landing.css`: estilos do hambúrguer e do painel; ocultos a partir de 900px; ajustes de espaçamento abaixo de 640px.
+- Teste `Codigo/Pulso/web/tests/unit/components/landing/publicHeader.test.jsx`.
+- Spec PULSO-FEAT-038 atualizada (Scenario 6).
