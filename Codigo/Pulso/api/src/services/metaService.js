@@ -137,7 +137,8 @@ const montarResumo = (metas) => {
 
 const listarMetas = async (usuarioId, filtros) => {
     const pagina = Number(filtros.pagina) || 1;
-    const limite = Number(filtros.limite) || 10;
+    // BUG-16a (PULSO-TASK-200): mesmo teto do repositório, para X-Total-Pages bater com a página real.
+    const limite = Math.min(Number(filtros.limite) || 10, 100);
 
     const { metas, total } = await metaRepository.listarPorUsuario(usuarioId, filtros, {
         pagina,

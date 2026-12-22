@@ -22,7 +22,14 @@ When envia `GET /api/metas?status=ATIVA&busca=viagem&prazoInicio=2026-01-01&praz
 Then a API responde `200` com o array de metas do usuário, ordenado por `prazo` ascendente
 And seta `X-Total-Count`, `X-Total-Pages` (mínimo 1) e `X-Current-Page`
 And `busca` filtra por nome (contém, case-insensitive) e o intervalo de prazo usa início/fim do dia no fuso da aplicação
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** ⚠️ Lacuna: sem teste automatizado dos filtros (cabeçalhos cobertos no Scenario 3b)
+
+### Scenario 3b: Limite de página acima de 100
+Given um usuário com 250 metas
+When envia `GET /api/metas?limite=150`
+Then a validação responde `400` (o schema aceita `limite` de 1 a 100)
+And se o service receber um limite maior por outro caminho, `X-Total-Pages` é calculado com o teto efetivo de 100 (250 metas → 3 páginas), igual ao corte do repositório
+- **Evidência:** `Codigo/Pulso/api/tests/unit/schemas/metaSchemas.test.js` › "listarMetasQuerySchema (BUG-16a)"; `Codigo/Pulso/api/tests/unit/controllers/metaController.test.js` › "metaController.listar — cabeçalhos de paginação (BUG-16a)" (PULSO-TASK-200)
 
 ### Scenario 4: Resumo agregado
 Given um usuário com metas ativas, pausadas e concluídas e aportes registrados

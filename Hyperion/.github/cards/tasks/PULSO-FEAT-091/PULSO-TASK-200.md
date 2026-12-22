@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-200"
 title: "Corrigir X-Total-Pages de metas com limite acima de 100 (BUG-16a)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -41,5 +41,8 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `api/src/schemas/metaSchemas.js`: `limite` da listagem com `.max(100)` (o web usa no máximo 50).
+- `api/src/services/metaService.js` (`listarMetas`): páginas calculadas com `min(limite, 100)`, o mesmo teto do repositório.
+- Testes: novos `api/tests/unit/schemas/metaSchemas.test.js` e `api/tests/unit/controllers/metaController.test.js` (cabeçalhos `X-Total-Count`/`X-Total-Pages`/`X-Current-Page`).
+- Spec PULSO-FEAT-018: Scenario 3b, divergência e correção registradas.
