@@ -6,6 +6,7 @@ import {
   Link2,
   Pencil,
   Trash2,
+  Unlink,
   XCircle,
 } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
@@ -59,10 +60,12 @@ export function PurchaseItemCard({
   item,
   sobraMensal = 0,
   onLinkGoal,
+  onUnlinkGoal,
   onBuy,
   onEdit,
   onDelete,
   buying = false,
+  unlinking = false,
 }) {
   const categoryConfig = getCategoryIconConfig(item.categoria)
   const meta = item.meta
@@ -187,16 +190,30 @@ export function PurchaseItemCard({
 
         <div className="pp-item-card__actions" role="group" aria-label={`Ações de ${item.nome}`}>
           <div className="pp-item-card__actions-primary">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="pp-item-card__link-btn"
-              leftIcon={<Link2 size={14} />}
-              onClick={() => onLinkGoal?.(item)}
-            >
-              Vincular meta
-            </Button>
+            {meta ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="pp-item-card__link-btn"
+                leftIcon={<Unlink size={14} />}
+                loading={unlinking}
+                onClick={() => onUnlinkGoal?.(item)}
+              >
+                Desvincular meta
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="pp-item-card__link-btn"
+                leftIcon={<Link2 size={14} />}
+                onClick={() => onLinkGoal?.(item)}
+              >
+                Vincular meta
+              </Button>
+            )}
             <Button
               type="button"
               variant="primary"

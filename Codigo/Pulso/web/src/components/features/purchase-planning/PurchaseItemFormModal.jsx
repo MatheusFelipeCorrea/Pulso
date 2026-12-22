@@ -26,7 +26,11 @@ import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePi
 import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { inferirTipoMeta } from '@/utils/goalBalanceUtils.js'
-import { PRIORIDADE_OPTIONS, capitalizeNomeItem } from '@/utils/purchasePlanningUtils.js'
+import {
+  CATEGORIA_OPTIONS,
+  PRIORIDADE_OPTIONS,
+  capitalizeNomeItem,
+} from '@/utils/purchasePlanningUtils.js'
 import { PurchaseItemImagePicker } from '@/components/features/purchase-planning/PurchaseItemImagePicker.jsx'
 import { PurchaseInstallmentGauge } from '@/components/features/purchase-planning/PurchaseInstallmentGauge.jsx'
 import {
@@ -41,7 +45,8 @@ const emptyForm = () => ({
   nome: '',
   valorEstimado: 0,
   prioridade: 'MEDIA',
-  categoria: 'OUTROS',
+  // PULSO-TASK-208 (PRD-13b): null mantém inferência automática pelo nome quando não escolhida
+  categoria: null,
   observacoes: '',
   linkProduto: '',
   imagemUrl: '',
@@ -200,6 +205,7 @@ export function PurchaseItemFormModal({
       nome: capitalizeNomeItem(form.nome.trim()),
       valorEstimado: form.valorEstimado,
       prioridade: form.prioridade,
+      ...(form.categoria ? { categoria: form.categoria } : {}),
       observacoes: form.observacoes.trim() || null,
       linkProduto: link || null,
       imagemUrl: imageFile ? null : imagem || null,
@@ -272,6 +278,14 @@ export function PurchaseItemFormModal({
             />
           </div>
 
+          <Select
+            label="Categoria"
+            options={CATEGORIA_OPTIONS}
+            value={form.categoria}
+            onChange={(categoria) => updateForm({ categoria })}
+            placeholder="Automática (pelo nome)"
+          />
+
           <Textarea
             className="pp-form__notes"
             label={
@@ -296,7 +310,7 @@ export function PurchaseItemFormModal({
 
           <PurchaseItemImagePicker
             nome={form.nome}
-            categoria={form.categoria}
+            categoria={form.categoria || 'OUTROS'}
             imagemUrl={form.imagemUrl}
             onImagemUrlChange={(imagemUrl) => {
               updateForm({ imagemUrl })

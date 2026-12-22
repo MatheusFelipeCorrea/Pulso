@@ -25,13 +25,13 @@ Then aparece o alerta "Suas parcelas atuais comprometem X% da sua renda." com o 
 And com `totalImpactoRenda` de até 30% (ex.: 20%, 25% ou exatamente 30%) o alerta não aparece
 - **Evidência:** `Codigo/Pulso/web/tests/unit/utils/purchasePlanningUtils.test.js` › "purchasePlanningUtils" › "mostra o alerta de impacto apenas acima de 30% do comprometimento total (RN-091)"
 
-### Scenario 4: Criar item pelo formulário
+### Scenario 4: Criar e editar item pelo formulário (com seleção de categoria)
 Given o modal "Novo item desejado" aberto
-When o usuário informa nome, valor, parcelas e, opcionalmente, imagem e meta, e clica "Adicionar item"
+When o usuário informa nome, valor, parcelas e, opcionalmente, categoria, imagem e meta, e clica "Adicionar item"
 Then o gauge mostra em tempo real "Nx de R$ … — Compromete X% da sua renda mensal" com legenda Até 20% / 21% a 30% / Acima de 30%
-And o client chama `POST /planejamento-compra` e, se houver arquivo, `POST /planejamento-compra/:id/imagem`
+And o client chama `POST /planejamento-compra` enviando `categoria` quando selecionada (ou deixando a API inferir pelo nome quando mantida em "Automática (pelo nome)") e, se houver arquivo, `POST /planejamento-compra/:id/imagem`
 And aparece o toast "Item adicionado à lista!" e o painel é recarregado
-- **Evidência:** `Codigo/Pulso/web/tests/unit/utils/purchasePlanningUtils.test.js` › "calcula parcela e percentual de comprometimento" (cálculo do gauge; o fluxo do modal não tem teste)
+- **Evidência:** `Codigo/Pulso/web/tests/unit/utils/purchasePlanningUtils.test.js` › "calcula parcela e percentual de comprometimento"; `Codigo/Pulso/web/tests/unit/pages/purchasePlanningPage.test.jsx` › "permite selecionar a categoria do item no formulário e envia categoria no payload (PULSO-TASK-208)"
 
 ### Scenario 5: Validações do formulário
 Given o modal do item aberto
@@ -40,13 +40,14 @@ Then o modal exibe "Informe o nome do item.", "Informe um valor estimado maior q
 And em erro da API exibe a mensagem do backend (ou "Não foi possível salvar o item.") e um toast de erro
 - **Evidência:** ⚠️ Lacuna: sem teste de componente
 
-### Scenario 6: Vincular meta pelo modal
-Given um item desejado
+### Scenario 6: Vincular e desvincular meta no item
+Given um item desejado sem meta
 When o usuário clica "Vincular meta", escolhe uma meta ativa (ou "Criar nova meta" com prazo) e confirma
 Then o client chama `POST /planejamento-compra/:id/vincular-meta` com `metaId`/`criarMeta` e `ajustarMetaValor` (ligado por padrão)
 And aparece o toast "Meta vinculada!"
+And quando o item possui meta vinculada, o card exibe o botão "Desvincular meta", que chama `DELETE /planejamento-compra/:id/vincular-meta` e mostra o toast "Meta desvinculada!"
 And sem meta escolhida o modal mostra "Selecione uma meta para vincular."
-- **Evidência:** ⚠️ Lacuna: sem teste de componente
+- **Evidência:** `Codigo/Pulso/web/tests/unit/pages/purchasePlanningPage.test.jsx` › "exibe botão Desvincular meta quando o item possui meta vinculada e chama desvincularMeta (PULSO-TASK-208)"
 
 ### Scenario 7: "Comprei!" e histórico
 Given um item desejado

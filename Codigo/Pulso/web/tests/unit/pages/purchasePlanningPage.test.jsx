@@ -115,4 +115,60 @@ describe(
       })
     })
   })
+
+  it('exibe botão Desvincular meta quando o item possui meta vinculada e chama desvincularMeta (PULSO-TASK-208)', async () => {
+    const mockComMeta = painelMock()
+    mockComMeta.itens[0].meta = {
+      id: 'meta-1',
+      nome: 'Meta Notebook',
+      valorAtual: '1000.00',
+      valorAlvo: '3000.00',
+      valorRestante: '2000.00',
+      percentual: 33,
+      status: 'ATIVA',
+    }
+    purchasePlanningService.listarPainel.mockResolvedValue(mockComMeta)
+    purchasePlanningService.desvincularMeta.mockResolvedValue({})
+
+    render(<PurchasePlanningPage />)
+
+    const unlinkBtn = await screen.findByRole('button', { name: /Desvincular meta/i })
+    fireEvent.click(unlinkBtn)
+
+    await waitFor(() => {
+      expect(purchasePlanningService.desvincularMeta).toHaveBeenCalledWith('item-1')
+    })
+  })
+
+  it('permite selecionar a categoria do item no formulário e envia categoria no payload (PULSO-TASK-208)', async () => {
+    purchasePlanningService.criarItem.mockResolvedValue({ id: 'item-novo' })
+
+    render(<PurchasePlanningPage />)
+
+    const novoBtn = await screen.findByRole('button', { name: /Novo Item/i })
+    fireEvent.click(novoBtn)
+
+    const nomeInput = await screen.findByPlaceholderText(/Notebook Dell Inspiron/i)
+    fireEvent.change(nomeInput, { target: { value: 'Bicicleta urbana' } })
+
+    const valorInput = screen.getByLabelText(/Valor estimado/i)
+    fireEvent.change(valorInput, { target: { value: '250000' } })
+
+    const categoriaTrigger = screen.getByLabelText('Categoria')
+    fireEvent.keyDown(categoriaTrigger, { key: 'ArrowDown' })
+    fireEvent.keyDown(categoriaTrigger, { key: 'ArrowDown' })
+    fireEvent.keyDown(categoriaTrigger, { key: 'Enter' })
+
+    const submitBtn = screen.getByRole('button', { name: /Adicionar item/i })
+    fireEvent.click(submitBtn)
+
+    await waitFor(() => {
+      expect(purchasePlanningService.criarItem).toHaveBeenCalledWith(
+        expect.objectContaining({
+          nome: 'Bicicleta urbana',
+          categoria: 'ELETRONICOS',
+        })
+      )
+    })
+  })
 })

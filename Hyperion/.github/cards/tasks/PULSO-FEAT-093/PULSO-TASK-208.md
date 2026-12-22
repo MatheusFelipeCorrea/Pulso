@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-208"
 title: "Criar a UI para desvincular meta e escolher a categoria do item (PRD-13b)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,8 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/web/src/components/features/purchase-planning/PurchaseItemCard.jsx` e `PurchasePlanningPage.jsx`: conectado `handleDesvincular` ao card do item por meio do botão "Desvincular meta" (com estado de loading `unlinking`) quando há meta vinculada.
+- `Codigo/Pulso/web/src/utils/purchasePlanningUtils.js` e `PurchaseItemFormModal.jsx`: adicionado `CATEGORIA_OPTIONS` e campo `Select` de `Categoria` no formulário de criação/edição, enviando `categoria` no payload quando selecionada (mantendo inferência automática pelo nome quando não informada na criação).
+- `Codigo/Pulso/web/tests/unit/pages/purchasePlanningPage.test.jsx`: testes automatizados cobrindo o botão "Desvincular meta" e a seleção/envio de `categoria` no formulário.
+- Spec `PULSO-FEAT-056` (`spec.bdd.md` e `tasks.md`) atualizada.

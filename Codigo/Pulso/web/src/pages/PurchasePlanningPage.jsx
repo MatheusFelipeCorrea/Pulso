@@ -34,6 +34,7 @@ export default function PurchasePlanningPage() {
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkTarget, setLinkTarget] = useState(null)
   const [linking, setLinking] = useState(false)
+  const [unlinkingId, setUnlinkingId] = useState(null)
 
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
@@ -132,12 +133,15 @@ export default function PurchasePlanningPage() {
   }
 
   const handleDesvincular = async (item) => {
+    setUnlinkingId(item.id)
     try {
       await purchasePlanningService.desvincularMeta(item.id)
       toast.success('Meta desvinculada!')
       await recarregar()
     } catch (err) {
       toast.error(err.response?.data?.message ?? 'Erro ao desvincular meta')
+    } finally {
+      setUnlinkingId(null)
     }
   }
 
@@ -240,7 +244,9 @@ export default function PurchasePlanningPage() {
                     item={item}
                     sobraMensal={resumo?.sobraMensal ?? 0}
                     buying={buyingId === item.id}
+                    unlinking={unlinkingId === item.id}
                     onLinkGoal={abrirVincular}
+                    onUnlinkGoal={handleDesvincular}
                     onBuy={abrirComprar}
                     onEdit={abrirEditar}
                     onDelete={abrirExcluir}
