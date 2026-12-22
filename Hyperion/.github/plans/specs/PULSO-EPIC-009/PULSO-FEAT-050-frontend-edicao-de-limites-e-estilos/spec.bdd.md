@@ -37,7 +37,8 @@ When a soma dos limites passa para R$ 6.000
 Then o resumo mostra o total, a renda e a sobra planejada com percentual
 And exibe "Atenção: seu orçamento está acima da sua renda mensal." com o estilo de aviso
 And com total dentro da renda mostra "Ótimo! Seu orçamento está dentro da sua renda."
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And sem renda configurada (renda = 0) mostra o aviso neutro "Configure sua renda mensal para comparar o orçamento com ela." (PRD-09)
+- **Evidência:** `Codigo/Pulso/web/tests/unit/components/budgetEditModal.test.jsx` › "aviso de renda (PRD-09)" (⚠️ caso acima da renda sem teste)
 
 ### Scenario 6: Erro ao salvar
 Given uma categoria recém-adicionada mantida com limite R$ 0

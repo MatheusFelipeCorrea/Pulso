@@ -48,9 +48,11 @@ And falhas são silenciosas no web (não bloqueiam a UX)
 ### Scenario 7: Orçamento não bloqueia transação (RN-058)
 Given uma categoria já estourada
 When o usuário registra nova despesa nessa categoria
-Then a transação é criada normalmente (o módulo de transações não consulta orçamentos)
-And o alerta só surge na próxima execução do job ou do sync
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado; comportamento garantido por ausência de acoplamento
+Then a transação é criada normalmente (o orçamento nunca bloqueia o registro)
+And, sendo despesa do mês atual, criar ou editar a transação já executa `verificarLimitesUsuarioENotificar` e o alerta sai na hora (PRD-09)
+And uma falha nessa verificação é só registrada em log e não impede o registro da transação
+And receitas, transferências e despesas de outros meses não disparam a verificação (o job segue cobrindo o mês atual)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` › "alerta de orçamento após a despesa (PRD-09)"
 
 ### Scenario 8: Fronteira de 80% e mensagens distintas (BUG-20)
 Given uma categoria com limite R$ 2.500

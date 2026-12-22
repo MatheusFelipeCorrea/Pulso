@@ -84,6 +84,7 @@ export function BudgetEditModal({
   const sobra = rendaMensal - orcamentoTotal
   const sobraPct = rendaMensal > 0 ? Math.round((sobra / rendaMensal) * 100) : 0
   const acimaDaRenda = rendaMensal > 0 && orcamentoTotal > rendaMensal
+  const semRenda = !(Number(rendaMensal) > 0)
 
   const handleRemover = (categoriaId) => {
     setLimites((prev) => prev.filter((item) => item.categoriaId !== categoriaId))
@@ -283,14 +284,25 @@ export function BudgetEditModal({
             </strong>
           </div>
 
-          <p
-            className={`budget-edit-modal__feedback${acimaDaRenda ? ' budget-edit-modal__feedback--warn' : ' budget-edit-modal__feedback--ok'}`}
-          >
-            {acimaDaRenda ? <AlertTriangle size={16} aria-hidden /> : <Check size={16} aria-hidden />}
-            {acimaDaRenda
-              ? 'Atenção: seu orçamento está acima da sua renda mensal.'
-              : 'Ótimo! Seu orçamento está dentro da sua renda.'}
-          </p>
+          {/* PRD-09 (PULSO-TASK-205): sem renda configurada o modal dizia "Ótimo!". */}
+          {semRenda ? (
+            <p
+              className="budget-edit-modal__feedback"
+              data-testid="budget-edit-modal-sem-renda"
+            >
+              <Info size={16} aria-hidden />
+              Configure sua renda mensal para comparar o orçamento com ela.
+            </p>
+          ) : (
+            <p
+              className={`budget-edit-modal__feedback${acimaDaRenda ? ' budget-edit-modal__feedback--warn' : ' budget-edit-modal__feedback--ok'}`}
+            >
+              {acimaDaRenda ? <AlertTriangle size={16} aria-hidden /> : <Check size={16} aria-hidden />}
+              {acimaDaRenda
+                ? 'Atenção: seu orçamento está acima da sua renda mensal.'
+                : 'Ótimo! Seu orçamento está dentro da sua renda.'}
+            </p>
+          )}
         </aside>
       </div>
 

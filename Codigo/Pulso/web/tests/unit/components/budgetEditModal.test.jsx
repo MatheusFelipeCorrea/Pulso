@@ -25,6 +25,22 @@ const renderModal = (props = {}) =>
     />
   )
 
+describe('BudgetEditModal — aviso de renda (PRD-09)', () => {
+  it('sem renda configurada mostra aviso neutro em vez de "Ótimo!"', () => {
+    renderModal({ rendaMensal: 0 })
+
+    expect(screen.getByTestId('budget-edit-modal-sem-renda')).toBeInTheDocument()
+    expect(screen.queryByText(/Ótimo!/)).not.toBeInTheDocument()
+  })
+
+  it('com renda e orçamento dentro dela mantém o "Ótimo!"', () => {
+    renderModal({ rendaMensal: 5000 })
+
+    expect(screen.queryByTestId('budget-edit-modal-sem-renda')).not.toBeInTheDocument()
+    expect(screen.getByText(/Ótimo!/)).toBeInTheDocument()
+  })
+})
+
 describe('BudgetEditModal — base e sobra herdada (BUG-20)', () => {
   it('o campo mostra só a base e a dica mostra a sobra e o total do mês', () => {
     renderModal()

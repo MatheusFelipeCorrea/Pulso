@@ -21,7 +21,9 @@ export function statusToProgressVariant(status) {
 
 export function barToneFromPercentual(percentual = 0) {
   if (percentual >= 100) return 'danger'
-  if (percentual >= 70) return 'warning'
+  // PRD-09 (PULSO-TASK-205): a faixa amarela começava em 70%, mas o alerta é em 80%.
+  // if (percentual >= 70) return 'warning'
+  if (percentual >= 80) return 'warning'
   return 'primary'
 }
 

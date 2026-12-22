@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-205"
 title: "Disparar o alerta de orçamento após a transação e alinhar a tela (PRD-09)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -46,5 +46,10 @@ O alerta só sai no job ou no sync (a cada 20 min); a barra fica amarela em 70% 
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/services/transactionService.js`: `criarTransacao` e `editarTransacao` chamam `budgetService.verificarLimitesUsuarioENotificar` quando a transação é despesa com categoria no mês atual; erro na verificação só vai para o log (RN-058, a transação nunca é bloqueada). A deduplicação existente evita alertas repetidos; job e sync continuam iguais.
+- `Codigo/Pulso/web/src/utils/budgetUtils.js`: `barToneFromPercentual` amarelo a partir de 80% (antes 70%, regra antiga comentada).
+- `Codigo/Pulso/web/src/components/features/budget/BudgetEditModal.jsx`: sem renda configurada mostra o aviso neutro "Configure sua renda mensal para comparar o orçamento com ela." em vez de "Ótimo!".
+- Testes: `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` (criar/editar despesa do mês verifica; falha não impede; receita e outro mês não verificam), `Codigo/Pulso/web/tests/unit/utils/budgetUtils.test.js` (fronteira 79,9/80) e `Codigo/Pulso/web/tests/unit/components/budgetEditModal.test.jsx` (aviso de renda).
+- Specs PULSO-FEAT-048, 049 e 050 atualizadas.
+- Decisão: a verificação roda para o usuário inteiro no mês (mesma função do job), não só para a categoria da transação; despesas de outros meses não disparam alerta, como no job.

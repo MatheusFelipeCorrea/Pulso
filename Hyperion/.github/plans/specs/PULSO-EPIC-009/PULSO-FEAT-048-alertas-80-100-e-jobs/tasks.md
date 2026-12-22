@@ -15,11 +15,11 @@
 | Scenario 4 | — | ⚠️ lacuna |
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/jobs/budgetAlertJob.test.js`, `Codigo/Pulso/api/tests/unit/jobs/registry.test.js` | ⚠️ parcial (cron controller sem teste) |
 | Scenario 6 | — | ⚠️ lacuna |
-| Scenario 7 | — | ⚠️ lacuna |
+| Scenario 7 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ✅ coberto |
 | Scenario 8 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
-- O sync não é "pós-transação": roda quando o web monta o layout principal, limitado a uma vez a cada 20 min por sessão (`sessionStorage`). Uma despesa que estoura o limite só gera alerta no próximo job ou sync.
+- O sync não é "pós-transação": roda quando o web monta o layout principal, limitado a uma vez a cada 20 min por sessão (`sessionStorage`). Uma despesa que estoura o limite só gera alerta no próximo job ou sync. ✅ Corrigido em PULSO-TASK-205 (criar/editar despesa do mês atual já verifica os limites; o sync continua como está)
 - Não há execução do job no startup do servidor (o card diz "via cron e startup").
 - O `percentual` entra nos metadados, mas não na deduplicação: cada categoria recebe no máximo um alerta de cada tipo por mês. A busca olha só as 200 notificações mais recentes do tipo, e o job de limpeza de notificações pode permitir reenvio.
 - ~~A comparação com 80/100 usa o `percentualUsado` já arredondado a 1 casa (79,96% dispara alerta de 80%).~~ ✅ Corrigido em PULSO-TASK-203
@@ -30,4 +30,4 @@
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-203 (BUG-20) — Corrigir alertas e edição de limites do orçamento — ✅ corrigido: fronteira de 80%/100% pelo percentual exato (79,96% não alerta; 99,98% é alerta de 80%) e mensagens distintas ("Restam …" no alerta, "ultrapassou em …" no estouro).
-- PULSO-TASK-205 (PRD-09) — Disparar o alerta de orçamento após a transação e alinhar a tela
+- PULSO-TASK-205 (PRD-09) — Disparar o alerta de orçamento após a transação e alinhar a tela — ✅ corrigido: `criarTransacao`/`editarTransacao` chamam `verificarLimitesUsuarioENotificar` para despesas do mês atual (falha só vai para o log; a deduplicação existente evita alerta repetido).

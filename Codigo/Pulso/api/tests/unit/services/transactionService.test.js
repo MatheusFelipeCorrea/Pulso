@@ -19,12 +19,16 @@ jest.mock('../../../src/services/gamificationService', () => ({
 jest.mock('../../../src/services/insightService', () => ({
     tentarGerarInsightAposTransacao: jest.fn(),
 }));
+jest.mock('../../../src/services/budgetService', () => ({
+    verificarLimitesUsuarioENotificar: jest.fn(),
+}));
 
 const transactionRepository = require('../../../src/repositories/transactionRepository');
 const categoryRepository = require('../../../src/repositories/categoryRepository');
 const tagRepository = require('../../../src/repositories/tagRepository');
 const prisma = require('../../../src/config/database');
 const notificationService = require('../../../src/services/notificationService');
+const budgetService = require('../../../src/services/budgetService');
 const transactionService = require('../../../src/services/transactionService');
 
 describe('transactionService', () => {
@@ -401,6 +405,78 @@ describe('transactionService', () => {
         expect(tagRepository.buscarPorIds).not.toHaveBeenCalled();
         expect(transactionRepository.atualizar).toHaveBeenCalledWith('tx1', { valor: 12 });
         expect(transactionRepository.atualizarComTags).not.toHaveBeenCalled();
+    });
+
+    describe('alerta de orçamento após a despesa (PRD-09)', () => {
+        const hoje = new Date();
+        const dataHoje = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+        const despesaHoje = { id: 'tx1', tipo: 'DESPESA', categoriaId: 'c1', data: new Date(hoje) };
+
+        const prepararCriacao = (completa) => {
+            categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'DESPESA' });
+            tagRepository.buscarPorIds.mockResolvedValue([]);
+            transactionRepository.criar.mockResolvedValue({ id: 'tx1' });
+            transactionRepository.buscarPorId.mockResolvedValue(completa);
+            prisma.sequencia.findUnique.mockResolvedValue(null);
+            prisma.sequencia.update.mockResolvedValue({});
+        };
+
+        const criarDespesa = (data = dataHoje) =>
+            transactionService.criarTransacao('u1', {
+                categoriaId: 'c1',
+                tipo: 'DESPESA',
+                recurso: 'DINHEIRO',
+                valor: 50,
+                data,
+                recorrente: false,
+            });
+
+        it('criar despesa do mês atual verifica os limites na hora', async () => {
+            prepararCriacao(despesaHoje);
+
+            await criarDespesa();
+
+            expect(budgetService.verificarLimitesUsuarioENotificar).toHaveBeenCalledWith(
+                'u1',
+                new Date(hoje.getFullYear(), hoje.getMonth(), 1)
+            );
+        });
+
+        it('falha na verificação não impede a criação da despesa', async () => {
+            prepararCriacao(despesaHoje);
+            budgetService.verificarLimitesUsuarioENotificar.mockRejectedValue(new Error('fora do ar'));
+
+            await expect(criarDespesa()).resolves.toEqual(expect.objectContaining({ id: 'tx1' }));
+        });
+
+        it('não verifica para receita nem para despesa de outro mês', async () => {
+            prepararCriacao({ ...despesaHoje, tipo: 'RECEITA' });
+            categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'RECEITA' });
+            await transactionService.criarTransacao('u1', {
+                categoriaId: 'c1',
+                tipo: 'RECEITA',
+                recurso: 'DINHEIRO',
+                valor: 50,
+                data: dataHoje,
+                recorrente: false,
+            });
+
+            prepararCriacao({ ...despesaHoje, data: new Date(hoje.getFullYear() - 1, 0, 15) });
+            await criarDespesa(`${hoje.getFullYear() - 1}-01-15`);
+
+            expect(budgetService.verificarLimitesUsuarioENotificar).not.toHaveBeenCalled();
+        });
+
+        it('editar despesa do mês atual também verifica os limites', async () => {
+            transactionRepository.buscarPorId
+                .mockResolvedValueOnce({ ...despesaHoje, recurso: 'DINHEIRO', recorrente: false })
+                .mockResolvedValueOnce(despesaHoje);
+            categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'DESPESA' });
+
+            await transactionService.editarTransacao('u1', 'tx1', { valor: 900 });
+
+            expect(budgetService.verificarLimitesUsuarioENotificar).toHaveBeenCalledTimes(1);
+        });
     });
 
     it('rejeita criação com categoria incompatível', async () => {
