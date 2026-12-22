@@ -13,6 +13,7 @@ import * as importService from '@/services/importService.js'
 import {
   formatImportFormats,
   getImportStatementType,
+  IMPORT_STATEMENT_ACCEPT,
   IMPORT_STATEMENT_TYPES,
   isImportFileAllowed,
 } from '@/utils/importStatementTypes.js'
@@ -84,7 +85,7 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
       })
       setStep('preview')
     } catch (error) {
-      toast.error(error.response?.data?.message ?? 'Não foi possível analisar o PDF')
+      toast.error(error.response?.data?.message ?? 'Não foi possível analisar o arquivo')
     } finally {
       setLoading(false)
     }
@@ -191,7 +192,7 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
             <h2>Importar extrato</h2>
             <p>
               {step === 'pick' &&
-                'Escolha o recurso. Leitura automática de PDF de qualquer banco ou benefício.'}
+                'Escolha o recurso. Suporte a extratos em PDF, OFX, CSV e XLSX.'}
               {step === 'mapping' && 'Mapeie as colunas do arquivo antes de continuar.'}
               {step === 'preview' && 'Confira saldo, categorias e o que entra na importação.'}
               {step === 'manual' && `Informe o saldo atual de ${tipoAtual?.label ?? 'benefício'}.`}
@@ -204,7 +205,7 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
           {loading && step === 'pick' ? (
             <div className="dashboard-import-modal__loading">
               <Loader2 size={28} className="animate-spin" aria-hidden />
-              <p>Analisando PDF…</p>
+              <p>Analisando arquivo…</p>
             </div>
           ) : null}
 
@@ -236,7 +237,7 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
                           onClick={() => handleImportPdf(type)}
                         >
                           <Upload size={14} aria-hidden />
-                          Importar PDF
+                          Importar arquivo
                         </button>
                         <button
                           type="button"
@@ -254,7 +255,7 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf,application/pdf"
+                accept={IMPORT_STATEMENT_ACCEPT}
                 className="dashboard-import-modal__file-input"
                 onChange={handleFileInput}
               />
@@ -313,7 +314,7 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
           <footer className="dashboard-import-modal__footer">
             <span className="dashboard-import-modal__footer-note">
               <FileText size={14} aria-hidden />
-              Apenas PDF · leitura inteligente
+              PDF, OFX, CSV e XLSX · leitura inteligente
             </span>
             <Button variant="ghost" onClick={onClose}>
               Cancelar

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-217"
 title: "Habilitar a importação de OFX, CSV e XLSX (RF-155/156/160) (PRD-01)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -43,5 +43,8 @@ O upload só aceita PDF; os parsers OFX/CSV/XLSX e o mapeamento de colunas CSV e
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/middlewares/statementImportUploadMiddleware.js` e `Codigo/Pulso/api/src/parsers/xlsxParser.js`: habilitadas as extensões `pdf`, `ofx`, `csv`, `xlsx` e `xls` no middleware de upload (reaproveitando os parsers já existentes e a dependência `xlsx` já instalada em `node_modules`).
+- `Codigo/Pulso/web/src/utils/importStatementTypes.js` e `ImportStatementModal.jsx`: liberados os quatro formatos em `EXTENSIONS_BY_TYPE` e no `accept` do seletor de arquivos, destravando também o passo de mapeamento de colunas (`ImportColumnMappingStep`) para CSV/XLSX.
+- `Codigo/Pulso/api/tests/unit/middlewares/statementImportUploadMiddleware.test.js`, `Codigo/Pulso/api/tests/unit/parsers/index.test.js` e `Codigo/Pulso/web/tests/unit/components/importStatementModal.test.jsx`: testes automatizados cobrindo o upload e parse de PDF, OFX, CSV (com e sem mapeamento de colunas) e XLSX.
+- Spec `PULSO-FEAT-010` (`spec.bdd.md` e `tasks.md`) atualizada.
