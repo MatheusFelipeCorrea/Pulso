@@ -109,4 +109,49 @@ describe('TripDetailPage', () => {
     expect(screen.queryByText('Lista de viagens')).not.toBeInTheDocument()
     expect(toastError).not.toHaveBeenCalled()
   })
+
+  it('exibe pretensões na moeda da viagem com conversão em R$ (PULSO-TASK-215 / PRD-11)', async () => {
+    viagemService.buscarViagem.mockResolvedValueOnce({
+      ...viagemNy,
+      totalBrl: '1000.00',
+      totalMoeda: '200.00',
+      cotacaoIndisponivel: false,
+      despesas: [
+        {
+          id: 'd1',
+          categoria: 'HOSPEDAGEM',
+          descricao: 'Hotel antigo',
+          valorEstimado: '500.00',
+          moedaValor: 'BRL',
+          valorBrl: '500.00',
+          valorMoeda: '100.00',
+        },
+        {
+          id: 'd2',
+          categoria: 'PASSEIOS',
+          descricao: 'Museu',
+          valorEstimado: '100.00',
+          moedaValor: 'USD',
+          valorBrl: '500.00',
+          valorMoeda: '100.00',
+        },
+      ],
+    })
+    moedaService.listarCotacoes.mockResolvedValueOnce({
+      cotacoes: [{ code: 'USD', bid: 5, updatedAt: '2026-12-22T12:00:00.000Z' }],
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/trips/trip-1']}>
+        <Routes>
+          <Route path="/trips/:id" element={<TripDetailPage />} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByText('Valor estimado (USD)')).toBeInTheDocument()
+    expect(screen.getAllByText(/US\$\s?100,00/).length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText(/≈ R\$\s?500,00/).length).toBe(2)
+    expect(screen.getAllByText(/US\$\s?200,00/).length).toBeGreaterThanOrEqual(1)
+  })
 })

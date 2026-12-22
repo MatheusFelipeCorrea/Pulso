@@ -12,7 +12,8 @@
 |---------|-------|----------|
 | Scenario 1 | — | ⚠️ lacuna |
 | Scenario 1b | `Codigo/Pulso/web/tests/unit/pages/tripsPage.test.jsx` | ✅ coberto |
-| Scenario 2 | — | ⚠️ lacuna |
+| Scenario 1c | `Codigo/Pulso/web/tests/unit/pages/tripsPage.test.jsx`, `Codigo/Pulso/web/tests/unit/components/tripExpenseFormModal.test.jsx`, `Codigo/Pulso/web/tests/unit/utils/tripDetailUtils.test.js` | ✅ coberto |
+| Scenario 2 | `Codigo/Pulso/web/tests/unit/utils/tripDetailUtils.test.js` | ⚠️ parcial |
 | Scenario 3 | `Codigo/Pulso/web/tests/unit/utils/confirmDeleteMessages.test.js` | ⚠️ parcial |
 | Scenario 4 | — | ⚠️ lacuna |
 | Scenario 5 | — | ⚠️ lacuna |
@@ -21,7 +22,7 @@
 | Scenario 8 | — | ⚠️ lacuna |
 
 ## Divergências entre card e código
-- **RN-070 / RF-040 no sentido inverso:** as pretensões são digitadas em BRL ("Valor estimado (R$)") e o web calcula o total na moeda local (`totalBrl ÷ bid`). O requisito descreve converter o custo da moeda do destino para BRL.
+- ✅ Corrigido (PULSO-TASK-215): ~~**RN-070 / RF-040 no sentido inverso:** as pretensões são digitadas em BRL ("Valor estimado (R$)") e o web calcula o total na moeda local (`totalBrl ÷ bid`). O requisito descreve converter o custo da moeda do destino para BRL.~~ O valor é digitado na moeda da viagem e convertido para BRL; pretensões antigas seguem em BRL e são convertidas para a moeda local.
 - ✅ Corrigido (PULSO-TASK-214): ~~**Cotação indisponível derruba a página:** `carregar()` aguarda `listarCotacoes` dentro do mesmo fluxo; um `502` do provider leva ao toast de erro e ao redirecionamento para `/trips`, em vez de mostrar "Cotação indisponível".~~
 - ✅ Corrigido na página (PULSO-TASK-214): ~~Se a cotação vier sem `bid` válido, `calcTripTotalInCurrency` devolve o próprio valor em BRL, que a barra lateral formata como se fosse moeda estrangeira.~~ O `TripDetailPage` passa `totalMoeda` indefinido (exibe "—"); o utilitário mantém o comportamento antigo para outros chamadores.
 - ✅ Corrigido (PULSO-TASK-213): ~~"Vincular meta" usa o fluxo de edição da viagem: em viagens com destino do GeoNames tende a falhar com `400` (ver PULSO-FEAT-024).~~
@@ -33,4 +34,4 @@ Achados desta spec com correção registrada no relatório `Documentacao/03-Audi
 
 - PULSO-TASK-213 (BUG-03) — Aceitar destino do GeoNames na edição de viagem — ✅ corrigido: "Vincular meta" (que usa a edição da viagem) deixa de responder `400` em viagens com destino do GeoNames.
 - PULSO-TASK-214 (BUG-19) — Não derrubar as telas de viagem quando a cotação falha — ✅ corrigido: falha em `listarCotacoes` não redireciona mais; a barra lateral mostra "Cotação indisponível" (também quando `bid` é nulo) e o total na moeda fica "—" (Scenario 1b).
-- PULSO-TASK-215 (PRD-11) — Corrigir o sentido da conversão das pretensões (RN-070/RF-040)
+- PULSO-TASK-215 (PRD-11) — Corrigir o sentido da conversão das pretensões (RN-070/RF-040) — ✅ corrigido: o `TripExpenseFormModal` (prop `valueCurrency`) rotula e formata o valor na moeda da viagem com "≈ R$" ao lado quando há cotação; a tabela mostra cada pretensão na moeda local com a conversão em R$; totais e breakdown usam `totalBrl`/`totalMoeda`/`valorBrl` da API (`resolveTripTotals`, com fallback ao cálculo antigo); edição de pretensão legada sem mudar o valor não reenvia o valor; viagem de grupo segue em BRL (Scenario 1c).

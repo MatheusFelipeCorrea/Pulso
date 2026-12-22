@@ -3,11 +3,44 @@ import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { TRIP_EXPENSE_CATEGORY_MAP } from '@/utils/tripExpenseCategories.js'
+import {
+  formatTripMoney,
+  getExpenseCurrency,
+  getExpenseValueBrl,
+} from '@/utils/tripDetailUtils.js'
 import { TripDetailCategoryBadge } from './TripDetailCategoryBadge.jsx'
+
+/**
+ * PULSO-TASK-215 (PRD-11): valor na moeda da viagem (principal) + conversão em R$.
+ * Pretensões legadas (gravadas em BRL) usam `valorMoeda` da API para a moeda local.
+ */
+function formatExpenseValues(despesa, moeda) {
+  const moedaRegistro = getExpenseCurrency(despesa)
+  const local =
+    moedaRegistro === moeda
+      ? despesa.valorEstimado
+      : despesa.valorMoeda ?? null
+  const brl = getExpenseValueBrl(despesa)
+
+  if (moeda === 'BRL') return { principal: formatCurrency(brl ?? despesa.valorEstimado), secundario: null }
+  if (local === null) {
+    return {
+      principal: formatTripMoney(despesa.valorEstimado, moedaRegistro),
+      secundario: 'Cotação indisponível',
+    }
+  }
+  return {
+    principal: formatTripMoney(local, moeda),
+    secundario: brl === null ? 'Cotação indisponível' : `≈ ${formatCurrency(brl)}`,
+  }
+}
 
 export function TripDetailExpensesSection({
   despesas = [],
+  moeda = 'BRL',
   totalBrl,
+  totalMoeda,
+  cotacaoIndisponivel = false,
   onAdd,
   onEdit,
   onDelete,
@@ -33,7 +66,7 @@ export function TripDetailExpensesSection({
             <tr>
               <th>Categoria</th>
               <th>Descrição</th>
-              <th>Valor estimado (R$)</th>
+              <th>Valor estimado ({moeda})</th>
               <th className="trip-detail-page__table-actions-head">Ações</th>
             </tr>
           </thead>
@@ -47,6 +80,7 @@ export function TripDetailExpensesSection({
             ) : (
               despesas.map((despesa) => {
                 const meta = TRIP_EXPENSE_CATEGORY_MAP[despesa.categoria]
+                const valores = formatExpenseValues(despesa, moeda)
 
                 return (
                   <tr key={despesa.id}>
@@ -57,7 +91,11 @@ export function TripDetailExpensesSection({
                       {despesa.descricao?.trim() || meta?.label || '—'}
                     </td>
                     <td className="trip-detail-page__table-value">
-                      {formatCurrency(despesa.valorEstimado)}
+                      {/* {formatCurrency(despesa.valorEstimado)} — PULSO-TASK-215 */}
+                      {valores.principal}
+                      {valores.secundario ? (
+                        <small className="trip-detail-page__table-value-brl">{valores.secundario}</small>
+                      ) : null}
                     </td>
                     <td>
                       <div className="trip-detail-page__row-actions">
@@ -89,7 +127,15 @@ export function TripDetailExpensesSection({
                 <td colSpan={2} className="trip-detail-page__table-total-label">
                   Total estimado
                 </td>
-                <td className="trip-detail-page__table-total">{formatCurrency(totalBrl)}</td>
+                <td className="trip-detail-page__table-total">
+                  {/* {formatCurrency(totalBrl)} — PULSO-TASK-215 */}
+                  {moeda === 'BRL' ? formatCurrency(totalBrl) : formatTripMoney(totalMoeda, moeda)}
+                  {moeda !== 'BRL' ? (
+                    <small className="trip-detail-page__table-value-brl">
+                      {cotacaoIndisponivel ? 'Cotação indisponível' : `≈ ${formatCurrency(totalBrl)}`}
+                    </small>
+                  ) : null}
+                </td>
                 <td className="trip-detail-page__table-actions-foot" />
               </tr>
             </tfoot>

@@ -79,6 +79,46 @@ const validarMetaVinculo = async (usuarioId, metaId, viagemId = null) => {
     return metaId;
 };
 
+const COTACAO_TIMEOUT_MS = 4000;
+
+const codigosCotacaoViagem = (viagem) => {
+    const codigos = new Set();
+    for (const despesa of viagem?.despesas ?? []) {
+        codigos.add(String(despesa.moedaValor ?? 'BRL').toUpperCase());
+        if (viagem.moeda) codigos.add(String(viagem.moeda).toUpperCase());
+    }
+    codigos.delete('BRL');
+    return [...codigos];
+};
+
+/**
+ * PULSO-TASK-215 (PRD-11): cotações para converter as pretensões. Nunca lança: falha ou
+ * demora viram `{}` e o mapper marca `cotacaoIndisponivel` (mesmo espírito do BUG-19).
+ */
+const obterCotacoesConversao = async (codigos) => {
+    if (!codigos.length) return {};
+    let timer;
+    try {
+        const timeout = new Promise((resolve) => {
+            timer = setTimeout(() => resolve({}), COTACAO_TIMEOUT_MS);
+            timer.unref?.();
+        });
+        const rates = await Promise.race([awesomeApiProvider.getRatesForCodes(codigos), timeout]);
+        return rates ?? {};
+    } catch {
+        return {};
+    } finally {
+        clearTimeout(timer);
+    }
+};
+
+const mapViagemComTotais = async (viagem) => {
+    const codigos = codigosCotacaoViagem(viagem);
+    if (!codigos.length) return mapViagem(viagem);
+    const rates = await obterCotacoesConversao(codigos);
+    return mapViagem(viagem, { rates });
+};
+
 const buscarViagem = async (viagemId, usuarioId) => {
     const viagem = await viagemRepository.buscarPorId(viagemId, usuarioId);
     if (!viagem) {
@@ -91,7 +131,19 @@ const listarViagens = async (usuarioId) => {
     const viagens = await viagemRepository.listarPorUsuario(usuarioId);
     // Capas são resolvidas no criar/editar (attachCoverImage). Não hidratar no GET —
     // Wikipedia/Commons sem timeout estourava maxDuration na Vercel e virava 500.
-    return viagens.map(mapViagem);
+    // return viagens.map(mapViagem);
+    // PULSO-TASK-215 (PRD-11): a listagem só consulta cotação (uma vez, com timeout) quando há
+    // pretensões digitadas em moeda estrangeira; pretensões legadas em BRL não precisam.
+    const precisaCotacao = (viagem) =>
+        (viagem.despesas ?? []).some(
+            (despesa) => String(despesa.moedaValor ?? 'BRL').toUpperCase() !== 'BRL'
+        );
+    const codigos = [...new Set(viagens.filter(precisaCotacao).flatMap(codigosCotacaoViagem))];
+    const rates = codigos.length ? await obterCotacoesConversao(codigos) : null;
+
+    return viagens.map((viagem) =>
+        rates && precisaCotacao(viagem) ? mapViagem(viagem, { rates }) : mapViagem(viagem)
+    );
 };
 
 const obterResumoPagina = async (usuarioId) => {
@@ -211,7 +263,7 @@ const criarViagem = async (usuarioId, dados) => {
         metaId,
     });
 
-    return mapViagem(viagem);
+    return mapViagemComTotais(viagem);
 };
 
 const editarViagem = async (usuarioId, viagemId, dados) => {
@@ -241,7 +293,7 @@ const editarViagem = async (usuarioId, viagemId, dados) => {
     }
 
     const viagem = await viagemRepository.atualizar(viagemId, usuarioId, payload);
-    return mapViagem(viagem);
+    return mapViagemComTotais(viagem);
 };
 
 const excluirViagem = async (usuarioId, viagemId) => {
@@ -268,20 +320,22 @@ const validarDespesa = (dados) => {
 };
 
 const criarDespesa = async (usuarioId, viagemId, dados) => {
-    await buscarViagem(viagemId, usuarioId);
+    const viagemAtual = await buscarViagem(viagemId, usuarioId);
     const despesa = validarDespesa(dados);
 
+    // PULSO-TASK-215 (PRD-11): o valor é digitado na moeda da viagem (RN-070/RF-040).
     await viagemRepository.criarDespesa({
         viagemId,
         ...despesa,
+        moedaValor: String(viagemAtual.moeda ?? 'BRL').toUpperCase(),
     });
 
     const viagem = await buscarViagem(viagemId, usuarioId);
-    return mapViagem(viagem);
+    return mapViagemComTotais(viagem);
 };
 
 const editarDespesa = async (usuarioId, viagemId, despesaId, dados) => {
-    await buscarViagem(viagemId, usuarioId);
+    const viagemAtual = await buscarViagem(viagemId, usuarioId);
     const existente = await viagemRepository.buscarDespesa(despesaId, viagemId, usuarioId);
     if (!existente) {
         throw new AppError('Pretensão não encontrada', 404);
@@ -304,11 +358,20 @@ const editarDespesa = async (usuarioId, viagemId, despesaId, dados) => {
             throw new AppError('Informe um valor estimado maior que zero', 400);
         }
         payload.valorEstimado = valor;
+
+        // PULSO-TASK-215 (PRD-11): editar o valor grava na moeda da viagem; reenviar o mesmo
+        // número (ex.: cliente antigo editando só a descrição) mantém a moeda do registro.
+        const moedaViagem = String(viagemAtual.moeda ?? 'BRL').toUpperCase();
+        const moedaRegistro = String(existente.moedaValor ?? 'BRL').toUpperCase();
+        const valorAnterior = Math.round(Number(existente.valorEstimado ?? 0) * 100);
+        if (moedaRegistro !== moedaViagem && Math.round(valor * 100) !== valorAnterior) {
+            payload.moedaValor = moedaViagem;
+        }
     }
 
     await viagemRepository.atualizarDespesa(despesaId, payload);
     const viagem = await buscarViagem(viagemId, usuarioId);
-    return mapViagem(viagem);
+    return mapViagemComTotais(viagem);
 };
 
 const excluirDespesa = async (usuarioId, viagemId, despesaId) => {
@@ -320,7 +383,7 @@ const excluirDespesa = async (usuarioId, viagemId, despesaId) => {
 
     await viagemRepository.excluirDespesa(despesaId);
     const viagem = await buscarViagem(viagemId, usuarioId);
-    return mapViagem(viagem);
+    return mapViagemComTotais(viagem);
 };
 
 const normalizarChecklist = (items) => {
@@ -390,7 +453,7 @@ const criarObservacao = async (usuarioId, viagemId, dados) => {
     });
 
     const viagem = await buscarViagem(viagemId, usuarioId);
-    return mapViagem(viagem);
+    return mapViagemComTotais(viagem);
 };
 
 const editarObservacao = async (usuarioId, viagemId, observacaoId, dados) => {
@@ -443,7 +506,7 @@ const editarObservacao = async (usuarioId, viagemId, observacaoId, dados) => {
 
     await viagemRepository.atualizarObservacao(observacaoId, payload);
     const viagem = await buscarViagem(viagemId, usuarioId);
-    return mapViagem(viagem);
+    return mapViagemComTotais(viagem);
 };
 
 const excluirObservacao = async (usuarioId, viagemId, observacaoId) => {
@@ -455,7 +518,7 @@ const excluirObservacao = async (usuarioId, viagemId, observacaoId) => {
 
     await viagemRepository.excluirObservacao(observacaoId);
     const viagem = await buscarViagem(viagemId, usuarioId);
-    return mapViagem(viagem);
+    return mapViagemComTotais(viagem);
 };
 
 const obterMediaPassagem = async (usuarioId, viagemId, origemId) => {
@@ -484,7 +547,7 @@ const listarDestinosViagem = async ({ q, limit } = {}) => {
 
 const obterViagem = async (usuarioId, viagemId) => {
     const viagem = await buscarViagem(viagemId, usuarioId);
-    return mapViagem(viagem);
+    return mapViagemComTotais(viagem);
 };
 
 const obterCotacaoMoeda = async (codigo) => {

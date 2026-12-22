@@ -15,7 +15,7 @@ Como usuário com uma viagem planejada, quero uma página de detalhe com minhas 
 - [x] `TripDetailGoalCard` mostra o progresso da meta ou a ação "Vincular meta" (RF-043).
 - [x] `TripTransportPriceInsights` (Avião/Ônibus/Trem) + `TripOriginPicker` com a origem salva em `localStorage`.
 - [x] `CurrencyFlag`, `DestinationSearchPicker` e `CurrencySearchPicker` reutilizados; estilos responsivos em `trips.css`.
-- [ ] RN-070 no sentido do requisito (converter o custo da moeda local para BRL): as pretensões são digitadas em BRL e o web converte o total BRL para a moeda local (ver Divergências).
+- [x] RN-070 no sentido do requisito (converter o custo da moeda local para BRL) — PULSO-TASK-215: as pretensões são digitadas na moeda da viagem e convertidas para BRL; pretensões antigas (gravadas em BRL) são convertidas para a moeda local.
 
 ## Fora de Escopo
 - Regras de servidor de pretensões e observações (PULSO-FEAT-025).

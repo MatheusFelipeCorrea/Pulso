@@ -20,7 +20,13 @@ import { IconButton } from '@/design-system/components/buttons/IconButton/IconBu
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { CurrencyFlag } from '@/components/features/trips/CurrencyFlag.jsx'
 import { buildTripExpenseCategorySelectOptions } from '@/utils/tripExpenseCategorySelect.jsx'
-import { formatTripDetailDate } from '@/utils/tripDetailUtils.js'
+import {
+  formatTripDetailDate,
+  formatTripMoney,
+  getExpenseCurrency,
+  parseValidRate,
+  resolveExpenseFormValue,
+} from '@/utils/tripDetailUtils.js'
 import { formatTripDestinationDisplay } from '@/utils/tripDestinationDisplay.js'
 
 const DESCRIPTION_MAX = 100
@@ -33,6 +39,18 @@ const emptyForm = () => ({
   valorEstimado: 0,
 })
 
+function currencySymbol(code) {
+  try {
+    return (
+      new Intl.NumberFormat('pt-BR', { style: 'currency', currency: code })
+        .formatToParts(0)
+        .find((part) => part.type === 'currency')?.value ?? code
+    )
+  } catch {
+    return code
+  }
+}
+
 export function TripExpenseFormModal({
   open,
   onClose,
@@ -42,48 +60,78 @@ export function TripExpenseFormModal({
   despesa = null,
   totalAtual = 0,
   previewTotalLabel = 'Total da viagem com esta pretensão:',
+  // PULSO-TASK-215 (PRD-11): moeda em que o valor é digitado (viagem pessoal = moeda da viagem;
+  // viagem de grupo segue em BRL) e cotação (R$ por 1 unidade) para a conversão aproximada.
+  valueCurrency = 'BRL',
+  rateBid = null,
   submitting = false,
 }) {
   const [form, setForm] = useState(emptyForm)
+  const [valorAlterado, setValorAlterado] = useState(false)
   const [error, setError] = useState('')
   const isEdit = Boolean(despesa)
+  const moeda = String(valueCurrency || 'BRL').toUpperCase()
+  const rate = moeda === 'BRL' ? 1 : parseValidRate(rateBid)
+  const moedaRegistro = despesa ? getExpenseCurrency(despesa) : moeda
+  const registroEmOutraMoeda = isEdit && moedaRegistro !== moeda
+  const valorOriginal = useMemo(
+    () => (despesa ? resolveExpenseFormValue(despesa, moeda, rateBid) : 0),
+    [despesa, moeda, rateBid]
+  )
 
   useEffect(() => {
     if (!open) return
     setError('')
+    setValorAlterado(false)
     if (despesa) {
       setForm({
         categoria: despesa.categoria ?? 'TRANSPORTE',
         descricao: despesa.descricao ?? '',
-        valorEstimado: Number(despesa.valorEstimado) || 0,
+        // valorEstimado: Number(despesa.valorEstimado) || 0,
+        valorEstimado: valorOriginal ?? 0,
       })
     } else {
       setForm(emptyForm())
     }
-  }, [open, despesa])
+  }, [open, despesa, valorOriginal])
 
   const previewTotal = useMemo(() => {
-    const current = Number(totalAtual) || 0
+    if (totalAtual === null || totalAtual === undefined || totalAtual === '') return null
+    const current = Number(totalAtual)
+    if (!Number.isFinite(current)) return null
     const value = Number(form.valorEstimado) || 0
-    const previous = isEdit ? Number(despesa?.valorEstimado) || 0 : 0
+    // const previous = isEdit ? Number(despesa?.valorEstimado) || 0 : 0
+    const previous = isEdit ? Number(valorOriginal) || 0 : 0
     return current - previous + value
-  }, [totalAtual, form.valorEstimado, isEdit, despesa?.valorEstimado])
+  }, [totalAtual, form.valorEstimado, isEdit, valorOriginal])
+
+  const conversionLabel = useMemo(() => {
+    const value = Number(form.valorEstimado) || 0
+    if (moeda === 'BRL') return `≈ ${formatCurrency(value)} (conversão em BRL)`
+    if (!rate) return 'Cotação indisponível para converter em R$'
+    return `≈ ${formatCurrency(value * rate)} (conversão aproximada em BRL)`
+  }, [form.valorEstimado, moeda, rate])
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
 
-    if (!form.valorEstimado || form.valorEstimado <= 0) {
+    // Pretensão em outra moeda (legado em BRL) sem o valor editado mantém valor e moeda do registro.
+    const manterValorOriginal = registroEmOutraMoeda && !valorAlterado
+
+    if (!manterValorOriginal && (!form.valorEstimado || form.valorEstimado <= 0)) {
       setError('Informe um valor estimado maior que zero.')
       return
     }
 
+    const payload = {
+      categoria: form.categoria,
+      descricao: form.descricao.trim().slice(0, DESCRIPTION_MAX) || null,
+    }
+    if (!manterValorOriginal) payload.valorEstimado = form.valorEstimado
+
     try {
-      await onSubmit?.({
-        categoria: form.categoria,
-        descricao: form.descricao.trim().slice(0, DESCRIPTION_MAX) || null,
-        valorEstimado: form.valorEstimado,
-      })
+      await onSubmit?.(payload)
     } catch (err) {
       setError(err.response?.data?.message ?? 'Não foi possível salvar a pretensão.')
     }
@@ -151,16 +199,26 @@ export function TripExpenseFormModal({
           <InputMoney
             label={
               <FormFieldLabel icon={CircleDollarSign} tone="green">
-                Valor estimado
+                Valor estimado ({moeda})
               </FormFieldLabel>
             }
+            prefix={currencySymbol(moeda)}
             value={form.valorEstimado}
-            onChange={(valorEstimado) => setForm((prev) => ({ ...prev, valorEstimado }))}
+            onChange={(valorEstimado) => {
+              setValorAlterado(true)
+              setForm((prev) => ({ ...prev, valorEstimado }))
+            }}
             placeholder="0,00"
             helperText={
               <span className="trip-expense-form__conversion">
                 <Info size={13} aria-hidden />
-                ≈ {formatCurrency(form.valorEstimado || 0)} (conversão em BRL)
+                {conversionLabel}
+                {registroEmOutraMoeda && !valorAlterado ? (
+                  <>
+                    {' · '}
+                    Registrado como {formatTripMoney(despesa?.valorEstimado, moedaRegistro)}
+                  </>
+                ) : null}
               </span>
             }
           />
@@ -171,7 +229,7 @@ export function TripExpenseFormModal({
               Preview
             </p>
             <span>{previewTotalLabel}</span>
-            <strong>{formatCurrency(previewTotal)}</strong>
+            <strong>{formatTripMoney(previewTotal, moeda)}</strong>
           </div>
 
           {error ? <p className="trip-expense-form__error">{error}</p> : null}
