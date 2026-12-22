@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-186"
 title: "Corrigir a exclusão de recorrência a partir da mãe (BUG-06)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -43,5 +43,9 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `api/src/services/transactionService.js` (`excluirTransacao`): na mãe, "esta e futuras" chama `excluirMaeEFilhasAPartirDe` (apaga filhas ≥ data da mãe e a mãe); "só esta" busca a filha mais antiga e a promove a mãe; sem filhas, exclui só a mãe (série encerra). Caminho de filha inalterado.
+- `api/src/repositories/transactionRepository.js`: novos `excluirMaeEFilhasAPartirDe`, `buscarPrimeiraFilha` e `promoverFilhaAMae`, ambos os de escrita em `prisma.$transaction` (as filhas são reapontadas antes de apagar a mãe para não ficarem órfãs pelo `onDelete: SetNull`).
+- Web: `confirmDeleteMessages.deleteRecurringTransactionMessage` ganhou variante para a mãe (avisa que "só esta" sem próxima ocorrência encerra a série e que "esta e futuras" apaga a série inteira); `DeleteTransactionModal` usa a variante; toast "Série recorrente excluída." no `TransactionsPage`.
+- Testes: api `transactionService.test.js` (teste antigo que fixava o comportamento com bug foi reescrito + 3 novos casos); web `confirmDeleteMessages.test.js`.
+- Observação: ao promover uma filha que caiu no último dia de um mês curto (ver BUG-08), a base da série passa a ser o dia dessa filha.

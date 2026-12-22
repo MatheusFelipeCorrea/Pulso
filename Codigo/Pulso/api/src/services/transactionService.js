@@ -394,6 +394,29 @@ const excluirTransacao = async (usuarioId, transacaoId, excluirFuturas = false, 
     const isMaeRecorrente = existente.recorrente && !existente.paiId;
     const isFilhaRecorrente = Boolean(existente.paiId);
 
+    // BUG-06 (PULSO-TASK-186): "esta e futuras" na mãe apaga a mãe e as filhas a partir da
+    // data dela; "só esta" promove a próxima ocorrência a mãe para a série continuar.
+    if (isMaeRecorrente && excluirFuturas) {
+        await transactionRepository.excluirMaeEFilhasAPartirDe(
+            existente.id,
+            startOfDay(existente.data)
+        );
+        return;
+    }
+
+    if (isMaeRecorrente && !excluirFuturas) {
+        const proxima = await transactionRepository.buscarPrimeiraFilha(existente.id);
+        if (proxima) {
+            await transactionRepository.promoverFilhaAMae(
+                existente.id,
+                proxima.id,
+                existente.regraRecorrencia
+            );
+            return;
+        }
+        // Sem ocorrência gerada ainda: a exclusão encerra a série (a UI avisa no modal).
+    }
+
     if (!excluirFuturas || (!isMaeRecorrente && !isFilhaRecorrente)) {
         await transactionRepository.excluir(transacaoId);
         return;

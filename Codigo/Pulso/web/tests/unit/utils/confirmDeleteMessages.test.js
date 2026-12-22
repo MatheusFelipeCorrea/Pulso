@@ -25,6 +25,14 @@ describe('confirmDeleteMessages', () => {
     expect(deleteGenericMessage('Item')).toContain('não pode ser desfeita')
   })
 
+  it('avisa na mãe recorrente que "só esta" pode encerrar a série (BUG-06)', () => {
+    const msg = deleteRecurringTransactionMessage('Assinatura', { isMae: true })
+    expect(msg).toContain('primeira ocorrência')
+    expect(msg).toContain('a série será encerrada')
+    expect(msg).toContain('apaga a série inteira')
+    expect(deleteRecurringTransactionMessage('Assinatura')).toContain('O histórico anterior será mantido')
+  })
+
   it('retorna mensagem de exclusão de conta', () => {
     expect(deleteAccountMessage()).toContain('TODOS os seus dados')
   })

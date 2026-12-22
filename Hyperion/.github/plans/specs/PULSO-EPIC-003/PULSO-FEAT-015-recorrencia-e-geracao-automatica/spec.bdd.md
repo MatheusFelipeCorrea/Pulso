@@ -37,7 +37,9 @@ Given uma transação recorrente (mãe ou filha) exibida na lista
 When o usuário escolhe "Excluir só esta" no modal de exclusão
 Then o front envia `DELETE /api/transacoes/:id?excluirFuturas=false`
 And apenas aquela transação é removida (`204`) e o toast exibe "Transação excluída"
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado do caminho `excluirFuturas=false` em transação recorrente
+And se for a mãe e já houver filha gerada, a filha mais antiga vira a nova mãe (`recorrente=true`, mesma regra, `paiId=null`) e as demais filhas passam a apontar para ela, então a série continua
+And se for a mãe sem nenhuma filha gerada, a série é encerrada — o modal avisa isso antes da confirmação
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` › "\"só esta\" na mãe promove a próxima ocorrência a mãe (BUG-06)", "\"só esta\" na mãe sem filhas geradas apenas exclui a mãe", "\"só esta\" em filha exclui apenas a filha"; `Codigo/Pulso/web/tests/unit/utils/confirmDeleteMessages.test.js` › "avisa na mãe recorrente que \"só esta\" pode encerrar a série (BUG-06)" (PULSO-TASK-186)
 
 ### Scenario 5: Excluir esta e futuras a partir de uma filha
 Given uma série mensal iniciada em 01/01/2026 e uma filha de 15/03/2026 selecionada
@@ -50,9 +52,9 @@ And o toast exibe "Recorrência encerrada. O histórico anterior foi mantido."
 ### Scenario 6: Excluir esta e futuras na mãe
 Given a mãe de uma série selecionada
 When o usuário escolhe "Excluir esta e futuras"
-Then as filhas com data ≥ data de corte são removidas e a regra da mãe recebe `UNTIL` (dia anterior ao corte)
-And a mãe **não** é excluída: permanece como transação comum (`recorrente=false`)
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` › "encerra série recorrente preservando histórico quando excluirFuturas na mãe"
+Then a mãe e as filhas com data ≥ data da mãe são removidas na mesma transação de banco (a série inteira)
+And o toast exibe "Série recorrente excluída."
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` › "exclui a mãe e as filhas futuras quando excluirFuturas na mãe (BUG-06)" (PULSO-TASK-186; antes a mãe permanecia como transação comum)
 
 ### Scenario 7: Recorrente sem regra
 Given um usuário autenticado

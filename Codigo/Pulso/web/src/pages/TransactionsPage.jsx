@@ -194,10 +194,13 @@ export default function TransactionsPage() {
     setDeleting(true)
     try {
       const id = deleteTarget?.id
+      const isMae = Boolean(deleteTarget?.recorrente && !deleteTarget?.paiId)
       await transactionService.excluirTransacao(id, excluirFuturas, dataCorte)
       toast.success(
         excluirFuturas
-          ? 'Recorrência encerrada. O histórico anterior foi mantido.'
+          ? isMae
+            ? 'Série recorrente excluída.'
+            : 'Recorrência encerrada. O histórico anterior foi mantido.'
           : 'Transação excluída'
       )
       setDeleteOpen(false)

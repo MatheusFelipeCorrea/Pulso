@@ -227,28 +227,76 @@ describe('transactionService', () => {
         });
     });
 
-    it('encerra série recorrente preservando histórico quando excluirFuturas na mãe', async () => {
+    it('exclui a mãe e as filhas futuras quando excluirFuturas na mãe (BUG-06)', async () => {
         transactionRepository.buscarPorId.mockResolvedValue({
             id: 'mae',
             recorrente: true,
             paiId: null,
             regraRecorrencia: 'FREQ=MONTHLY',
-            data: new Date('2026-01-01'),
+            data: new Date('2026-01-01T12:00:00'),
         });
-        transactionRepository.excluirRecorrentesFilhasAPartirDe.mockResolvedValue(undefined);
-        transactionRepository.encerrarRecorrencia.mockResolvedValue(undefined);
+        transactionRepository.excluirMaeEFilhasAPartirDe.mockResolvedValue(undefined);
 
-        await transactionService.excluirTransacao('u1', 'mae', true);
+        await transactionService.excluirTransacao('u1', 'mae', true, '2026-01-01T15:00:00.000Z');
 
-        expect(transactionRepository.excluirRecorrentesFilhasAPartirDe).toHaveBeenCalledWith(
+        expect(transactionRepository.excluirMaeEFilhasAPartirDe).toHaveBeenCalledWith(
             'mae',
-            expect.any(Date)
+            new Date(2026, 0, 1)
         );
-        expect(transactionRepository.encerrarRecorrencia).toHaveBeenCalledWith(
+        expect(transactionRepository.encerrarRecorrencia).not.toHaveBeenCalled();
+        expect(transactionRepository.excluirRecorrentesFilhasAPartirDe).not.toHaveBeenCalled();
+    });
+
+    it('"só esta" na mãe promove a próxima ocorrência a mãe (BUG-06)', async () => {
+        transactionRepository.buscarPorId.mockResolvedValue({
+            id: 'mae',
+            recorrente: true,
+            paiId: null,
+            regraRecorrencia: 'FREQ=MONTHLY;UNTIL=20261231',
+            data: new Date('2026-01-01T12:00:00'),
+        });
+        transactionRepository.buscarPrimeiraFilha.mockResolvedValue({ id: 'f-fev' });
+        transactionRepository.promoverFilhaAMae.mockResolvedValue(undefined);
+
+        await transactionService.excluirTransacao('u1', 'mae', false);
+
+        expect(transactionRepository.buscarPrimeiraFilha).toHaveBeenCalledWith('mae');
+        expect(transactionRepository.promoverFilhaAMae).toHaveBeenCalledWith(
             'mae',
-            expect.stringContaining('UNTIL=')
+            'f-fev',
+            'FREQ=MONTHLY;UNTIL=20261231'
         );
         expect(transactionRepository.excluir).not.toHaveBeenCalled();
+    });
+
+    it('"só esta" na mãe sem filhas geradas apenas exclui a mãe', async () => {
+        transactionRepository.buscarPorId.mockResolvedValue({
+            id: 'mae',
+            recorrente: true,
+            paiId: null,
+            regraRecorrencia: 'FREQ=MONTHLY',
+            data: new Date('2026-01-01T12:00:00'),
+        });
+        transactionRepository.buscarPrimeiraFilha.mockResolvedValue(null);
+
+        await transactionService.excluirTransacao('u1', 'mae', false);
+
+        expect(transactionRepository.promoverFilhaAMae).not.toHaveBeenCalled();
+        expect(transactionRepository.excluir).toHaveBeenCalledWith('mae');
+    });
+
+    it('"só esta" em filha exclui apenas a filha', async () => {
+        transactionRepository.buscarPorId.mockResolvedValue({
+            id: 'filha',
+            recorrente: false,
+            paiId: 'mae',
+            data: new Date('2026-02-01T12:00:00'),
+        });
+
+        await transactionService.excluirTransacao('u1', 'filha', false);
+
+        expect(transactionRepository.buscarPrimeiraFilha).not.toHaveBeenCalled();
+        expect(transactionRepository.excluir).toHaveBeenCalledWith('filha');
     });
 
     it('encerra série a partir da data da filha quando excluirFuturas', async () => {
