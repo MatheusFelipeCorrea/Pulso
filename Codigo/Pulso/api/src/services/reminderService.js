@@ -1,6 +1,8 @@
 const AppError = require('../utils/appError');
 const reminderRepository = require('../repositories/reminderRepository');
 const googleCalendarSync = require('./googleCalendarSyncService');
+const { emitEvent, EVENT_QUEUES } = require('../messaging/events');
+const { ACTIONS: CALENDAR_ACTIONS } = require('../messaging/consumers/calendarSyncConsumer');
 const { mapLembrete } = require('../utils/reminderMapper');
 const { normalizeCategoria } = require('../constants/reminderCategories');
 const {
@@ -44,10 +46,17 @@ const mapLembreteComContagem = (lembrete) => ({
     diasAteVencimento: diasAteVencimento(lembrete.dataVencimento),
 });
 
+const removerEventoGoogle = (usuarioId, googleEventId) =>
+    emitEvent(EVENT_QUEUES.CALENDAR_SYNC, {
+        action: CALENDAR_ACTIONS.REMOVE_EVENT,
+        usuarioId,
+        googleEventId,
+    });
+
 const aplicarSyncGoogle = async (usuarioId, lembrete, wantsSync) => {
     if (!wantsSync) {
         if (lembrete.googleEventId) {
-            await googleCalendarSync.removerEventoLembrete(usuarioId, lembrete.googleEventId);
+            await removerEventoGoogle(usuarioId, lembrete.googleEventId);
         }
         return { googleEventId: null, sincronizado: false };
     }
@@ -167,7 +176,7 @@ const removerLembrete = async (usuarioId, id) => {
     if (!existente) throw new AppError('Lembrete não encontrado', 404);
 
     if (existente.googleEventId) {
-        await googleCalendarSync.removerEventoLembrete(usuarioId, existente.googleEventId);
+        await removerEventoGoogle(usuarioId, existente.googleEventId);
     }
 
     await reminderRepository.deletar(id);
@@ -183,7 +192,7 @@ const marcarComoPago = async (usuarioId, id) => {
     if (!existente) throw new AppError('Lembrete não encontrado', 404);
 
     if (existente.googleEventId) {
-        await googleCalendarSync.removerEventoLembrete(usuarioId, existente.googleEventId);
+        await removerEventoGoogle(usuarioId, existente.googleEventId);
     }
 
     const atualizado = await reminderRepository.atualizar(id, {

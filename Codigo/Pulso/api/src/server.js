@@ -17,6 +17,7 @@ const start = async () => {
                 logger.info('🐇 RabbitMQ desativado (sem AMQP_URL) — jobs executam localmente');
             } else {
                 registerJobConsumers();
+                messaging.registerEventConsumers();
                 messaging.start().catch(() => {});
             }
         }

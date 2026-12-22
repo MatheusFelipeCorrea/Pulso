@@ -1,6 +1,7 @@
 const AppError = require('../utils/appError');
 const notificationRepository = require('../repositories/notificationRepository');
 const { mapNotificacao } = require('../utils/notificationMapper');
+const { emitEventSafely, EVENT_QUEUES } = require('../messaging/events');
 
 const listarNotificacoes = async (usuarioId, filtros = {}) => {
     const resultado = await notificationRepository.listar(usuarioId, filtros);
@@ -43,8 +44,8 @@ const marcarTodasLidas = async (usuarioId) => {
 const criarNotificacao = async (
     usuarioId,
     { tipo, titulo, mensagem, linkAcao = '/budget', metadados = null }
-) =>
-    notificationRepository.criar({
+) => {
+    const notificacao = await notificationRepository.criar({
         usuarioId,
         tipo,
         titulo,
@@ -52,6 +53,13 @@ const criarNotificacao = async (
         linkAcao,
         metadados,
     });
+
+    if (notificacao) {
+        emitEventSafely(EVENT_QUEUES.NOTIFICATION, { usuarioId, notificacao: mapNotificacao(notificacao) });
+    }
+
+    return notificacao;
+};
 
 const verificarNotificacaoDuplicada = async (usuarioId, tipo, metadados) => {
     if (!metadados?.categoriaId || !metadados?.mesReferencia) return null;
