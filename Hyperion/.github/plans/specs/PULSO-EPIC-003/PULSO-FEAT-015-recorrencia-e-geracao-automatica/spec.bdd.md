@@ -49,6 +49,13 @@ And se for a mãe e já houver filha gerada, a filha mais antiga vira a nova mã
 And se for a mãe sem nenhuma filha gerada, a série é encerrada — o modal avisa isso antes da confirmação
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` › "\"só esta\" na mãe promove a próxima ocorrência a mãe (BUG-06)", "\"só esta\" na mãe sem filhas geradas apenas exclui a mãe", "\"só esta\" em filha exclui apenas a filha"; `Codigo/Pulso/web/tests/unit/utils/confirmDeleteMessages.test.js` › "avisa na mãe recorrente que \"só esta\" pode encerrar a série (BUG-06)" (PULSO-TASK-186)
 
+### Scenario 4b: `excluirFuturas=false` na query não apaga a série
+Given a mãe de uma série com filhas geradas
+When o front envia `DELETE /api/transacoes/:id?excluirFuturas=false`
+Then o service recebe `excluirFuturas` como o booleano `false` (e não a string `'false'`)
+And apenas a mãe é excluída, com a próxima ocorrência promovida a mãe
+- **Evidência:** `Codigo/Pulso/api/tests/unit/middlewares/validateMiddleware.test.js` › "entrega booleanos convertidos (string \"false\" vira false)"; `Codigo/Pulso/api/tests/unit/controllers/transactionController.test.js` › "transactionController.excluirTransacao (PULSO-TASK-231)" (antes, no Express 5, a string `'false'` era tratada como verdadeira e apagava a série)
+
 ### Scenario 5: Excluir esta e futuras a partir de uma filha
 Given uma série mensal iniciada em 01/01/2026 e uma filha de 15/03/2026 selecionada
 When o usuário escolhe "Excluir esta e futuras" (front envia `excluirFuturas=true` e `dataCorte` = data da filha)

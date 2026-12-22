@@ -19,8 +19,8 @@ Then a API responde 200 com o array de dívidas mapeadas (valores em string com 
 And os headers `X-Total-Count`, `X-Total-Pages` e `X-Current-Page` refletem o total e a página
 And o service sincroniza a quitação de cada item antes de devolvê-lo
 And antes de paginar, as dívidas com pagamentos têm a coluna `quitada` alinhada ao saldo, para que o filtro `quitada`/`direcao` seja aplicado no banco e o `X-Total-Count` corresponda aos itens filtrados (PULSO-TASK-210)
-And o controller usa os filtros convertidos pelo schema (`quitada` booleano, `pagina`/`limite` numéricos), pois no Express 5 o `req.query` não pode ser substituído pelo middleware
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "lista dívidas com paginação e mapeamento", "paginação coerente com o filtro (PULSO-TASK-210)"; `Codigo/Pulso/api/tests/unit/controllers/debtController.test.js` › "debtController.listar (PULSO-TASK-210)"
+And o controller usa os filtros convertidos pelo schema (`quitada` booleano, `pagina`/`limite` numéricos), entregues pelo `validateMiddleware` desde a PULSO-TASK-231 (o reparse no controller ficou como salvaguarda)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "lista dívidas com paginação e mapeamento", "paginação coerente com o filtro (PULSO-TASK-210)"; `Codigo/Pulso/api/tests/unit/controllers/debtController.test.js` › "debtController.listar (PULSO-TASK-210)"; `Codigo/Pulso/api/tests/unit/middlewares/validateMiddleware.test.js` › "validateMiddleware com Express 5 real (PULSO-TASK-231, BUG-26)"
 
 ### Scenario 3: Editar dívida em aberto com campos parciais
 Given uma dívida em aberto do usuário

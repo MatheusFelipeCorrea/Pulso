@@ -33,6 +33,18 @@ describe('debtController.listar (PULSO-TASK-210)', () => {
         );
     });
 
+    it('aceita a query já convertida pelo validateMiddleware (PULSO-TASK-231)', async () => {
+        debtService.listarDividas.mockResolvedValue({ dividas: [], total: 0, paginas: 1, pagina: 2 });
+        const query = { quitada: false, direcao: 'ME_DEVEM', pagina: 2, limite: 5 };
+
+        await debtController.listar({ user: { id: 'usr-1' }, query }, criarRes(), jest.fn());
+
+        expect(debtService.listarDividas).toHaveBeenCalledWith(
+            'usr-1',
+            expect.objectContaining({ quitada: false, direcao: 'ME_DEVEM', pagina: 2, limite: 5 })
+        );
+    });
+
     it('envia X-Total-Count e X-Total-Pages coerentes com o filtro', async () => {
         debtService.listarDividas.mockResolvedValue({
             dividas: [{ id: 'd-1' }],

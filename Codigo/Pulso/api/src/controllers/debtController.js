@@ -3,6 +3,9 @@ const { listarDividasQuerySchema } = require('../schemas/debtSchemas');
 
 // PULSO-TASK-210 (BUG-16b): no Express 5 `req.query` é somente leitura e o validateMiddleware não
 // consegue substituí-lo; sem isto `quitada` chega como string e o filtro não é aplicado no banco.
+// PULSO-TASK-231 (BUG-26): o middleware passou a entregar o `req.query` já convertido, então isto
+// ficou redundante; mantido como salvaguarda. Com valores já convertidos (`quitada` boolean) o
+// reparse falha e a query é repassada como veio.
 const filtrosValidados = (query) => {
     const resultado = listarDividasQuerySchema.safeParse({ query });
     return resultado.success ? resultado.data.query : query;
