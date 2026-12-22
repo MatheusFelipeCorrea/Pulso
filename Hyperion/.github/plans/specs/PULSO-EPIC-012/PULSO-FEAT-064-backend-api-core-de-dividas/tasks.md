@@ -1,0 +1,28 @@
+# Tasks — Backend — API core de dívidas
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-129 | Banco de dados — Divida e PagamentoDivida | Models `Divida` e `PagamentoDivida` (cascade ao excluir usuário/dívida), enum `DirecaoDivida` e índices por usuário, prazo e quitação. | Banco | `Codigo/Pulso/api/prisma/schema.prisma`, `Codigo/Pulso/api/prisma/migrations/20260612120000_dividas/migration.sql`, `Codigo/Pulso/api/prisma/migrations/20260614120000_pagamentos_divida/migration.sql` |
+| PULSO-TASK-130 | Backend — debtRepository e mappers | Repository Prisma com filtros dinâmicos, paginação, contadores, pagamentos, alertas e cleanup; `mapDivida` devolve valores em string com saldo calculado e `mapPagamento` formata pagamentos. | API | `Codigo/Pulso/api/src/repositories/debtRepository.js`, `Codigo/Pulso/api/src/utils/debtMapper.js`, `Codigo/Pulso/api/src/utils/debtPaymentMapper.js` |
+| PULSO-TASK-132 | Backend — debtService CRUD e rotas | Service com criar/editar/listar/excluir e validações de datas e observação; schemas Zod; controller com headers de paginação; rotas montadas em `/api/dividas` com `authMiddleware`. | API | `Codigo/Pulso/api/src/services/debtService.js`, `Codigo/Pulso/api/src/schemas/debtSchemas.js`, `Codigo/Pulso/api/src/controllers/debtController.js`, `Codigo/Pulso/api/src/routes/debtRoutes.js`, `Codigo/Pulso/api/src/routes/index.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | `Codigo/Pulso/api/tests/unit/services/debtService.test.js` | ✅ coberto (service) |
+| Scenario 2 | `Codigo/Pulso/api/tests/unit/services/debtService.test.js` | ⚠️ parcial (headers HTTP não testados) |
+| Scenario 3 | `Codigo/Pulso/api/tests/unit/services/debtService.test.js` | ✅ coberto |
+| Scenario 4 | `Codigo/Pulso/api/tests/unit/services/debtService.test.js` | ✅ coberto |
+| Scenario 5 | `Codigo/Pulso/api/tests/unit/services/debtService.test.js` | ✅ coberto |
+| Scenario 6 | `Codigo/Pulso/api/tests/unit/services/debtService.test.js` | ✅ coberto |
+| Scenario 7 | — | ⚠️ lacuna |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/debtService.test.js` | ⚠️ parcial (só id inexistente; sem teste de rota/401) |
+
+Mapper: `Codigo/Pulso/api/tests/unit/utils/debtMapper.test.js` cobre formatação, campos nulos, capitalização do nome e saldo com pagamentos parciais.
+
+## Divergências entre card e código
+- Ao editar apenas `dataEmprestimo`, o `prazoDevolucao` já salvo não é revalidado; é possível ficar com prazo anterior à nova data do empréstimo.
+- `listarDividas` aplica um filtro em memória depois da paginação do banco, mas `total`/`X-Total-Count` vêm do `count` sem esse filtro: a página pode vir com menos itens que o `limite`.
+- O código tem filtros não citados no card: `status` (`vencida`/`vence_breve`) e período de prazo (`prazoInicio`/`prazoFim`). O filtro "valor" do card é só ordenação (`ordenarValor`), não faixa de valor.
+- O card da TASK-130 cita `contarPorAba` e o mapper de pagamento como parte do core; ambos existem, mas `contarPorAba` serve ao resumo (PULSO-FEAT-066).
