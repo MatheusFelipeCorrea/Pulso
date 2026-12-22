@@ -342,42 +342,69 @@ const marcarComprado = async (usuarioId, id, dados = {}) => {
         throw new AppError('Item já foi marcado como comprado', 400);
     }
 
-    const categoria =
-        dados.categoriaId != null
-            ? await categoryRepository.buscarPorId(dados.categoriaId, usuarioId)
-            : await buscarCategoriaCompras(usuarioId);
+    // PULSO-TASK-207 (PRD-14 / RN-092): opção de não registrar despesa mantendo true como padrão
+    const registrarTransacao = dados.registrarTransacao !== false;
 
-    if (!categoria || categoria.tipo !== 'DESPESA') {
-        throw new AppError('Categoria inválida para despesa', 400);
-    }
+    let categoria = null;
+    if (registrarTransacao) {
+        categoria =
+            dados.categoriaId != null
+                ? await categoryRepository.buscarPorId(dados.categoriaId, usuarioId)
+                : await buscarCategoriaCompras(usuarioId);
 
-    const transacao = await transactionRepository.criar({
-        usuarioId,
-        categoriaId: categoria.id,
-        tipo: 'DESPESA',
-        recurso: dados.recurso ?? 'DINHEIRO',
-        valor: Number(item.valorEstimado),
-        descricao: `Compra: ${item.nome}`,
-        data: todayInTimezone(),
-        recorrente: false,
-        regraRecorrencia: null,
-    });
-
-    const atualizado = await purchasePlanningRepository.atualizar(id, {
-        status: 'COMPRADO',
-        compradoEm: new Date(),
-        transacaoId: transacao.id,
-    });
-
-    if (item.metaId) {
-        const meta = await metaRepository.buscarPorId(item.metaId, usuarioId);
-        if (meta && meta.status !== 'CONCLUIDA' && meta.status !== 'CANCELADA') {
-            await metaRepository.atualizar(item.metaId, usuarioId, {
-                status: 'CONCLUIDA',
-                concluidaEm: new Date(),
-            });
+        if (!categoria || categoria.tipo !== 'DESPESA') {
+            throw new AppError('Categoria inválida para despesa', 400);
         }
     }
+
+    const meta = item.metaId
+        ? await metaRepository.buscarPorId(item.metaId, usuarioId)
+        : null;
+    const deveConcluirMeta =
+        Boolean(meta) && meta.status !== 'CONCLUIDA' && meta.status !== 'CANCELADA';
+
+    // PULSO-TASK-207: gravar despesa (opcional), conclusão da meta e item comprado em transação atômica
+    const atualizado = await prisma.$transaction(async (tx) => {
+        let transacao = null;
+        if (registrarTransacao) {
+            transacao = await transactionRepository.criar(
+                {
+                    usuarioId,
+                    categoriaId: categoria.id,
+                    tipo: 'DESPESA',
+                    recurso: dados.recurso ?? 'DINHEIRO',
+                    valor: Number(item.valorEstimado),
+                    descricao: `Compra: ${item.nome}`,
+                    data: todayInTimezone(),
+                    recorrente: false,
+                    regraRecorrencia: null,
+                },
+                tx
+            );
+        }
+
+        if (deveConcluirMeta) {
+            await metaRepository.atualizar(
+                item.metaId,
+                usuarioId,
+                {
+                    status: 'CONCLUIDA',
+                    concluidaEm: new Date(),
+                },
+                tx
+            );
+        }
+
+        return purchasePlanningRepository.atualizar(
+            id,
+            {
+                status: 'COMPRADO',
+                compradoEm: new Date(),
+                transacaoId: transacao ? transacao.id : null,
+            },
+            tx
+        );
+    });
 
     const contexto = await montarContexto(usuarioId);
     return mapItem(atualizado, contexto);

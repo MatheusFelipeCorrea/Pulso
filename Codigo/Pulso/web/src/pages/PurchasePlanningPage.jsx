@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Plus, ShoppingCart } from 'lucide-react'
+import { CheckCircle2, Plus, ShoppingCart, X } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmModal.jsx'
+import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
 import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
 import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
@@ -39,6 +42,7 @@ export default function PurchasePlanningPage() {
   const [buyOpen, setBuyOpen] = useState(false)
   const [buyTarget, setBuyTarget] = useState(null)
   const [buyingId, setBuyingId] = useState(null)
+  const [registrarDespesa, setRegistrarDespesa] = useState(true)
 
   const [historyOpen, setHistoryOpen] = useState(false)
   const [historyTarget, setHistoryTarget] = useState(null)
@@ -160,6 +164,7 @@ export default function PurchasePlanningPage() {
 
   const abrirComprar = (item) => {
     setBuyTarget(item)
+    setRegistrarDespesa(true)
     setBuyOpen(true)
   }
 
@@ -167,8 +172,14 @@ export default function PurchasePlanningPage() {
     if (!buyTarget) return
     setBuyingId(buyTarget.id)
     try {
-      await purchasePlanningService.marcarComprado(buyTarget.id)
-      toast.success('Compra registrada! Transação criada automaticamente.')
+      await purchasePlanningService.marcarComprado(buyTarget.id, {
+        registrarTransacao: registrarDespesa,
+      })
+      toast.success(
+        registrarDespesa
+          ? 'Compra registrada! Transação criada automaticamente.'
+          : 'Compra registrada sem lançamento de despesa.'
+      )
       setBuyOpen(false)
       setBuyTarget(null)
       await recarregar()
@@ -304,24 +315,75 @@ export default function PurchasePlanningPage() {
         loading={deleting}
       />
 
-      <ConfirmModal
+      {/* PULSO-TASK-207 (PRD-14 / RN-092): escolha opcional de registrar a despesa mantendo padrão ativo */}
+      <Modal
         isOpen={buyOpen}
         onClose={() => {
+          if (buyingId) return
           setBuyOpen(false)
           setBuyTarget(null)
         }}
-        onConfirm={confirmarComprar}
-        title="Registrar compra?"
-        message={
-          buyTarget
-            ? `Marcar "${buyTarget.nome}" como comprado por ${formatCurrency(buyTarget.valorEstimado)}? Uma despesa será registrada automaticamente.`
-            : ''
-        }
-        confirmLabel="Comprei!"
-        cancelLabel="Cancelar"
-        tone="primary"
-        loading={Boolean(buyingId)}
-      />
+        size="sm"
+        className="pp-form-modal"
+      >
+        <div className="pp-form">
+          <header className="pp-form__header">
+            <div>
+              <h2>Registrar compra?</h2>
+            </div>
+            <IconButton
+              variant="ghost"
+              size="sm"
+              ariaLabel="Fechar"
+              icon={<X size={18} />}
+              onClick={() => {
+                if (buyingId) return
+                setBuyOpen(false)
+                setBuyTarget(null)
+              }}
+            />
+          </header>
+
+          <div className="pp-form__body">
+            {buyTarget ? (
+              <p className="pp-form__hint">
+                Marcar &quot;{buyTarget.nome}&quot; como comprado por{' '}
+                {formatCurrency(buyTarget.valorEstimado)}?
+              </p>
+            ) : null}
+
+            <Toggle
+              checked={registrarDespesa}
+              onChange={setRegistrarDespesa}
+              label="Registrar despesa automaticamente"
+              description="Cria uma transação de despesa na categoria Compras."
+            />
+          </div>
+
+          <footer className="pp-form__footer">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={Boolean(buyingId)}
+              onClick={() => {
+                setBuyOpen(false)
+                setBuyTarget(null)
+              }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              loading={Boolean(buyingId)}
+              leftIcon={<CheckCircle2 size={16} />}
+              onClick={confirmarComprar}
+            >
+              Comprei!
+            </Button>
+          </footer>
+        </div>
+      </Modal>
 
       <PurchaseHistoryModal
         open={historyOpen}

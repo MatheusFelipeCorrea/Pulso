@@ -1,4 +1,5 @@
 jest.mock('../../../src/config/database', () => ({
+    $transaction: jest.fn(),
     transacao: { groupBy: jest.fn() },
     configuracaoUsuario: { findUnique: jest.fn() },
 }));
@@ -35,8 +36,11 @@ const itemBase = (overrides = {}) => ({
 });
 
 describe('purchasePlanningService', () => {
+    const txMock = { __tx: true };
+
     beforeEach(() => {
         jest.clearAllMocks();
+        prisma.$transaction.mockImplementation((callback) => callback(txMock));
         prisma.configuracaoUsuario.findUnique.mockResolvedValue({ rendaMensalPlanejada: 5000 });
         prisma.transacao.groupBy.mockResolvedValue([
             { tipo: 'RECEITA', _sum: { valor: 5000 } },
@@ -88,11 +92,65 @@ describe('purchasePlanningService', () => {
 
         await purchasePlanningService.marcarComprado('u1', 'item-1', {});
 
+        expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+        expect(transactionRepository.criar).toHaveBeenCalledWith(
+            expect.objectContaining({
+                usuarioId: 'u1',
+                categoriaId: 'cat-compras',
+                tipo: 'DESPESA',
+                valor: 3000,
+            }),
+            txMock
+        );
         expect(metaRepository.atualizar).toHaveBeenCalledWith(
             'meta-1',
             'u1',
-            expect.objectContaining({ status: 'CONCLUIDA' })
+            expect.objectContaining({ status: 'CONCLUIDA' }),
+            txMock
         );
+        expect(purchasePlanningRepository.atualizar).toHaveBeenCalledWith(
+            'item-1',
+            expect.objectContaining({ status: 'COMPRADO', transacaoId: 'tx-1' }),
+            txMock
+        );
+    });
+
+    it('marca item como comprado sem registrar despesa quando registrarTransacao=false (RN-092 / PULSO-TASK-207)', async () => {
+        purchasePlanningRepository.buscarPorId.mockResolvedValue(
+            itemBase({ metaId: 'meta-1' })
+        );
+        metaRepository.buscarPorId.mockResolvedValue({
+            id: 'meta-1',
+            usuarioId: 'u1',
+            status: 'ATIVA',
+        });
+        metaRepository.atualizar.mockResolvedValue({
+            id: 'meta-1',
+            status: 'CONCLUIDA',
+        });
+        purchasePlanningRepository.atualizar.mockResolvedValue(
+            itemBase({ status: 'COMPRADO', metaId: 'meta-1', transacaoId: null })
+        );
+
+        const resultado = await purchasePlanningService.marcarComprado('u1', 'item-1', {
+            registrarTransacao: false,
+        });
+
+        expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+        expect(categoryRepository.listarPorUsuario).not.toHaveBeenCalled();
+        expect(transactionRepository.criar).not.toHaveBeenCalled();
+        expect(metaRepository.atualizar).toHaveBeenCalledWith(
+            'meta-1',
+            'u1',
+            expect.objectContaining({ status: 'CONCLUIDA' }),
+            txMock
+        );
+        expect(purchasePlanningRepository.atualizar).toHaveBeenCalledWith(
+            'item-1',
+            expect.objectContaining({ status: 'COMPRADO', transacaoId: null }),
+            txMock
+        );
+        expect(resultado.transacaoId).toBeNull();
     });
 
     describe('vincularMeta (SEC-02 / PULSO-TASK-173)', () => {

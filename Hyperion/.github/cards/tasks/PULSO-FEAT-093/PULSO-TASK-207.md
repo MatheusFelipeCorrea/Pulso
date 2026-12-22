@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-207"
 title: "Dar a opção de não registrar a despesa no "Comprei!" (RN-092) e gravar em transação (PRD-14)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -44,5 +44,8 @@ O "Comprei!" sempre cria a despesa, e criação da despesa, atualização do ite
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/schemas/purchasePlanningSchemas.js`, `purchasePlanningService.js` e repositórios (`transactionRepository`, `purchasePlanningRepository`, `metaRepository`): `marcarComprado` aceita `registrarTransacao` (default `true`) e grava criação da despesa (quando habilitada), conclusão da meta vinculada e atualização do item dentro de `prisma.$transaction`.
+- `Codigo/Pulso/web/src/pages/PurchasePlanningPage.jsx`: modal "Registrar compra?" inclui toggle "Registrar despesa automaticamente" ligado por padrão, enviando `{ registrarTransacao }` ao confirmar.
+- `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` e `Codigo/Pulso/web/tests/unit/pages/purchasePlanningPage.test.jsx`: testes automatizados cobrindo os dois caminhos (`registrarTransacao: true` e `false`) e o uso de `prisma.$transaction`.
+- Spec `PULSO-FEAT-054` (`spec.bdd.md` e `tasks.md`) atualizada.

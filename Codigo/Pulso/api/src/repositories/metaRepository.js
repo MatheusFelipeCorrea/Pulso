@@ -114,8 +114,8 @@ const buscarPorId = async (metaId, usuarioId, { comAportes = false } = {}) =>
         include: comAportes ? includeAportes : undefined,
     });
 
-const atualizar = async (metaId, usuarioId, dados) =>
-    prisma.meta.update({
+const atualizar = async (metaId, usuarioId, dados, db = prisma) =>
+    db.meta.update({
         where: { id: metaId, usuarioId },
         data: dados,
     });

@@ -111,8 +111,8 @@ const listarRecursosDistintos = async (usuarioId, filtros) => {
     return rows.map((row) => row.recurso);
 };
 
-const criar = async (dados) =>
-    prisma.transacao.create({
+const criar = async (dados, db = prisma) =>
+    db.transacao.create({
         data: dados,
         include: includeRelacionamentos,
     });

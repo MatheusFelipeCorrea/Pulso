@@ -2,15 +2,22 @@
 
 ## Feature: Integração do planejamento de compra com metas e transações
 
-### Scenario 1: "Comprei!" registra despesa e conclui a meta vinculada
+### Scenario 1: "Comprei!" registra despesa por padrão e conclui a meta vinculada em transação
 Given um item DESEJADO "Notebook" de R$ 3.000 vinculado a uma meta ATIVA do usuário
 And o usuário possui a categoria de despesa "Compras"
-When ele faz `POST /api/planejamento-compra/:id/comprar` com corpo vazio
+When ele faz `POST /api/planejamento-compra/:id/comprar` com corpo vazio (ou `registrarTransacao: true`)
 Then a resposta é 200 com o item mapeado
-And é criada uma transação DESPESA de R$ 3.000, recurso `DINHEIRO`, descrição "Compra: Notebook", data de hoje e não recorrente
+And em uma única transação de banco (`prisma.$transaction`), é criada uma transação DESPESA de R$ 3.000, recurso `DINHEIRO`, descrição "Compra: Notebook", data de hoje e não recorrente
 And o item passa a COMPRADO com `compradoEm` e `transacaoId` preenchidos
 And a meta passa a CONCLUIDA com `concluidaEm` preenchido
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` › "purchasePlanningService" › "conclui meta vinculada ao marcar item como comprado (RN-093)" (parcial: verifica só a conclusão da meta)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` › "purchasePlanningService" › "conclui meta vinculada ao marcar item como comprado (RN-093)"; `Codigo/Pulso/web/tests/unit/pages/purchasePlanningPage.test.jsx`
+
+### Scenario 1b: "Comprei!" sem registrar despesa (RN-092)
+Given um item DESEJADO vinculado a uma meta ATIVA do usuário
+When ele faz `POST /api/planejamento-compra/:id/comprar` com `{ "registrarTransacao": false }`
+Then nenhuma transação de despesa é criada (e não exige a categoria "Compras")
+And em transação de banco, a meta passa a CONCLUIDA e o item passa a COMPRADO com `transacaoId: null`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` › "marca item como comprado sem registrar despesa quando registrarTransacao=false (RN-092 / PULSO-TASK-207)"; `Codigo/Pulso/web/tests/unit/pages/purchasePlanningPage.test.jsx`
 
 ### Scenario 2: Comprar com categoria e recurso informados
 Given um item DESEJADO sem meta
