@@ -79,8 +79,10 @@ export function getComprometimentoNivel(percentual) {
   return COMPROMETIMENTO_NIVEL.SAUDAVEL
 }
 
-export function shouldShowImpactAlert(mediaImpactoRenda) {
-  return Number(mediaImpactoRenda ?? 0) > 20
+export function shouldShowImpactAlert(impactoRenda) {
+  // PULSO-TASK-206 (PRD-02 / RN-091): alerta global apenas acima de 30% do comprometimento total
+  // return Number(mediaImpactoRenda ?? 0) > 20
+  return Number(impactoRenda ?? 0) > 30
 }
 
 /** Mesma fórmula usada no backend (api/src/utils/purchasePlanningUtils.js#calcComprometimento). */

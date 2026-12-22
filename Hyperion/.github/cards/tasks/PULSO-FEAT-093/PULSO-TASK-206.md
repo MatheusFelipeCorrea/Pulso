@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-206"
 title: "Corrigir o alerta de impacto da compra (RN-091) (PRD-02)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -44,5 +44,8 @@ O alerta global aparece a partir de 20% (regra: acima de 30%) e usa a média por
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/services/purchasePlanningService.js`: `montarResumo` passou a calcular e retornar `totalImpactoRenda` a partir da soma das parcelas simuladas sobre a renda mensal (preservando `mediaImpactoRenda` para compatibilidade e resumo lateral).
+- `Codigo/Pulso/web/src/utils/purchasePlanningUtils.js`, `PurchasePlanningPage.jsx` e `PurchasePlanningAlert.jsx`: `shouldShowImpactAlert` ajustado para disparar somente acima de `30%` usando `totalImpactoRenda` (RN-091).
+- `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` e `Codigo/Pulso/web/tests/unit/utils/purchasePlanningUtils.test.js`: testes cobrindo soma de parcelas simuladas e a fronteira de `30%` vs `30,1%`.
+- Specs `PULSO-FEAT-053` e `PULSO-FEAT-056` atualizadas.

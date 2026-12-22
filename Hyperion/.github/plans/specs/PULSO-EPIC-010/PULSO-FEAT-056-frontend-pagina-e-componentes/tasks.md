@@ -20,7 +20,7 @@
 | Scenario 8 | — | ⚠️ lacuna |
 
 ## Divergências entre card e código
-- **Regra de negócio:** o card e a RN-091 pedem alerta global com impacto > 30%; `shouldShowImpactAlert` exibe a partir de > 20% (faixa "atenção").
+- ~~**Regra de negócio:** o card e a RN-091 pedem alerta global com impacto > 30%; `shouldShowImpactAlert` exibe a partir de > 20% (faixa "atenção").~~ — Corrigido em PULSO-TASK-206 (`shouldShowImpactAlert` exige > 30% e a página usa `totalImpactoRenda`).
 - Não há controle na UI para desvincular meta: `handleDesvincular` existe na página, mas não é passado a nenhum componente (o client `desvincularMeta` fica sem uso).
 - O "gauge de comprometimento" aparece só no formulário; os cards mostram linhas de simulação com ícone de nível.
 - O formulário não envia `categoria`: a categoria é sempre inferida pelo backend na criação e não pode ser alterada pela UI.
@@ -30,5 +30,5 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-206 (PRD-02) — Corrigir o alerta de impacto da compra (RN-091)
+- PULSO-TASK-206 (PRD-02) — Corrigir o alerta de impacto da compra (RN-091) — ✅ corrigido: alerta global usa `totalImpactoRenda` e só é exibido quando o comprometimento total supera 30%.
 - PULSO-TASK-208 (PRD-13b) — Criar a UI para desvincular meta e escolher a categoria do item

@@ -18,12 +18,12 @@ Then aparece o estado vazio "Nenhum item na lista" com a ação "Adicionar item"
 And a seção "Comprados recentemente" mostra "Nenhuma compra registrada ainda. Marque um item como "Comprei!" para vê-lo aqui."
 - **Evidência:** ⚠️ Lacuna: sem teste de componente
 
-### Scenario 3: Alerta global de comprometimento
-Given o resumo do painel com `mediaImpactoRenda` acima de 20%
+### Scenario 3: Alerta global de comprometimento (RN-091)
+Given o resumo do painel com `totalImpactoRenda` acima de 30%
 When a página renderiza
-Then aparece o alerta "Suas parcelas atuais comprometem X% da sua renda." com o anel de percentual
-And com `mediaImpactoRenda` de exatamente 20% o alerta não aparece
-- **Evidência:** `Codigo/Pulso/web/tests/unit/utils/purchasePlanningUtils.test.js` › "purchasePlanningUtils" › "mostra o alerta de impacto apenas acima de 20%" (regra; a renderização não tem teste)
+Then aparece o alerta "Suas parcelas atuais comprometem X% da sua renda." com o anel de percentual do comprometimento total
+And com `totalImpactoRenda` de até 30% (ex.: 20%, 25% ou exatamente 30%) o alerta não aparece
+- **Evidência:** `Codigo/Pulso/web/tests/unit/utils/purchasePlanningUtils.test.js` › "purchasePlanningUtils" › "mostra o alerta de impacto apenas acima de 30% do comprometimento total (RN-091)"
 
 ### Scenario 4: Criar item pelo formulário
 Given o modal "Novo item desejado" aberto

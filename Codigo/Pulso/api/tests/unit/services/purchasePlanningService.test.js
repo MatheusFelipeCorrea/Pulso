@@ -166,4 +166,34 @@ describe('purchasePlanningService', () => {
             });
         });
     });
+
+    describe('listarPainel — comprometimento total de parcelas (RN-091 / PULSO-TASK-206)', () => {
+        it('calcula totalImpactoRenda somando as parcelas simuladas em vez de apenas a média', async () => {
+            purchasePlanningRepository.listarDesejados.mockResolvedValue([
+                itemBase({ id: 'i1', valorEstimado: 9000, parcelas: 12, simularParcelas: true }), // 750/mês = 15%
+                itemBase({ id: 'i2', valorEstimado: 9600, parcelas: 12, simularParcelas: true }), // 800/mês = 16%
+                itemBase({ id: 'i3', valorEstimado: 5000, parcelas: 10, simularParcelas: false }), // ignorado na simulação
+            ]);
+            purchasePlanningRepository.listarComprados.mockResolvedValue([]);
+            purchasePlanningRepository.contarPorCategoria.mockResolvedValue([]);
+
+            const painel = await purchasePlanningService.listarPainel('u1');
+
+            expect(painel.resumo.mediaImpactoRenda).toBe(15.5);
+            expect(painel.resumo.totalImpactoRenda).toBe(31);
+        });
+
+        it('calcula fronteira exata de 30% no comprometimento total', async () => {
+            purchasePlanningRepository.listarDesejados.mockResolvedValue([
+                itemBase({ id: 'i1', valorEstimado: 9000, parcelas: 12, simularParcelas: true }), // 750/mês = 15%
+                itemBase({ id: 'i2', valorEstimado: 9000, parcelas: 12, simularParcelas: true }), // 750/mês = 15%
+            ]);
+            purchasePlanningRepository.listarComprados.mockResolvedValue([]);
+            purchasePlanningRepository.contarPorCategoria.mockResolvedValue([]);
+
+            const painel = await purchasePlanningService.listarPainel('u1');
+
+            expect(painel.resumo.totalImpactoRenda).toBe(30);
+        });
+    });
 });

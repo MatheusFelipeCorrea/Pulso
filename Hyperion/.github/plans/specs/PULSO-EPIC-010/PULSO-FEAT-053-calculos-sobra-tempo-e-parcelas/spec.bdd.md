@@ -39,11 +39,12 @@ Then a parcela é R$ 333,33, o percentual é 6,7% e o nível é `saudavel`
 And o item traz simulações para `[parcelas, 6]` sem duplicar (ex.: 12x e 6x)
 - **Evidência:** `Codigo/Pulso/api/tests/unit/utils/purchasePlanningUtils.test.js` › "purchasePlanningUtils" › "calcula comprometimento da parcela" (as simulações do mapper não têm teste)
 
-### Scenario 6: Classificação por nível de comprometimento
+### Scenario 6: Classificação por nível de comprometimento e impacto total (RN-091)
 Given percentuais de 20%, 25% e 35%
 When o nível é classificado
 Then 20% é `saudavel`, 25% é `atencao` e 35% é `arriscado`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/utils/purchasePlanningUtils.test.js` › "purchasePlanningUtils" › "marca nível arriscado acima de 30%" (25% e 35%); limite de 20% coberto em `Codigo/Pulso/web/tests/unit/utils/purchasePlanningUtils.test.js` › "classifica o nível de comprometimento pelos mesmos limiares do backend"
+And o resumo do painel retorna `totalImpactoRenda` somando o comprometimento mensal das parcelas simuladas em relação à renda (além de `mediaImpactoRenda`)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/utils/purchasePlanningUtils.test.js` › "purchasePlanningUtils" › "marca nível arriscado acima de 30%"; `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` › "listarPainel — comprometimento total de parcelas (RN-091 / PULSO-TASK-206)"; `Codigo/Pulso/web/tests/unit/utils/purchasePlanningUtils.test.js`
 
 ### Scenario 7: Renda ausente
 Given um usuário sem `rendaMensalPlanejada` nem `valorSalario` configurados

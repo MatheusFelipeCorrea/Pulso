@@ -187,7 +187,10 @@ export default function PurchasePlanningPage() {
   const resumo = painel.resumo
   const itens = painel.itens ?? []
   const comprados = painel.comprados ?? []
-  const showAlert = shouldShowImpactAlert(resumo?.mediaImpactoRenda)
+  // PULSO-TASK-206 (PRD-02 / RN-091): usar comprometimento total das parcelas no alerta global (> 30%)
+  // const showAlert = shouldShowImpactAlert(resumo?.mediaImpactoRenda)
+  const totalImpactoRenda = resumo?.totalImpactoRenda ?? resumo?.mediaImpactoRenda ?? 0
+  const showAlert = shouldShowImpactAlert(totalImpactoRenda)
 
   return (
     <div className="purchase-planning-page">
@@ -205,7 +208,7 @@ export default function PurchasePlanningPage() {
         </div>
       </header>
 
-      {showAlert ? <PurchasePlanningAlert mediaImpactoRenda={resumo.mediaImpactoRenda} /> : null}
+      {showAlert ? <PurchasePlanningAlert totalImpactoRenda={totalImpactoRenda} /> : null}
 
       <div className="purchase-planning-page__layout">
         <div className="purchase-planning-page__main">

@@ -118,6 +118,14 @@ const montarResumo = async (usuarioId, itens, contexto) => {
                       10
               ) / 10
             : 0;
+    // PULSO-TASK-206 (PRD-02 / RN-091): comprometimento total somado das parcelas simuladas na renda
+    const totalParcelas = roundMoney(
+        comprometimentos.reduce((acc, item) => acc + item.parcela, 0)
+    );
+    const totalImpacto =
+        contexto.rendaMensal > 0
+            ? Math.round((totalParcelas / contexto.rendaMensal) * 1000) / 10
+            : 0;
 
     const categoriasRaw = await purchasePlanningRepository.contarPorCategoria(usuarioId);
     const categorias = {};
@@ -133,6 +141,7 @@ const montarResumo = async (usuarioId, itens, contexto) => {
         totalValor: roundMoney(totalValor).toFixed(2),
         totalItens: itens.length,
         mediaImpactoRenda: mediaImpacto,
+        totalImpactoRenda: totalImpacto,
         rendaMensal: contexto.rendaMensal.toFixed(2),
         sobraMensal: contexto.sobraMensal.toFixed(2),
         categorias,
