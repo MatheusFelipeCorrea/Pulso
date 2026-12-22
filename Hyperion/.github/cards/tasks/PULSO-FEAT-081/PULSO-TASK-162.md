@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-162"
 title: "Backend — emitir notification:new em tempo real"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-8"
@@ -42,5 +42,5 @@ Emissão após persistência; falha de socket nunca bloqueia a criação da noti
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #618)

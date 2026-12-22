@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-081"
 title: "Notificações em tempo real"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-8"
@@ -41,6 +41,5 @@ Entregar notificações instantaneamente via WebSocket, no lugar do polling de 3
 ### ✅ Concluído
 - Escopo definido e decisões registradas (D-007, D-008, D-010)
 
-### ⏳ Pendente
-- PULSO-TASK-162 — Backend — emitir notification:new em tempo real
-- PULSO-TASK-163 — Frontend — useNotifications com WebSocket e fallback de polling
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #618)

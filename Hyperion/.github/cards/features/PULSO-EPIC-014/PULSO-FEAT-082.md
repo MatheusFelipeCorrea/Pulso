@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-082"
 title: "Chat de grupo em tempo real"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-8"
@@ -41,6 +41,5 @@ Substituir o `setInterval` do chat de grupo por eventos WebSocket.
 ### ✅ Concluído
 - Escopo definido e decisões registradas (D-007, D-008, D-010)
 
-### ⏳ Pendente
-- PULSO-TASK-164 — Backend — eventos do chat de grupo (enviar, digitando, lido)
-- PULSO-TASK-165 — Frontend — GroupDetailPage com WebSocket (remover setInterval)
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #618)

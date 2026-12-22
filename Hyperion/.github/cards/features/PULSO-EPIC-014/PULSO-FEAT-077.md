@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-077"
 title: "Infraestrutura RabbitMQ (conexão, topologia e publishOrRun)"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-8"
@@ -43,7 +43,5 @@ Criar a camada de mensageria reutilizável: conexão singleton, declaração ide
 ### ✅ Concluído
 - Escopo definido e decisões registradas (D-007, D-008, D-010)
 
-### ⏳ Pendente
-- PULSO-TASK-153 — Backend — módulo amqpConnection (singleton, canais e reconexão)
-- PULSO-TASK-154 — Backend — topologia (exchange, 16 filas e DLQ) e catálogo de filas
-- PULSO-TASK-155 — Backend — publishOrRun, consumidores idempotentes, retry e DLQ
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #615)

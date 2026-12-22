@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-160"
 title: "Backend — event.calendar-sync e event.ai-insights (stub)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-8"
@@ -41,5 +41,5 @@ Sincronização com Google Agenda sai do caminho da requisição. Fila de IA fic
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #617)

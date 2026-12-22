@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-166"
 title: "Backend e Docs — health da mensageria, diagramas e Postman"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-8"
@@ -41,5 +41,5 @@ Health nunca falha por causa do broker (apenas informa). Atualizar `pulso-implan
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #619)

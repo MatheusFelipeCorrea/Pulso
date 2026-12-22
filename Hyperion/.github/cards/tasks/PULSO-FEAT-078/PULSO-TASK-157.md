@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-157"
 title: "Backend — jobs de limpeza via fila"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-8"
@@ -40,5 +40,5 @@ Filas: `token-cleanup`, `unverified-cleanup`, `debt-cleanup`, `expense-split-cle
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #616)

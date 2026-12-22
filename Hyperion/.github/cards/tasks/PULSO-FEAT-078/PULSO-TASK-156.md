@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-156"
 title: "Backend — jobs de alertas e recorrência via fila"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-8"
@@ -41,5 +41,5 @@ Filas: `budget-alert`, `debt-alert`, `reminder-alert`, `reminder-recurrence`, `r
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #616)

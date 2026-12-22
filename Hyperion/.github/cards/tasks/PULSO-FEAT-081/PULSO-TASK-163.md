@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-163"
 title: "Frontend — useNotifications com WebSocket e fallback de polling"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-8"
@@ -43,5 +43,5 @@ Remover o `POLL_MS` fixo como caminho principal. Testes Vitest do hook cobrindo 
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #618)

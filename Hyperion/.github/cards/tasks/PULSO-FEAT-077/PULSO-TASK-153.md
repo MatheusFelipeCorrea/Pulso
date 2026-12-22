@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-153"
 title: "Backend — módulo amqpConnection (singleton, canais e reconexão)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-8"
@@ -43,5 +43,5 @@ Conexão única com `heartbeat`, backoff exponencial na reconexão, encerramento
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #615)
