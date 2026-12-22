@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-225"
 title: "Tornar a idempotência e o retry da mensageria confiáveis (BUG-24)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -44,5 +44,8 @@ A idempotência fica só em memória (reinício perde a deduplicação); o retry
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- Tabela `mensagens_processadas` (model `MensagemProcessada` + migration idempotente `20260805120000`) e `createPersistentIdempotencyStore` (cache em memória + banco, degrada para memória se o banco falhar, limpeza por TTL a cada hora).
+- Retry com atraso crescente (2 s, 10 s, 30 s); a mensagem fica sem ack durante a espera (reentregue pelo broker se o processo cair) e volta à fila com `nack` se a republicação falhar.
+- TTL por fila via `expiration` por mensagem (jobs 1 h, eventos 24 h); não altera `x-message-ttl` das filas já declaradas para não causar PRECONDITION_FAILED.
+- Testes: `idempotency.persistent.test.js` (novo), `consumer.test.js` e `publisher.test.js` ampliados.

@@ -999,3 +999,15 @@ model Notificacao {
   @@index([tipo])
   @@map("notificacoes")
 }
+
+// ==========================================
+// MENSAGERIA — IDEMPOTÊNCIA PERSISTENTE (PULSO-TASK-225 / BUG-24)
+// ==========================================
+model MensagemProcessada {
+  id           String   @id @db.VarChar(100) // messageId da mensagem AMQP
+  fila         String?  @db.VarChar(100)
+  processadoEm DateTime @default(now()) @map("processado_em")
+
+  @@index([processadoEm])
+  @@map("mensagens_processadas")
+}

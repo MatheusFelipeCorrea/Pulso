@@ -55,3 +55,13 @@ Given a API rodando com broker conectado
 When o processo recebe SIGTERM ou SIGINT
 Then o servidor de socket é fechado, `messaging.stop()` cancela a reconexão pendente e fecha a conexão AMQP, e o Prisma é desconectado (limite de 10 s)
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado de `close()` nem do `shutdown` do `server.js`
+
+### Scenario 9: Idempotência persistente, retry com atraso e TTL por fila (PULSO-TASK-225)
+Given uma mensagem já processada com sucesso e a API reiniciada (ou outra instância consumindo)
+When a mesma mensagem (mesmo `messageId`) é entregue de novo
+Then o consumidor a confirma sem executar o handler, pois o `messageId` está em `mensagens_processadas`
+And quando o handler falha, a mensagem é republicada com `x-retries` + 1 somente após 2 s, 10 s e 30 s (último atraso se repetir), ficando sem ack durante a espera
+And se a republicação falhar, a mensagem volta à fila (`nack` com requeue)
+And toda publicação leva `expiration` conforme a fila (1 h para jobs, 24 h para eventos) e mensagens expiradas vão para a DLQ
+And se o banco estiver indisponível a deduplicação continua só em memória, sem derrubar o consumo
+- **Evidência:** `Codigo/Pulso/api/tests/unit/messaging/idempotency.persistent.test.js` › "lembra a mensagem processada depois de um reinício", "degrada para memória quando o banco falha"; `Codigo/Pulso/api/tests/unit/messaging/consumer.test.js` › "só republica depois do atraso da tentativa e mantém a mensagem sem ack até lá", "devolve a mensagem à fila (nack requeue) se a republicação falhar"; `Codigo/Pulso/api/tests/unit/messaging/publisher.test.js` › TTL da fila de jobs
