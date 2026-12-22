@@ -1,0 +1,15 @@
+flowchart TD
+    A["GET /api/viagens/:id/media-passagem?origem="] --> B{"Viagem do usuário?"}
+    B -- não --> B404["404 Viagem não encontrada"]
+    B -- sim --> C["resolveTripOrigin (fallback GRU)"]
+    C --> D{"resolveDestinationAirport"}
+    D -- não encontrado --> D0["200 disponivel: false"]
+    D -- encontrado --> E["valor = estimativa regional"]
+    E --> F{"Duffel configurado?"}
+    F -- sim, com preço --> L["fonte = duffel"]
+    F -- não / falhou --> G{"Amadeus configurado?"}
+    G -- sim, com preço --> M["fonte = amadeus"]
+    G -- não / falhou --> H["fonte = estimativa + ajuste sazonal"]
+    L --> R["200 avião + ônibus + trem"]
+    M --> R
+    H --> R

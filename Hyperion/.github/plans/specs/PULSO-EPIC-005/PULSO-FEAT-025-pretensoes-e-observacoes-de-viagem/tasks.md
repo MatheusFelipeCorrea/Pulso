@@ -1,0 +1,23 @@
+# Tasks — Pretensões e observações de viagem
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-053 | Backend — pretensões e observações | CRUD de despesas (10 categorias, `valorEstimado > 0`) e observações (título, conteúdo, `linkUrl` validado via `new URL`, checklist normalizado com UUID e tipo inferido), sempre retornando a viagem remapeada com `totalBrl`; rotas e schemas Zod aninhados. | API | `Codigo/Pulso/api/src/services/viagemService.js`, `Codigo/Pulso/api/src/repositories/viagemRepository.js`, `Codigo/Pulso/api/src/utils/viagemMapper.js`, `Codigo/Pulso/api/src/routes/viagemRoutes.js`, `Codigo/Pulso/api/src/schemas/viagemSchemas.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | — | ⚠️ lacuna |
+| Scenario 2 | — | ⚠️ lacuna |
+| Scenario 3 | — | ⚠️ lacuna |
+| Scenario 4 | — | ⚠️ lacuna |
+| Scenario 5 | — | ⚠️ lacuna |
+| Scenario 6 | — | ⚠️ lacuna |
+| Scenario 7 | — | ⚠️ lacuna |
+
+## Divergências entre card e código
+- A feature inteira está sem teste automatizado; a PULSO-TASK-060 (QA) não prevê suíte para pretensões nem observações, apesar de o card de QA citar "pretensões" no contexto.
+- O enum `TipoObservacaoViagem` e o schema aceitam `DICA` e `DOCUMENTOS`, mas o servidor nunca grava esses tipos (sempre infere `CHECKLIST`/`LINK`/`GERAL`).
+- `linkUrl` aceita qualquer esquema que `new URL`/Zod aceitem (ex.: `javascript:`). No web o link é renderizado em `href` com `rel="noopener noreferrer"`; o React 19 bloqueia `javascript:` em `href`, mas a API não restringe a `http(s)`.
+- O nome `totalBrl` assume que `valorEstimado` está em BRL; o web trata assim e converte para a moeda local (PULSO-FEAT-028), enquanto o RF-040 descreve a conversão no sentido inverso (moeda local → BRL).
