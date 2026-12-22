@@ -158,6 +158,70 @@ describe('debtService', () => {
         expect(result.dividas[0].valorRestante).toBe('50.00');
     });
 
+    describe('paginação coerente com o filtro (PULSO-TASK-210)', () => {
+        const pagamento = (valor) => ({
+            id: `pg-${valor}`,
+            valor,
+            dataPagamento: new Date('2026-01-09T12:00:00.000Z'),
+            observacao: null,
+            criadoEm: new Date('2026-01-09T12:00:00.000Z'),
+        });
+
+        it('quita no banco as dívidas já pagas ANTES de paginar', async () => {
+            const paga = dividaBase({ id: 'd-paga', valor: 50, quitada: false, pagamentos: [pagamento(50)] });
+            debtRepository.listarComPagamentos.mockResolvedValue([paga]);
+            debtRepository.quitar.mockResolvedValue({ ...paga, quitada: true });
+            debtRepository.listarPorUsuario.mockResolvedValue({ dividas: [dividaBase()], total: 1 });
+
+            const result = await debtService.listarDividas('usr-1', {
+                quitada: false,
+                direcao: 'ME_DEVEM',
+                pagina: 1,
+                limite: 10,
+            });
+
+            expect(debtRepository.quitar).toHaveBeenCalledWith('d-paga', 'usr-1');
+            expect(debtRepository.quitar.mock.invocationCallOrder[0]).toBeLessThan(
+                debtRepository.listarPorUsuario.mock.invocationCallOrder[0]
+            );
+            expect(result.total).toBe(1);
+            expect(result.dividas).toHaveLength(1);
+        });
+
+        it('não regrava dívidas cuja coluna já bate com o saldo', async () => {
+            debtRepository.listarComPagamentos.mockResolvedValue([
+                dividaBase({ id: 'd-parcial', valor: 100, pagamentos: [pagamento(30)] }),
+            ]);
+            debtRepository.listarPorUsuario.mockResolvedValue({ dividas: [], total: 0 });
+
+            await debtService.listarDividas('usr-1', { pagina: 1, limite: 10 });
+
+            expect(debtRepository.quitar).not.toHaveBeenCalled();
+            expect(debtRepository.reabrir).not.toHaveBeenCalled();
+        });
+
+        it('direção TODOS (default) com quitada=false não esvazia a página', async () => {
+            debtRepository.listarComPagamentos.mockResolvedValue([]);
+            debtRepository.listarPorUsuario.mockResolvedValue({
+                dividas: [
+                    dividaBase({ id: 'd-1', direcao: 'ME_DEVEM' }),
+                    dividaBase({ id: 'd-2', direcao: 'EU_DEVO' }),
+                ],
+                total: 2,
+            });
+
+            const result = await debtService.listarDividas('usr-1', {
+                quitada: false,
+                direcao: 'TODOS',
+                pagina: 1,
+                limite: 10,
+            });
+
+            expect(result.dividas.map((d) => d.id)).toEqual(['d-1', 'd-2']);
+            expect(result.total).toBe(2);
+        });
+    });
+
     it('edita dívida com campos opcionais', async () => {
         debtRepository.buscarPorId.mockResolvedValue(dividaBase());
         debtRepository.atualizar.mockResolvedValue(

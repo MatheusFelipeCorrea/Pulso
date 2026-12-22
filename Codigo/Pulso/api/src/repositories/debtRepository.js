@@ -92,6 +92,13 @@ const listarPorUsuario = async (usuarioId, filtros, { pagina = 1, limite = 10 } 
     return { dividas, total };
 };
 
+/** Dívidas com pagamentos: as únicas cuja coluna `quitada` pode divergir do saldo (PULSO-TASK-210). */
+const listarComPagamentos = async (usuarioId) =>
+    prisma.divida.findMany({
+        where: { usuarioId, pagamentos: { some: {} } },
+        include: includePagamentos,
+    });
+
 const listarAtivasComPagamentos = async (usuarioId) =>
     prisma.divida.findMany({
         where: { usuarioId, quitada: false },
@@ -203,6 +210,7 @@ const excluirPagamento = async (pagamentoId) =>
 module.exports = {
     listarPorUsuario,
     listarAtivasComPagamentos,
+    listarComPagamentos,
     contarPorAba,
     criar,
     buscarPorId,

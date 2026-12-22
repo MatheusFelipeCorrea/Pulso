@@ -132,6 +132,11 @@ const listarDividas = async (usuarioId, filtros) => {
     const pagina = Number(filtros.pagina) || 1;
     const limite = Number(filtros.limite) || 10;
 
+    // PULSO-TASK-210 (BUG-16b): alinha a coluna `quitada` com o saldo ANTES de paginar, para que
+    // o filtro do banco e o `total` (X-Total-Count) batam com a página retornada.
+    const comPagamentos = await debtRepository.listarComPagamentos(usuarioId);
+    await Promise.all((comPagamentos ?? []).map(sincronizarQuitacao));
+
     const { dividas, total } = await debtRepository.listarPorUsuario(usuarioId, filtros, {
         pagina,
         limite,
@@ -145,7 +150,9 @@ const listarDividas = async (usuarioId, filtros) => {
         if (filtros.quitada === true) return quitada;
         if (filtros.quitada === false) {
             if (quitada) return false;
-            if (filtros.direcao && divida.direcao !== filtros.direcao) return false;
+            // PULSO-TASK-210: 'TODOS' (default do schema) não é uma direção; o banco já filtra a direção.
+            // if (filtros.direcao && divida.direcao !== filtros.direcao) return false;
+            if (filtros.direcao && filtros.direcao !== 'TODOS' && divida.direcao !== filtros.direcao) return false;
         }
         return true;
     });

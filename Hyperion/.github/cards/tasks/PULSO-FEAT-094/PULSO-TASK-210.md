@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-210"
 title: "Corrigir a paginação da lista de dívidas (BUG-16b)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -43,5 +43,10 @@ A lista filtra em memória depois de paginar; a página vem com menos itens e o 
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- Causa: no Express 5 o `validateMiddleware` não consegue substituir `req.query`; `quitada` chegava como string `"false"`, o banco não filtrava a aba e o front descartava os itens depois de paginar.
+- `debtController.listar` passa a usar os filtros convertidos por `listarDividasQuerySchema` (chamada antiga comentada).
+- `debtService.listarDividas` alinha a coluna `quitada` das dívidas com pagamentos (`debtRepository.listarComPagamentos` + `sincronizarQuitacao`) antes de paginar; o filtro em memória não descarta mais tudo quando `direcao=TODOS`.
+- Testes: `tests/unit/controllers/debtController.test.js` (filtros convertidos e cabeçalhos `X-Total-*`) e 3 testes novos em `debtService.test.js`.
+- Specs FEAT-064 (Scenario 2) e FEAT-068 (`tasks.md`) atualizadas.
+- Observação: o mesmo problema de `req.query` afeta as outras rotas que validam query; não foi alterado aqui para não mudar o comportamento delas.
