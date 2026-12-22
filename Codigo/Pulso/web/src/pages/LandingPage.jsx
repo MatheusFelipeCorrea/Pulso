@@ -10,7 +10,8 @@ import {
   LandingAudience,
   LandingBenefits,
   LandingMobile,
-  LandingTestimonials,
+  // PULSO-TASK-222 (PRD-07): depoimentos fictícios fora da homepage.
+  // LandingTestimonials,
   LandingCta,
 } from '@/components/features/landing/LandingSections.jsx'
 import { LandingFooter } from '@/components/features/landing/LandingFooter.jsx'
@@ -42,7 +43,7 @@ export default function LandingPage() {
         <LandingAudience />
         <LandingBenefits />
         <LandingMobile />
-        <LandingTestimonials />
+        {/* PULSO-TASK-222 (PRD-07): <LandingTestimonials /> */}
         <LandingCta />
       </main>
       <LandingFooter />

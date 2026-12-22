@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-222"
 title: "Revisar o conteúdo da homepage (PRD-07)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -45,5 +45,11 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `LandingHero.jsx`: prova social fictícia ("+5.000 usuários", avatares e estrelas) e menção a insights de IA comentadas; subtítulo ajustado.
+- `LandingPage.jsx`: seção de depoimentos fictícios (`LandingTestimonials`) retirada (comentada).
+- `landingData.js`: Dashboard sem "Em breve"; IA Insights ("Beta" → "Em breve") e Gamificação ("Em breve") alinhados às telas inexistentes; destaque "IA Inteligente" trocado por "Benefícios separados"; benefícios sem IA/gamificação/relatórios; menu e rodapé sem "Preços"/"Roadmap" (sem seções correspondentes); links de Comunidade genéricos comentados.
+- `LandingFooter.jsx`: ícones sociais e coluna Comunidade só aparecem quando houver perfis oficiais.
+- Teste `Codigo/Pulso/web/tests/unit/components/landing/landingContent.test.jsx`.
+- Specs PULSO-FEAT-037 (Scenarios 1, 3 e 4) e PULSO-FEAT-038 (Scenarios 1 e 4) atualizadas.
+- Pendência de produto: preencher perfis sociais oficiais e decidir se haverá seções de preços/roadmap.

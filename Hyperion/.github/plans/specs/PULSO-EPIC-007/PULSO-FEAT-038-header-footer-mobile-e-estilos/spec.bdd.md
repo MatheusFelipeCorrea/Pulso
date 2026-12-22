@@ -5,7 +5,7 @@
 ### Scenario 1: Header na homepage
 Given um visitante em `/` com tela de largura ≥ 900px
 When o `PublicHeader` é exibido
-Then a navegação "Navegação principal" mostra Funcionalidades, Para quem, Diferenciais, Preços e Roadmap como botões que rolam suavemente até a seção correspondente
+Then a navegação "Navegação principal" mostra Funcionalidades, Para quem e Diferenciais como botões que rolam suavemente até a seção correspondente ("Preços" e "Roadmap" saíram por não haver essas seções — PULSO-TASK-222 / PRD-07)
 And "Entrar" é um link para `/login` e "Começar Grátis" é um link para `/register`
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
@@ -27,10 +27,10 @@ And os estilos `.dark` da landing são aplicados e o mockup de celular passa a e
 ### Scenario 4: Rodapé e links externos
 Given um visitante no fim da homepage
 When o `LandingFooter` é exibido (com `id="roadmap"`)
-Then a coluna Recursos tem links para `/design-system` ("Documentação"), `/termos` e `/privacidade`
-And os links de Comunidade e os ícones sociais abrem em nova aba com `rel="noopener noreferrer"`
+Then a coluna Navegação tem Funcionalidades, Para quem e Diferenciais (âncoras de seções existentes) e a coluna Recursos tem links para `/design-system` ("Documentação"), `/termos` e `/privacidade`
+And a coluna Comunidade e os ícones sociais só aparecem quando houver perfis oficiais do Pulso; os links genéricos (homes do GitHub/Instagram/LinkedIn) foram removidos (PULSO-TASK-222 / PRD-07); quando existirem, abrem em nova aba com `rel="noopener noreferrer"`
 And o rodapé exibe "© {ano atual} Pulso. Todos os direitos reservados."
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/web/tests/unit/components/landing/landingContent.test.jsx` › "não há links sociais genéricos", "âncoras do menu e do rodapé apontam para seções existentes da homepage" (⚠️ parcial: copyright sem teste)
 
 ### Scenario 5: Páginas legais
 Given um visitante

@@ -1,5 +1,5 @@
 import {
-  Brain,
+  // Brain — PULSO-TASK-222 (PRD-07): usado pelo destaque "IA Inteligente", comentado.
   CalendarDays,
   Gamepad2,
   LayoutGrid,
@@ -8,21 +8,30 @@ import {
   Sparkles,
   Target,
   Users,
+  Wallet,
 } from 'lucide-react'
 
+// PULSO-TASK-222 (PRD-07): não há seções de preços nem de roadmap; os itens apontavam
+// para o CTA (#precos) e para o rodapé (#roadmap).
 export const NAV_LINKS = [
   { id: 'funcionalidades', label: 'Funcionalidades' },
   { id: 'para-quem', label: 'Para quem' },
   { id: 'diferenciais', label: 'Diferenciais' },
-  { id: 'precos', label: 'Preços' },
-  { id: 'roadmap', label: 'Roadmap' },
+  // { id: 'precos', label: 'Preços' },
+  // { id: 'roadmap', label: 'Roadmap' },
 ]
 
 export const HIGHLIGHTS = [
+  // PULSO-TASK-222 (PRD-07): insights de IA ainda não estão disponíveis no app.
+  // {
+  //   icon: Brain,
+  //   title: 'IA Inteligente',
+  //   description: 'Insights personalizados',
+  // },
   {
-    icon: Brain,
-    title: 'IA Inteligente',
-    description: 'Insights personalizados',
+    icon: Wallet,
+    title: 'Benefícios separados',
+    description: 'VA, VR e VT fora do saldo real',
   },
   {
     icon: Sparkles,
@@ -47,7 +56,8 @@ export const FEATURES = [
     title: 'Dashboard',
     description: 'Visão em tempo real das suas finanças, receitas, despesas e saldo.',
     tone: 'purple',
-    badge: 'Em breve',
+    // PULSO-TASK-222 (PRD-07): o Dashboard já está disponível.
+    // badge: 'Em breve',
   },
   {
     icon: Target,
@@ -66,7 +76,9 @@ export const FEATURES = [
     title: 'IA Insights',
     description: 'Alertas automáticos sobre seus gastos — como o maior gasto do mês.',
     tone: 'violet',
-    badge: 'Beta',
+    // PULSO-TASK-222 (PRD-07): não há tela de insights no app (rota /insights inexistente).
+    // badge: 'Beta',
+    badge: 'Em breve',
   },
   {
     icon: MessageCircle,
@@ -80,6 +92,8 @@ export const FEATURES = [
     title: 'Gamificação',
     description: 'Sequências e conquistas para manter o hábito financeiro.',
     tone: 'orange',
+    // PULSO-TASK-222 (PRD-07): ainda não disponível no app (rota /achievements inexistente).
+    badge: 'Em breve',
   },
   {
     icon: Users,
@@ -130,17 +144,22 @@ export const AUDIENCE = [
   },
 ]
 
+// PULSO-TASK-222 (PRD-07): itens sem funcionalidade disponível ficaram comentados.
 export const BENEFITS = [
   'Separa dinheiro real de benefícios (VA, VR, VT)',
-  'IA que entende o contexto de estagiário e CLT',
+  // 'IA que entende o contexto de estagiário e CLT',
   'Planejamento de viagens com moedas e metas',
-  'Gamificação para manter o hábito financeiro',
-  'Dark mode lindo (você está vendo!)',
+  // 'Gamificação para manter o hábito financeiro',
+  // 'Dark mode lindo (você está vendo!)',
+  'Modo claro e escuro',
   'Integração com Google Calendar',
-  'Relatórios e insights automáticos',
+  // 'Relatórios e insights automáticos',
+  'Orçamento mensal, grupos e divisão de despesas',
   '100% gratuito, sem cartão de crédito',
 ]
 
+// PULSO-TASK-222 (PRD-07): depoimentos fictícios — a seção foi retirada da homepage
+// (`LandingPage`); mantidos aqui apenas como referência até haver depoimentos reais.
 export const TESTIMONIALS = [
   {
     name: 'Juliana Silva',
@@ -172,19 +191,24 @@ export const FOOTER_LINKS = {
   navegacao: [
     { label: 'Funcionalidades', href: '#funcionalidades' },
     { label: 'Para quem', href: '#para-quem' },
-    { label: 'Preços', href: '#precos' },
-    { label: 'Roadmap', href: '#roadmap' },
+    // PULSO-TASK-222 (PRD-07): sem seções de preços e roadmap.
+    // { label: 'Preços', href: '#precos' },
+    // { label: 'Roadmap', href: '#roadmap' },
+    { label: 'Diferenciais', href: '#diferenciais' },
   ],
   recursos: [
     { label: 'Documentação', to: '/design-system' },
     { label: 'Termos de uso', to: '/termos' },
     { label: 'Privacidade', to: '/privacidade' },
   ],
-  comunidade: [
-    { label: 'GitHub', href: 'https://github.com', external: true },
-    { label: 'Instagram', href: 'https://instagram.com', external: true },
-    { label: 'LinkedIn', href: 'https://linkedin.com', external: true },
-  ],
+  // PULSO-TASK-222 (PRD-07): links genéricos (homes do GitHub/Instagram/LinkedIn), não perfis do Pulso.
+  // Coluna "Comunidade" fica oculta enquanto a lista estiver vazia.
+  // comunidade: [
+  //   { label: 'GitHub', href: 'https://github.com', external: true },
+  //   { label: 'Instagram', href: 'https://instagram.com', external: true },
+  //   { label: 'LinkedIn', href: 'https://linkedin.com', external: true },
+  // ],
+  comunidade: [],
 }
 
 // PULSO-TASK-220 (PRD-05): `public/downloads/` não existe e o IPA contraria a D-012

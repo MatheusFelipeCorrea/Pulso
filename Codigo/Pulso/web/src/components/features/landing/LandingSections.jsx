@@ -121,7 +121,7 @@ export function LandingMobile({ downloads = APP_DOWNLOADS }) {
           {hasDownloads ? (
             <p>
               Baixe o app Android direto aqui na homepage — sem precisar da Google Play. Acesse
-              saldo, metas e insights de qualquer lugar.
+              saldo, metas e viagens de qualquer lugar.
             </p>
           ) : (
             <p>
