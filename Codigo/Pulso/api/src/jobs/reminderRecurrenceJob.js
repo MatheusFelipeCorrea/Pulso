@@ -1,5 +1,5 @@
 const prisma = require('../config/database');
-const { parseVencimentoDate } = require('../utils/dateTimezone');
+const { parseVencimentoDate, todayInTimezone } = require('../utils/dateTimezone');
 const logger = require('../utils/logger');
 const googleCalendarSync = require('../services/googleCalendarSyncService');
 
@@ -47,9 +47,11 @@ const gerarInstanciasMensais = async () => {
     });
     const conexaoPorUsuario = new Map();
 
-    const hoje = new Date();
-    const year = hoje.getFullYear();
-    const month = hoje.getMonth() + 1;
+    // PULSO-TASK-193 (BUG-21): mês corrente no fuso do app, não no do servidor.
+    // const hoje = new Date();
+    // const year = hoje.getFullYear();
+    // const month = hoje.getMonth() + 1;
+    const [year, month] = todayInTimezone().split('-').map(Number);
     const ultimoDia = diasNoMes(year, month);
     let criadas = 0;
     let sincronizadas = 0;

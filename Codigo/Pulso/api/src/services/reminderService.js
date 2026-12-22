@@ -10,6 +10,7 @@ const {
     parseVencimentoDate,
     startOfDayInTimezone,
     endOfDayInTimezone,
+    monthRangeInTimezone,
 } = require('../utils/dateTimezone');
 
 const startOfDay = startOfDayInTimezone;
@@ -76,8 +77,10 @@ const listarLembretes = async (usuarioId, query = {}) => {
 
     if (query.mes) {
         const [year, month] = query.mes.split('-').map(Number);
-        inicio = new Date(year, month - 1, 1);
-        fim = new Date(year, month, 0, 23, 59, 59, 999);
+        // PULSO-TASK-193 (BUG-21): limites do mês no fuso do app, não no do servidor.
+        // inicio = new Date(year, month - 1, 1);
+        // fim = new Date(year, month, 0, 23, 59, 59, 999);
+        ({ inicio, fim } = monthRangeInTimezone(year, month));
     }
 
     const items = await reminderRepository.listarPorUsuario(usuarioId, { inicio, fim });

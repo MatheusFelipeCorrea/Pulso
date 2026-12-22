@@ -132,6 +132,29 @@ describe('reminderRecurrenceJob', () => {
         });
     });
 
+    it('gera a instância do mês corrente no fuso do app com servidor em UTC (BUG-21)', async () => {
+        const tzOriginal = process.env.TZ;
+        process.env.TZ = 'UTC';
+        // 31/01 22:00 em SP = 01/02 01:00 UTC: o mês corrente ainda é janeiro.
+        jest.useFakeTimers().setSystemTime(new Date('2026-02-01T01:00:00.000Z'));
+        prisma.lembrete.findMany.mockResolvedValue([
+            { id: 'tpl-1', usuarioId: 'u1', titulo: 'Conta', diaRecorrencia: 31 },
+        ]);
+        prisma.lembrete.findFirst.mockResolvedValue(null);
+        prisma.lembrete.create.mockResolvedValue({});
+
+        try {
+            await gerarInstanciasMensais();
+        } finally {
+            process.env.TZ = tzOriginal;
+            jest.useRealTimers();
+        }
+
+        expect(prisma.lembrete.create).toHaveBeenCalledWith({
+            data: expect.objectContaining({ dataVencimento: new Date('2026-01-31T12:00:00.000Z') }),
+        });
+    });
+
     it('executa job recorrente com retorno agregado', async () => {
         jest.spyOn(require('../../../src/jobs/reminderRecurrenceJob'), 'gerarInstanciasMensais');
         prisma.lembrete.findMany.mockResolvedValue([]);

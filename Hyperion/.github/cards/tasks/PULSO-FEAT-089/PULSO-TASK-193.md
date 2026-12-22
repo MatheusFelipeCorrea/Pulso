@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-193"
 title: "Usar o fuso do app em datas de lembretes, calendário e metas (BUG-21)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -43,5 +43,11 @@ Filtro `?mes=` de lembretes, dias do calendário e sugestão de metas usam o fus
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `api/src/utils/dateTimezone.js`: novo `monthRangeInTimezone(ano, mes)` (início e fim do mês civil em America/Sao_Paulo, aceitando estouro de mês).
+- Lembretes: filtro `?mes=` de `reminderService.listarLembretes` usa `monthRangeInTimezone`; `reminderRecurrenceJob` calcula o mês corrente com `todayInTimezone()`.
+- Calendário (`calendarService`): chaves de dia das transações com `formatDateOnly`; marcadores no intervalo do mês em SP; mês padrão (sem `?mes=`) pelo fuso do app; detalhe do dia calcula os limites a partir da string `YYYY-MM-DD` (em servidor UTC buscava o dia anterior).
+- Metas: `sugerirReservaEmergencia` usa `todayInTimezone()` + `monthRangeInTimezone` para a janela dos 3 meses fechados (só esse trecho).
+- Código antigo comentado com a referência da task.
+- Testes com `process.env.TZ = 'UTC'` simulando o servidor: `tests/unit/utils/dateTimezone.test.js`, `tests/unit/services/reminderService.test.js`, `tests/unit/services/calendarService.test.js`, `tests/unit/services/metaService.test.js`, `tests/unit/jobs/reminderRecurrenceJob.test.js` (bordas de mês e de ano).
+- Fora do escopo: o `resumo` do calendário e outros módulos (dashboard, orçamentos) seguem usando `monthUtils.intervaloDoMes` no fuso do servidor.

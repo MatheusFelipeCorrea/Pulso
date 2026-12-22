@@ -24,7 +24,8 @@ When o job de recorrência roda
 Then é criado um lembrete em 10/01/2026 com título, valor, hora (`horaLembrete`), antecedência e categoria do template, `lembreteTemplateId` = id do template, `repetirMensal: false` e `sincronizado: false`
 And sem `diaRecorrencia` usa o dia 1, limitado ao último dia do mês
 And o retorno inclui `sincronizadas` (instâncias enviadas ao Google)
-- **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/reminderRecurrenceJob.test.js` › "gera instância para template sem ocorrência no mês", "usa dia 1 quando diaRecorrencia não informado", "não filtra templates pagos ao buscar a recorrência", "template pago continua gerando instância e a instância copia a hora"
+And o mês corrente é o do fuso do app, mesmo com o servidor em UTC (PULSO-TASK-193)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/reminderRecurrenceJob.test.js` › "gera instância para template sem ocorrência no mês", "usa dia 1 quando diaRecorrencia não informado", "não filtra templates pagos ao buscar a recorrência", "template pago continua gerando instância e a instância copia a hora", "gera a instância do mês corrente no fuso do app com servidor em UTC (BUG-21)"
 
 ### Scenario 3b: Instância gerada sincroniza com o Google (BUG-09)
 Given um template recorrente de um usuário com o Google Agenda conectado

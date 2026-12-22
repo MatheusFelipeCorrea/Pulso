@@ -14,8 +14,9 @@ And nenhuma chamada ao Google é feita
 Given um usuário com lembretes em vários meses
 When envia `GET /api/lembretes?mes=2026-01`
 Then a API responde `200` com apenas os lembretes do usuário com vencimento no mês, ordenados por `dataVencimento` ascendente
+And os limites do mês são calculados no fuso do app (01/01 00:00 a 31/01 23:59:59.999 em SP), independentemente do fuso do servidor
 And cada item traz `diasAteVencimento` calculado em relação a hoje
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "lista lembretes do mês"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "lista lembretes do mês", "usa os limites do mês em SP com servidor em %s", "sem ?mes= não aplica limites"
 
 ### Scenario 3: Recorrência mensal normalizada
 Given um usuário autenticado

@@ -25,12 +25,12 @@
 - ~~`repetirCadaDias` é citado como opcional no card, mas `criarLembreteSchema` e `atualizarLembreteSchema` não o declaram: o Zod descarta o campo e ele nunca chega ao service pela API de lembretes.~~ ✅ Corrigido em PULSO-TASK-190.
 - ~~Na edição com `sincronizarGoogle: true` e Google desconectado, a API responde `400`, mas as alterações já foram gravadas antes do sync. Na criação, o mesmo cenário responde `201` com `sincronizado: false`; o comportamento é assimétrico.~~ ✅ Corrigido em PULSO-TASK-190 (falhas do Google com a conta conectada continuam sendo propagadas na edição).
 - ~~`PATCH` aceita `pago` no corpo: marcar pago por essa rota não remove o evento Google, ao contrário de `POST /:id/pagar` (RN-099).~~ ✅ Corrigido em PULSO-TASK-190.
-- O filtro `?mes=` monta o intervalo com `new Date(ano, mes-1, 1)` no fuso do servidor, enquanto o restante do módulo usa os utilitários de fuso (`dateTimezone`); lembretes nas bordas do mês podem cair no mês vizinho.
+- ~~O filtro `?mes=` monta o intervalo com `new Date(ano, mes-1, 1)` no fuso do servidor, enquanto o restante do módulo usa os utilitários de fuso (`dateTimezone`); lembretes nas bordas do mês podem cair no mês vizinho.~~ ✅ Corrigido em PULSO-TASK-193.
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-190 (BUG-10) — Corrigir validação e sincronização da API de lembretes — ✅ corrigido: os schemas aceitam `repetirCadaDias` (inteiro positivo ou `null`) e a edição o grava; editar com Google desconectado responde `200` com `sincronizado: false`; `PATCH` com `pago: true` remove o evento do Google sem re-sincronizar.
-- PULSO-TASK-193 (BUG-21) — Usar o fuso do app em datas de lembretes, calendário e metas
+- PULSO-TASK-193 (BUG-21) — Usar o fuso do app em datas de lembretes, calendário e metas — ✅ corrigido: o filtro `?mes=` usa `monthRangeInTimezone` (novo utilitário em `dateTimezone`) e o job de recorrência calcula o mês corrente com `todayInTimezone()`.
 - PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários

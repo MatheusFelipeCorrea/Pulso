@@ -21,7 +21,7 @@
 ## Divergências entre card e código
 - RF-029 pede sugestão "por mês/semana"; só existe o valor mensal.
 - A média de gasto sempre divide por 3, mesmo que o usuário tenha menos de 3 meses de histórico, o que subestima a sugestão para contas novas.
-- A janela da sugestão usa `new Date()` (fuso do servidor), enquanto o restante do módulo usa `todayInTimezone()`; na virada do mês o período analisado pode deslocar um mês.
+- ~~A janela da sugestão usa `new Date()` (fuso do servidor), enquanto o restante do módulo usa `todayInTimezone()`; na virada do mês o período analisado pode deslocar um mês.~~ ✅ Corrigido em PULSO-TASK-193.
 - `diffMesesAte` retorna no mínimo 1: metas vencidas exibem `mesesRestantes: 1` e `valorMensalSugerido` igual ao valor restante inteiro.
 - O web (`goalBalanceUtils.js`) recalcula meses com `date-fns` no fuso do navegador; a prévia pode diferir em 1 mês do valor da API perto da virada de dia.
 
@@ -29,5 +29,5 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-193 (BUG-21) — Usar o fuso do app em datas de lembretes, calendário e metas
+- PULSO-TASK-193 (BUG-21) — Usar o fuso do app em datas de lembretes, calendário e metas — ✅ corrigido (parte de metas): `sugerirReservaEmergencia` calcula o mês corrente com `todayInTimezone()` e os limites da janela com `monthRangeInTimezone` (fuso do app).
 - PULSO-TASK-201 (PRD-12) — Ajustar a tela de metas (concluída, vencida, filtro de prazo, RF-029)

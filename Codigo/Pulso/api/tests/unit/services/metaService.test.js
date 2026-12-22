@@ -128,14 +128,52 @@ describe('metaService', () => {
         const result = await metaService.sugerirReservaEmergencia('usr-1', {});
 
         expect(transactionRepository.calcularAgregados).toHaveBeenCalledWith('usr-1', {
-            dataInicio: new Date(2026, 2, 1),
-            dataFim: new Date(2026, 5, 0, 23, 59, 59, 999),
+            // PULSO-TASK-193: limites no fuso do app (01/03 00:00 a 31/05 23:59:59.999 em SP)
+            dataInicio: new Date('2026-03-01T03:00:00.000Z'),
+            dataFim: new Date('2026-06-01T02:59:59.999Z'),
             tipo: 'DESPESA',
         });
         expect(result.mediaGastoMensal).toBe('1000.00');
         expect(result.meses).toBe(6);
         expect(result.valorSugerido).toBe('6000.00');
         expect(result.mesesHistoricoAnalisado).toBe(3);
+    });
+
+    describe('fuso do app na sugestão de reserva (BUG-21)', () => {
+        const tzOriginal = process.env.TZ;
+
+        afterEach(() => {
+            process.env.TZ = tzOriginal;
+        });
+
+        it('na virada do mês usa o mês do fuso do app, mesmo com servidor em UTC', async () => {
+            process.env.TZ = 'UTC';
+            // 31/07 22:00 em SP = 01/08 01:00 UTC: o mês corrente ainda é julho.
+            jest.setSystemTime(new Date('2026-08-01T01:00:00.000Z'));
+            transactionRepository.calcularAgregados.mockResolvedValue([]);
+
+            await metaService.sugerirReservaEmergencia('usr-1', {});
+
+            expect(transactionRepository.calcularAgregados).toHaveBeenCalledWith('usr-1', {
+                dataInicio: new Date('2026-04-01T03:00:00.000Z'),
+                dataFim: new Date('2026-07-01T02:59:59.999Z'),
+                tipo: 'DESPESA',
+            });
+        });
+
+        it('na virada do ano considera os meses do ano anterior', async () => {
+            process.env.TZ = 'UTC';
+            jest.setSystemTime(new Date('2027-01-15T12:00:00.000Z'));
+            transactionRepository.calcularAgregados.mockResolvedValue([]);
+
+            await metaService.sugerirReservaEmergencia('usr-1', {});
+
+            expect(transactionRepository.calcularAgregados).toHaveBeenCalledWith('usr-1', {
+                dataInicio: new Date('2026-10-01T03:00:00.000Z'),
+                dataFim: new Date('2027-01-01T02:59:59.999Z'),
+                tipo: 'DESPESA',
+            });
+        });
     });
 
     it('sugere reserva de emergência com quantidade de meses customizada', async () => {

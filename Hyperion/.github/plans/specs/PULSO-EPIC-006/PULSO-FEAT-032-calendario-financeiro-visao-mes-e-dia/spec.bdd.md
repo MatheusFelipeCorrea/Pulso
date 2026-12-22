@@ -35,6 +35,15 @@ When chama `GET /api/calendario/dia?data=2026-01-10`
 Then a API responde `200` com `data: "2026-01-10"`, `transacoes` mapeadas (com categoria e tags), `lembretes` com `diasAteVencimento`, `totais: { receitas: 120, despesas: 0, saldo: 120 }` e `recebimentosFixos` do dia
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/calendarService.test.js` › "retorna detalhe do dia com totais"
 
+### Scenario 5b: Dias do calendário no fuso do app (BUG-21)
+Given o servidor roda em UTC e o app usa America/Sao_Paulo
+When chama `GET /api/calendario/dia?data=2026-01-10`
+Then transações e lembretes são buscados de 10/01 00:00 a 10/01 23:59:59.999 em SP (e não do dia anterior)
+When chama `GET /api/calendario/mes?mes=2026-01` com uma despesa às 22:00 de 31/01 em SP (01/02 01:00 UTC)
+Then os marcadores cobrem o mês civil de janeiro em SP e a despesa aparece na chave `2026-01-31`
+And sem `?mes=` o mês padrão é o mês corrente em SP
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/calendarService.test.js` › "detalhe do dia busca o dia civil do app, não o anterior", "marca transação da noite de 31/01 no dia 31, dentro do mês de janeiro", "sem ?mes= usa o mês corrente no fuso do app"; `Codigo/Pulso/api/tests/unit/utils/dateTimezone.test.js` › "retorna o mês civil no fuso do app independentemente do fuso do servidor"
+
 ### Scenario 6: Importação do Google ao abrir o mês
 Given um usuário com o Google Agenda conectado
 When chama `GET /api/calendario/mes`

@@ -19,6 +19,7 @@ const {
     parseVencimentoDate,
     startOfDayInTimezone,
     todayInTimezone,
+    monthRangeInTimezone,
 } = require('../utils/dateTimezone');
 
 const parseDate = (input) => {
@@ -192,14 +193,18 @@ const calcularResumo = async (usuarioId) => {
 const MESES_HISTORICO_GASTO_MEDIO = 3;
 
 const sugerirReservaEmergencia = async (usuarioId, { meses = MESES_RESERVA_EMERGENCIA_PADRAO } = {}) => {
-    const hoje = new Date();
-    const inicioMesAtual = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-    const dataInicio = new Date(
-        inicioMesAtual.getFullYear(),
-        inicioMesAtual.getMonth() - MESES_HISTORICO_GASTO_MEDIO,
-        1
-    );
-    const dataFim = new Date(inicioMesAtual.getFullYear(), inicioMesAtual.getMonth(), 0, 23, 59, 59, 999);
+    // PULSO-TASK-193 (BUG-21): janela dos últimos meses fechados no fuso do app.
+    // const hoje = new Date();
+    // const inicioMesAtual = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+    // const dataInicio = new Date(
+    //     inicioMesAtual.getFullYear(),
+    //     inicioMesAtual.getMonth() - MESES_HISTORICO_GASTO_MEDIO,
+    //     1
+    // );
+    // const dataFim = new Date(inicioMesAtual.getFullYear(), inicioMesAtual.getMonth(), 0, 23, 59, 59, 999);
+    const [ano, mes] = todayInTimezone().split('-').map(Number);
+    const { inicio: dataInicio } = monthRangeInTimezone(ano, mes - MESES_HISTORICO_GASTO_MEDIO);
+    const { fim: dataFim } = monthRangeInTimezone(ano, mes - 1);
 
     const agregados = await transactionRepository.calcularAgregados(usuarioId, {
         dataInicio,

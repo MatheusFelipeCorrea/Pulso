@@ -295,6 +295,37 @@ describe('reminderService', () => {
         expect(reminderRepository.atualizar).toHaveBeenCalledWith('l9', { sincronizado: false });
     });
 
+    describe('filtro ?mes= no fuso do app (BUG-21)', () => {
+        const tzOriginal = process.env.TZ;
+
+        afterEach(() => {
+            process.env.TZ = tzOriginal;
+        });
+
+        it.each(['UTC', 'America/Sao_Paulo'])('usa os limites do mês em SP com servidor em %s', async (tz) => {
+            process.env.TZ = tz;
+            reminderRepository.listarPorUsuario.mockResolvedValue([]);
+
+            await reminderService.listarLembretes('u1', { mes: '2026-01' });
+
+            expect(reminderRepository.listarPorUsuario).toHaveBeenCalledWith('u1', {
+                inicio: new Date('2026-01-01T03:00:00.000Z'),
+                fim: new Date('2026-02-01T02:59:59.999Z'),
+            });
+        });
+
+        it('sem ?mes= não aplica limites', async () => {
+            reminderRepository.listarPorUsuario.mockResolvedValue([]);
+
+            await reminderService.listarLembretes('u1', {});
+
+            expect(reminderRepository.listarPorUsuario).toHaveBeenCalledWith('u1', {
+                inicio: undefined,
+                fim: undefined,
+            });
+        });
+    });
+
     describe('BUG-10', () => {
         const base = {
             id: 'l10',

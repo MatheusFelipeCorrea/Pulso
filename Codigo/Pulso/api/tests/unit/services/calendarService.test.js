@@ -3,11 +3,14 @@ jest.mock('../../../src/config/database', () => ({
     configuracaoUsuario: { findUnique: jest.fn() },
 }));
 jest.mock('../../../src/repositories/reminderRepository');
-jest.mock('../../../src/services/reminderService', () => ({
-    startOfDay: jest.fn((d) => new Date(new Date(d).setHours(0, 0, 0, 0))),
-    endOfDay: jest.fn((d) => new Date(new Date(d).setHours(23, 59, 59, 999))),
-    diasAteVencimento: jest.fn(() => 3),
-}));
+jest.mock('../../../src/services/reminderService', () => {
+    const tz = jest.requireActual('../../../src/utils/dateTimezone');
+    return {
+        startOfDay: (d) => tz.startOfDayInTimezone(d),
+        endOfDay: (d) => tz.endOfDayInTimezone(d),
+        diasAteVencimento: jest.fn(() => 3),
+    };
+});
 jest.mock('../../../src/utils/fixedIncomeUtils', () => ({
     obterRecebimentosFixosConfig: jest.fn(() => [{ dia: 5, valor: 1000 }]),
     recebimentosFixosNoDia: jest.fn(() => [{ dia: 10, valor: 500 }]),
@@ -133,5 +136,75 @@ describe('calendarService', () => {
 
         const result = await calendarService.obterDetalheDia('u1', { data: '2026-01-10' });
         expect(result.totais).toEqual({ receitas: 0, despesas: 0, saldo: 0 });
+    });
+
+    describe('fuso do app com servidor em UTC (BUG-21)', () => {
+        const tzOriginal = process.env.TZ;
+
+        beforeEach(() => {
+            process.env.TZ = 'UTC';
+            prisma.configuracaoUsuario.findUnique.mockResolvedValue({});
+            reminderRepository.listarProximos.mockResolvedValue([]);
+            prisma.transacao.groupBy.mockResolvedValue([]);
+        });
+
+        afterEach(() => {
+            process.env.TZ = tzOriginal;
+            jest.useRealTimers();
+        });
+
+        it('detalhe do dia busca o dia civil do app, não o anterior', async () => {
+            prisma.transacao.findMany.mockResolvedValue([]);
+            reminderRepository.listarPorUsuario.mockResolvedValue([]);
+
+            const result = await calendarService.obterDetalheDia('u1', { data: '2026-01-10' });
+
+            const intervalo = {
+                gte: new Date('2026-01-10T03:00:00.000Z'),
+                lte: new Date('2026-01-11T02:59:59.999Z'),
+            };
+            expect(prisma.transacao.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({ where: { usuarioId: 'u1', data: intervalo } })
+            );
+            expect(reminderRepository.listarPorUsuario).toHaveBeenCalledWith('u1', {
+                inicio: intervalo.gte,
+                fim: intervalo.lte,
+            });
+            expect(result.data).toBe('2026-01-10');
+        });
+
+        it('marca transação da noite de 31/01 no dia 31, dentro do mês de janeiro', async () => {
+            prisma.transacao.findMany.mockResolvedValue([
+                // 31/01 22:00 em SP = 01/02 01:00 UTC
+                { data: new Date('2026-02-01T01:00:00.000Z'), tipo: 'DESPESA', valor: 40 },
+            ]);
+            reminderRepository.listarPorUsuario.mockResolvedValue([]);
+
+            const result = await calendarService.obterVisaoMes('u1', { mes: '2026-01' });
+
+            expect(prisma.transacao.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: {
+                        usuarioId: 'u1',
+                        data: {
+                            gte: new Date('2026-01-01T03:00:00.000Z'),
+                            lte: new Date('2026-02-01T02:59:59.999Z'),
+                        },
+                    },
+                })
+            );
+            expect(result.dias['2026-01-31']).toEqual(expect.objectContaining({ despesas: 40 }));
+            expect(result.dias['2026-02-01']).toBeUndefined();
+        });
+
+        it('sem ?mes= usa o mês corrente no fuso do app', async () => {
+            jest.useFakeTimers().setSystemTime(new Date('2026-02-01T01:00:00.000Z'));
+            prisma.transacao.findMany.mockResolvedValue([]);
+            reminderRepository.listarPorUsuario.mockResolvedValue([]);
+
+            const result = await calendarService.obterVisaoMes('u1', {});
+
+            expect(result.mes).toBe('2026-01');
+        });
     });
 });

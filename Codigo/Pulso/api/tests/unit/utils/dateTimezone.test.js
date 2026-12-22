@@ -7,6 +7,7 @@ const {
     startOfDayInTimezone,
     endOfDayInTimezone,
     todayInTimezone,
+    monthRangeInTimezone,
 } = require('../../../src/utils/dateTimezone');
 
 describe('dateTimezone', () => {
@@ -64,5 +65,36 @@ describe('dateTimezone', () => {
     it('todayInTimezone acompanha relógio atual', () => {
         jest.useFakeTimers().setSystemTime(new Date('2026-09-10T12:00:00.000Z'));
         expect(todayInTimezone()).toBe(formatDateOnly(new Date()));
+    });
+
+    describe('monthRangeInTimezone (BUG-21)', () => {
+        const tzOriginal = process.env.TZ;
+
+        afterEach(() => {
+            process.env.TZ = tzOriginal;
+        });
+
+        it('retorna o mês civil no fuso do app independentemente do fuso do servidor', () => {
+            for (const tz of ['UTC', 'America/Sao_Paulo', 'Asia/Tokyo']) {
+                process.env.TZ = tz;
+                const { inicio, fim } = monthRangeInTimezone(2026, 2);
+                expect(inicio.toISOString()).toBe('2026-02-01T03:00:00.000Z');
+                expect(fim.toISOString()).toBe('2026-03-01T02:59:59.999Z');
+            }
+        });
+
+        it('aceita estouro de mês para trás e para frente', () => {
+            expect(monthRangeInTimezone(2026, 0).inicio.toISOString()).toBe('2025-12-01T03:00:00.000Z');
+            expect(monthRangeInTimezone(2026, -2).inicio.toISOString()).toBe('2025-10-01T03:00:00.000Z');
+            expect(monthRangeInTimezone(2026, 13).fim.toISOString()).toBe('2027-02-01T02:59:59.999Z');
+        });
+
+        it('inclui o último dia do mês e exclui o primeiro do mês seguinte', () => {
+            const { inicio, fim } = monthRangeInTimezone(2026, 7);
+            const dia31 = parseVencimentoDate('2026-07-31');
+            const dia1Agosto = parseVencimentoDate('2026-08-01');
+            expect(dia31 >= inicio && dia31 <= fim).toBe(true);
+            expect(dia1Agosto <= fim).toBe(false);
+        });
     });
 });

@@ -5,9 +5,9 @@
 ### Scenario 1: Sugestão de reserva com quantidade padrão de meses
 Given um usuário autenticado com R$ 3.000,00 em despesas nos 3 meses completos anteriores ao mês corrente
 When envia `GET /api/metas/sugestao-reserva-emergencia` sem `meses`
-Then a API consulta `transactionRepository.calcularAgregados` com `tipo: 'DESPESA'` do 1º dia de 3 meses atrás até o último dia do mês anterior
+Then a API consulta `transactionRepository.calcularAgregados` com `tipo: 'DESPESA'` do 1º dia de 3 meses atrás até o último dia do mês anterior, com o mês corrente e os limites calculados no fuso do app (America/Sao_Paulo), independentemente do fuso do servidor
 And responde `200` com `{ mediaGastoMensal: "1000.00", meses: 6, valorSugerido: "6000.00", mesesHistoricoAnalisado: 3 }`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "sugere valor de reserva de emergência com base no gasto médio mensal"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "sugere valor de reserva de emergência com base no gasto médio mensal", "na virada do mês usa o mês do fuso do app, mesmo com servidor em UTC", "na virada do ano considera os meses do ano anterior"
 
 ### Scenario 2: Sugestão com quantidade de meses customizada
 Given um usuário com R$ 1.500,00 em despesas no período analisado
