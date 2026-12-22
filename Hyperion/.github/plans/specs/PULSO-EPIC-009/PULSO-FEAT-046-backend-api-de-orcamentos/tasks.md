@@ -30,6 +30,6 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-183 (BUG-02) — Fazer o histórico de migrations criar um banco do zero
+- PULSO-TASK-183 (BUG-02) — Fazer o histórico de migrations criar um banco do zero — ✅ corrigido: `init_ptbr` recriada (já aplicada nos bancos compartilhados, nunca versionada), `orcamentos_tabela` e `schema_gaps_idempotente` idempotentes, índice `viagens_meta_id_key` ajustado e CI bloqueante com checagem de drift
 - PULSO-TASK-204 (BUG-15b) — Salvar o orçamento do mês em transação
 - PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários

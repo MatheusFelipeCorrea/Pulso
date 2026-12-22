@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-183"
 title: "Fazer o histórico de migrations criar um banco do zero (BUG-02)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -43,5 +43,10 @@ Nenhuma migration cria `orcamentos` e há drift na `20260529120000_badge_tags_mo
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- Descoberta: a `20260508170137_init_ptbr` (renomeia o schema do init para português) estava aplicada nos bancos Neon mas nunca foi versionada; recriada com o mesmo nome (ignorada nos bancos existentes).
+- `20260714140000_orcamentos_tabela`: cria `orcamentos` (idempotente).
+- `20260805100000_schema_gaps_idempotente`: colunas/enums/índices que existiam só via `db push` (idempotente).
+- `20260804130000_viagem_meta_id_unique`: troca o índice parcial homônimo pelo único completo.
+- CI: `migrate deploy` agora bloqueante + `migrate diff --exit-code` contra o `schema.prisma`.
+- Verificação: Postgres 16 vazio -> deploy OK -> diff sem diferenças; reaplicar as migrations novas num banco populado é no-op.

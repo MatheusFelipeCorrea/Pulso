@@ -59,3 +59,11 @@ Then o orçamento é removido e a API responde `204`
 And para id inexistente ou de outro usuário (`findFirst` por `id + usuarioId`) responde `404` "Orçamento não encontrado"
 And qualquer rota sem token válido responde `401` (`authMiddleware`)
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "remove orçamento existente", "rejeita remover orçamento inexistente"; `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` › "rejeita quando header não existe" (⚠️ Lacuna: sem teste de rota/controller de orçamento)
+
+### Scenario 9: Histórico de migrations sobe um banco vazio (PULSO-TASK-183)
+Given um Postgres vazio
+When roda `prisma migrate deploy`
+Then todas as migrations são aplicadas sem erro, inclusive a criação da tabela `orcamentos`
+And `prisma migrate diff --from-url <banco> --to-schema-datamodel prisma/schema.prisma --exit-code` não aponta diferenças
+And em bancos que já têm as tabelas (dev/produção) as migrations novas são idempotentes e não alteram dados
+- **Evidência:** job de CI "Prisma · schema + migrations" (`.github/workflows/ci.yml`), agora bloqueante, executa o deploy num Postgres 16 vazio e a checagem de drift
