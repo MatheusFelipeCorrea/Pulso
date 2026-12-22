@@ -49,3 +49,7 @@ Criar provider HTTP Gemini dedicado a insights, espelhando o padrão de `pdfPars
 
 ### ⏳ Pendente
 - PULSO-TASK-141 — provider + env
+
+### ⚠️ Atualização da Fase 4 (dez/2026)
+- Os critérios acima foram escritos antes da decisão **D-009**. O provider passa a ser o `aiProviderRouter` compartilhado com o Chatbot (pool de chaves Gemini + fallback OpenRouter). Ver a seção "Plano da Fase 4" no PULSO-EPIC-013.
+- Reescrever estes critérios de aceite antes de implementar.
