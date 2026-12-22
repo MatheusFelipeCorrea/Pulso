@@ -63,5 +63,9 @@ And erros da API (ex.: divisão quitada) aparecem em toast
 Given uma divisão ativa ou quitada
 When o usuário clica em "Ver detalhes"
 Then o modal mostra valor total, número de participantes, status ("Em aberto"/"Quitada"), data, quem pagou, observação, a linha do tempo "Participantes (x/y pagos)" e "Quitada em" quando houver
-And o modal é somente leitura (não há ações de pagar/despagar)
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And para cada participante `PAGO` que não pagou a conta há a ação "Desfazer pagamento" (PULSO-TASK-197)
+When o usuário clica em "Desfazer pagamento" de "João"
+Then um diálogo pede confirmação ("Desfazer pagamento?"), avisando que a divisão volta a ficar em aberto se estiver quitada
+And só ao confirmar o client chama `PATCH /api/divisoes/:id/participantes/:participanteId/despagar`, mostra o toast de sucesso, atualiza o modal e recarrega resumo, ativas e histórico
+And ao cancelar nada é alterado
+- **Evidência:** `Codigo/Pulso/web/tests/unit/pages/expenseSplitUndoPayment.test.jsx` › "Desfazer pagamento pela UI (PULSO-TASK-197)" (⚠️ parcial: os demais campos do modal seguem sem teste)

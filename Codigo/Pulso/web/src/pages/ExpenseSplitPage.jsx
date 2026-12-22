@@ -12,6 +12,7 @@ import { ExpenseSplitFormModal } from '@/components/features/expense-split/Expen
 import { ExpenseSplitDetailsModal } from '@/components/features/expense-split/ExpenseSplitDetailsModal.jsx'
 import { DeleteExpenseSplitModal } from '@/components/features/expense-split/DeleteExpenseSplitModal.jsx'
 import { ExpenseSplitReminderModal } from '@/components/features/expense-split/ExpenseSplitReminderModal.jsx'
+import { UndoExpenseSplitPaymentModal } from '@/components/features/expense-split/UndoExpenseSplitPaymentModal.jsx'
 import * as expenseSplitService from '@/services/expenseSplitService.js'
 import { getParticipantesVisiveis } from '@/utils/expenseSplitUtils.js'
 
@@ -45,6 +46,9 @@ export default function ExpenseSplitPage() {
   const [lembreteOpen, setLembreteOpen] = useState(false)
   const [lembreteTarget, setLembreteTarget] = useState(null)
   const [criandoLembrete, setCriandoLembrete] = useState(false)
+
+  const [desfazerTarget, setDesfazerTarget] = useState(null)
+  const [desfazendo, setDesfazendo] = useState(false)
 
   const carregarResumo = useCallback(async (signal) => {
     setLoadingResumo(true)
@@ -171,6 +175,27 @@ export default function ExpenseSplitPage() {
       await recarregarTudo()
     } catch (err) {
       toast.error(err.response?.data?.message ?? 'Erro ao marcar pagamento')
+    }
+  }
+
+  const abrirDesfazerPagamento = (divisao, participante) => {
+    setDesfazerTarget({ divisao, participante })
+  }
+
+  const confirmarDesfazerPagamento = async () => {
+    if (!desfazerTarget) return
+    const { divisao, participante } = desfazerTarget
+    setDesfazendo(true)
+    try {
+      const atualizada = await expenseSplitService.desmarcarParticipantePago(divisao.id, participante.id)
+      toast.success(`Pagamento de ${participante.nome} desfeito.`)
+      setDesfazerTarget(null)
+      if (atualizada?.id) setDetailsTarget(atualizada)
+      await recarregarTudo()
+    } catch (err) {
+      toast.error(err.response?.data?.message ?? 'Erro ao desfazer pagamento')
+    } finally {
+      setDesfazendo(false)
     }
   }
 
@@ -303,6 +328,16 @@ export default function ExpenseSplitPage() {
           setDetailsTarget(null)
         }}
         divisao={detailsTarget}
+        onDesfazerPagamento={abrirDesfazerPagamento}
+      />
+
+      <UndoExpenseSplitPaymentModal
+        open={Boolean(desfazerTarget)}
+        onClose={() => setDesfazerTarget(null)}
+        onConfirm={confirmarDesfazerPagamento}
+        divisao={desfazerTarget?.divisao}
+        participante={desfazerTarget?.participante}
+        loading={desfazendo}
       />
 
       <DeleteExpenseSplitModal

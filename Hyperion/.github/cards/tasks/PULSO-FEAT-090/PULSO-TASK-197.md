@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-197"
 title: "Permitir desfazer pagamento pela UI (RF-118) (PRD-04)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,9 @@ O modal de detalhes é somente leitura e `desmarcarParticipantePago` nunca é ch
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `ExpenseSplitDetailsModal` ganha a prop opcional `onDesfazerPagamento` e mostra "Desfazer pagamento" para cada participante `PAGO` que não pagou a conta.
+- Novo `UndoExpenseSplitPaymentModal` (confirmação; avisa que a divisão quitada volta a ficar em aberto).
+- `ExpenseSplitPage` confirma e chama `expenseSplitService.desmarcarParticipantePago`, atualiza o modal com a divisão retornada e recarrega resumo/ativas/histórico.
+- Testes: `web/tests/unit/pages/expenseSplitUndoPayment.test.jsx` (4 testes: visibilidade do botão, modal somente leitura sem callback, confirmação chama a API, cancelar não chama).
+- Spec FEAT-062 (Scenario 8, `tasks.md`, `story.md`) atualizada.
