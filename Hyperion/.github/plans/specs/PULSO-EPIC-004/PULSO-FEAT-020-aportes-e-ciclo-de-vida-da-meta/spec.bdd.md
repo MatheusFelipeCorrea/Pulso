@@ -35,8 +35,9 @@ Given uma meta com valor restante maior que zero
 When o usuário envia `PATCH` com `{ status: 'CONCLUIDA' }`
 Then a API responde `400` "Meta só pode ser concluída quando o valor alvo for atingido"
 And `{ status: 'CANCELADA' }` responde `400` "Use a exclusão para remover metas. Metas canceladas não podem ser reativadas"
-And qualquer `PATCH` sem `status: 'CONCLUIDA'` em meta concluída responde `400` "Meta concluída não pode ser alterada"
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And qualquer `PATCH` em meta concluída que traga outro campo além de `status: 'CONCLUIDA'` (nome, prazo, `valorAlvo`, descrição...) responde `400` "Meta concluída não pode ser alterada" e nada é gravado
+And reenviar apenas `{ status: 'CONCLUIDA' }` em meta concluída responde `200` sem alterar nada (nem `concluidaEm`)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "editar meta concluída (BUG-14)" (PULSO-TASK-198) (⚠️ conclusão manual com restante > 0 e cancelamento sem teste)
 
 ### Scenario 6: Aporte acima do restante ou com data futura (RN-062)
 Given uma meta ATIVA com `valorAlvo` 200 e `valorAtual` 150

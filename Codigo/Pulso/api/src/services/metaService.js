@@ -250,9 +250,21 @@ const editarMeta = async (usuarioId, metaId, dados) => {
         throw new AppError('Meta cancelada não pode ser editada. Crie uma nova meta', 400);
     }
 
-    if (meta.status === 'CONCLUIDA' && dados.status !== 'CONCLUIDA') {
-        throw new AppError('Meta concluída não pode ser alterada', 400);
+    // BUG-14 (PULSO-TASK-198): meta concluída só aceita reenviar o próprio status; qualquer
+    // outro campo (nome, prazo, valorAlvo...) é recusado. A correção de valor é feita pelos aportes.
+    if (meta.status === 'CONCLUIDA') {
+        const outrosCampos = Object.keys(dados).filter(
+            (campo) => campo !== 'status' && dados[campo] !== undefined
+        );
+        if (dados.status !== 'CONCLUIDA' || outrosCampos.length > 0) {
+            throw new AppError('Meta concluída não pode ser alterada', 400);
+        }
+        return mapMeta(meta);
     }
+    // Regra anterior (deixava passar outros campos junto com status: 'CONCLUIDA'):
+    // if (meta.status === 'CONCLUIDA' && dados.status !== 'CONCLUIDA') {
+    //     throw new AppError('Meta concluída não pode ser alterada', 400);
+    // }
 
     const payload = {};
 

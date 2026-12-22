@@ -296,6 +296,49 @@ describe('metaService', () => {
         expect(result.status).toBe('ATIVA');
     });
 
+    describe('editar meta concluída (BUG-14)', () => {
+        const concluida = () =>
+            metaBase({
+                valorAlvo: 100,
+                valorAtual: 100,
+                status: 'CONCLUIDA',
+                concluidaEm: new Date('2026-06-01T12:00:00.000Z'),
+            });
+
+        it('recusa alterar nome, prazo e valorAlvo junto com status CONCLUIDA', async () => {
+            metaRepository.buscarPorId.mockResolvedValue(concluida());
+
+            await expect(
+                metaService.editarMeta('usr-1', 'meta-1', {
+                    status: 'CONCLUIDA',
+                    nome: 'Outro nome',
+                    prazo: '2027-01-10',
+                    valorAlvo: 500,
+                })
+            ).rejects.toMatchObject({ statusCode: 400, message: 'Meta concluída não pode ser alterada' });
+
+            expect(metaRepository.atualizar).not.toHaveBeenCalled();
+        });
+
+        it('recusa editar campos sem status', async () => {
+            metaRepository.buscarPorId.mockResolvedValue(concluida());
+
+            await expect(
+                metaService.editarMeta('usr-1', 'meta-1', { descricao: 'nova' })
+            ).rejects.toMatchObject({ statusCode: 400 });
+            expect(metaRepository.atualizar).not.toHaveBeenCalled();
+        });
+
+        it('reenviar só status CONCLUIDA não altera nada (nem concluidaEm)', async () => {
+            metaRepository.buscarPorId.mockResolvedValue(concluida());
+
+            const result = await metaService.editarMeta('usr-1', 'meta-1', { status: 'CONCLUIDA' });
+
+            expect(metaRepository.atualizar).not.toHaveBeenCalled();
+            expect(result.status).toBe('CONCLUIDA');
+        });
+    });
+
     it('rejeita excluir aporte inexistente', async () => {
         metaRepository.buscarPorId.mockResolvedValue(metaBase());
         metaRepository.buscarAporte.mockResolvedValue(null);
