@@ -19,10 +19,11 @@
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/middlewares/validateMiddleware.test.js` | ⚠️ parcial (schemas de orçamento sem teste) |
 | Scenario 7 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
 | Scenario 8 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js`, `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` | ⚠️ parcial (sem teste de rota/controller) |
+| Scenario 9 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js`, `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
 - Não há migration que crie a tabela `orcamentos`: a `init` não a contém e `20260714150000_add_orcamento_rollover` só faz `ALTER TABLE`. Um `prisma migrate deploy` em banco novo tende a falhar nessa migration.
-- `salvarOrcamentos` faz os upserts e a remoção fora da lista sem transação: uma falha no meio deixa o mês parcialmente salvo.
+- ~~`salvarOrcamentos` faz os upserts e a remoção fora da lista sem transação: uma falha no meio deixa o mês parcialmente salvo.~~ ✅ Corrigido em PULSO-TASK-204
 - `categoriaId` repetida no mesmo lote cai no `403` ("não pertence ao usuário"), mensagem enganosa para o caso.
 - `DELETE /orcamentos/:id` existe, mas o web não o usa (a remoção acontece pelo `POST` com a lista sem a categoria).
 
@@ -31,5 +32,5 @@
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-183 (BUG-02) — Fazer o histórico de migrations criar um banco do zero — ✅ corrigido: `init_ptbr` recriada (já aplicada nos bancos compartilhados, nunca versionada), `orcamentos_tabela` e `schema_gaps_idempotente` idempotentes, índice `viagens_meta_id_key` ajustado e CI bloqueante com checagem de drift
-- PULSO-TASK-204 (BUG-15b) — Salvar o orçamento do mês em transação
+- PULSO-TASK-204 (BUG-15b) — Salvar o orçamento do mês em transação — ✅ corrigido: upserts e remoção fora da lista rodam em um único `prisma.$transaction` interativo (`budgetRepository.upsert`/`deletarForaDaLista` aceitam o cliente da transação); falha no meio desfaz tudo.
 - PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários

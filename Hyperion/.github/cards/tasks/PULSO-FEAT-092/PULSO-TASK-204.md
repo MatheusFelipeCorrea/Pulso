@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-204"
 title: "Salvar o orçamento do mês em transação (BUG-15b)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -41,5 +41,9 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/services/budgetService.js`: `salvarOrcamentos` monta os registros (com o rollover já calculado) e grava upserts + remoção fora da lista dentro de um `prisma.$transaction` interativo; o loop antigo ficou comentado.
+- `Codigo/Pulso/api/src/repositories/budgetRepository.js`: `upsert` e `deletarForaDaLista` aceitam um `client` opcional (padrão `prisma`), sem mudar o comportamento dos demais chamadores.
+- Testes: `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` (falha no segundo upsert propaga o erro, tudo usa o cliente da transação e a remoção não roda; asserções existentes passaram a conferir o cliente) e `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js`.
+- Spec PULSO-FEAT-046 atualizada (Scenario 9, divergência e correção registrada).
+- Observação: `copiarParaMes` também faz upserts em sequência sem transação (fora do escopo deste card).

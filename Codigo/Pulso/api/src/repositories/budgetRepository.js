@@ -22,15 +22,12 @@ const contarPorUsuarioEMes = async (usuarioId, mesReferencia) =>
         where: { usuarioId, mesReferencia },
     });
 
-const upsert = async ({
-    usuarioId,
-    categoriaId,
-    mesReferencia,
-    limiteValor,
-    rolloverAtivo = false,
-    valorRollover = 0,
-}) =>
-    prisma.orcamento.upsert({
+// `client` permite rodar dentro de prisma.$transaction (BUG-15b, PULSO-TASK-204).
+const upsert = async (
+    { usuarioId, categoriaId, mesReferencia, limiteValor, rolloverAtivo = false, valorRollover = 0 },
+    client = prisma
+) =>
+    client.orcamento.upsert({
         where: {
             usuarioId_categoriaId_mesReferencia: {
                 usuarioId,
@@ -50,7 +47,7 @@ const upsert = async ({
         include: includeCategoria,
     });
 
-const deletarForaDaLista = async (usuarioId, mesReferencia, categoriaIds) => {
+const deletarForaDaLista = async (usuarioId, mesReferencia, categoriaIds, client = prisma) => {
     const where = {
         usuarioId,
         mesReferencia,
@@ -58,7 +55,7 @@ const deletarForaDaLista = async (usuarioId, mesReferencia, categoriaIds) => {
     if (categoriaIds.length > 0) {
         where.categoriaId = { notIn: categoriaIds };
     }
-    return prisma.orcamento.deleteMany({ where });
+    return client.orcamento.deleteMany({ where });
 };
 
 const deletar = async (id) => prisma.orcamento.delete({ where: { id } });

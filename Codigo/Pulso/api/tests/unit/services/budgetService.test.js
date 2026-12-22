@@ -1,6 +1,7 @@
 jest.mock('../../../src/config/database', () => ({
     configuracaoUsuario: { findUnique: jest.fn() },
     categoria: { findMany: jest.fn() },
+    $transaction: jest.fn(),
 }));
 jest.mock('../../../src/repositories/budgetRepository');
 jest.mock('../../../src/repositories/categoryRepository');
@@ -15,9 +16,12 @@ const categoryRepository = require('../../../src/repositories/categoryRepository
 const notificationService = require('../../../src/services/notificationService');
 const budgetService = require('../../../src/services/budgetService');
 
+const tx = { orcamento: {} };
+
 describe('budgetService', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        prisma.$transaction.mockImplementation((fn) => fn(tx));
     });
 
     it('lista orçamentos mapeados', async () => {
@@ -220,12 +224,14 @@ describe('budgetService', () => {
 
         expect(result.orcamentos).toHaveLength(2);
         expect(budgetRepository.upsert).toHaveBeenCalledWith(
-            expect.objectContaining({ categoriaId: 'c1', limiteValor: 100, rolloverAtivo: false, valorRollover: 0 })
+            expect.objectContaining({ categoriaId: 'c1', limiteValor: 100, rolloverAtivo: false, valorRollover: 0 }),
+            tx
         );
         expect(budgetRepository.deletarForaDaLista).toHaveBeenCalledWith(
             'u1',
             expect.any(Date),
-            ['c1', 'c2']
+            ['c1', 'c2'],
+            tx
         );
     });
 
@@ -256,7 +262,8 @@ describe('budgetService', () => {
                 limiteValor: 300,
                 rolloverAtivo: true,
                 valorRollover: 200,
-            })
+            }),
+            tx
         );
     });
 
@@ -282,7 +289,8 @@ describe('budgetService', () => {
         });
 
         expect(budgetRepository.upsert).toHaveBeenCalledWith(
-            expect.objectContaining({ limiteValor: 100, valorRollover: 0 })
+            expect.objectContaining({ limiteValor: 100, valorRollover: 0 }),
+            tx
         );
     });
 
@@ -308,7 +316,8 @@ describe('budgetService', () => {
         });
 
         expect(budgetRepository.upsert).toHaveBeenCalledWith(
-            expect.objectContaining({ limiteValor: 100, valorRollover: 0 })
+            expect.objectContaining({ limiteValor: 100, valorRollover: 0 }),
+            tx
         );
     });
 
@@ -332,8 +341,37 @@ describe('budgetService', () => {
 
         expect(budgetRepository.calcularGastosPorCategoria).not.toHaveBeenCalled();
         expect(budgetRepository.upsert).toHaveBeenCalledWith(
-            expect.objectContaining({ limiteValor: 350, rolloverAtivo: true, valorRollover: 0 })
+            expect.objectContaining({ limiteValor: 350, rolloverAtivo: true, valorRollover: 0 }),
+            tx
         );
+    });
+
+    it('grava upserts e remoção na mesma transação e propaga falha no meio (BUG-15b)', async () => {
+        prisma.categoria.findMany.mockResolvedValue([{ id: 'c1' }, { id: 'c2' }]);
+        budgetRepository.buscarPorUsuarioEMes.mockResolvedValue([]);
+        budgetRepository.upsert
+            .mockResolvedValueOnce({
+                id: 'o1',
+                categoriaId: 'c1',
+                limiteValor: 100,
+                mesReferencia: new Date('2026-02-01T00:00:00.000Z'),
+            })
+            .mockRejectedValueOnce(new Error('falha no banco'));
+
+        await expect(
+            budgetService.salvarOrcamentos('u1', {
+                mesReferencia: '2026-02-01',
+                limites: [
+                    { categoriaId: 'c1', limiteValor: 100 },
+                    { categoriaId: 'c2', limiteValor: 200 },
+                ],
+            })
+        ).rejects.toThrow('falha no banco');
+
+        expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+        expect(budgetRepository.upsert).toHaveBeenCalledTimes(2);
+        budgetRepository.upsert.mock.calls.forEach(([, client]) => expect(client).toBe(tx));
+        expect(budgetRepository.deletarForaDaLista).not.toHaveBeenCalled();
     });
 
     it('remove orçamento existente', async () => {

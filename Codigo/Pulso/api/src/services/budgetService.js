@@ -139,8 +139,7 @@ const salvarOrcamentos = async (usuarioId, body) => {
         gastosAnterioresMap = gastos;
     }
 
-    const orcamentos = [];
-    for (const item of limites) {
+    const registros = limites.map((item) => {
         const jaExiste = existentesMap.has(item.categoriaId);
         const rolloverAtivo = Boolean(item.rolloverAtivo);
         let limiteValor = item.limiteValor;
@@ -154,18 +153,29 @@ const salvarOrcamentos = async (usuarioId, body) => {
             limiteValor += valorRollover;
         }
 
-        const orcamento = await budgetRepository.upsert({
+        return {
             usuarioId,
             categoriaId: item.categoriaId,
             mesReferencia,
             limiteValor,
             rolloverAtivo,
             valorRollover,
-        });
-        orcamentos.push(mapOrcamento(orcamento));
-    }
+        };
+    });
 
-    await budgetRepository.deletarForaDaLista(usuarioId, mesReferencia, categoriaIds);
+    // BUG-15b (PULSO-TASK-204): upserts e remoção eram feitos fora de transação; uma falha no
+    // meio deixava o mês salvo pela metade.
+    // for (const item of limites) { ... await budgetRepository.upsert({ ... }); ... }
+    // await budgetRepository.deletarForaDaLista(usuarioId, mesReferencia, categoriaIds);
+    const orcamentos = await prisma.$transaction(async (tx) => {
+        const salvos = [];
+        for (const registro of registros) {
+            const orcamento = await budgetRepository.upsert(registro, tx);
+            salvos.push(mapOrcamento(orcamento));
+        }
+        await budgetRepository.deletarForaDaLista(usuarioId, mesReferencia, categoriaIds, tx);
+        return salvos;
+    });
 
     return {
         mesReferencia: mesReferenciaIso(mesReferencia),

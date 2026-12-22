@@ -61,9 +61,16 @@ And qualquer rota sem token válido responde `401` (`authMiddleware`)
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "remove orçamento existente", "rejeita remover orçamento inexistente"; `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` › "rejeita quando header não existe" (⚠️ Lacuna: sem teste de rota/controller de orçamento)
 
 ### Scenario 9: Histórico de migrations sobe um banco vazio (PULSO-TASK-183)
+### Scenario 9: Salvar o mês é tudo ou nada (BUG-15b)
 Given um Postgres vazio
+Given o usuário envia limites para as categorias `c1` e `c2`
 When roda `prisma migrate deploy`
+When o upsert de `c2` falha depois de `c1` ter sido gravado
 Then todas as migrations são aplicadas sem erro, inclusive a criação da tabela `orcamentos`
+Then a operação inteira roda em um único `prisma.$transaction` e é desfeita
 And `prisma migrate diff --from-url <banco> --to-schema-datamodel prisma/schema.prisma --exit-code` não aponta diferenças
+And a remoção das categorias fora da lista não é executada
 And em bancos que já têm as tabelas (dev/produção) as migrations novas são idempotentes e não alteram dados
+And a API devolve o erro sem deixar o mês salvo pela metade
 - **Evidência:** job de CI "Prisma · schema + migrations" (`.github/workflows/ci.yml`), agora bloqueante, executa o deploy num Postgres 16 vazio e a checagem de drift
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "grava upserts e remoção na mesma transação e propaga falha no meio (BUG-15b)"; `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js`
