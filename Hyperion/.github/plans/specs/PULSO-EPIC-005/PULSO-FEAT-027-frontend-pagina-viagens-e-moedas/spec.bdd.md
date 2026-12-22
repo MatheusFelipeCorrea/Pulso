@@ -52,7 +52,14 @@ And a exclusão chama `DELETE /viagens/:id`, mostra "Viagem excluída!" e recarr
 - **Evidência:** `Codigo/Pulso/web/tests/unit/utils/confirmDeleteMessages.test.js` (texto de `deleteTripMessage`) (⚠️ parcial: fluxo sem teste)
 
 ### Scenario 8: Falha no carregamento
-Given que alguma das chamadas obrigatórias (catálogo, favoritas, viagens ou metas) falha
+Given que alguma das chamadas obrigatórias (catálogo, viagens ou metas) falha
 When a página carrega
 Then nada é preenchido e aparece um toast com a mensagem da API ou "Erro ao carregar viagens"
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
+
+### Scenario 8b: Cotação indisponível não derruba a lista (PULSO-TASK-214 / BUG-19)
+Given que `GET /moedas/favoritas` falha (ex.: `502` do provider de cotações)
+When a página carrega
+Then a lista de viagens, o catálogo e as metas são exibidos normalmente, sem toast de erro
+And o cabeçalho mostra "Cotação indisponível no momento" e as favoritas ficam vazias
+- **Evidência:** `Codigo/Pulso/web/tests/unit/pages/tripsPage.test.jsx` › "TripsPage" › "mantém a lista de viagens quando a cotação falha (PULSO-TASK-214 / BUG-19)"

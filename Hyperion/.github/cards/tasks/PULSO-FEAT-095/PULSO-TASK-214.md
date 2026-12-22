@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-214"
 title: "Não derrubar as telas de viagem quando a cotação falha (BUG-19)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,9 @@ Um `502` da cotação redireciona o detalhe para `/trips` e derruba a carga da l
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/web/src/pages/TripsPage.jsx`: falha em `listarFavoritas` não interrompe mais o `Promise.all`; lista de viagens, catálogo e metas carregam e o cabeçalho mostra "Cotação indisponível no momento".
+- `Codigo/Pulso/web/src/pages/TripDetailPage.jsx`: falha em `listarCotacoes` vira `cotacao = null` (sem toast e sem redirecionar para `/trips`); sem cotação válida o total na moeda local fica "—".
+- `Codigo/Pulso/web/src/components/features/trips/detail/TripDetailSummarySidebar.jsx`: `rateBid` nulo deixa de ser tratado como `0` e mostra "Cotação indisponível".
+- Testes em `Codigo/Pulso/web/tests/unit/pages/tripsPage.test.jsx` (lista com favoritas em `502` e detalhe com cotação em `502`); ambos falham sem a correção.
+- Specs atualizadas: PULSO-FEAT-027 (Scenario 8b) e PULSO-FEAT-028 (Scenario 1b).

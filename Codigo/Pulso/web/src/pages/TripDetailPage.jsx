@@ -82,8 +82,14 @@ export default function TripDetailPage() {
     setMetas(metasData.metas ?? metasData ?? [])
 
     if (viagemData.moeda && viagemData.moeda !== 'BRL') {
-      const rates = await moedaService.listarCotacoes([viagemData.moeda])
-      setCotacao(rates.cotacoes?.[0] ?? null)
+      // PULSO-TASK-214 (BUG-19): cotação indisponível não redireciona para /trips;
+      // a barra lateral mostra "Cotação indisponível".
+      try {
+        const rates = await moedaService.listarCotacoes([viagemData.moeda])
+        setCotacao(rates.cotacoes?.[0] ?? null)
+      } catch {
+        setCotacao(null)
+      }
     } else {
       setCotacao(null)
     }
@@ -164,10 +170,12 @@ export default function TripDetailPage() {
     () => buildCategoryBreakdown(viagem?.despesas ?? []),
     [viagem?.despesas]
   )
-  const totalMoeda = useMemo(
-    () => calcTripTotalInCurrency(viagem?.totalBrl, viagem?.moeda, cotacao?.bid),
-    [viagem?.totalBrl, viagem?.moeda, cotacao?.bid]
-  )
+  const totalMoeda = useMemo(() => {
+    // PULSO-TASK-214 (BUG-19): sem cotação válida não exibe o total em BRL como se fosse moeda local.
+    const bid = Number(cotacao?.bid)
+    if (viagem?.moeda !== 'BRL' && !(Number.isFinite(bid) && bid > 0)) return undefined
+    return calcTripTotalInCurrency(viagem?.totalBrl, viagem?.moeda, cotacao?.bid)
+  }, [viagem?.totalBrl, viagem?.moeda, cotacao?.bid])
 
   const openNewExpense = () => {
     setExpenseTarget(null)

@@ -9,6 +9,13 @@ Then o título mostra "Viagem para {destino}", com os selos da moeda e "Data pre
 And a barra lateral mostra "Total na moeda (USD)" = US$ 200,00 (`totalBrl ÷ bid`), "Total convertido (BRL)" = R$ 1.120,00, "1 USD = R$ 5,60" e "Atualizado em dd/MM/aaaa às HH:mm"
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado (`calcTripTotalInCurrency` em `Codigo/Pulso/web/src/utils/tripDetailUtils.js` também sem teste)
 
+### Scenario 1b: Cotação indisponível (PULSO-TASK-214 / BUG-19)
+Given uma viagem do usuário em USD e `GET /moedas/cotacoes` falhando (ex.: `502`)
+When o usuário acessa `/trips/:id`
+Then a página carrega normalmente, sem toast de erro e sem redirecionar para `/trips`
+And a barra lateral mostra "Cotação indisponível" e "Total na moeda (USD)" = "—" (o total em BRL não é exibido como se fosse moeda local)
+- **Evidência:** `Codigo/Pulso/web/tests/unit/pages/tripsPage.test.jsx` › "TripDetailPage" › "carrega o detalhe sem cotação e mostra \"Cotação indisponível\" (PULSO-TASK-214 / BUG-19)"
+
 ### Scenario 2: Breakdown por categoria
 Given pretensões em mais de uma categoria
 When a barra lateral é renderizada

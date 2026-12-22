@@ -36,10 +36,12 @@ export function TripDetailSummarySidebar({
   tripOriginOptions = [],
   onTripOriginChange,
 }) {
+  // PULSO-TASK-214 (BUG-19): Number(null) é 0; sem cotação válida o rótulo é "Cotação indisponível".
+  const hasRate = rateBid != null && Number.isFinite(Number(rateBid)) && Number(rateBid) > 0
   const rateLabel =
     moeda === 'BRL'
       ? '1 BRL = 1,00 BRL'
-      : Number.isFinite(Number(rateBid))
+      : hasRate
         ? `1 ${moeda} = ${formatCurrency(rateBid)}`
         : 'Cotação indisponível'
 
