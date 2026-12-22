@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor V as Visitante
+    participant W as Web (/register)
+    participant A as API /api/auth
+    participant DB as Prisma (Usuario)
+    participant E as Fila/SMTP
+
+    V->>W: Preenche cadastro
+    W->>A: POST /register
+    A->>DB: findByEmail
+    alt email existe
+        A-->>W: 409 "Este email já está cadastrado."
+    else novo
+        A->>DB: createUser (verificado=false, token 24h, config, sequencia)
+        A->>DB: seedCategoriasPadrao
+        A->>E: email "verification"
+        alt envio ok
+            A-->>W: 201 { message, email }
+        else falha SMTP
+            A-->>W: 201 { message, email, emailPendente: true }
+        end
+        W->>V: /register/email-sent?email=...
+    end
+    V->>W: Abre /verify-email/:token
+    W->>A: GET /verify-email/:token
+    A->>DB: verificado=true, limpa tokens
+    A-->>W: 200 { verified: true }
+    W->>V: /login?verified=true
