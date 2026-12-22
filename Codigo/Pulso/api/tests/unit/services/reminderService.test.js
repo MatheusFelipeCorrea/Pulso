@@ -268,6 +268,55 @@ describe('reminderService', () => {
         );
     });
 
+    it('vincula participantes de divisão na mesma escrita que cria o lembrete (PULSO-TASK-196)', async () => {
+        reminderRepository.criar.mockResolvedValue({
+            id: 'l10',
+            titulo: 'Cobrar João',
+            dataVencimento: new Date('2026-01-05T12:00:00.000Z'),
+            antecedencia: 'UM_DIA',
+            categoria: 'OUTRO',
+            valor: 50,
+            sincronizado: false,
+            googleEventId: null,
+            pago: false,
+            criadoEm: new Date('2026-01-01T12:00:00.000Z'),
+            atualizadoEm: new Date('2026-01-01T12:00:00.000Z'),
+        });
+
+        await reminderService.criarLembrete(
+            'u1',
+            { titulo: 'Cobrar João', dataVencimento: '2026-01-05' },
+            { divisaoParticipanteIds: ['p1', 'p2'] }
+        );
+
+        expect(reminderRepository.criar).toHaveBeenCalledTimes(1);
+        expect(reminderRepository.criar).toHaveBeenCalledWith(
+            expect.objectContaining({
+                divisaoParticipantes: { connect: [{ id: 'p1' }, { id: 'p2' }] },
+            })
+        );
+    });
+
+    it('não envia vínculo de divisão quando não há participantes (PULSO-TASK-196)', async () => {
+        reminderRepository.criar.mockResolvedValue({
+            id: 'l11',
+            titulo: 'Conta',
+            dataVencimento: new Date('2026-01-05T12:00:00.000Z'),
+            antecedencia: 'UM_DIA',
+            categoria: 'OUTRO',
+            valor: null,
+            sincronizado: false,
+            googleEventId: null,
+            pago: false,
+            criadoEm: new Date('2026-01-01T12:00:00.000Z'),
+            atualizadoEm: new Date('2026-01-01T12:00:00.000Z'),
+        });
+
+        await reminderService.criarLembrete('u1', { titulo: 'Conta', dataVencimento: '2026-01-05' });
+
+        expect(reminderRepository.criar.mock.calls[0][0]).not.toHaveProperty('divisaoParticipantes');
+    });
+
     it('reverte sync parcial quando atualização com Google falha', async () => {
         reminderRepository.buscarPorId.mockResolvedValue({
             id: 'l9',

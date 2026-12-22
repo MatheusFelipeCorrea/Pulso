@@ -212,21 +212,21 @@ describe('expenseSplitService', () => {
                     organizador({ pagouAConta: true, status: 'PAGO' }),
                 ],
             });
-            const divisaoQuitadaPeloRepo = divisaoBase({ status: 'QUITADA', quitadaEm: new Date() });
+            // PULSO-TASK-196: participante + quitação numa só transação no repository.
+            const divisaoQuitadaPeloRepo = { ...divisaoTudoPago, status: 'QUITADA', quitadaEm: new Date() };
 
-            expenseSplitRepository.buscarPorId
-                .mockResolvedValueOnce(divisaoPendente)
-                .mockResolvedValueOnce(divisaoTudoPago);
-            expenseSplitRepository.atualizarParticipante.mockResolvedValueOnce({});
-            expenseSplitRepository.quitar.mockResolvedValueOnce(divisaoQuitadaPeloRepo);
+            expenseSplitRepository.buscarPorId.mockResolvedValueOnce(divisaoPendente);
+            expenseSplitRepository.registrarStatusParticipante.mockResolvedValueOnce(divisaoQuitadaPeloRepo);
 
             const resultado = await expenseSplitService.marcarParticipantePago('u1', 'd1', 'p1');
 
-            expect(expenseSplitRepository.atualizarParticipante).toHaveBeenCalledWith(
+            expect(expenseSplitRepository.registrarStatusParticipante).toHaveBeenCalledWith(
+                'd1',
+                'u1',
                 'p1',
                 expect.objectContaining({ status: 'PAGO' })
             );
-            expect(expenseSplitRepository.quitar).toHaveBeenCalledWith('d1', 'u1');
+            expect(expenseSplitRepository.atualizarParticipante).not.toHaveBeenCalled();
             expect(resultado.status).toBe('QUITADA');
         });
 
@@ -237,10 +237,10 @@ describe('expenseSplitService', () => {
                     organizador({ pagouAConta: true, status: 'PAGO' }),
                 ],
             });
-            expenseSplitRepository.buscarPorId
-                .mockResolvedValueOnce(divisaoPendente)
-                .mockResolvedValueOnce(divisaoBase({ participantes: [] }));
-            expenseSplitRepository.atualizarParticipante.mockResolvedValueOnce({});
+            expenseSplitRepository.buscarPorId.mockResolvedValueOnce(divisaoPendente);
+            expenseSplitRepository.registrarStatusParticipante.mockResolvedValueOnce(
+                divisaoBase({ participantes: [] })
+            );
             expenseSplitRepository.listarLembretesAtivosDeParticipantes.mockResolvedValueOnce([
                 {
                     id: 'lembrete-1',
@@ -264,10 +264,10 @@ describe('expenseSplitService', () => {
                     organizador({ pagouAConta: true, status: 'PAGO' }),
                 ],
             });
-            expenseSplitRepository.buscarPorId
-                .mockResolvedValueOnce(divisaoPendente)
-                .mockResolvedValueOnce(divisaoBase({ participantes: [] }));
-            expenseSplitRepository.atualizarParticipante.mockResolvedValueOnce({});
+            expenseSplitRepository.buscarPorId.mockResolvedValueOnce(divisaoPendente);
+            expenseSplitRepository.registrarStatusParticipante.mockResolvedValueOnce(
+                divisaoBase({ participantes: [] })
+            );
             expenseSplitRepository.listarLembretesAtivosDeParticipantes.mockResolvedValueOnce([
                 {
                     id: 'lembrete-1',
@@ -303,16 +303,6 @@ describe('expenseSplitService', () => {
                     organizador({ pagouAConta: true, status: 'PAGO' }),
                 ],
             });
-            // Refetch logo após atualizar o participante: a coluna status da Divisão
-            // ainda não mudou (só o reabrir() faz isso), só o participante já reflete PENDENTE.
-            const divisaoAindaMarcadaQuitada = divisaoBase({
-                status: 'QUITADA',
-                quitadaEm: new Date(),
-                participantes: [
-                    participante({ status: 'PENDENTE' }),
-                    organizador({ pagouAConta: true, status: 'PAGO' }),
-                ],
-            });
             const divisaoReaberta = divisaoBase({
                 status: 'ATIVA',
                 quitadaEm: null,
@@ -322,15 +312,16 @@ describe('expenseSplitService', () => {
                 ],
             });
 
-            expenseSplitRepository.buscarPorId
-                .mockResolvedValueOnce(divisaoQuitada)
-                .mockResolvedValueOnce(divisaoAindaMarcadaQuitada);
-            expenseSplitRepository.atualizarParticipante.mockResolvedValueOnce({});
-            expenseSplitRepository.reabrir.mockResolvedValueOnce(divisaoReaberta);
+            // PULSO-TASK-196: participante + reabertura numa só transação no repository.
+            expenseSplitRepository.buscarPorId.mockResolvedValueOnce(divisaoQuitada);
+            expenseSplitRepository.registrarStatusParticipante.mockResolvedValueOnce(divisaoReaberta);
 
             const resultado = await expenseSplitService.desmarcarParticipantePago('u1', 'd1', 'p1');
 
-            expect(expenseSplitRepository.reabrir).toHaveBeenCalledWith('d1', 'u1');
+            expect(expenseSplitRepository.registrarStatusParticipante).toHaveBeenCalledWith('d1', 'u1', 'p1', {
+                status: 'PENDENTE',
+                dataPagamento: null,
+            });
             expect(resultado.status).toBe('ATIVA');
         });
 
@@ -343,10 +334,10 @@ describe('expenseSplitService', () => {
             });
 
         it('desmarcar pagamento reativa o lembrete de cobrança cancelado mais recente (PULSO-TASK-195)', async () => {
-            expenseSplitRepository.buscarPorId
-                .mockResolvedValueOnce(divisaoComJoaoPago())
-                .mockResolvedValueOnce(divisaoBase({ participantes: [participante()] }));
-            expenseSplitRepository.atualizarParticipante.mockResolvedValueOnce({});
+            expenseSplitRepository.buscarPorId.mockResolvedValueOnce(divisaoComJoaoPago());
+            expenseSplitRepository.registrarStatusParticipante.mockResolvedValueOnce(
+                divisaoBase({ participantes: [participante()] })
+            );
             expenseSplitRepository.listarLembretesPagosDeParticipantes.mockResolvedValueOnce([
                 { id: 'lembrete-novo' },
                 { id: 'lembrete-antigo' },
@@ -360,10 +351,10 @@ describe('expenseSplitService', () => {
         });
 
         it('desmarcar pagamento não reativa lembrete se o participante já tem um ativo', async () => {
-            expenseSplitRepository.buscarPorId
-                .mockResolvedValueOnce(divisaoComJoaoPago())
-                .mockResolvedValueOnce(divisaoBase({ participantes: [participante()] }));
-            expenseSplitRepository.atualizarParticipante.mockResolvedValueOnce({});
+            expenseSplitRepository.buscarPorId.mockResolvedValueOnce(divisaoComJoaoPago());
+            expenseSplitRepository.registrarStatusParticipante.mockResolvedValueOnce(
+                divisaoBase({ participantes: [participante()] })
+            );
             expenseSplitRepository.listarLembretesAtivosDeParticipantes.mockResolvedValueOnce([
                 { id: 'lembrete-ativo', divisaoParticipantes: [{ id: 'p1' }] },
             ]);
@@ -555,12 +546,12 @@ describe('expenseSplitService', () => {
 
             expect(reminderService.criarLembrete).toHaveBeenCalledWith(
                 'u1',
-                expect.objectContaining({ valor: 80, titulo: expect.stringContaining('Maria e Pedro') })
+                expect.objectContaining({ valor: 80, titulo: expect.stringContaining('Maria e Pedro') }),
+                { divisaoParticipanteIds: ['p1', 'p2'] }
             );
-            expect(expenseSplitRepository.vincularLembreteAParticipantes).toHaveBeenCalledWith('lembrete-1', [
-                'p1',
-                'p2',
-            ]);
+            // PULSO-TASK-196: vínculo N:N vai na mesma escrita que cria o lembrete.
+            expect(reminderService.criarLembrete.mock.calls[0][2]).toEqual({ divisaoParticipanteIds: ['p1', 'p2'] });
+            expect(expenseSplitRepository.vincularLembreteAParticipantes).not.toHaveBeenCalled();
             expect(resultado).toEqual({ id: 'lembrete-1' });
         });
 

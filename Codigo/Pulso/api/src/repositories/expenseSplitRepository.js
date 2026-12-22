@@ -127,6 +127,39 @@ const atualizarParticipante = async (participanteId, dados) =>
         data: dados,
     });
 
+/**
+ * PULSO-TASK-196 (BUG-15e): grava o status do participante e quita/reabre a divisão (RN-085) na mesma
+ * transação; uma falha no meio desfaz tudo.
+ */
+const registrarStatusParticipante = async (divisaoId, usuarioId, participanteId, dados) =>
+    prisma.$transaction(async (tx) => {
+        await tx.divisaoParticipante.update({ where: { id: participanteId }, data: dados });
+
+        const divisao = await tx.divisao.findFirst({
+            where: { id: divisaoId, usuarioId },
+            include: includeParticipantes,
+        });
+        if (!divisao) return null;
+        const participantes = divisao.participantes ?? [];
+        const todosPagos = participantes.length > 0 && participantes.every((p) => p.status === 'PAGO');
+
+        if (todosPagos && divisao.status !== 'QUITADA') {
+            return tx.divisao.update({
+                where: { id: divisaoId, usuarioId },
+                data: { status: 'QUITADA', quitadaEm: new Date() },
+                include: includeParticipantes,
+            });
+        }
+        if (!todosPagos && divisao.status === 'QUITADA') {
+            return tx.divisao.update({
+                where: { id: divisaoId, usuarioId },
+                data: { status: 'ATIVA', quitadaEm: null },
+                include: includeParticipantes,
+            });
+        }
+        return divisao;
+    });
+
 const vincularLembreteAParticipantes = async (lembreteId, participanteIds) =>
     prisma.lembrete.update({
         where: { id: lembreteId },
@@ -182,6 +215,7 @@ module.exports = {
     listarLembretesDeQuitadasAntigas,
     buscarParticipante,
     atualizarParticipante,
+    registrarStatusParticipante,
     vincularLembreteAParticipantes,
     listarLembretesAtivosDeParticipantes,
     listarLembretesPagosDeParticipantes,

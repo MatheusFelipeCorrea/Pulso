@@ -7,9 +7,9 @@ Given a divisão "Jantar no Outback" com "maria" e "pedro" pendentes (R$ 40,00 c
 When o usuário envia `POST /api/divisoes/d1/lembrete` com `{ participanteIds: ["p1", "p2"] }`
 Then `reminderService.criarLembrete` é chamado uma vez com título "Cobrar Maria e Pedro — Jantar no Outback" e `valor: 80`
 And o vencimento padrão é hoje + 2 dias (se `dataVencimento` não vier no corpo)
-And o lembrete é vinculado aos dois participantes (N:N) e a API responde `201` com o lembrete
+And o lembrete é vinculado aos dois participantes (N:N) na mesma escrita que o cria (sem lembrete órfão se o vínculo falhar) e a API responde `201` com o lembrete (PULSO-TASK-196)
 And `titulo`, `valor`, `dataVencimento`, `horaLembrete`, `antecedencia`, `categoria`, `sincronizarGoogle` e `repetirCadaDias` enviados no corpo são repassados ao módulo Lembretes
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` › "criarLembreteCobranca" › "cria um único Lembrete combinando vários participantes pendentes (RN-086)" (⚠️ parcial: vencimento padrão e repasse de campos opcionais sem teste)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` › "criarLembreteCobranca" › "cria um único Lembrete combinando vários participantes pendentes (RN-086)"; `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "vincula participantes de divisão na mesma escrita que cria o lembrete (PULSO-TASK-196)" (⚠️ parcial: vencimento padrão e repasse de campos opcionais sem teste)
 
 ### Scenario 2: Nenhum participante selecionado
 Given uma divisão do usuário

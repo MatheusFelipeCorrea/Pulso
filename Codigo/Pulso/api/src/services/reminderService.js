@@ -87,7 +87,7 @@ const listarLembretes = async (usuarioId, query = {}) => {
     return items.map(mapLembreteComContagem);
 };
 
-const criarLembrete = async (usuarioId, body) => {
+const criarLembrete = async (usuarioId, body, { divisaoParticipanteIds } = {}) => {
     const dataVencimento = parseVencimentoDate(body.dataVencimento);
     const wantsSync = Boolean(body.sincronizarGoogle);
 
@@ -105,6 +105,10 @@ const criarLembrete = async (usuarioId, body) => {
         googleEventId: null,
         repetirCadaDias: body.repetirCadaDias ?? null,
         ...recorrencia,
+        // Lembrete de cobrança (RF-120): vínculo criado na mesma escrita, sem lembrete órfão.
+        ...(divisaoParticipanteIds?.length
+            ? { divisaoParticipantes: { connect: divisaoParticipanteIds.map((id) => ({ id })) } }
+            : {}),
     });
 
     if (!wantsSync) {

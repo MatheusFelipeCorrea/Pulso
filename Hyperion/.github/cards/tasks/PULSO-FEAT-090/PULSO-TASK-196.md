@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-196"
 title: "Gravar pagamentos e lembrete de cobrança em transação (BUG-15e)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,9 @@ Pagar/despagar e criar o lembrete com o vínculo N:N são escritas separadas; fa
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `expenseSplitRepository.registrarStatusParticipante`: atualiza o participante e quita/reabre a divisão dentro de `prisma.$transaction`; `marcarParticipantePago` e `desmarcarParticipantePago` passam a usá-lo (chamadas antigas comentadas).
+- `reminderService.criarLembrete` aceita `{ divisaoParticipanteIds }` e cria o lembrete já com o vínculo N:N (escrita aninhada, atômica); `criarLembreteCobranca` deixa de chamar `vincularLembreteAParticipantes` separadamente.
+- Cancelar/reativar lembretes continua fora da transação, pois pode chamar o Google Agenda.
+- Testes: novo `tests/unit/repositories/expenseSplitRepository.test.js` (inclui falha no meio da transação); `reminderService.test.js` (vínculo na criação); `expenseSplitService.test.js` ajustado.
+- Specs FEAT-060 (Scenario 9) e FEAT-061 (Scenario 1) e respectivos `tasks.md` atualizados.
