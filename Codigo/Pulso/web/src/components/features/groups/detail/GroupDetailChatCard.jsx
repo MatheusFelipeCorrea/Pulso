@@ -7,6 +7,13 @@ import { EmptyState } from '@/design-system/components/feedback/EmptyState/Empty
 import { formatGroupChatTimestamp } from '@/utils/groupDetailUtils.js'
 import { formatGrupoMembroDisplayNome } from '@/utils/groupFormat.js'
 
+function formatDigitando(nomes) {
+  const exibidos = nomes.map((nome) => formatGrupoMembroDisplayNome(nome))
+  if (exibidos.length === 1) return `${exibidos[0]} está digitando…`
+  if (exibidos.length === 2) return `${exibidos[0]} e ${exibidos[1]} estão digitando…`
+  return 'Várias pessoas estão digitando…'
+}
+
 export function GroupDetailChatCard({
   mensagens,
   onSend,
@@ -14,6 +21,8 @@ export function GroupDetailChatCard({
   onLoadOlder,
   hasOlder = false,
   loadingOlder = false,
+  digitando = [],
+  onTyping,
 }) {
   const [draft, setDraft] = useState('')
   const feedRef = useRef(null)
@@ -102,11 +111,20 @@ export function GroupDetailChatCard({
         )}
       </div>
 
+      {digitando.length > 0 ? (
+        <p className="group-detail-chat__typing" aria-live="polite">
+          {formatDigitando(digitando)}
+        </p>
+      ) : null}
+
       <form className="group-detail-chat__composer" onSubmit={handleSubmit}>
         <input
           type="text"
           value={draft}
-          onChange={(event) => setDraft(event.target.value)}
+          onChange={(event) => {
+            setDraft(event.target.value)
+            if (event.target.value.trim()) onTyping?.()
+          }}
           placeholder="Escrever mensagem..."
           aria-label="Escrever mensagem"
           maxLength={2000}

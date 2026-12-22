@@ -6,6 +6,7 @@ const helmet = require('helmet');
 const passport = require('./config/passport');
 const env = require('./config/env');
 const errorMiddleware = require('./middlewares/errorMiddleware');
+const { corsOriginOption } = require('./config/corsOrigins');
 
 const app = express();
 
@@ -16,20 +17,8 @@ if (process.env.VERCEL || process.env.RENDER || process.env.NODE_ENV === 'produc
 
 // Middlewares globais
 app.use(helmet());
-const toOriginMatcher = (pattern) => {
-    if (!pattern.includes('*')) return pattern;
-    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[a-zA-Z0-9-]+');
-    return new RegExp(`^${escaped}$`);
-};
-
-const corsOrigins = (env.CORS_ORIGIN || '')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean)
-    .map(toOriginMatcher);
-
 app.use(cors({
-    origin: corsOrigins.length <= 1 ? corsOrigins[0] : corsOrigins,
+    origin: corsOriginOption(),
     credentials: true,
     exposedHeaders: ['X-Total-Count', 'X-Total-Pages', 'X-Current-Page'],
 }));
