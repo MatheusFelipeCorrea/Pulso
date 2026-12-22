@@ -18,9 +18,10 @@
 | Scenario 6 | — | ⚠️ lacuna |
 | Scenario 7 | `Codigo/Pulso/web/e2e/groups.spec.js`, `Codigo/Pulso/web/tests/unit/components/groupDetailAdminControls.test.jsx` | ⚠️ parcial |
 | Scenario 8 | `Codigo/Pulso/web/e2e/groups.spec.js` | ✅ coberto |
+| Scenario 9 | `Codigo/Pulso/web/tests/unit/components/groupTripEdit.test.jsx` | ✅ coberto (componentes; chamadas da página sem teste) |
 
 ## Divergências entre card e código
-- Não há UI para editar nem desvincular a viagem do grupo: `editarViagemGrupo` e `desvincularViagemGrupo` existem em `Codigo/Pulso/web/src/services/grupoService.js`, mas nenhum componente os chama.
+- ~~Não há UI para editar nem desvincular a viagem do grupo: `editarViagemGrupo` e `desvincularViagemGrupo` existem em `Codigo/Pulso/web/src/services/grupoService.js`, mas nenhum componente os chama.~~ ✅ Corrigido em PULSO-TASK-182.
 - ~~O toggle RF-095 e o botão de vincular viagem aparecem para qualquer membro (coerente com a API, divergente da RN-114).~~ ✅ Corrigido em PULSO-TASK-178.
 - "Gerar novo código" só existe no modal de convite do detalhe; na lista, o `InviteGroupModal` é aberto sem `isAdmin`/`onRegenerateCode`.
 - Existem arquivos legados não roteados (`Codigo/Pulso/web/src/pages/Groups.jsx`, `Codigo/Pulso/web/src/pages/GroupDetail.jsx` e as subpastas `GroupCard/`, `GroupList/`, `GroupDetail/` etc. em `components/features/groups/`). O `App.jsx` usa `GroupsPage` e `GroupDetailPage`.
@@ -32,5 +33,5 @@
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-178 (SEC-11) — Restringir ao admin a gestão de viagem, divisão e metas do grupo (RN-114) — ✅ corrigido: `GroupDetailTripCard` e `GroupDetailGoalCard` recebem `isAdmin`; membro comum não vê vincular viagem nem criar meta e o seletor de divisão fica desabilitado.
-- PULSO-TASK-182 (PRD-13a) — Criar a UI para editar e desvincular a viagem do grupo
+- PULSO-TASK-182 (PRD-13a) — Criar a UI para editar e desvincular a viagem do grupo — ✅ corrigido: botão "Editar viagem" (só admin) no card abre o `TripFormModal` em modo de edição do grupo; "Desvincular" pede confirmação (`UnlinkGroupTripModal`) avisando que as pretensões serão apagadas.
 - PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web

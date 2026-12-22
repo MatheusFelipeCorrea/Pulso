@@ -10,6 +10,7 @@ import { GroupContributionModal } from '@/components/features/groups/GroupContri
 import { InviteGroupModal } from '@/components/features/groups/InviteGroupModal.jsx'
 import { LeaveGroupModal } from '@/components/features/groups/LeaveGroupModal.jsx'
 import { ManageGroupMembersModal } from '@/components/features/groups/ManageGroupMembersModal.jsx'
+import { UnlinkGroupTripModal } from '@/components/features/groups/UnlinkGroupTripModal.jsx'
 import { TripFormModal } from '@/components/features/trips/TripFormModal.jsx'
 import { TripExpenseFormModal } from '@/components/features/trips/TripExpenseFormModal.jsx'
 import { DeleteTripExpenseModal } from '@/components/features/trips/DeleteTripExpenseModal.jsx'
@@ -45,6 +46,10 @@ export default function GroupDetailPage() {
   const [deleting, setDeleting] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [tripSubmitting, setTripSubmitting] = useState(false)
+  const [tripEditOpen, setTripEditOpen] = useState(false)
+  const [tripEditSubmitting, setTripEditSubmitting] = useState(false)
+  const [unlinkTripOpen, setUnlinkTripOpen] = useState(false)
+  const [unlinkingTrip, setUnlinkingTrip] = useState(false)
   const [tripCatalog, setTripCatalog] = useState([])
   const [viagensUsuario, setViagensUsuario] = useState([])
   const [goalsSubmitting, setGoalsSubmitting] = useState(false)
@@ -283,8 +288,10 @@ export default function GroupDetailPage() {
     setContributionOpen(true)
   }
 
+  const tripModalOpen = tripOpen || tripEditOpen
+
   useEffect(() => {
-    if (!tripOpen) return undefined
+    if (!tripModalOpen) return undefined
 
     let active = true
 
@@ -304,7 +311,42 @@ export default function GroupDetailPage() {
     return () => {
       active = false
     }
-  }, [tripOpen])
+  }, [tripModalOpen])
+
+  const handleEditTrip = async (payload) => {
+    setTripEditSubmitting(true)
+    try {
+      const data = await grupoService.editarViagemGrupo(id, {
+        destino: payload.destino,
+        destinoMeta: payload.destinoMeta ?? undefined,
+        moeda: payload.moeda,
+        dataPrevista: payload.dataPrevista,
+      })
+      applyGrupo(data)
+      setTripEditOpen(false)
+      toastRef.current.success('Viagem do grupo atualizada!')
+    } catch (err) {
+      toastRef.current.error(err.response?.data?.message ?? 'Erro ao atualizar viagem')
+      throw err
+    } finally {
+      setTripEditSubmitting(false)
+    }
+  }
+
+  const confirmUnlinkTrip = async () => {
+    setUnlinkingTrip(true)
+    try {
+      const data = await grupoService.desvincularViagemGrupo(id)
+      applyGrupo(data)
+      setUnlinkTripOpen(false)
+      setTripEditOpen(false)
+      toastRef.current.success('Viagem desvinculada do grupo.')
+    } catch (err) {
+      toastRef.current.error(err.response?.data?.message ?? 'Erro ao desvincular viagem')
+    } finally {
+      setUnlinkingTrip(false)
+    }
+  }
 
   const handleLinkTrip = async (payload) => {
     setTripSubmitting(true)
@@ -520,6 +562,7 @@ export default function GroupDetailPage() {
           onLinkTrip={() => setTripOpen(true)}
           onAddExpense={openNewExpense}
           onEditExpense={openEditExpense}
+          onEditTrip={() => setTripEditOpen(true)}
           isAdmin={isAdmin}
         />
         <GroupDetailGoalCard
@@ -561,6 +604,28 @@ export default function GroupDetailPage() {
         catalog={tripCatalog}
         existingTrips={viagensUsuario}
         submitting={tripSubmitting}
+      />
+
+      {isAdmin && grupo.viagem ? (
+        <TripFormModal
+          open={tripEditOpen}
+          onClose={() => setTripEditOpen(false)}
+          onSubmit={handleEditTrip}
+          onDelete={() => setUnlinkTripOpen(true)}
+          viagem={grupo.viagem}
+          grupo={grupo}
+          groupMode
+          catalog={tripCatalog}
+          submitting={tripEditSubmitting}
+        />
+      ) : null}
+
+      <UnlinkGroupTripModal
+        open={unlinkTripOpen}
+        onClose={() => setUnlinkTripOpen(false)}
+        viagem={grupo.viagem}
+        onConfirm={confirmUnlinkTrip}
+        loading={unlinkingTrip}
       />
 
       <TripExpenseFormModal

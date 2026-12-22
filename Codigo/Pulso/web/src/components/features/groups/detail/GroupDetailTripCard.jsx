@@ -1,4 +1,4 @@
-import { Coins, Globe, Link2, Plane, Plus } from 'lucide-react'
+import { Coins, Globe, Link2, Pencil, Plane, Plus } from 'lucide-react'
 import { GroupDetailSectionTitle } from './GroupDetailSectionTitle.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
@@ -26,6 +26,7 @@ export function GroupDetailTripCard({
   onLinkTrip,
   onAddExpense,
   onEditExpense,
+  onEditTrip,
   isAdmin = true,
 }) {
   const handleAdd = () => {
@@ -88,6 +89,17 @@ export function GroupDetailTripCard({
     <section className="group-detail-card group-detail-card--trip">
       <header className="group-detail-card__header">
         <GroupDetailSectionTitle icon={Plane}>Viagem do grupo</GroupDetailSectionTitle>
+        {viagem && isAdmin && onEditTrip ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            leftIcon={<Pencil size={14} />}
+            onClick={onEditTrip}
+          >
+            Editar viagem
+          </Button>
+        ) : null}
       </header>
 
       {!viagem ? (

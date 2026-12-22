@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-182"
 title: "Criar a UI para editar e desvincular a viagem do grupo (PRD-13a)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,10 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `GroupDetailTripCard.jsx`: botão "Editar viagem" no cabeçalho do card, visível só para admin com viagem vinculada.
+- `TripFormModal.jsx`: novo modo de edição do grupo (`groupMode` + `viagem`): título "Editar viagem do grupo", formulário preenchido, sem seleção de viagem existente, aceita salvar mantendo o destino original e mostra "Desvincular" no rodapé.
+- `UnlinkGroupTripModal.jsx` (novo): confirmação que avisa que as pretensões dos membros serão apagadas.
+- `GroupDetailPage.jsx`: `handleEditTrip` (`editarViagemGrupo`) e `confirmUnlinkTrip` (`desvincularViagemGrupo`), com toasts e atualização do grupo.
+- Testes: `web/tests/unit/components/groupTripEdit.test.jsx`.
+- Spec FEAT-044 atualizada (Scenario 9).

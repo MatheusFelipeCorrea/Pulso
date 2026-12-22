@@ -57,6 +57,18 @@ And não vê "Vincular viagem" nem "Nova meta"/"Criar meta do grupo", e o seleto
 And continua vendo "Adicionar minha pretensão" e "Fazer meu aporte"
 - **Evidência:** ⚠️ parcial: `Codigo/Pulso/web/e2e/groups.spec.js` › "detalhe do grupo — admin vê alterar foto" (só o admin; condicionado a `E2E_API_READY`); `Codigo/Pulso/web/tests/unit/components/groupDetailAdminControls.test.jsx` (viagem, divisão e metas — PULSO-TASK-178)
 
+### Scenario 9: Admin edita e desvincula a viagem do grupo (PULSO-TASK-182)
+Given o admin em `/groups/:id` com viagem vinculada
+When ele clica em "Editar viagem" no card da viagem
+Then abre o modal "Editar viagem do grupo" preenchido com destino, moeda e data prevista
+And ao salvar, a página chama `PATCH /grupos/:id/viagem` e mostra "Viagem do grupo atualizada!"
+When ele clica em "Desvincular" no modal
+Then aparece a confirmação "Desvincular viagem?" avisando que as pretensões dos membros serão apagadas
+And ao confirmar, a página chama `DELETE /grupos/:id/viagem` e mostra "Viagem desvinculada do grupo."
+Given um usuário com papel `MEMBRO`
+Then o botão "Editar viagem" não aparece
+- **Evidência:** `Codigo/Pulso/web/tests/unit/components/groupTripEdit.test.jsx`
+
 ### Scenario 8: Visitante não autenticado
 Given um visitante sem sessão
 When ele acessa `/groups`
