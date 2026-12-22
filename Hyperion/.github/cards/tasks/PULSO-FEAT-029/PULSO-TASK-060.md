@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-060"
 title: "QA — testes unitários viagens e moedas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

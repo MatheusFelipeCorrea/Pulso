@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-015"
 title: "Frontend — DashboardPage e routing"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

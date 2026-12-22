@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-123"
 title: "Backend — lembrete de cobrança (RF-120)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

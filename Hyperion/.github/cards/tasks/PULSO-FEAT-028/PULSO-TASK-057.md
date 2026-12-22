@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-057"
 title: "Frontend — TripDetailPage e sidebar"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

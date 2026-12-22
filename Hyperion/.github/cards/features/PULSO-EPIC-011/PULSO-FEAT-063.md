@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-063"
 title: "QA — testes de divisão de despesas"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: null

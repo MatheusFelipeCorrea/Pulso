@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-012"
 title: "Dívidas Pessoais"
-status: "Backlog"
+status: "Done"
 type: "Epic"
 priority: "Highest"
 sprint: null

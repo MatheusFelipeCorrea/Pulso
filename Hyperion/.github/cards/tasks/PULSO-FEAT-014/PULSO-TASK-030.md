@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-030"
 title: "Transferências — backend e formulário"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

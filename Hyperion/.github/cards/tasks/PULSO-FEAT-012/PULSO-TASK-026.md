@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-026"
 title: "Backend — transactionService e repository"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

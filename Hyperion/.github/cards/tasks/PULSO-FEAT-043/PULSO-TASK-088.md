@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-088"
 title: "Backend — chat e grupoNotificationService"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

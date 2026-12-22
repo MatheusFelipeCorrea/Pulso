@@ -21,7 +21,11 @@ import { GroupDetailTripCard } from '@/components/features/groups/detail/GroupDe
 import * as grupoService from '@/services/grupoService.js'
 import * as moedaService from '@/services/moedaService.js'
 import * as viagemService from '@/services/viagemService.js'
+import { getSocket } from '@/services/socketClient.js'
+import { useSocketConnected, useSocketEvent } from '@/hooks/useRealtime.js'
 import { mesclarMensagensChat } from '@/utils/groupDetailUtils.js'
+
+const TYPING_TTL_MS = 4000
 
 export default function GroupDetailPage() {
   const { id } = useParams()
@@ -63,6 +67,7 @@ export default function GroupDetailPage() {
   const [chatPagina, setChatPagina] = useState(1)
   const [chatPaginas, setChatPaginas] = useState(1)
   const [loadingOlderChat, setLoadingOlderChat] = useState(false)
+  const [digitando, setDigitando] = useState([])
 
   const carregar = useCallback(async (signal) => {
     setLoading(true)
@@ -85,20 +90,65 @@ export default function GroupDetailPage() {
     return () => controller.abort()
   }, [carregar])
 
+  const realtimeConectado = useSocketConnected()
+
+  const recarregarGrupoSilencioso = useCallback(async () => {
+    try {
+      const data = await grupoService.buscarGrupo(id)
+      setGrupo(data)
+    } catch {
+      // atualização silenciosa
+    }
+  }, [id])
+
   useEffect(() => {
-    if (!id || loading) return undefined
+    if (!id || !realtimeConectado) return undefined
+    const socket = getSocket()
+    socket.emit('chat:join', { grupoId: id })
+    return () => {
+      socket.emit('chat:leave', { grupoId: id })
+    }
+  }, [id, realtimeConectado])
 
-    const interval = setInterval(async () => {
-      try {
-        const data = await grupoService.buscarGrupo(id)
-        setGrupo(data)
-      } catch {
-        // polling silencioso
-      }
-    }, 30000)
+  useSocketEvent('group:updated', (payload) => {
+    if (payload?.grupoId === id) recarregarGrupoSilencioso()
+  })
 
+  useSocketEvent('chat:message', (payload) => {
+    if (payload?.grupoId !== id || !payload.mensagem) return
+    setChatMensagens((prev) => mesclarMensagensChat(prev, [payload.mensagem]))
+    setDigitando((prev) => prev.filter((item) => item.usuarioId !== payload.mensagem.usuarioId))
+  })
+
+  useSocketEvent('chat:typing', (payload) => {
+    if (payload?.grupoId !== id) return
+    setDigitando((prev) => {
+      const outros = prev.filter((item) => item.usuarioId !== payload.usuarioId)
+      return payload.digitando
+        ? [...outros, { usuarioId: payload.usuarioId, nome: payload.nome, ate: Date.now() + TYPING_TTL_MS }]
+        : outros
+    })
+  })
+
+  useEffect(() => {
+    if (digitando.length === 0) return undefined
+    const timer = setTimeout(() => {
+      setDigitando((prev) => prev.filter((item) => item.ate > Date.now()))
+    }, TYPING_TTL_MS)
+    return () => clearTimeout(timer)
+  }, [digitando])
+
+  const handleTyping = useCallback(() => {
+    if (!realtimeConectado) return
+    getSocket().emit('chat:typing', { grupoId: id, digitando: true })
+  }, [id, realtimeConectado])
+
+  useEffect(() => {
+    if (!id || loading || realtimeConectado) return undefined
+
+    const interval = setInterval(recarregarGrupoSilencioso, 30000)
     return () => clearInterval(interval)
-  }, [id, loading])
+  }, [id, loading, realtimeConectado, recarregarGrupoSilencioso])
 
   const applyGrupo = (data) => {
     setGrupo(data)
@@ -133,11 +183,13 @@ export default function GroupDetailPage() {
     }
 
     syncChat()
+    if (realtimeConectado) return undefined
+
     const interval = setInterval(() => {
       if (document.visibilityState === 'visible') syncChat()
     }, 3000)
     return () => clearInterval(interval)
-  }, [id])
+  }, [id, realtimeConectado])
 
   const carregarMensagensAntigas = async () => {
     if (loadingOlderChat || chatPagina >= chatPaginas) return
@@ -477,6 +529,8 @@ export default function GroupDetailPage() {
         />
         <GroupDetailChatCard
           mensagens={chatMensagens}
+          digitando={digitando.map((item) => item.nome)}
+          onTyping={handleTyping}
           onSend={handleSendMessage}
           sending={sendingMessage}
           hasOlder={chatPagina < chatPaginas}

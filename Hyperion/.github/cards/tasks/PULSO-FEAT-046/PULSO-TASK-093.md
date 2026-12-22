@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-093"
 title: "Banco de dados — model Orcamento"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-035"
 title: "Frontend — exclusão e estilos transactions.css"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-019"
 title: "Cálculos, progresso e reserva de emergência"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

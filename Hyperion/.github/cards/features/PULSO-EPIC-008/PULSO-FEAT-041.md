@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-041"
 title: "Viagem compartilhada e divisão RF-095"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

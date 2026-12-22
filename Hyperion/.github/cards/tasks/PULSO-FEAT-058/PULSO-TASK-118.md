@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-118"
 title: "Backend — expenseSplitRepository e mapper"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

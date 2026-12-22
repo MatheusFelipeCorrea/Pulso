@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-066"
 title: "Saldo consolidado e contadores"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

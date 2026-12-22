@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-086"
 title: "Backend — viagem grupo, pretensões e RF-095"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

@@ -1,4 +1,9 @@
 const notificationService = require('./notificationService');
+const { emitToGroup } = require('../realtime/emitters');
+
+/** Avisa quem está com o grupo aberto para recarregar os dados. */
+const sinalizarGrupoAtualizado = (grupoId, actorId = null) =>
+    emitToGroup(grupoId, 'group:updated', { grupoId, actorId });
 
 const notificarMembros = async (membroIds, usuarioOrigemId, payload) => {
     const targets = [...new Set(membroIds)].filter((id) => id !== usuarioOrigemId);
@@ -21,6 +26,7 @@ const notificarTodosMembros = async (membroIds, payload) => {
 const linkGrupo = (grupoId) => `/groups/${grupoId}`;
 
 const notificarGrupoAtividade = async (grupo, actorId, mensagem, metadados = {}) => {
+    sinalizarGrupoAtualizado(grupo.id, actorId);
     const membroIds = (grupo.membros ?? []).map((m) => m.usuarioId);
     await notificarMembros(membroIds, actorId, {
         tipo: 'GRUPO_ATIVIDADE',
@@ -43,6 +49,7 @@ const notificarExclusaoGrupo = async (grupo, adminId) => {
 };
 
 const notificarMetaGrupoAtingida = async (grupo, metaNome, metaId) => {
+    sinalizarGrupoAtualizado(grupo.id);
     const membroIds = (grupo.membros ?? []).map((m) => m.usuarioId);
     await notificarTodosMembros(membroIds, {
         tipo: 'META_ATINGIDA',
@@ -63,4 +70,5 @@ module.exports = {
     notificarExclusaoGrupo,
     notificarMetaGrupoAtingida,
     nomeUsuarioNoGrupo,
+    sinalizarGrupoAtualizado,
 };

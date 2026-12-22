@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-033"
 title: "Frontend — TransactionsPage, filtros e listagem"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

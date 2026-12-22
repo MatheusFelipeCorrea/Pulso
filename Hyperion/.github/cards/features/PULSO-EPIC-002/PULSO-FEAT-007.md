@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-007"
 title: "Página dashboard, saldos e recursos"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

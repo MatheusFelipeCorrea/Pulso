@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-036"
 title: "QA — testes unitários de transações"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

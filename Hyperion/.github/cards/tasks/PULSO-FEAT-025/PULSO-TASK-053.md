@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-053"
 title: "Backend — pretensões e observações"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

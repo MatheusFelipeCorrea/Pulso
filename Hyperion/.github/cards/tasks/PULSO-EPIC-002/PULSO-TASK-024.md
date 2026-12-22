@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-024"
 title: "QA — testes dashboard e importação"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

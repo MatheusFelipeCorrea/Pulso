@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-023"
 title: "Backend — API de moedas"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-039"
 title: "QA — testes da homepage"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-127"
 title: "Frontend — modais e CSS"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

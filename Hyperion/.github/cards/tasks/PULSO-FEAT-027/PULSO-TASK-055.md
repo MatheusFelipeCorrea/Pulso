@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-055"
 title: "Frontend — TripsPage, conversor e favoritas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

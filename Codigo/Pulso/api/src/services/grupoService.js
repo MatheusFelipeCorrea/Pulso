@@ -5,6 +5,7 @@ const viagemRepository = require('../repositories/viagemRepository');
 const { attachCoverImage } = require('./tripDestinationImageService');
 const tripFlightPriceService = require('./tripFlightPriceService');
 const grupoNotificationService = require('./grupoNotificationService');
+const { emitToGroup } = require('../realtime/emitters');
 const { mapGrupoResumo, mapGrupoDetalhe, mapGrupoPreview } = require('../utils/grupoMapper');
 
 const CODIGO_REGEX = /^PULSO-[A-Z0-9]{4}$/;
@@ -623,11 +624,23 @@ const validarConteudoMensagem = (conteudo) => {
     return texto;
 };
 
+const mapMensagemChat = (m) => ({
+    id: m.id,
+    usuarioId: m.usuario.id,
+    nome: m.usuario.nome,
+    urlAvatar: m.usuario.urlAvatar,
+    conteudo: m.conteudo,
+    criadoEm: m.criadoEm?.toISOString?.() ?? m.criadoEm,
+});
+
 const enviarMensagemGrupo = async (usuarioId, grupoId, dados) => {
     await buscarGrupoDoUsuario(grupoId, usuarioId);
     const conteudo = validarConteudoMensagem(dados.conteudo);
 
-    await grupoRepository.criarMensagemChat(grupoId, usuarioId, conteudo);
+    const mensagem = await grupoRepository.criarMensagemChat(grupoId, usuarioId, conteudo);
+    if (mensagem?.usuario) {
+        emitToGroup(grupoId, 'chat:message', { grupoId, mensagem: mapMensagemChat(mensagem) });
+    }
 
     const grupo = await buscarGrupoDoUsuario(grupoId, usuarioId);
     return mapGrupoDetalhe(grupo, usuarioId);
@@ -638,14 +651,7 @@ const listarMensagensGrupo = async (usuarioId, grupoId, filtros = {}) => {
     const resultado = await grupoRepository.listarMensagens(grupoId, filtros);
 
     return {
-        mensagens: resultado.items.map((m) => ({
-            id: m.id,
-            usuarioId: m.usuario.id,
-            nome: m.usuario.nome,
-            urlAvatar: m.usuario.urlAvatar,
-            conteudo: m.conteudo,
-            criadoEm: m.criadoEm?.toISOString?.() ?? m.criadoEm,
-        })),
+        mensagens: resultado.items.map(mapMensagemChat),
         total: resultado.total,
         paginas: resultado.paginas,
         pagina: resultado.pagina,

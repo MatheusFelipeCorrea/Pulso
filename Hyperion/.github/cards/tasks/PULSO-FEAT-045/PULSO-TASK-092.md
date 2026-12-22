@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-092"
 title: "QA — testes unitários e E2E de grupos"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

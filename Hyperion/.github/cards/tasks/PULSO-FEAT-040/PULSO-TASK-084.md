@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-084"
 title: "Backend — membros, sair e papéis"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

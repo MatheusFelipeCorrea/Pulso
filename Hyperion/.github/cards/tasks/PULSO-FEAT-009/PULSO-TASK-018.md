@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-018"
 title: "Frontend — transações, alertas e metas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

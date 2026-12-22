@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-008"
 title: "Gráficos receitas/despesas e categorias"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-050"
 title: "Backend — moedaService, provider e rotas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

@@ -4,7 +4,7 @@ const axiosConfig = (options = {}) => ({
   signal: options.signal,
 })
 
-function mapNotificacao(item) {
+export function mapNotificacao(item) {
   return {
     id: item.id,
     type: item.tipo,

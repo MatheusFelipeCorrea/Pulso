@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-006"
 title: "Lembretes e Google Agenda"
-status: "Backlog"
+status: "Done"
 type: "Epic"
 priority: "Highest"
 sprint: null

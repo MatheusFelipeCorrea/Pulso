@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-028"
 title: "Categorias, tags e validação recurso×categoria"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

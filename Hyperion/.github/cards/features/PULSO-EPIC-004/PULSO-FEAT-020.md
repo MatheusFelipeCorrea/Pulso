@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-020"
 title: "Aportes e ciclo de vida da meta"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

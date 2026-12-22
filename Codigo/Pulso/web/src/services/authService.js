@@ -1,5 +1,6 @@
 import api from './api'
 import { getApiBaseUrl } from '@/utils/apiBaseUrl.js'
+import { disconnectSocket } from './socketClient.js'
 
 export const register = async (data) => {
   const { aceitarTermos: _aceitarTermos, ...payload } = data
@@ -42,7 +43,11 @@ export const refresh = async () => {
 }
 
 export const logout = async () => {
-  await api.post('/auth/logout')
+  try {
+    await api.post('/auth/logout')
+  } finally {
+    disconnectSocket()
+  }
 }
 
 export const exchangeOAuth = async (exchange) => {

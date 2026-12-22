@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-087"
 title: "Backend — metas grupo e aportes"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

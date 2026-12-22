@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-136"
 title: "Backend — debtAlertService e job"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

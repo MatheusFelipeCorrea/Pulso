@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-080"
 title: "Frontend — páginas legais e QA"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null
