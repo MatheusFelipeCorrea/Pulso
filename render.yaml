@@ -46,8 +46,10 @@ services:
         sync: false
       - key: GEMINI_API_KEYS
         sync: false
-      - key: GROQ_API_KEY
+      - key: OPENROUTER_API_KEY
         sync: false
+      - key: OPENROUTER_MODEL
+        value: openrouter/free
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT
@@ -112,8 +114,10 @@ services:
         sync: false
       - key: GEMINI_API_KEYS
         sync: false
-      - key: GROQ_API_KEY
+      - key: OPENROUTER_API_KEY
         sync: false
+      - key: OPENROUTER_MODEL
+        value: openrouter/free
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

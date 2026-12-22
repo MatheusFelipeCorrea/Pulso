@@ -11,6 +11,53 @@ Arquitetura gratuita com isolamento completo entre **Produção (`main`)** e **L
 
 > **Cota de 750 horas/mês do Render Free:** `pulso-api-dev` deve permanecer sem ping externo para hibernar automaticamente quando ninguém estiver testando, deixando toda a margem mensal livre para `pulso-api-prod`.
 
+## Links Oficiais dos Ambientes
+
+| Ambiente | Frontend (Vercel) | API (Render) | Health check | Painel |
+|---|---|---|---|---|
+| **PROD** (`main`) | https://pulso-three-kohl.vercel.app | https://pulso-api-prod.onrender.com | https://pulso-api-prod.onrender.com/api/health | [Render](https://dashboard.render.com/web/srv-dcl89q5bedkc73969gig) |
+| **DEV Lab** (`dev`) | https://pulso-lab-dev.vercel.app | https://pulso-api-dev.onrender.com | https://pulso-api-dev.onrender.com/api/health | [Render](https://dashboard.render.com/web/srv-dcl89q29lscs73bm8ptg) |
+
+- Vercel (projeto `pulso`): https://vercel.com/matheusfelipecorreas-projects/pulso
+- O domínio `pulso-lab-dev.vercel.app` fica fixo na branch `dev`; deploys de preview das demais branches ficam protegidos por SSO da Vercel.
+- `pulso-api-dev` hiberna após 15 min sem tráfego: a primeira requisição leva ~30-60 s (cold start).
+- Postman: ambientes **DEV** e **PROD** + coleção *Pulso API — Smoke & Contract* (health e guardas 401).
+- Segredos (JWT, banco, Google, AMQP) ficam apenas nos painéis Render/Vercel, nunca no repositório.
+
+## Clientes OAuth do Google (projeto `pulso-494118`)
+
+Os **Client IDs não são secretos**; os **secrets** ficam só no Render e no `.env` local (nunca no git).
+
+| Cliente | Tipo | Client ID | Onde é usado |
+|---|---|---|---|
+| Pulso Local | Web | `758052952163-d7vdqnh51ibpc9a9g94mq8mlkbs89r9p.apps.googleusercontent.com` | `Codigo/Pulso/api/.env` |
+| Pulso Dev | Web | `758052952163-f42modhokbaor7fct4qjp8qm6cu0chjr.apps.googleusercontent.com` | Render `pulso-api-dev` |
+| Pulso Prod | Web | `758052952163-b3s4oklep0rq764ptlsfb9c81o2sefqa.apps.googleusercontent.com` | Render `pulso-api-prod` |
+| Pulso Android Dev (`br.com.pulso.app.dev`) | Android | `758052952163-r0l0qf1um0ifdr4pmmg5b320s29qo2sn.apps.googleusercontent.com` | App mobile (futuro) |
+| Pulso Android Prod (`br.com.pulso.app`) | Android | `758052952163-i9i2vkbm12ogms5hrv8t92igmvces8n4.apps.googleusercontent.com` | App mobile (futuro) |
+| Pulso iOS Dev (`br.com.pulso.app.dev`) | iOS | `758052952163-f9agc6j0csekijse0sl4h3q0tvddp7e6.apps.googleusercontent.com` | App mobile (futuro) |
+| Pulso iOS Prod (`br.com.pulso.app`) | iOS | `758052952163-npp01ki3of5dh4sqbsttaqpmvgdko9ek.apps.googleusercontent.com` | App mobile (futuro) |
+
+- Clientes mobile não têm secret nem redirect URI: o app obtém um ID token do Google e a API o valida (RF-202/RF-204).
+- Android Dev usa o SHA-1 do keystore de debug; Android Prod usa o SHA-1 do keystore de upload (guardado fora do repositório, com backup obrigatório).
+
+## Migrations Automáticas (Neon)
+
+Cada serviço do Render inicia com `npx prisma migrate deploy && npm start` ([`render.yaml`](../../../render.yaml)):
+
+| Merge em | Deploy | Migrations aplicadas em |
+|---|---|---|
+| `dev` | `pulso-api-dev` | Neon branch `dev` |
+| `main` | `pulso-api-prod` | Neon branch `production` |
+
+- `migrate deploy` só aplica migrations versionadas em `prisma/migrations`, em ordem, sem resetar nem apagar dados. Se falhar, a API não sobe e o Render mantém a versão anterior.
+- Criar migrations apenas com `npx prisma migrate dev` apontando para banco **local** ou **dev**, e commitar a pasta gerada. Nunca rodar `migrate dev` ou `db push` contra produção.
+- O `.env` local possui blocos comentados para **local**, **dev** (ativo) e **prod**.
+
+## Distribuição do App Mobile (APK)
+
+Enquanto o app não for publicado nas lojas, o APK assinado é distribuído por download direto na homepage (RF-203). iOS exige conta Apple Developer / TestFlight (decisão futura).
+
 ---
 
 ## 1. Banco de Dados — Neon (Branching `main` e `dev`)
@@ -45,8 +92,8 @@ O arquivo [`render.yaml`](../../../render.yaml) na raiz declara os dois Web Serv
 | `DIRECT_URL` | Neon `main` (direct) | Neon `dev` (direct) |
 | `AMQP_URL` | CloudAMQP `prod` *(opcional no boot inicial)* | CloudAMQP `dev` *(opcional no boot inicial)* |
 | `JWT_SECRET` / `JWT_REFRESH_SECRET` | Segredos exclusivos de Prod | Segredos exclusivos de Dev |
-| `FRONTEND_URL` | `https://pulso-matheusfelipecorreas-projects.vercel.app` *(ou URL prod final)* | `https://pulso-git-dev-matheusfelipecorreas-projects.vercel.app` |
-| `CORS_ORIGIN` | URL Prod da Vercel | `https://pulso-git-dev-matheusfelipecorreas-projects.vercel.app,https://pulso-*-matheusfelipecorreas-projects.vercel.app` |
+| `FRONTEND_URL` | `https://pulso-three-kohl.vercel.app` | `https://pulso-lab-dev.vercel.app` |
+| `CORS_ORIGIN` | URL Prod da Vercel | `https://pulso-lab-dev.vercel.app,https://pulso-*-matheusfelipecorreas-projects.vercel.app` |
 | `API_PUBLIC_URL` | URL pública do `pulso-api-prod` | URL pública do `pulso-api-dev` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Cliente OAuth Google Cloud | Cliente OAuth Google Cloud |
 | `GOOGLE_CALLBACK_URL` | `<API_PUBLIC_URL>/api/auth/google/callback` | `<API_PUBLIC_URL>/api/auth/google/callback` |
@@ -61,8 +108,8 @@ O [`vercel.json`](../../../vercel.json) compila exclusivamente `Codigo/Pulso/web
 
 | Variável | Escopo `Production` (`main`) | Escopo `Preview` (branch `dev`) |
 |---|---|---|
-| `VITE_API_URL` | `https://<url-pulso-api-prod>.onrender.com/api` | `https://<url-pulso-api-dev>.onrender.com/api` |
-| `VITE_WS_URL` | `https://<url-pulso-api-prod>.onrender.com` | `https://<url-pulso-api-dev>.onrender.com` |
+| `VITE_API_URL` | `https://pulso-api-prod.onrender.com/api` | `https://pulso-api-dev.onrender.com/api` |
+| `VITE_WS_URL` | `https://pulso-api-prod.onrender.com` | `https://pulso-api-dev.onrender.com` |
 | `VITE_GOOGLE_CLIENT_ID` | Seu `GOOGLE_CLIENT_ID` | Seu `GOOGLE_CLIENT_ID` |
 
 ---
