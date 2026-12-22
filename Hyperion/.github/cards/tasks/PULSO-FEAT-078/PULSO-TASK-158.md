@@ -1,0 +1,47 @@
+---
+card_id: "PULSO-TASK-158"
+title: "Testes — fallback sem broker e idempotência dos consumidores"
+status: "Backlog"
+type: "Task"
+priority: "Highest"
+sprint: null
+story_points: null
+reporter: null
+parent: "PULSO-FEAT-078"
+due_date: null
+board_sync_at: null
+categories:
+  - "Backend"
+  - "Mensageria"
+  - "Testes"
+---
+
+# [TASK] Testes — fallback sem broker e idempotência dos consumidores
+
+> **Contexto:** Sprint-8 · Feature PULSO-FEAT-078.
+
+## 📝 Descrição
+
+Cobrir: broker ausente executa localmente; mensagem repetida não duplica efeito; excedeu retries vai para DLQ.
+
+## 🛠️ Implementação
+
+### Arquivos
+
+- `tests/unit/messaging/publishOrRun.test.js`
+- `tests/unit/messaging/idempotency.test.js`
+- `tests/integration/jobs-queue.test.js` (broker mockado)
+
+## ✅ Definition of Done
+
+- Lint e testes verdes (`npm run lint` / `npm test`)
+- Sem `AMQP_URL` o comportamento atual é preservado
+- Branch `feat/pulso-task-158-<slug>` → PR para `Sprint-8`
+
+## 📋 Resumo
+
+### ✅ Concluído
+- Escopo definido
+
+### ⏳ Pendente
+- Implementar e testar
