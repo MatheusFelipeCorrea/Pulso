@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-179"
 title: "Padronizar a resposta para quem não é membro do grupo (SEC-12)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -42,5 +42,9 @@ Não membro recebe `404` no `GET`, mas `403` nas ações de admin, o que revela 
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `grupoService.js`: `buscarMembroAdmin` passa a responder 404 "Grupo não encontrado" para quem não é membro (antes 403 "Você não participa deste grupo"); o guarda equivalente em `sairDoGrupo` também. A linha antiga ficou comentada.
+- Rotas afetadas: editar, excluir, imagem, renovar código, remover membro, alterar papel, editar/desvincular viagem. As demais já respondiam 404 via `buscarGrupoDoUsuario` (e vincular viagem, modo de divisão e metas via `buscarGrupoComoAdmin`, da PULSO-TASK-178).
+- Membro comum continua recebendo 403 nas ações de admin.
+- Testes: `api/tests/unit/services/grupoService.test.js` › "não membro recebe 404 em todas as rotas (PULSO-TASK-179)" (12 ações) e "membro comum segue recebendo 403 nas ações de admin".
+- Spec FEAT-040 atualizada (Scenario 8).

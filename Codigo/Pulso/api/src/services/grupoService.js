@@ -96,7 +96,9 @@ const buscarGrupoDoUsuario = async (grupoId, usuarioId) => {
 const buscarMembroAdmin = async (grupoId, usuarioId) => {
     const membro = await grupoRepository.buscarMembro(grupoId, usuarioId);
     if (!membro) {
-        throw new AppError('Você não participa deste grupo', 403);
+        // PULSO-TASK-179 (SEC-12): 403 revelava que o grupo existe; não membro recebe o mesmo 404 do GET.
+        // throw new AppError('Você não participa deste grupo', 403);
+        throw new AppError('Grupo não encontrado', 404);
     }
     if (membro.papel !== 'ADMIN') {
         throw new AppError('Apenas administradores podem realizar esta ação', 403);
@@ -191,7 +193,9 @@ const sairDoGrupo = async (usuarioId, grupoId) => {
     const grupo = await buscarGrupoDoUsuario(grupoId, usuarioId);
     const membro = grupo.membros.find((m) => m.usuarioId === usuarioId);
     if (!membro) {
-        throw new AppError('Você não participa deste grupo', 403);
+        // PULSO-TASK-179 (SEC-12): mesma resposta do GET para não membro.
+        // throw new AppError('Você não participa deste grupo', 403);
+        throw new AppError('Grupo não encontrado', 404);
     }
 
     const admins = grupo.membros.filter((m) => m.papel === 'ADMIN');

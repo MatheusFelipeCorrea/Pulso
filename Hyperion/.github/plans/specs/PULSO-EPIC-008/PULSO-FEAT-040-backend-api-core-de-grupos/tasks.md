@@ -19,11 +19,11 @@
 | Scenario 5 | — | ⚠️ lacuna |
 | Scenario 6 | — | ⚠️ lacuna |
 | Scenario 7 | `Codigo/Pulso/api/tests/unit/services/grupoImageStorageService.test.js` | ✅ coberto (validação e storage local; middleware e regra de admin sem teste) |
-| Scenario 8 | — | ⚠️ lacuna |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/grupoService.test.js` | ⚠️ parcial (não membro e membro comum; 401 sem teste) |
 
 ## Divergências entre card e código
 - O card do TASK-081 cita o enum `ModoDivisaoGrupo` com `DIVISAO_IGUAL`; o código usa `IGUAL`.
-- Status inconsistente para não membro: `GET /grupos/:id` responde 404, mas ações de admin respondem 403 "Você não participa deste grupo", o que revela que o grupo existe.
+- ~~Status inconsistente para não membro: `GET /grupos/:id` responde 404, mas ações de admin respondem 403 "Você não participa deste grupo", o que revela que o grupo existe.~~ ✅ Corrigido em PULSO-TASK-179.
 - `imagemExibicao` não devolve gradiente: quando não há foto nem capa da viagem, a API retorna `null` e o fallback visual fica no front.
 - `PATCH /grupos/:id` também aceita `urlImagem` (URL http/https; `null` remove a foto e volta para a capa da viagem). Isso não está no card.
 - `excluirGrupo` notifica os membros (RN-120), mas apenas após o delete e sem link para o grupo; quando o último membro sai, o grupo é excluído sem notificação (não há outros membros).
@@ -32,6 +32,6 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-179 (SEC-12) — Padronizar a resposta para quem não é membro do grupo
+- PULSO-TASK-179 (SEC-12) — Padronizar a resposta para quem não é membro do grupo — ✅ corrigido: `buscarMembroAdmin` (e o guarda de `sairDoGrupo`) respondem 404 "Grupo não encontrado" para não membro, igual ao `GET`; membro comum continua com 403 nas ações de admin.
 - PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários
 - PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados

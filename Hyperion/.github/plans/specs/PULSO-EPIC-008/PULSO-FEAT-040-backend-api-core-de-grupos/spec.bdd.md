@@ -66,13 +66,12 @@ And rodando na Vercel sem token de Blob a resposta é 503 "Upload de imagem indi
 
 ### Scenario 8: Permissões — não membro, membro comum e não autenticado
 Given um usuário que não participa do grupo
-When ele chama `GET /api/grupos/:id`
-Then a API responde 404 "Grupo não encontrado"
-And em ações de admin (`PATCH`, `DELETE`, `codigo/renovar`, `imagem`, `membros`) a API responde 403 "Você não participa deste grupo"
+When ele chama `GET /api/grupos/:id` ou qualquer outra rota do grupo, inclusive as de admin (`PATCH`, `DELETE`, `sair`, `codigo/renovar`, `imagem`, `membros`, `viagem`, `metas`)
+Then a API responde 404 "Grupo não encontrado", sem revelar que o grupo existe (PULSO-TASK-179)
 Given um membro com papel `MEMBRO`
 When ele tenta editar, excluir, renovar código, enviar imagem ou gerenciar membros
 Then a API responde 403 "Apenas administradores podem realizar esta ação"
 Given uma requisição sem token
 When ela chama qualquer rota `/api/grupos`
 Then a API responde 401 "Token não fornecido ou inválido."
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/grupoService.test.js` › "não membro recebe 404 em todas as rotas (PULSO-TASK-179)", "membro comum segue recebendo 403 nas ações de admin" (401 sem teste)

@@ -4,6 +4,7 @@ jest.mock('../../../src/services/tripDestinationImageService', () => ({
 }));
 
 const grupoRepository = require('../../../src/repositories/grupoRepository');
+const grupoService = require('../../../src/services/grupoService');
 const {
     normalizarCodigoConvite,
     CODIGO_REGEX,
@@ -60,6 +61,43 @@ describe('grupoService', () => {
 
         await expect(atualizarModoDivisao('usr-2', 'grupo-1', 'IGUAL')).rejects.toMatchObject({
             statusCode: 404,
+        });
+    });
+
+    describe('não membro recebe 404 em todas as rotas (PULSO-TASK-179)', () => {
+        const acoes = [
+            ['editar grupo', () => grupoService.editarGrupo('usr-9', 'grupo-1', { nome: 'X' })],
+            ['excluir grupo', () => grupoService.excluirGrupo('usr-9', 'grupo-1')],
+            ['enviar imagem', () => grupoService.enviarImagemGrupo('usr-9', 'grupo-1', {})],
+            ['renovar código', () => grupoService.renovarCodigoConvite('usr-9', 'grupo-1')],
+            ['remover membro', () => grupoService.removerMembroGrupo('usr-9', 'grupo-1', 'usr-1')],
+            ['alterar papel', () => grupoService.alterarPapelMembro('usr-9', 'grupo-1', 'usr-1', 'MEMBRO')],
+            ['editar viagem', () => grupoService.editarViagemGrupo('usr-9', 'grupo-1', { destino: 'X' })],
+            ['desvincular viagem', () => grupoService.desvincularViagemGrupo('usr-9', 'grupo-1')],
+            ['obter grupo', () => grupoService.obterGrupo('usr-9', 'grupo-1')],
+            ['sair do grupo', () => grupoService.sairDoGrupo('usr-9', 'grupo-1')],
+            ['vincular viagem', () => criarViagemGrupo('usr-9', 'grupo-1', { destino: 'X' })],
+            ['criar metas', () => criarMetasGrupo('usr-9', 'grupo-1', [])],
+        ];
+
+        it.each(acoes)('%s responde 404 "Grupo não encontrado"', async (_nome, acao) => {
+            grupoRepository.buscarMembro.mockResolvedValue(null);
+            grupoRepository.buscarPorId.mockResolvedValue(null);
+
+            await expect(acao()).rejects.toMatchObject({
+                statusCode: 404,
+                message: 'Grupo não encontrado',
+            });
+            expect(grupoRepository.atualizar).not.toHaveBeenCalled();
+            expect(grupoRepository.excluir).not.toHaveBeenCalled();
+        });
+
+        it('membro comum segue recebendo 403 nas ações de admin', async () => {
+            grupoRepository.buscarMembro.mockResolvedValue({ papel: 'MEMBRO' });
+
+            await expect(grupoService.editarGrupo('usr-2', 'grupo-1', { nome: 'X' })).rejects.toMatchObject({
+                statusCode: 403,
+            });
         });
     });
 
