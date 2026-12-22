@@ -19,7 +19,7 @@
 | Scenario 5 | — | ⚠️ lacuna |
 | Scenario 6 | — | ⚠️ lacuna |
 | Scenario 7 | `Codigo/Pulso/api/tests/unit/services/grupoImageStorageService.test.js` | ✅ coberto (validação e storage local; middleware e regra de admin sem teste) |
-| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/grupoService.test.js` | ⚠️ parcial (não membro e membro comum; 401 sem teste) |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/grupoService.test.js`, `Codigo/Pulso/api/tests/integration/authIsolation.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
 - O card do TASK-081 cita o enum `ModoDivisaoGrupo` com `DIVISAO_IGUAL`; o código usa `IGUAL`.
@@ -33,5 +33,5 @@
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-179 (SEC-12) — Padronizar a resposta para quem não é membro do grupo — ✅ corrigido: `buscarMembroAdmin` (e o guarda de `sairDoGrupo`) respondem 404 "Grupo não encontrado" para não membro, igual ao `GET`; membro comum continua com 403 nas ações de admin.
-- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários — ✅ corrigido: `tests/integration/authIsolation.test.js` (supertest + repositórios mockados) cobre `401` sem token/token inválido nas rotas do módulo e `404` sem efeitos colaterais ao acessar recurso de outro usuário.
 - PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados

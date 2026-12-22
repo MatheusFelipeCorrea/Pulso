@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-226"
 title: "Criar testes HTTP de autenticação e isolamento entre usuários (TST-01)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -50,5 +50,9 @@ Quase nenhum módulo tem teste de rota: `401` sem sessão e acesso a dado de out
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/tests/integration/authIsolation.test.js` (supertest sobre o `app` real, repositórios mockados, sem banco):
+  - `401` sem token e com token inválido em rotas de transações, metas, viagens, orçamentos, dívidas, lembretes, planejamento de compra, grupos, divisões e dashboard; `401` também para token expirado, assinado com outro segredo e de tipo diferente de `access` (troca OAuth); token aceito via cookie `pulso_access`.
+  - Isolamento: o repositório mockado só devolve o registro quando o `usuarioId` é o do dono (como o `where: { id, usuarioId }` do Prisma); com o token de outro usuário cada módulo responde `404`, a busca recebe sempre o id do token e nenhuma escrita (excluir/deletar/atualizar) é chamada. Controle positivo: o dono exclui metas, orçamentos e lembretes (`204`). `usuarioId` no corpo é ignorado.
+- Nenhum código de produção alterado: o comportamento já estava correto, faltavam os testes.
+- Specs atualizadas (cenários de segurança/401 e "Correções registradas"): PULSO-FEAT-012, 018, 024, 030, 040, 046, 052, 058 e 064.

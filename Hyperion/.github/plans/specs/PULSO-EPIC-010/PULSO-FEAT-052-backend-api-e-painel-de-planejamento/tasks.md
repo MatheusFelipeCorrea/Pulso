@@ -16,8 +16,8 @@
 | Scenario 4 | — | ⚠️ lacuna |
 | Scenario 5 | — | ⚠️ lacuna |
 | Scenario 6 | — | ⚠️ lacuna |
-| Scenario 7 | — | ⚠️ lacuna |
-| Scenario 8 | — | ⚠️ lacuna |
+| Scenario 7 | `Codigo/Pulso/api/tests/integration/authIsolation.test.js` | ⚠️ parcial (DELETE; PATCH sem teste de rota) |
+| Scenario 8 | `Codigo/Pulso/api/tests/integration/authIsolation.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
 - O histórico `comprados` do painel é limitado a 8 itens; o card não define limite nem há rota de histórico completo.
@@ -28,4 +28,4 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários — ✅ corrigido: `tests/integration/authIsolation.test.js` (supertest + repositórios mockados) cobre `401` sem token/token inválido nas rotas do módulo e `404` sem efeitos colaterais ao acessar recurso de outro usuário.

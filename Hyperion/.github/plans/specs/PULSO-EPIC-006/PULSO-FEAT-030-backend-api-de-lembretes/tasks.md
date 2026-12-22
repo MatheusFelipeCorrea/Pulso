@@ -19,7 +19,7 @@
 | Scenario 5b | `Codigo/Pulso/api/tests/unit/schemas/reminderSchemas.test.js`, `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` | ✅ coberto |
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` | ✅ coberto |
 | Scenario 7 | — | ⚠️ lacuna |
-| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js`, `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` | ⚠️ parcial |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js`, `Codigo/Pulso/api/tests/integration/authIsolation.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
 - ~~`repetirCadaDias` é citado como opcional no card, mas `criarLembreteSchema` e `atualizarLembreteSchema` não o declaram: o Zod descarta o campo e ele nunca chega ao service pela API de lembretes.~~ ✅ Corrigido em PULSO-TASK-190.
@@ -33,4 +33,4 @@ Achados desta spec com correção registrada no relatório `Documentacao/03-Audi
 
 - PULSO-TASK-190 (BUG-10) — Corrigir validação e sincronização da API de lembretes — ✅ corrigido: os schemas aceitam `repetirCadaDias` (inteiro positivo ou `null`) e a edição o grava; editar com Google desconectado responde `200` com `sincronizado: false`; `PATCH` com `pago: true` remove o evento do Google sem re-sincronizar.
 - PULSO-TASK-193 (BUG-21) — Usar o fuso do app em datas de lembretes, calendário e metas — ✅ corrigido: o filtro `?mes=` usa `monthRangeInTimezone` (novo utilitário em `dateTimezone`) e o job de recorrência calcula o mês corrente com `todayInTimezone()`.
-- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários — ✅ corrigido: `tests/integration/authIsolation.test.js` (supertest + repositórios mockados) cobre `401` sem token/token inválido nas rotas do módulo e `404` sem efeitos colaterais ao acessar recurso de outro usuário.

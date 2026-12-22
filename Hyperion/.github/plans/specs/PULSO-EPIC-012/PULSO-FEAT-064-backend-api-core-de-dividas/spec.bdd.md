@@ -64,4 +64,4 @@ Given uma dívida que pertence a outro usuário (ou um id inexistente)
 When o usuário autenticado tenta editar ou excluir essa dívida
 Then a API responde 404 com a mensagem "Dívida não encontrada" (busca filtrada por `usuarioId`)
 And uma requisição sem token em qualquer rota de `/api/dividas` responde 401 com "Token não fornecido ou inválido."
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "retorna erro ao editar dívida inexistente" (⚠️ parcial: cenário de outro usuário e 401 sem teste)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "retorna erro ao editar dívida inexistente"; `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Isolamento entre usuários (TST-01)" › "dívidas: delete de recurso de outro usuário responde 404 sem efeitos"; "Autenticação das rotas (TST-01)" › "get /api/dividas sem token responde 401", "delete /api/dividas/:id com token inválido responde 401" (PULSO-TASK-226)

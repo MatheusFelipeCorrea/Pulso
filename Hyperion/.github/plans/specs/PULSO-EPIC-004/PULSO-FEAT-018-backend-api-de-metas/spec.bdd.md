@@ -59,10 +59,12 @@ Given uma meta que pertence a outro usuário
 When o usuário autenticado tenta `PATCH` ou `DELETE` em `/api/metas/:id`
 Then a API responde `404` "Meta não encontrada" (consultas filtradas por `usuarioId`)
 And listagem e resumo retornam apenas metas do próprio usuário
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And um `usuarioId` enviado no corpo é ignorado (vale sempre o usuário do token)
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Isolamento entre usuários (TST-01)" › "metas: delete de recurso de outro usuário responde 404 sem efeitos", "aportes de metas: …", "usa sempre o usuário do token, ignorando usuarioId enviado no corpo" (PULSO-TASK-226; listagem/resumo seguem sem teste de rota)
 
 ### Scenario 8: Requisição não autenticada
 Given uma requisição sem token de acesso
 When chama qualquer rota de `/api/metas`
 Then a API responde `401` "Token não fornecido ou inválido."
-- **Evidência:** `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` › "authMiddleware" › "rejeita quando header não existe" (middleware genérico; sem teste específico das rotas de metas)
+And token inválido, expirado, assinado com outro segredo ou de outro tipo (ex.: troca OAuth) também responde `401`
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Autenticação das rotas (TST-01)" › "get /api/metas sem token responde 401", "delete /api/metas/:id com token inválido responde 401", "rejeita token expirado", "rejeita token que não é de acesso (ex.: troca OAuth)" (PULSO-TASK-226)

@@ -17,7 +17,7 @@
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/services/debtService.test.js` | ✅ coberto |
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/services/debtService.test.js` | ✅ coberto |
 | Scenario 7 | — | ⚠️ lacuna |
-| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/debtService.test.js` | ⚠️ parcial (só id inexistente; sem teste de rota/401) |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/debtService.test.js`, `Codigo/Pulso/api/tests/integration/authIsolation.test.js` | ✅ coberto |
 
 Mapper: `Codigo/Pulso/api/tests/unit/utils/debtMapper.test.js` cobre formatação, campos nulos, capitalização do nome e saldo com pagamentos parciais.
 
@@ -35,3 +35,4 @@ Achados desta spec com correção registrada no relatório `Documentacao/03-Audi
 - PULSO-TASK-211 (BUG-17) — Revalidar o prazo ao editar a data do empréstimo — ✅ corrigido: `editarDivida` valida o prazo já salvo contra a nova `dataEmprestimo` e responde `400` se ele ficar igual ou anterior (o prazo salvo não é alterado).
 - PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários
 - PULSO-TASK-231 (BUG-26) — Aplicar a validação de query string no Express 5 — ✅ corrigido: o `validateMiddleware` passou a entregar o `req.query` convertido a todas as rotas; o reparse do controller de dívidas (PULSO-TASK-210) ficou como salvaguarda e aceita a query já convertida.
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários — ✅ corrigido: `tests/integration/authIsolation.test.js` (supertest + repositórios mockados) cobre `401` sem token/token inválido nas rotas do módulo e `404` sem efeitos colaterais ao acessar recurso de outro usuário.

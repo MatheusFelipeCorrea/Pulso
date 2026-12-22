@@ -18,7 +18,7 @@
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/middlewares/validateMiddleware.test.js` | ⚠️ parcial (schemas de orçamento sem teste) |
 | Scenario 7 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
-| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js`, `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` | ⚠️ parcial (sem teste de rota/controller) |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js`, `Codigo/Pulso/api/tests/integration/authIsolation.test.js` | ✅ coberto |
 | Scenario 9 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js`, `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
@@ -33,4 +33,4 @@ Achados desta spec com correção registrada no relatório `Documentacao/03-Audi
 
 - PULSO-TASK-183 (BUG-02) — Fazer o histórico de migrations criar um banco do zero — ✅ corrigido: `init_ptbr` recriada (já aplicada nos bancos compartilhados, nunca versionada), `orcamentos_tabela` e `schema_gaps_idempotente` idempotentes, índice `viagens_meta_id_key` ajustado e CI bloqueante com checagem de drift
 - PULSO-TASK-204 (BUG-15b) — Salvar o orçamento do mês em transação — ✅ corrigido: upserts e remoção fora da lista rodam em um único `prisma.$transaction` interativo (`budgetRepository.upsert`/`deletarForaDaLista` aceitam o cliente da transação); falha no meio desfaz tudo.
-- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários — ✅ corrigido: `tests/integration/authIsolation.test.js` (supertest + repositórios mockados) cobre `401` sem token/token inválido nas rotas do módulo e `404` sem efeitos colaterais ao acessar recurso de outro usuário.

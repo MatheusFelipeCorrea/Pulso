@@ -63,4 +63,4 @@ Given uma viagem que pertence a outro usuário, ou uma requisição sem token
 When chama `GET/PATCH/DELETE /api/viagens/:id`
 Then a consulta filtra por `{ id, usuarioId }` e a API responde `404` "Viagem não encontrada"
 And sem autenticação o `authMiddleware` responde `401`; `:id` que não é CUID responde `400`
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Isolamento entre usuários (TST-01)" › "viagens: get de recurso de outro usuário responde 404 sem efeitos", "viagens (exclusão): delete de recurso de outro usuário responde 404 sem efeitos"; "Autenticação das rotas (TST-01)" › "get /api/viagens sem token responde 401", "get /api/viagens/:id com token inválido responde 401" (PULSO-TASK-226; `PATCH` e `:id` não CUID sem teste de rota)

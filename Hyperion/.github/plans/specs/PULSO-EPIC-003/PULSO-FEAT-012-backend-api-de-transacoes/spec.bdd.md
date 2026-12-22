@@ -59,10 +59,10 @@ Given uma transação que não existe ou pertence a outro usuário
 When o usuário envia `PATCH` ou `DELETE /api/transacoes/:id`
 Then a API responde `404` "Transação não encontrada" (busca sempre filtrada por `usuarioId`)
 And categoria ou tag de outro usuário retornam `404` "Categoria não encontrada" / "Uma ou mais tags não foram encontradas"
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` › "editar retorna 404 quando não encontra transação", "rejeita excluir quando transação não existe" (⚠️ parcial: categoria/tag de outro usuário sem teste)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` › "editar retorna 404 quando não encontra transação", "rejeita excluir quando transação não existe"; `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Isolamento entre usuários (TST-01)" › "transações: delete de recurso de outro usuário responde 404 sem efeitos" (PULSO-TASK-226; ⚠️ parcial: categoria/tag de outro usuário sem teste)
 
 ### Scenario 8: Requisição sem autenticação
-Given um cliente sem token de acesso
+Given um cliente sem token de acesso (ou com token inválido)
 When ele chama qualquer rota de `/api/transacoes`
 Then a API responde `401` "Token não fornecido ou inválido."
-- **Evidência:** `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` › "rejeita quando header não existe" (⚠️ parcial: middleware testado isolado, sem teste de rota)
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Autenticação das rotas (TST-01)" › "get /api/transacoes sem token responde 401", "delete /api/transacoes/:id com token inválido responde 401" (PULSO-TASK-226)

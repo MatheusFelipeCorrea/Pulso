@@ -58,7 +58,7 @@ When envia `DELETE /api/orcamentos/o1`
 Then o orçamento é removido e a API responde `204`
 And para id inexistente ou de outro usuário (`findFirst` por `id + usuarioId`) responde `404` "Orçamento não encontrado"
 And qualquer rota sem token válido responde `401` (`authMiddleware`)
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "remove orçamento existente", "rejeita remover orçamento inexistente"; `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` › "rejeita quando header não existe" (⚠️ Lacuna: sem teste de rota/controller de orçamento)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "remove orçamento existente", "rejeita remover orçamento inexistente"; `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Isolamento entre usuários (TST-01)" › "orçamentos: delete de recurso de outro usuário responde 404 sem efeitos", "orçamentos: o dono consegue excluir o próprio recurso (controle positivo)"; "Autenticação das rotas (TST-01)" › "get /api/orcamentos sem token responde 401" (PULSO-TASK-226)
 
 ### Scenario 9: Histórico de migrations sobe um banco vazio (PULSO-TASK-183)
 Given um Postgres vazio

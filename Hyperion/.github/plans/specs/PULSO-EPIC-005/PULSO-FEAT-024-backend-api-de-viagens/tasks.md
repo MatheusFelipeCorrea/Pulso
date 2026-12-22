@@ -18,7 +18,7 @@
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/providers/geonamesProvider.test.js` | ⚠️ parcial |
 | Scenario 6 | — | ⚠️ lacuna |
 | Scenario 7 | — | ⚠️ lacuna |
-| Scenario 8 | — | ⚠️ lacuna |
+| Scenario 8 | `Codigo/Pulso/api/tests/integration/authIsolation.test.js` | ✅ coberto (GET/DELETE; PATCH e id não CUID sem teste de rota) |
 
 ## Divergências entre card e código
 - ✅ **Corrigido (PULSO-TASK-213):** ~~**Provável bug (análise estática):**~~ `editarViagemSchema` define `destinoMeta` sem `source`, `geonameId`, `region`, `lat`, `lng` e `hubIata`, e o Zod descarta essas chaves. Uma viagem com destino do GeoNames (`catalogId: "GN-…"`) cai no ramo de catálogo de `resolverDestinoPayload` e recebe `400` "Destino inválido. Selecione um local da lista.". Como o `TripFormModal` sempre reenvia `destino` + `destinoMeta`, qualquer edição dessas viagens (inclusive vincular meta pelo detalhe) falha quando `GEONAMES_USERNAME` está configurado.
@@ -31,4 +31,4 @@
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-213 (BUG-03) — Aceitar destino do GeoNames na edição de viagem — ✅ corrigido: criação e edição passam a usar o mesmo `destinoMetaSchema` (com `source`, `geonameId`, `region`, `lat`, `lng`, `hubIata`); teste em `Codigo/Pulso/api/tests/unit/schemas/viagemSchemas.test.js`.
-- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários — ✅ corrigido: `tests/integration/authIsolation.test.js` (supertest + repositórios mockados) cobre `401` sem token/token inválido nas rotas do módulo e `404` sem efeitos colaterais ao acessar recurso de outro usuário.

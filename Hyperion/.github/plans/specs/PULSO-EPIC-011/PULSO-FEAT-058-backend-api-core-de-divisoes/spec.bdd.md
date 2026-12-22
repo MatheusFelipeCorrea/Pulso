@@ -59,10 +59,10 @@ Given uma divisão que pertence a outro usuário
 When o usuário autenticado chama `PATCH` ou `DELETE /api/divisoes/:id` com esse id
 Then a API responde `404` "Divisão não encontrada" (a busca filtra por `usuarioId`)
 And as listagens nunca retornam divisões de outros usuários
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Isolamento entre usuários (TST-01)" › "divisões: delete de recurso de outro usuário responde 404 sem efeitos" (PULSO-TASK-226; `PATCH` e listagens sem teste de rota)
 
 ### Scenario 8: Requisição sem autenticação (segurança)
 Given nenhum cookie/token de acesso válido
 When chama qualquer rota de `/api/divisoes`
 Then o `authMiddleware` responde `401` (ex.: "Token não fornecido ou inválido.")
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado de rotas de divisões
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Autenticação das rotas (TST-01)" › "get /api/divisoes/ativas sem token responde 401", "delete /api/divisoes/:id com token inválido responde 401" (PULSO-TASK-226)

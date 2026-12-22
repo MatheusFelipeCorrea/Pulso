@@ -17,8 +17,8 @@
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ⚠️ parcial |
 | Scenario 5b | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ✅ coberto |
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ⚠️ parcial |
-| Scenario 7 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ⚠️ parcial |
-| Scenario 8 | `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` | ⚠️ parcial |
+| Scenario 7 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js`, `Codigo/Pulso/api/tests/integration/authIsolation.test.js` | ⚠️ parcial (categoria/tag de outro usuário sem teste) |
+| Scenario 8 | `Codigo/Pulso/api/tests/integration/authIsolation.test.js` | ✅ coberto |
 
 Não há testes de integração HTTP para `/api/transacoes` (schemas Zod, headers e status codes não são exercitados ponta a ponta).
 
@@ -33,4 +33,4 @@ Não há testes de integração HTTP para `/api/transacoes` (schemas Zod, header
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-187 (BUG-07) — Corrigir a edição de transação (recorrência e tags) — ✅ corrigido: `editarTransacao` valida as tags antes de gravar e grava campos + tags em `prisma.$transaction` (`atualizarComTags`); recorrência continua fora do `PATCH` (Scenarios 5 e 5b).
-- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários — ✅ corrigido: `tests/integration/authIsolation.test.js` (supertest + repositórios mockados) cobre `401` sem token/token inválido nas rotas do módulo e `404` sem efeitos colaterais ao acessar recurso de outro usuário.

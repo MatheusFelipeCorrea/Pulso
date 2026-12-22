@@ -74,4 +74,4 @@ Then a API responde 403 "Apenas administradores podem realizar esta ação"
 Given uma requisição sem token
 When ela chama qualquer rota `/api/grupos`
 Then a API responde 401 "Token não fornecido ou inválido."
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/grupoService.test.js` › "não membro recebe 404 em todas as rotas (PULSO-TASK-179)", "membro comum segue recebendo 403 nas ações de admin" (401 sem teste)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/grupoService.test.js` › "não membro recebe 404 em todas as rotas (PULSO-TASK-179)", "membro comum segue recebendo 403 nas ações de admin"; `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Isolamento entre usuários (TST-01)" › "grupos: get de recurso de outro usuário responde 404 sem efeitos"; "Autenticação das rotas (TST-01)" › "get /api/grupos sem token responde 401", "get /api/grupos/:id com token inválido responde 401" (PULSO-TASK-226)
