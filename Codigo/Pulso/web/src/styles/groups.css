@@ -2447,6 +2447,14 @@
   color: var(--ds-color-text-secondary);
 }
 
+.group-detail-chat__typing {
+  margin: 0;
+  padding: 0 16px 4px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--ds-color-text-secondary);
+}
+
 .group-detail-chat__bubble p {
   margin: 0;
   font-size: 13px;

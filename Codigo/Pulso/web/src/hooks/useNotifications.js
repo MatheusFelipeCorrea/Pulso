@@ -1,12 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as notificationService from '@/services/notificationService.js'
+import { useSocketConnected, useSocketEvent } from '@/hooks/useRealtime.js'
 
-const POLL_MS = 30_000
+/** Polling só como fallback enquanto o WebSocket estiver desconectado. */
+export const POLL_MS = 30_000
 const PAGE_SIZE = 20
+export const NOTIFICATION_EVENT = 'notification:new'
+
+const TOAST_VARIANTS = {
+  ALERTA_ORCAMENTO: 'warning',
+  ORCAMENTO_ESTOURADO: 'error',
+  RECEITA_REGISTRADA: 'success',
+  DESPESA_REGISTRADA: 'info',
+  TRANSFERENCIA_REGISTRADA: 'info',
+  META_ATINGIDA: 'success',
+  CONQUISTA: 'success',
+  STREAK: 'info',
+  INSIGHT_IA: 'info',
+  GRUPO_ATIVIDADE: 'info',
+}
+
+export function toastFromNotification(item) {
+  const variant = TOAST_VARIANTS[item?.type]
+  if (!variant) return null
+  return { variant, title: item.title, message: item.description }
+}
 
 export function useNotificationCount({ enabled = true } = {}) {
   const [quantidade, setQuantidade] = useState(0)
   const [loading, setLoading] = useState(true)
+  const connected = useSocketConnected({ enabled })
 
   const reload = useCallback(async (signal) => {
     if (!enabled) return
@@ -20,18 +43,22 @@ export function useNotificationCount({ enabled = true } = {}) {
     }
   }, [enabled])
 
+  useSocketEvent(NOTIFICATION_EVENT, () => setQuantidade((prev) => prev + 1), { enabled })
+
   useEffect(() => {
     if (!enabled) return undefined
     const controller = new AbortController()
     reload(controller.signal)
+    if (connected) return () => controller.abort()
+
     const timer = window.setInterval(() => reload(controller.signal), POLL_MS)
     return () => {
       controller.abort()
       window.clearInterval(timer)
     }
-  }, [enabled, reload])
+  }, [enabled, reload, connected])
 
-  return { quantidade, loading, reload, setQuantidade }
+  return { quantidade, loading, reload, setQuantidade, connected }
 }
 
 export function useNotificationList({ enabled = true, lida = false, limite = PAGE_SIZE } = {}) {
@@ -73,6 +100,23 @@ export function useNotificationList({ enabled = true, lida = false, limite = PAG
     [enabled, lida, limite]
   )
 
+  const knownIdsRef = useRef(new Set())
+  useEffect(() => {
+    knownIdsRef.current = new Set(notificacoes.map((n) => n.id))
+  }, [notificacoes])
+
+  useSocketEvent(
+    NOTIFICATION_EVENT,
+    (payload) => {
+      const item = notificationService.mapNotificacao(payload)
+      if (knownIdsRef.current.has(item.id)) return
+      knownIdsRef.current.add(item.id)
+      setNotificacoes((prev) => [item, ...prev])
+      setTotal((t) => t + 1)
+    },
+    { enabled: enabled && lida !== true }
+  )
+
   const loadMore = useCallback(() => {
     if (loadingMore || pagina >= paginas) return
     reload(undefined, { page: pagina + 1, append: true })
@@ -110,11 +154,23 @@ export function useNotificationList({ enabled = true, lida = false, limite = PAG
 
 export function useNotificationToasts({ enabled = true, onToast } = {}) {
   const lastPollRef = useRef(new Date().toISOString())
+  const active = enabled && Boolean(onToast)
+  const connected = useSocketConnected({ enabled: active })
+
+  useSocketEvent(
+    NOTIFICATION_EVENT,
+    (payload) => {
+      const toast = toastFromNotification(notificationService.mapNotificacao(payload))
+      if (toast) onToast(toast)
+    },
+    { enabled: active }
+  )
 
   useEffect(() => {
-    if (!enabled || !onToast) return undefined
+    if (!active || connected) return undefined
 
     let cancelled = false
+    lastPollRef.current = new Date().toISOString()
 
     const poll = async () => {
       const since = lastPollRef.current
@@ -129,24 +185,8 @@ export function useNotificationToasts({ enabled = true, onToast } = {}) {
 
         for (const item of notificacoes) {
           if (new Date(item.timestamp) < new Date(since)) continue
-
-          if (item.type === 'ALERTA_ORCAMENTO') {
-            onToast({ variant: 'warning', title: item.title, message: item.description })
-          } else if (item.type === 'ORCAMENTO_ESTOURADO') {
-            onToast({ variant: 'error', title: item.title, message: item.description })
-          } else if (item.type === 'RECEITA_REGISTRADA') {
-            onToast({ variant: 'success', title: item.title, message: item.description })
-          } else if (item.type === 'DESPESA_REGISTRADA') {
-            onToast({ variant: 'info', title: item.title, message: item.description })
-          } else if (item.type === 'TRANSFERENCIA_REGISTRADA') {
-            onToast({ variant: 'info', title: item.title, message: item.description })
-          } else if (item.type === 'META_ATINGIDA' || item.type === 'CONQUISTA') {
-            onToast({ variant: 'success', title: item.title, message: item.description })
-          } else if (item.type === 'STREAK' || item.type === 'INSIGHT_IA') {
-            onToast({ variant: 'info', title: item.title, message: item.description })
-          } else if (item.type === 'GRUPO_ATIVIDADE') {
-            onToast({ variant: 'info', title: item.title, message: item.description })
-          }
+          const toast = toastFromNotification(item)
+          if (toast) onToast(toast)
         }
       } catch {
         /* ignore polling errors */
@@ -161,5 +201,5 @@ export function useNotificationToasts({ enabled = true, onToast } = {}) {
       cancelled = true
       window.clearInterval(timer)
     }
-  }, [enabled, onToast])
+  }, [active, connected, onToast])
 }
