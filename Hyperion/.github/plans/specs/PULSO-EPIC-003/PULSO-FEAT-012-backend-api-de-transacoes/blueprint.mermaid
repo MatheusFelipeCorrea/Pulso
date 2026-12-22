@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant C as Cliente
+    participant R as transactionRoutes
+    participant A as authMiddleware
+    participant V as validateMiddleware (Zod)
+    participant S as transactionService
+    participant Repo as transactionRepository
+    participant DB as Prisma/PostgreSQL
+
+    C->>R: POST /api/transacoes
+    R->>A: valida token
+    A-->>C: 401 se ausente/inválido
+    R->>V: criarTransacaoSchema
+    V-->>C: 400 com primeira mensagem do Zod
+    R->>S: criarTransacao(usuarioId, body)
+    S->>Repo: categoria/tags do usuário, validarData
+    S-->>C: 400/404 em regra violada
+    S->>Repo: criar + vincularTags
+    Repo->>DB: insert transacao / transacoes_tags
+    S->>S: incrementarStreak, notificação, gamificação, insight
+    S-->>C: 201 DTO mapTransacao

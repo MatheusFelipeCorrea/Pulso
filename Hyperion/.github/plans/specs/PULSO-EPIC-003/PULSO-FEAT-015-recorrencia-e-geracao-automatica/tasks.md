@@ -1,0 +1,30 @@
+# Tasks — Recorrência e geração automática
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-031 | Job recurringTransactions e recurrenceUtils | Job que lista mães recorrentes, verifica ocorrência do dia (WEEKLY+INTERVAL, MONTHLY, YEARLY, `UNTIL`), deduplica a filha do dia e cria a filha copiando tags; agendado às 00:05 (`registry.js`) e disparado em `/api/cron/daily`; utils de `UNTIL`; builder de RRULE e campos de recorrência no formulário. | API / Infra / Web | `Codigo/Pulso/api/src/jobs/recurringTransactions.js`, `Codigo/Pulso/api/src/jobs/registry.js`, `Codigo/Pulso/api/src/controllers/cronController.js`, `Codigo/Pulso/api/src/utils/recurrenceUtils.js`, `Codigo/Pulso/web/src/utils/transactionRecurrence.js`, `Codigo/Pulso/web/src/components/features/transactions/TransactionFormModal.jsx` |
+| PULSO-TASK-032 | Exclusão recorrente com preservação de histórico | `excluirTransacao` distingue mãe/filha; com `excluirFuturas` remove filhas ≥ corte e encerra a mãe com `UNTIL`; modal com "Excluir só esta" / "Excluir esta e futuras" enviando `dataCorte` = data da transação. | API / Web | `Codigo/Pulso/api/src/services/transactionService.js`, `Codigo/Pulso/api/src/repositories/transactionRepository.js`, `Codigo/Pulso/web/src/components/features/transactions/DeleteTransactionModal.jsx`, `Codigo/Pulso/web/src/services/transactionService.js`, `Codigo/Pulso/web/src/utils/confirmDeleteMessages.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | `Codigo/Pulso/web/tests/unit/utils/transactionRecurrence.test.js` | ⚠️ parcial |
+| Scenario 2 | `Codigo/Pulso/api/tests/unit/jobs/recurringTransactions.test.js` | ✅ coberto |
+| Scenario 3 | `Codigo/Pulso/api/tests/unit/jobs/recurringTransactions.test.js` | ✅ coberto |
+| Scenario 4 | — | ⚠️ lacuna |
+| Scenario 5 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js`, `Codigo/Pulso/web/tests/unit/services/transactionService.test.js` | ✅ coberto |
+| Scenario 6 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ✅ coberto |
+| Scenario 7 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ✅ coberto |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ⚠️ parcial |
+
+`recurrenceUtils.js` (API) não tem teste unitário próprio; é exercitado indiretamente pelos testes de exclusão.
+
+## Divergências entre card e código
+- **Mãe com data futura duplica a ocorrência:** a mãe já é um lançamento na sua data; quando essa data chega, o job (que usa a data da mãe como base e só procura filhas) cria também uma filha no mesmo dia — valor contado duas vezes.
+- **"Excluir esta e futuras" na mãe não remove a mãe:** só filhas ≥ corte são apagadas; a mãe vira lançamento comum (o teste confirma `excluir` não chamado). Para o usuário, "esta" continua na lista.
+- **"Excluir só esta" na mãe encerra a série:** `paiId` tem `onDelete: SetNull`; as filhas ficam órfãs e o job não gera mais ocorrências (não há mãe), sem aviso na UI.
+- **Transferência recorrente:** as filhas não recebem `recursoDestino` (ver PULSO-FEAT-014).
+- `MONTHLY` exige o mesmo dia do mês: séries no dia 29–31 pulam meses mais curtos.
+- O card fala em agendamento em `server.js`; o cron está em `jobs/registry.js` (`'5 0 * * *'`, sem `timezone`, ou seja, no fuso do servidor) e `server.js` só chama `startJobSchedulers` fora da Vercel.
+- O formulário de edição mostra o checkbox "Repetir automaticamente", mas a API não aceita alterar `recorrente`/`regraRecorrencia` no `PATCH`.

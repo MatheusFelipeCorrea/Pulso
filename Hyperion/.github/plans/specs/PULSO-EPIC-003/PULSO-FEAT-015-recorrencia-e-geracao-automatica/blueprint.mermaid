@@ -1,0 +1,20 @@
+flowchart TD
+    subgraph Geração diária
+        J0[node-cron 00:05 ou /api/cron/daily] --> J1[listarRecorrentesMae]
+        J1 --> J2{isOccurrenceToday?<br/>UNTIL, WEEKLY/INTERVAL, MONTHLY, YEARLY}
+        J2 -- Não --> J9[Pula mãe]
+        J2 -- Sim --> J3{Já existe filha com data de hoje?}
+        J3 -- Sim --> J9
+        J3 -- Não --> J4[Cria filha paiId=mãe, data=hoje, recorrente=false]
+        J4 --> J5[Copia tags da mãe]
+    end
+
+    subgraph Exclusão
+        D0[DELETE /api/transacoes/:id] --> D1{Transação do usuário existe?}
+        D1 -- Não --> D404[404 Transação não encontrada]
+        D1 -- Sim --> D2{excluirFuturas e é mãe ou filha?}
+        D2 -- Não --> D3[Exclui só a transação]
+        D2 -- Sim --> D4[cutoff = início do dia de dataCorte]
+        D4 --> D5[Remove filhas com data >= cutoff]
+        D5 --> D6[Mãe: UNTIL = cutoff - 1 dia, recorrente=false]
+    end
