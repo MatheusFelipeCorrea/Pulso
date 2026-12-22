@@ -17,11 +17,11 @@
 | Scenario 4 | — | ⚠️ lacuna |
 | Scenario 5 | — | ⚠️ lacuna |
 | Scenario 6 | — | ⚠️ lacuna |
-| Scenario 7 | — | ⚠️ lacuna |
+| Scenario 7 | `Codigo/Pulso/web/tests/unit/components/landing/landingMobile.test.jsx` | ✅ coberto |
 
 ## Divergências entre card e código
-- `public/downloads/` não existe: os botões de download apontam para `/downloads/pulso-android.apk` e `/downloads/pulso-ios.ipa`, que não estão no repositório (a TASK-078 pedia criar placeholders se necessário).
-- O link de IPA contraria a decisão D-012 (iOS não permite sideload livre; depende de conta Apple Developer/TestFlight).
+- ✅ Corrigido (PULSO-TASK-220): ~~`public/downloads/` não existe: os botões de download apontam para `/downloads/pulso-android.apk` e `/downloads/pulso-ios.ipa`, que não estão no repositório (a TASK-078 pedia criar placeholders se necessário).~~
+- ✅ Corrigido (PULSO-TASK-220): ~~O link de IPA contraria a decisão D-012 (iOS não permite sideload livre; depende de conta Apple Developer/TestFlight).~~
 - A TASK-079 previa "nav collapse/hamburger em mobile", mas abaixo de 900px a navegação e o link "Entrar" simplesmente somem; no mobile não há CTA "Entrar" na landing (RF-085 atendido só parcialmente em telas pequenas).
 - Não existe seção "Roadmap": o `id="roadmap"` é o próprio rodapé.
 - Os links de navegação do rodapé são `<a href="#...">` simples (salto sem scroll suave, diferente do header).
@@ -33,6 +33,6 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-220 (PRD-05) — Corrigir os botões de download do app
+- PULSO-TASK-220 (PRD-05) — Corrigir os botões de download do app — ✅ corrigido: o botão Android só aparece com `VITE_ANDROID_APK_URL` configurada (APK publicado); link e nota de iOS removidos (D-012); sem APK a seção informa que o app está a caminho.
 - PULSO-TASK-221 (PRD-06) — Criar o menu mobile da homepage (RF-085)
 - PULSO-TASK-222 (PRD-07) — Revisar o conteúdo da homepage

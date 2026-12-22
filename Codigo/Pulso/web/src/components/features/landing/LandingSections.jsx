@@ -109,39 +109,64 @@ export function LandingBenefits() {
   )
 }
 
-export function LandingMobile() {
+export function LandingMobile({ downloads = APP_DOWNLOADS }) {
+  // PULSO-TASK-220 (PRD-05): só exibe botão quando há APK publicado; sem IPA (D-012).
+  const hasDownloads = downloads.length > 0
+
   return (
     <section className="landing-section landing-section--muted">
       <div className="landing-container landing-mobile">
         <div className="landing-mobile__content">
           <h2>Leve o Pulso com você</h2>
+          {hasDownloads ? (
+            <p>
+              Baixe o app Android direto aqui na homepage — sem precisar da Google Play. Acesse
+              saldo, metas e insights de qualquer lugar.
+            </p>
+          ) : (
+            <p>
+              O app Android está a caminho e poderá ser baixado direto aqui na homepage. Enquanto
+              isso, use o Pulso pelo navegador do celular.
+            </p>
+          )}
+          {/* PULSO-TASK-220 (PRD-05): texto antigo citava App Store e iOS.
           <p>
             Baixe o app direto aqui na homepage — sem Google Play nem App Store. Acesse saldo,
             metas e insights de qualquer lugar.
           </p>
-          <div className="landing-mobile__downloads">
-            {APP_DOWNLOADS.map(({ id, label, hint, href, filename }) => (
-              <a
-                key={id}
-                href={href}
-                download={filename}
-                className={`landing-download-btn landing-download-btn--${id}`}
-              >
-                <span className="landing-download-btn__icon" aria-hidden>
-                  <Download size={20} />
-                </span>
-                <span className="landing-download-btn__text">
-                  <small>Baixar para</small>
-                  <strong>{label}</strong>
-                  <em>{hint}</em>
-                </span>
-              </a>
-            ))}
-          </div>
+          */}
+          {hasDownloads ? (
+            <div className="landing-mobile__downloads">
+              {downloads.map(({ id, label, hint, href, filename }) => (
+                <a
+                  key={id}
+                  href={href}
+                  download={filename}
+                  className={`landing-download-btn landing-download-btn--${id}`}
+                >
+                  <span className="landing-download-btn__icon" aria-hidden>
+                    <Download size={20} />
+                  </span>
+                  <span className="landing-download-btn__text">
+                    <small>Baixar para</small>
+                    <strong>{label}</strong>
+                    <em>{hint}</em>
+                  </span>
+                </a>
+              ))}
+            </div>
+          ) : null}
+          {hasDownloads ? (
+            <p className="landing-mobile__note">
+              No Android, pode ser necessário permitir a instalação de apps de fontes desconhecidas.
+            </p>
+          ) : null}
+          {/* PULSO-TASK-220 (PRD-05): nota de iOS removida junto com o IPA (D-012).
           <p className="landing-mobile__note">
             No iOS, pode ser necessário autorizar o app em Ajustes → Geral → VPN e Gerenciamento
             de Dispositivo.
           </p>
+          */}
         </div>
         <LandingPhoneHomeShowcase />
       </div>

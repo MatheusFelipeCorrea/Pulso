@@ -47,9 +47,11 @@ And os grids passam a 2 colunas ou 1 coluna (features em 1 coluna abaixo de 640p
 And abaixo de 640px a sidebar do preview do dashboard é ocultada
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
-### Scenario 7: Download do app sem arquivo publicado
+### Scenario 7: Download do app Android (PULSO-TASK-220 / PRD-05)
 Given um visitante na seção "Leve o Pulso com você"
-When ele clica em "Baixar para Android" (`/downloads/pulso-android.apk`, atributo `download`) ou "Baixar para iOS" (`/downloads/pulso-ios.ipa`)
-Then o navegador tenta baixar o arquivo
-And como a pasta `Codigo/Pulso/web/public/downloads/` não existe no repositório, o download não entrega o app (404 ou fallback da SPA, conforme o servidor)
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+When o build não informa `VITE_ANDROID_APK_URL` (nenhum APK publicado)
+Then não há botão de download e a seção diz que o app Android está a caminho (uso pelo navegador enquanto isso)
+And quando `VITE_ANDROID_APK_URL` aponta para o APK publicado (caminho em `public/` ou URL http(s)), aparece só "Baixar para Android" (atributo `download`, versão opcional via `VITE_ANDROID_APK_VERSION`)
+And não existe link de IPA nem nota de iOS (D-012: iOS depende de Apple Developer/TestFlight)
+- **Evidência:** `Codigo/Pulso/web/tests/unit/components/landing/landingMobile.test.jsx`
+- _Antes (corrigido):_ os botões apontavam para `/downloads/pulso-android.apk` e `/downloads/pulso-ios.ipa`, mas `public/downloads/` não existe.

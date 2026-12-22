@@ -187,20 +187,53 @@ export const FOOTER_LINKS = {
   ],
 }
 
-/** Links de download direto do app — arquivos em public/downloads/ */
-export const APP_DOWNLOADS = [
-  {
-    id: 'android',
-    label: 'Android',
-    hint: 'Arquivo .apk',
-    href: '/downloads/pulso-android.apk',
-    filename: 'pulso-android.apk',
-  },
-  {
-    id: 'ios',
-    label: 'iOS',
-    hint: 'Arquivo .ipa',
-    href: '/downloads/pulso-ios.ipa',
-    filename: 'pulso-ios.ipa',
-  },
-]
+// PULSO-TASK-220 (PRD-05): `public/downloads/` não existe e o IPA contraria a D-012
+// (iOS depende de conta Apple Developer/TestFlight). Lista antiga mantida comentada:
+// export const APP_DOWNLOADS = [
+//   {
+//     id: 'android',
+//     label: 'Android',
+//     hint: 'Arquivo .apk',
+//     href: '/downloads/pulso-android.apk',
+//     filename: 'pulso-android.apk',
+//   },
+//   {
+//     id: 'ios',
+//     label: 'iOS',
+//     hint: 'Arquivo .ipa',
+//     href: '/downloads/pulso-ios.ipa',
+//     filename: 'pulso-ios.ipa',
+//   },
+// ]
+
+function isPublishedApkUrl(value) {
+  if (value.startsWith('/') && !value.startsWith('//')) return true
+  try {
+    const { protocol } = new URL(value)
+    return protocol === 'https:' || protocol === 'http:'
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Download direto do APK Android (RF-203). O botão só aparece quando o APK publicado
+ * é informado em `VITE_ANDROID_APK_URL` (caminho em `public/` ou URL http(s)).
+ */
+export function getAppDownloads(env = import.meta.env) {
+  const href = String(env?.VITE_ANDROID_APK_URL ?? '').trim()
+  if (!href || !isPublishedApkUrl(href)) return []
+
+  const version = String(env?.VITE_ANDROID_APK_VERSION ?? '').trim()
+  return [
+    {
+      id: 'android',
+      label: 'Android',
+      hint: version ? `Arquivo .apk · versão ${version}` : 'Arquivo .apk',
+      href,
+      filename: 'pulso-android.apk',
+    },
+  ]
+}
+
+export const APP_DOWNLOADS = getAppDownloads()

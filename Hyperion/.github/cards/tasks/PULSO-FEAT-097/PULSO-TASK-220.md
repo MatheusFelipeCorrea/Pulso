@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-220"
 title: "Corrigir os botões de download do app (PRD-05)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -41,5 +41,10 @@ APK e IPA apontam para `public/downloads/`, que não existe; o link de IPA contr
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/web/src/components/features/landing/landingData.js`: `getAppDownloads()` lê `VITE_ANDROID_APK_URL` (e `VITE_ANDROID_APK_VERSION` opcional); sem APK publicado a lista fica vazia. A lista antiga (APK + IPA em `public/downloads/`) ficou comentada.
+- `LandingSections.jsx` (`LandingMobile`): botão "Baixar para Android" só aparece com APK publicado; sem APK o texto informa que o app está a caminho. Link e nota de iOS removidos (D-012), mantidos como comentário.
+- `Codigo/Pulso/web/.env.example`: documenta as variáveis do APK.
+- Teste `Codigo/Pulso/web/tests/unit/components/landing/landingMobile.test.jsx`.
+- Spec PULSO-FEAT-038 atualizada (Scenario 7).
+- Para publicar: colocar o APK assinado em `public/downloads/` (ou CDN) e definir `VITE_ANDROID_APK_URL` no build da Vercel.
