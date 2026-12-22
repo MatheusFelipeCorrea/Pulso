@@ -185,16 +185,23 @@ const adicionarFavorita = async (usuarioId, codigo) => {
         throw new AppError('Moeda inválida para favoritos', 400);
     }
 
-    const total = await moedaFavoritaRepository.contarPorUsuario(usuarioId);
-    if (total >= MAX_FAVORITES) {
-        throw new AppError(`Limite de ${MAX_FAVORITES} moedas favoritas atingido`, 400);
-    }
+    // PULSO-TASK-216 (BUG-15d): contagem + criação separadas permitiam passar de 8 em corrida.
+    // const total = await moedaFavoritaRepository.contarPorUsuario(usuarioId);
+    // if (total >= MAX_FAVORITES) {
+    //     throw new AppError(`Limite de ${MAX_FAVORITES} moedas favoritas atingido`, 400);
+    // }
 
     try {
-        await moedaFavoritaRepository.criar(usuarioId, normalized);
+        await moedaFavoritaRepository.criarComLimite(usuarioId, normalized, MAX_FAVORITES);
     } catch (error) {
+        if (error.code === 'FAVORITE_LIMIT_REACHED') {
+            throw new AppError(`Limite de ${MAX_FAVORITES} moedas favoritas atingido`, 400);
+        }
         if (error.code === 'P2002') {
             throw new AppError('Moeda já está nos favoritos', 409);
+        }
+        if (error.code === 'P2034') {
+            throw new AppError('Não foi possível adicionar a moeda agora. Tente novamente.', 409);
         }
         throw error;
     }

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-216"
 title: "Garantir o limite de 8 moedas favoritas sob concorrência (BUG-15d)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -41,5 +41,8 @@ A checagem do limite é `count` + `create` sem transação; requisições simult
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/repositories/moedaFavoritaRepository.js`: nova `criarComLimite` faz `count` + `create` dentro de `prisma.$transaction` com `isolationLevel: 'Serializable'` (mesmo padrão do `transportRepository`); conflito de serialização (P2034) é repetido até 3 vezes. Sem mudança de schema.
+- `Codigo/Pulso/api/src/services/moedaService.js`: `adicionarFavorita` usa `criarComLimite` (checagem antiga comentada); mantém `400` no limite e `409` na duplicidade; conflito persistente vira `409` "Tente novamente".
+- Teste `Codigo/Pulso/api/tests/unit/services/moedaFavoritaLimite.test.js`: duas adições simultâneas com 7 favoritas (só uma passa; sem a correção as duas passam e o total vai a 9), transação Serializable, `409` de duplicidade e retry de P2034.
+- Spec PULSO-FEAT-023 atualizada (Scenario 6b).

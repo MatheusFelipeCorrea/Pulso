@@ -41,7 +41,14 @@ And remover um código que não está nos favoritos não gera erro (`deleteMany`
 Given um usuário autenticado
 When tenta adicionar a 9ª favorita, uma moeda já favoritada ou um código fora do catálogo
 Then a API responde, respectivamente, `400` "Limite de 8 moedas favoritas atingido", `409` "Moeda já está nos favoritos" (P2002) e `400` "Moeda inválida para favoritos"
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/moedaFavoritaLimite.test.js` › "mantém 409 para moeda já favoritada" (⚠️ parcial: moeda inválida sem teste)
+
+### Scenario 6b: Limite de favoritas sob concorrência (PULSO-TASK-216 / BUG-15d)
+Given um usuário com 7 moedas favoritas
+When envia duas requisições simultâneas de `POST /moedas/favoritas` com moedas diferentes
+Then a contagem e a criação acontecem na mesma transação `Serializable` (conflito P2034 é repetido até 3 vezes)
+And só uma requisição é aceita; a outra recebe `400` "Limite de 8 moedas favoritas atingido" e o total fica em 8
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/moedaFavoritaLimite.test.js` › "duas adições simultâneas com 7 favoritas: só uma passa e o total fica em 8", "conta e cria dentro de uma transação Serializable", "repete a transação em conflito de serialização (P2034)", "responde 409 quando o conflito de serialização persiste"
 
 ### Scenario 7: Parâmetros inválidos e provider indisponível
 Given um usuário autenticado
