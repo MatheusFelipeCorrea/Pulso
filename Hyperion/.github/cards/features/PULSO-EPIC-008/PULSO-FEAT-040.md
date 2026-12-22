@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-040"
 title: "Backend — API core de grupos"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

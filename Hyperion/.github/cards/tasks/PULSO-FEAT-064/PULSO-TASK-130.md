@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-130"
 title: "Backend — debtRepository e mappers"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

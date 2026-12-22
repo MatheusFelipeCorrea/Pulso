@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-044"
 title: "Frontend — GoalsPage, tabs, filtros e sidebar"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

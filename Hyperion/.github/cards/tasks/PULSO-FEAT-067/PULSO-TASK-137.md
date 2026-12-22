@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-137"
 title: "Backend — debtCleanupJob 180 dias"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

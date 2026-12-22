@@ -4,7 +4,7 @@ title: "Backend — topologia (exchange, 16 filas e DLQ) e catálogo de filas"
 status: "Backlog"
 type: "Task"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-8"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-077"

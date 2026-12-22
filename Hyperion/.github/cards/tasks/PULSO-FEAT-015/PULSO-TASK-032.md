@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-032"
 title: "Exclusão recorrente com preservação de histórico"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

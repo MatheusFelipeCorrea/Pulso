@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-008"
 title: "Grupos"
-status: "Backlog"
+status: "Done"
 type: "Epic"
 priority: "Highest"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-015"
 title: "Recorrência e geração automática"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

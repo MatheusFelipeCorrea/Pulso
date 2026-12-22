@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-031"
 title: "Job recurringTransactions e recurrenceUtils"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

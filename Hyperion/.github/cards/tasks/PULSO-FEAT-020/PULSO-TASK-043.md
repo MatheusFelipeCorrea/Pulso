@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-043"
 title: "Backend — transições de status e excluirAporte com reabertura"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

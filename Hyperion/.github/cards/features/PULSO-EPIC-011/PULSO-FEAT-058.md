@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-058"
 title: "Backend — API core de divisões"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

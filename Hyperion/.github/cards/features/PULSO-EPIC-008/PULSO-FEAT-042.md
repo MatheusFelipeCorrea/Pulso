@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-042"
 title: "Metas compartilhadas e aportes"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

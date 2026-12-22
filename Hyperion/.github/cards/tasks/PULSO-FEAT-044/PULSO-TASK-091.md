@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-091"
 title: "Frontend — groups.css e utilitários"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

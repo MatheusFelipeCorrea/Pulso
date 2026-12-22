@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-038"
 title: "Backend — metaBalanceUtils e metaMapper"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

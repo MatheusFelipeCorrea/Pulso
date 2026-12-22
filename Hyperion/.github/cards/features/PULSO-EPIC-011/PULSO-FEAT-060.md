@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-060"
 title: "Pagamentos, quitação e saldo"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

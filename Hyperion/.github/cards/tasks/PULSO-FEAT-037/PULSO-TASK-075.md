@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-075"
 title: "Frontend — LandingHero e DashboardPreview"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

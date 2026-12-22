@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-083"
 title: "Backend — grupoService core e convites"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

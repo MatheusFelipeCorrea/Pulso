@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-018"
 title: "Backend — API de metas"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

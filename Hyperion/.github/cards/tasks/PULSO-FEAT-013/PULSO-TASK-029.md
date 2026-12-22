@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-029"
 title: "Sugestão automática de categoria (RF-141)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

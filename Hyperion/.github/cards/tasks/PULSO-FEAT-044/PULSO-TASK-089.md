@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-089"
 title: "Frontend — GroupsPage e modais lista"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

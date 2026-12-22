@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-044"
 title: "Frontend — grupos lista e detalhe"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

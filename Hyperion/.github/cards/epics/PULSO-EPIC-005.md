@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-005"
 title: "Viagens e Moedas"
-status: "Backlog"
+status: "Done"
 type: "Epic"
 priority: "Highest"
 sprint: null

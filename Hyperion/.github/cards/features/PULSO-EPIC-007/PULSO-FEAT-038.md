@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-038"
 title: "Header, footer, mobile e estilos"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

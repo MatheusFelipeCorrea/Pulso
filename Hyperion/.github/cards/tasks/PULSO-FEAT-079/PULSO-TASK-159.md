@@ -4,7 +4,7 @@ title: "Backend — event.notification e event.email"
 status: "Backlog"
 type: "Task"
 priority: "High"
-sprint: null
+sprint: "Sprint-8"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-079"

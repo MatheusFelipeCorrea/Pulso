@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-064"
 title: "Backend — API core de dívidas"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-017"
 title: "Frontend — gráficos Recharts e seletor de mês"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

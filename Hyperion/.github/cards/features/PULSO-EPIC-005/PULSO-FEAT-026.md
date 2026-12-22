@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-026"
 title: "Destinos, capas e estimativa de passagem"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

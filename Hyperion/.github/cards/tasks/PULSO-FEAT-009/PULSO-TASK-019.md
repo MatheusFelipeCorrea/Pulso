@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-019"
 title: "Saúde financeira — algoritmo e widget"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

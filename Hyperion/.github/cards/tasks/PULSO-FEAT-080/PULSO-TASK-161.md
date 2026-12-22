@@ -4,7 +4,7 @@ title: "Backend — Socket.IO com JWT, salas e CORS"
 status: "Backlog"
 type: "Task"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-8"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-080"

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-037"
 title: "Seções de marketing e módulos"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null
