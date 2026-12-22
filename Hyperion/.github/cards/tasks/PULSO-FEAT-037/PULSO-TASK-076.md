@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-076"
 title: "Frontend — LandingSections"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

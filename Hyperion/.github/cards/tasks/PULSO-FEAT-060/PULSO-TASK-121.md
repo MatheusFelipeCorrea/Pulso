@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-121"
 title: "Backend — marcar/desmarcar pago e quitação"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

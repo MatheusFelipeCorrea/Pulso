@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-082"
 title: "Backend — grupoRepository e grupoMapper"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

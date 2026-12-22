@@ -97,19 +97,27 @@ Page --> Usuario : gráfico + total BRL
 @enduml
 
 @startuml pulso-sequencia-orcamento-alerta
-' Pulso — Sequência: Alerta de orçamento (cron)
+' Pulso — Sequência: Alerta de orçamento (fila + tempo real)
 
-participant "Vercel Cron" as Cron
-participant "API /cron/daily" as API
-participant "budgetAlertJob" as Job
+participant "node-cron\n(*/20 min)" as Cron
+participant "dispatcher\npublishOrRun" as Disp
+queue "RabbitMQ\n<prefixo>.budget-alert" as Q
+participant "Consumidor\nbudgetAlertJob" as Job
 participant "budgetService" as Svc
 participant "Prisma" as DB
 participant "notificationService" as Notif
-participant "Web App" as Web
+queue "RabbitMQ\n<prefixo>.event.notification" as QN
+participant "Socket.IO\nsala user:{id}" as WS
+participant "Web App\n(NotificationBell)" as Web
 
-Cron -> API : GET /cron/daily\nBearer CRON_SECRET
-API -> Job : executar()
-Job -> Svc : verificarLimitesMes()
+Cron -> Disp : dispatchJob(budget-alert)
+alt broker conectado
+  Disp -> Q : publish (persistente, messageId)
+  Q -> Job : consume
+else sem broker (fallback)
+  Disp -> Job : executa localmente
+end
+Job -> Svc : verificarLimitesENotificar()
 Svc -> DB : orcamentos + transacoes
 DB --> Svc : gastos por categoria
 
@@ -119,13 +127,52 @@ loop cada categoria
   else gasto >= 80% limite
     Svc -> Notif : criar(ALERTA_ORCAMENTO)
   end
-  Notif -> DB : notificacao.create()
+  Notif -> DB : duplicada? senão notificacao.create()
+  Notif -> QN : emitEventSafely(notificação)
+  QN -> WS : notification:new
+  WS -> Web : contador +1, lista e toast
 end
 
-Job --> API : ok
+Job --> Q : ack (falha: retry 3× → DLQ)
 note over Web
-  Usuário vê badge no sino
-  ao abrir o app
+  Sem WebSocket conectado,
+  o sino volta ao polling de 30 s
+end note
+
+@enduml
+
+@startuml pulso-sequencia-chat-grupo
+' Pulso — Sequência: Chat de grupo em tempo real
+
+actor "Ana" as Ana
+actor "Bia" as Bia
+participant "GroupDetailPage\n(Ana)" as PA
+participant "GroupDetailPage\n(Bia)" as PB
+participant "Socket.IO" as WS
+participant "API /grupos/:id/mensagens" as API
+participant "grupoService" as Svc
+participant "Prisma" as DB
+
+PA -> WS : connect (cookie pulso_access)
+WS --> PA : sala user:{ana}
+PA -> WS : chat:join { grupoId }
+WS -> DB : membroGrupo existe?
+WS --> PA : { ok: true } (sala group:{id})
+PB -> WS : chat:join { grupoId }
+
+Ana -> PA : digita
+PA -> WS : chat:typing
+WS -> PB : chat:typing { nome: Ana }
+Ana -> PA : enviar
+PA -> API : POST mensagem
+API -> Svc : enviarMensagemGrupo()
+Svc -> DB : mensagemChatGrupo.create()
+Svc -> WS : emitToGroup(chat:message)
+WS -> PA : chat:message
+WS -> PB : chat:message
+note over PB
+  Mensagem aparece sem polling;
+  sem conexão, volta o polling de 3 s
 end note
 
 @enduml

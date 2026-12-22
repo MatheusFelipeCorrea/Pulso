@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-126"
 title: "Frontend — cards, resumo e histórico"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

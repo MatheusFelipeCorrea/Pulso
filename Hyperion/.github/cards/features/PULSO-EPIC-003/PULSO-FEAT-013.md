@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-013"
 title: "Categorias, tags e sugestão automática"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

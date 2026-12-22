@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-067"
 title: "Alertas de vencimento e limpeza"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

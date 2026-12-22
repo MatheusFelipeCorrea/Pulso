@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-029"
 title: "QA — testes de viagens e moedas"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-073"
 title: "Frontend — LandingPage e rotas públicas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

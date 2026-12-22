@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-039"
 title: "Backend — metaService e metaRepository"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

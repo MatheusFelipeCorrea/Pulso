@@ -1,34 +1,36 @@
 @startuml pulso-implantacao
 ' Pulso — Diagrama de Implantação
-' Versão: 1.0 | Data: 2026-06-09
+' Versão: 2.0 | Data: 2026-12-22 (Fase 3: mensageria e tempo real)
 
 skinparam nodeStyle rectangle
 
 node "Dispositivo do Usuário" as Device {
   artifact "Navegador\n(Chrome, Safari, …)" as Browser
-  artifact "PWA / SPA\nReact build (dist/)" as SPA
+  artifact "SPA React\n(build dist/)" as SPA
   Browser --> SPA
 }
 
 cloud "Vercel" as Vercel {
   node "Edge / CDN" as CDN {
-    artifact "Arquivos estáticos\n(HTML, JS, CSS)" as Static
+    artifact "Front estático\n(HTML, JS, CSS)" as Static
   }
+}
 
-  node "Serverless Functions" as Serverless {
-    artifact "api/index.js\n(Express via serverless-http)" as API
-    artifact "Rotas /api/cron/*" as CronRoutes
+cloud "Render (Free)" as Render {
+  node "Web Service pulso-api-{dev|prod}" as ApiNode {
+    artifact "Express\n(http.Server :$PORT)" as API
+    artifact "Socket.IO\n/api/socket.io" as WS
+    artifact "node-cron\n(agendador → publica)" as Cron
+    artifact "Consumidores\n(11 jobs + 4 eventos)" as Consumers
   }
+}
 
-  node "Vercel Cron" as VercelCron {
-    artifact "5 0 * * *\n(daily job)" as CronJob
-  }
-
-  CronJob --> CronRoutes : Authorization:\nBearer CRON_SECRET
+cloud "CloudAMQP (Little Lemur)" as Amqp {
+  queue "Exchange pulso.jobs\n<prefixo>.<fila>\n+ <prefixo>.dlq" as RMQ
 }
 
 cloud "Neon" as Neon {
-  database "PostgreSQL\n(pooler + direct)" as PG
+  database "PostgreSQL\nbranches production / dev" as PG
 }
 
 cloud "Google Cloud" as Google {
@@ -37,33 +39,48 @@ cloud "Google Cloud" as Google {
 }
 
 cloud "Serviços de terceiros" as Third {
-  artifact "SMTP\n(Gmail / Mailtrap)" as SMTP
+  artifact "SMTP" as SMTP
   artifact "AwesomeAPI\nEconomia" as Awesome
   artifact "Gemini API" as Gemini
+  artifact "OpenRouter\n(fallback IA)" as OpenRouter
 }
 
 SPA --> CDN : HTTPS
-SPA --> API : /api/*\n(rewrite Vercel)
+SPA --> API : HTTPS /api/*\n(VITE_API_URL, cookies)
+SPA <--> WS : WebSocket\n(cookie de acesso / JWT)
+Cron --> RMQ : publishOrRun
+API --> RMQ : eventos\n(e-mail, notificação, agenda)
+RMQ --> Consumers : consume (prefetch 5)\nretry 3× → DLQ
+Consumers --> WS : notification:new
 API --> PG : DATABASE_URL\n(Prisma)
+Consumers --> PG
 API --> OAuth : login / callback
+Consumers --> CalAPI : remoção de eventos
 API --> CalAPI : sync lembretes
-API --> SMTP : e-mails transacionais
+Consumers --> SMTP : e-mails transacionais
 API --> Awesome : cotações moedas
 API --> Gemini : insights / chatbot
+API ..> OpenRouter : fallback
 
-note right of Vercel
-  **Produção**
-  https://seu-app.vercel.app/
-  https://seu-app.vercel.app/api/health
+note right of Render
+  **PROD** https://pulso-api-prod.onrender.com
+  **DEV**  https://pulso-api-dev.onrender.com
+  Health: /api/health
+  (broker: up|down|disabled, conexões WebSocket)
 
-  **Dev local**
-  Web :5173 → proxy /api
-  API :3333 (node-cron local)
+  Start: npx prisma migrate deploy && npm start
 end note
 
-note bottom of PG
-  Migrations via CLI local:
-  npm run db:migrate:deploy
+note bottom of RMQ
+  Sem AMQP_URL ou com o broker fora,
+  jobs e eventos executam localmente
+  (fallback) — a API nunca depende do broker.
+end note
+
+note right of Vercel
+  **PROD** https://pulso-three-kohl.vercel.app
+  **DEV**  https://pulso-lab-dev.vercel.app
+  **Local** Web :5173 → proxy /api (ws) → API :3333
 end note
 
 @enduml

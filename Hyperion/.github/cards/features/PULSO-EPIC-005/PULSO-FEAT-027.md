@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-027"
 title: "Frontend — página viagens e moedas"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

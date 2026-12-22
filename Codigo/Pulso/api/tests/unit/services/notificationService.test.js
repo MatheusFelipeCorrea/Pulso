@@ -2,6 +2,7 @@ jest.mock('../../../src/repositories/notificationRepository');
 
 const notificationRepository = require('../../../src/repositories/notificationRepository');
 const notificationService = require('../../../src/services/notificationService');
+const { onNotificationCreated } = require('../../../src/messaging/consumers/notificationConsumer');
 
 describe('notificationService', () => {
     beforeEach(() => {
@@ -150,6 +151,27 @@ describe('notificationService', () => {
             mensagem: 'Você ultrapassou o orçamento',
             linkAcao: '/budget',
             metadados: null,
+        });
+    });
+
+    it('publica a notificação criada para a camada de tempo real sem afetar o retorno', async () => {
+        const criada = { id: 'not-rt', tipo: 'ORCAMENTO', titulo: 'T', mensagem: 'M', lida: false };
+        notificationRepository.criar.mockResolvedValue(criada);
+        const listener = jest.fn();
+        const unsubscribe = onNotificationCreated(listener);
+
+        const result = await notificationService.criarNotificacao('usr-1', {
+            tipo: 'ORCAMENTO',
+            titulo: 'T',
+            mensagem: 'M',
+        });
+        await new Promise(setImmediate);
+        unsubscribe();
+
+        expect(result).toBe(criada);
+        expect(listener).toHaveBeenCalledWith({
+            usuarioId: 'usr-1',
+            notificacao: expect.objectContaining({ id: 'not-rt' }),
         });
     });
 

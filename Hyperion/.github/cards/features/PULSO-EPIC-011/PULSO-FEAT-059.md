@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-059"
 title: "Rateio igual e personalizado"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null

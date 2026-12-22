@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-081"
 title: "Banco de dados — Grupo e MembroGrupo"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

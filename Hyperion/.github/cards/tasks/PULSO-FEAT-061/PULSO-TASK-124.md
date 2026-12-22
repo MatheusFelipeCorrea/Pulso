@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-124"
 title: "Backend — exclusão e cleanup 180 dias"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

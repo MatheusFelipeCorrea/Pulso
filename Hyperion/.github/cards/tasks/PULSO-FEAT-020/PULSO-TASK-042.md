@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-042"
 title: "Backend — registrarAporte e notificação META_ATINGIDA"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

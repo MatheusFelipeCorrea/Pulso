@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-014"
 title: "Transferências entre recursos"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

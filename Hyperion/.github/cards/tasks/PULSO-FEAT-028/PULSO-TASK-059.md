@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-059"
 title: "Frontend — trips.css e utilitários visuais"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

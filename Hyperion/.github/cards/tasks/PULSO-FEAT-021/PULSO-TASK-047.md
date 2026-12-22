@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-047"
 title: "Frontend — GoalCard, goalStatusUtils e goals.css"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

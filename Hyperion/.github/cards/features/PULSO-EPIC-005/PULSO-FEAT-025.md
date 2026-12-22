@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-025"
 title: "Pretensões e observações de viagem"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

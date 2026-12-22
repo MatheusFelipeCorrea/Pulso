@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-021"
 title: "Frontend — modal ImportStatementModal"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

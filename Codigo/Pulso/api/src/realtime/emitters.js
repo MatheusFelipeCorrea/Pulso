@@ -1,0 +1,25 @@
+const logger = require('../utils/logger');
+const { userRoom, groupRoom } = require('./rooms');
+
+let io = null;
+
+const setIO = (server) => {
+    io = server;
+};
+
+/** Emissões são best-effort: sem servidor de socket (testes, Vercel) ou em erro, nada quebra. */
+const emitToRoom = (room, event, payload) => {
+    if (!io) return false;
+    try {
+        io.to(room).emit(event, payload);
+        return true;
+    } catch (error) {
+        logger.warn(`Falha ao emitir "${event}" para ${room}: ${error.message}`);
+        return false;
+    }
+};
+
+const emitToUser = (usuarioId, event, payload) => emitToRoom(userRoom(usuarioId), event, payload);
+const emitToGroup = (grupoId, event, payload) => emitToRoom(groupRoom(grupoId), event, payload);
+
+module.exports = { setIO, emitToUser, emitToGroup };

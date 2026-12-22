@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-052"
 title: "Backend — viagemService CRUD e resolução de destino"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

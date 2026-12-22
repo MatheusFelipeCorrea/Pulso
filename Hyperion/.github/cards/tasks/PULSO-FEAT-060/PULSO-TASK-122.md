@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-122"
 title: "Backend — saldo consolidado (resumo)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

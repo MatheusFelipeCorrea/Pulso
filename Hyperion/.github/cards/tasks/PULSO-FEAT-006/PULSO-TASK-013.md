@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-013"
 title: "Backend — dashboardService.obterDashboard"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

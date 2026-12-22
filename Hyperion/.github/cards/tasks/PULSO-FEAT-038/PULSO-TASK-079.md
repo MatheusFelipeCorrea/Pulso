@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-079"
 title: "Frontend — landing.css responsivo"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null

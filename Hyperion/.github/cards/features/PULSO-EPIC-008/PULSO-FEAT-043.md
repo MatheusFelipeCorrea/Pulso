@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-043"
 title: "Chat e notificações de grupo"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: null

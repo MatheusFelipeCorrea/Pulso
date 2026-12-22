@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-138"
 title: "Frontend — DebtsPage e client"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

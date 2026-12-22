@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-009"
 title: "Widgets resumo e saúde financeira"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-078"
 title: "Frontend — seção mobile e phone mockup"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null

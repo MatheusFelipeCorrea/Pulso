@@ -2,7 +2,7 @@
   "default": {
     "projectOwner": "MatheusFelipeCorrea",
     "projectNumber": 26,
-    "autoCreateProject": true,
+    "autoCreateProject": false,
     "autoDiscoverProject": true,
     "locale": "pt-BR",
     "backend": "github",

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-022"
 title: "QA — testes de metas"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: null

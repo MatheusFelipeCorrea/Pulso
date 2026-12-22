@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-139"
 title: "Frontend — cards, modais, badges e CSS"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null

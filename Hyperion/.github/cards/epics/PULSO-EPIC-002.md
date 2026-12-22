@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-002"
 title: "Dashboard Principal"
-status: "Backlog"
+status: "In Progress"
 type: "Epic"
 priority: "Highest"
 sprint: null

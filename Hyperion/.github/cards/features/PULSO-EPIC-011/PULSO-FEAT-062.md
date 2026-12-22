@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-062"
 title: "Frontend — página e componentes"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null
