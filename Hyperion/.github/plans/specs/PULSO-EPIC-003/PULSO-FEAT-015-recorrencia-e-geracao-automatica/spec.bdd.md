@@ -25,6 +25,14 @@ When o job executa
 Then nenhuma filha é criada
 - **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/recurringTransactions.test.js` › "não cria filha quando já existe transação do dia", "ignora ocorrência quando regra UNTIL já passou", "ignora regra desconhecida ou ausente"
 
+### Scenario 2b: Série mensal nos dias 29 a 31
+Given uma mãe `FREQ=MONTHLY` com data base em 31/01/2026
+When o job executa em 28/02/2026 (ou em 30/04/2026)
+Then a filha do mês é criada no último dia do mês (28/02, 30/04; 29/02 em ano bissexto)
+And em meses de 31 dias a ocorrência continua no dia 31 (nada é criado no dia 30)
+And uma série `FREQ=YEARLY` de 29/02 cai em 28/02 nos anos não bissextos
+- **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/recurringTransactions.test.js` › "MONTHLY nos dias 29 a 31 (BUG-08)" (PULSO-TASK-188)
+
 ### Scenario 3b: Mãe com data futura não duplica a ocorrência
 Given uma mãe recorrente criada com data futura (ou com data de hoje)
 When o job executa no dia da própria mãe ou antes dele

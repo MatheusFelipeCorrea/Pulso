@@ -231,6 +231,78 @@ describe('recurringTransactions job', () => {
         );
     });
 
+    describe('MONTHLY nos dias 29 a 31 (BUG-08)', () => {
+        const maeDia31 = {
+            id: 'm31',
+            usuarioId: 'u1',
+            categoriaId: 'c1',
+            tipo: 'DESPESA',
+            recurso: 'DINHEIRO',
+            valor: 50,
+            data: new Date(2026, 0, 31, 12),
+            regraRecorrencia: 'FREQ=MONTHLY;INTERVAL=1',
+            tags: [],
+        };
+
+        beforeEach(() => {
+            transactionRepository.listarRecorrentesMae.mockResolvedValue([maeDia31]);
+            prisma.transacao.findFirst.mockResolvedValue(null);
+            transactionRepository.criar.mockResolvedValue({ id: 'f1' });
+        });
+
+        it('gera a ocorrência em 28/02 (último dia de fevereiro)', async () => {
+            jest.setSystemTime(new Date(2026, 1, 28, 9));
+
+            await runRecurringTransactions();
+
+            expect(transactionRepository.criar).toHaveBeenCalledWith(
+                expect.objectContaining({ paiId: 'm31', data: new Date(2026, 1, 28) })
+            );
+        });
+
+        it('gera em 29/02 em ano bissexto', async () => {
+            transactionRepository.listarRecorrentesMae.mockResolvedValue([
+                { ...maeDia31, data: new Date(2027, 11, 31, 12) },
+            ]);
+            jest.setSystemTime(new Date(2028, 1, 29, 9));
+
+            await runRecurringTransactions();
+
+            expect(transactionRepository.criar).toHaveBeenCalledTimes(1);
+        });
+
+        it('gera em 30/04 e não em dias anteriores do mês', async () => {
+            jest.setSystemTime(new Date(2026, 3, 29, 9));
+            await runRecurringTransactions();
+            expect(transactionRepository.criar).not.toHaveBeenCalled();
+
+            jest.setSystemTime(new Date(2026, 3, 30, 9));
+            await runRecurringTransactions();
+            expect(transactionRepository.criar).toHaveBeenCalledTimes(1);
+        });
+
+        it('mantém o dia 31 em meses de 31 dias', async () => {
+            jest.setSystemTime(new Date(2026, 2, 30, 9));
+            await runRecurringTransactions();
+            expect(transactionRepository.criar).not.toHaveBeenCalled();
+
+            jest.setSystemTime(new Date(2026, 2, 31, 9));
+            await runRecurringTransactions();
+            expect(transactionRepository.criar).toHaveBeenCalledTimes(1);
+        });
+
+        it('YEARLY de 29/02 cai em 28/02 em ano não bissexto', async () => {
+            transactionRepository.listarRecorrentesMae.mockResolvedValue([
+                { ...maeDia31, data: new Date(2024, 1, 29, 12), regraRecorrencia: 'FREQ=YEARLY' },
+            ]);
+            jest.setSystemTime(new Date(2026, 1, 28, 9));
+
+            await runRecurringTransactions();
+
+            expect(transactionRepository.criar).toHaveBeenCalledTimes(1);
+        });
+    });
+
     it('ignora regra desconhecida ou ausente', async () => {
         transactionRepository.listarRecorrentesMae.mockResolvedValue([
             { id: 'm1', data: new Date('2026-01-10T12:00:00.000Z'), regraRecorrencia: null },
