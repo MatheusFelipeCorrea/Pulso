@@ -15,17 +15,17 @@
 | Scenario 4 | `Codigo/Pulso/api/tests/unit/authService.test.js` | ✅ coberto |
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/authService.test.js` | ⚠️ parcial (`googleId` divergente sem teste) |
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/authService.test.js` | ⚠️ parcial (UI sem teste) |
-| Scenario 7 | — | ⚠️ lacuna |
+| Scenario 7 | `Codigo/Pulso/api/tests/unit/authService.test.js` | ✅ coberto (reuso single-use) |
 
 ## Divergências entre card e código
 - O card manda redirecionar para `/transactions` após o callback; o código usa `DEFAULT_AUTHENTICATED_ROUTE` = `/dashboard`.
 - A conta Google existente encontrada por email (com `provedorAuth=GOOGLE` e sem `googleId`) é vinculada ao `googleId` do perfil; esse caminho não aparece no card.
-- O `exchange` é um JWT sem controle de uso único: pode ser trocado mais de uma vez dentro dos 60s.
+- ~~O `exchange` é um JWT sem controle de uso único: pode ser trocado mais de uma vez dentro dos 60s.~~ — **Corrigido em PULSO-TASK-169:** `jti` registrado em memória com TTL impede reuso (`401`).
 - `Codigo/Pulso/api/tests/unit/utils/googleOAuth.test.js` (citado na PULSO-TASK-012) testa o `OAuth2Client` de `google-auth-library`, que não é usado no login via Passport.
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-169 (SEC-08) — Tornar de uso único o código de troca do login Google
+- PULSO-TASK-169 (SEC-08) — Tornar de uso único o código de troca do login Google — ✅ corrigido: JWT de exchange passa a incluir `jti` e o consumo é registrado em memória com TTL, rejeitando segunda troca com `401`.
 - PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados

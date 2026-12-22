@@ -540,6 +540,45 @@ describe('authService', () => {
         });
     });
 
+    describe('exchangeOAuthSession', () => {
+        it('permite trocar o código OAuth uma única vez e rejeita reuso com 401', async () => {
+            authRepositoryMock.findById.mockResolvedValue(usuarioBase);
+            authRepositoryMock.createRefreshToken.mockResolvedValue({ id: 'rt-oauth-1' });
+
+            const redirectUrl = await authService.buildGoogleCallbackRedirect(usuarioBase);
+            const exchange = new URL(redirectUrl).searchParams.get('exchange');
+
+            const firstResult = await authService.exchangeOAuthSession(exchange);
+            expect(firstResult.accessToken).toBeTruthy();
+            expect(firstResult.user.id).toBe(usuarioBase.id);
+
+            await expect(authService.exchangeOAuthSession(exchange)).rejects.toMatchObject({
+                statusCode: 401,
+            });
+            expect(authRepositoryMock.createRefreshToken).toHaveBeenCalledTimes(1);
+        });
+
+        it('rejeita segunda tentativa concorrente com o mesmo código OAuth', async () => {
+            authRepositoryMock.findById.mockResolvedValue(usuarioBase);
+            authRepositoryMock.createRefreshToken.mockResolvedValue({ id: 'rt-oauth-2' });
+
+            const redirectUrl = await authService.buildGoogleCallbackRedirect(usuarioBase);
+            const exchange = new URL(redirectUrl).searchParams.get('exchange');
+
+            const results = await Promise.allSettled([
+                authService.exchangeOAuthSession(exchange),
+                authService.exchangeOAuthSession(exchange),
+            ]);
+
+            const fulfilled = results.filter((r) => r.status === 'fulfilled');
+            const rejected = results.filter((r) => r.status === 'rejected');
+
+            expect(fulfilled).toHaveLength(1);
+            expect(rejected).toHaveLength(1);
+            expect(rejected[0].reason).toMatchObject({ statusCode: 401 });
+        });
+    });
+
     describe('logoutUser', () => {
         it('revoga refresh token e retorna mensagem', async () => {
             authRepositoryMock.revokeRefreshToken.mockResolvedValue({ count: 1 });

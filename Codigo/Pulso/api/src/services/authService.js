@@ -24,6 +24,18 @@ const SALT_ROUNDS = 12;
 const TOKEN_VERIFICACAO_TTL_MS = 24 * 60 * 60 * 1000;
 const TOKEN_RESET_TTL_MS = 60 * 60 * 1000;
 const OAUTH_EXCHANGE_TTL = '60s';
+const OAUTH_EXCHANGE_TTL_MS = 60 * 1000;
+
+// PULSO-TASK-169 (SEC-08): registro em memória de códigos OAuth já consumidos com TTL (single-instance Render)
+const consumedOAuthExchanges = new Map();
+
+const purgeExpiredOAuthExchanges = (now = Date.now()) => {
+    for (const [key, expiresAt] of consumedOAuthExchanges.entries()) {
+        if (expiresAt <= now) {
+            consumedOAuthExchanges.delete(key);
+        }
+    }
+};
 
 const maskEmail = (email) => {
     const [local, domain] = email.split('@');
@@ -483,7 +495,9 @@ const authenticateGoogle = async (profile) => {
 
 const buildGoogleCallbackRedirect = async (usuario) => {
     const exchangeToken = jwt.sign(
-        { type: 'oauth_exchange', sub: usuario.id },
+        // PULSO-TASK-169 (SEC-08): incluir jti para garantir uso único no exchange
+        // { type: 'oauth_exchange', sub: usuario.id },
+        { type: 'oauth_exchange', sub: usuario.id, jti: crypto.randomUUID() },
         env.JWT_SECRET,
         { expiresIn: OAUTH_EXCHANGE_TTL }
     );
@@ -507,6 +521,18 @@ const exchangeOAuthSession = async (exchangeToken) => {
     if (decoded.type !== 'oauth_exchange' || !decoded.sub) {
         throw new AppError('Sessão OAuth inválida.', 400);
     }
+
+    const now = Date.now();
+    purgeExpiredOAuthExchanges(now);
+    const exchangeKey =
+        decoded.jti || crypto.createHash('sha256').update(String(exchangeToken)).digest('hex');
+
+    if (consumedOAuthExchanges.has(exchangeKey)) {
+        throw new AppError('Sessão OAuth expirada. Tente entrar com Google novamente.', 401);
+    }
+
+    const expiresAt = decoded.exp ? decoded.exp * 1000 + 5000 : now + OAUTH_EXCHANGE_TTL_MS + 5000;
+    consumedOAuthExchanges.set(exchangeKey, expiresAt);
 
     const usuario = await authRepository.findById(decoded.sub);
     if (!usuario) {

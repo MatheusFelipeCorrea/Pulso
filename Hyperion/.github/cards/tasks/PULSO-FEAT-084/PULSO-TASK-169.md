@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-169"
 title: "Tornar de uso único o código de troca do login Google (SEC-08)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -43,5 +43,7 @@ O `exchange` do login Google é um JWT que pode ser trocado mais de uma vez dent
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/services/authService.js`: `buildGoogleCallbackRedirect` passa a assinar o JWT de `oauth_exchange` com `jti` único (`crypto.randomUUID()`), e `exchangeOAuthSession` controla o uso único em memória com TTL (adequado à instância única do Render Free), rejeitando qualquer reutilização (sequencial ou concorrente) com `401`.
+- `Codigo/Pulso/api/tests/unit/authService.test.js`: testes cobrindo uso único e rejeição `401` em segunda troca sequencial e concorrente.
+- Spec `PULSO-FEAT-003` atualizada.

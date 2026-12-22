@@ -18,11 +18,11 @@ And se ele ainda estiver `verificado=false`, passa a `verificado=true`
 
 ### Scenario 3: Callback de sucesso e exchange de sessão
 Given a autenticação Google concluída
-When a API redireciona para `{FRONTEND_URL}/auth/callback?exchange=<JWT type=oauth_exchange, TTL 60s>`
+When a API redireciona para `{FRONTEND_URL}/auth/callback?exchange=<JWT type=oauth_exchange, jti, TTL 60s>`
 And o SPA envia `POST /api/auth/oauth/exchange` com `{ exchange }`
-Then a API emite access e refresh tokens em cookies httpOnly e responde `200 { user }`
+Then a API marca o `jti` como consumido (uso único), emite access e refresh tokens em cookies httpOnly e responde `200 { user }`
 And o web chama `getMe`, faz `setUser` e navega para `/dashboard`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/authService.test.js` › "buildGoogleCallbackRedirect" › "monta URL de sucesso com token de exchange"; `Codigo/Pulso/web/tests/unit/services/authService.test.js` › "refresh, getMe, resendVerification e exchangeOAuth retornam dados esperados" (⚠️ Lacuna: `exchangeOAuthSession` e `AuthCallback.jsx` sem teste)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/authService.test.js` › "buildGoogleCallbackRedirect" › "monta URL de sucesso com token de exchange", "exchangeOAuthSession" › "permite trocar o código OAuth uma única vez e rejeita reuso com 401"; `Codigo/Pulso/web/tests/unit/services/authService.test.js` › "refresh, getMe, resendVerification e exchangeOAuth retornam dados esperados" (⚠️ Lacuna: `AuthCallback.jsx` sem teste)
 
 ### Scenario 4: Perfil Google sem email
 Given um perfil Google sem email
@@ -45,9 +45,9 @@ Then a API redireciona para `/auth/callback?error=google_auth_failed&message=<me
 And o web mostra "Não foi possível entrar" com o botão "Voltar ao Login"
 - **Evidência:** `Codigo/Pulso/api/tests/unit/authService.test.js` › "buildGoogleCallbackRedirect" › "monta URL de erro com mensagem" (⚠️ Lacuna: tela de erro sem teste)
 
-### Scenario 7: Exchange expirado ou inválido (segurança)
-Given um `exchange` expirado (>60s), adulterado ou de outro tipo
+### Scenario 7: Exchange expirado, reutilizado ou inválido (segurança)
+Given um `exchange` expirado (>60s), já utilizado anteriormente, adulterado ou de outro tipo
 When o SPA envia `POST /api/auth/oauth/exchange`
-Then a API responde `401` "Sessão OAuth expirada. Tente entrar com Google novamente." (assinatura/expiração) ou `400` "Sessão OAuth inválida." (tipo errado ou ausente)
+Then a API responde `401` "Sessão OAuth expirada. Tente entrar com Google novamente." (assinatura/expiração/reuso) ou `400` "Sessão OAuth inválida." (tipo errado ou ausente)
 And o web mostra o toast "Não foi possível concluir o login. Tente novamente." e navega para `/login`
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/unit/authService.test.js` › "exchangeOAuthSession" › "permite trocar o código OAuth uma única vez e rejeita reuso com 401", "rejeita segunda tentativa concorrente com o mesmo código OAuth"
