@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-173"
 title: "Corrigir IDOR no vínculo de meta da compra (SEC-02)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -43,5 +43,7 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/services/purchasePlanningService.js`: `vincularMeta` passou a delegar sempre para `resolverMeta`, garantindo que `metaId` pertença ao usuário autenticado (`404` caso contrário) e esteja com status elegível (`ATIVA` ou `PAUSADA`, respondendo `400` para `CONCLUIDA` ou `CANCELADA`).
+- `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js`: testes cobrindo meta de outro usuário (`404`), meta `CONCLUIDA`/`CANCELADA` (`400`) e vínculo válido com meta `ATIVA` do próprio usuário.
+- Spec `PULSO-FEAT-054` (`spec.bdd.md` e `tasks.md`) atualizada com cenários e registro da correção.

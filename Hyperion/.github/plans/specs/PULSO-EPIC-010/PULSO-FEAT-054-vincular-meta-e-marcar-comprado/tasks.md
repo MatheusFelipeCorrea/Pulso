@@ -13,14 +13,14 @@
 | Scenario 2 | — | ⚠️ lacuna |
 | Scenario 3 | — | ⚠️ lacuna |
 | Scenario 4 | — | ⚠️ lacuna |
-| Scenario 5 | — | ⚠️ lacuna |
+| Scenario 5 | `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` | ✅ coberto |
 | Scenario 6 | — | ⚠️ lacuna |
 | Scenario 7 | — | ⚠️ lacuna |
-| Scenario 8 | — | ⚠️ lacuna |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` | ✅ coberto (meta alheia) |
 
 ## Divergências entre card e código
-- **Segurança (IDOR):** em `vincularMeta`, quando `metaId` é informado, o service pula `resolverMeta` e grava o vínculo sem checar se a meta é do usuário nem se está ATIVA/PAUSADA. Com `ajustarMetaValor: true` o `metaRepository.atualizar` (escopado por `usuarioId`) falha para meta alheia, mas sem ele o vínculo é aceito e o `mapItem` expõe dados da meta de outro usuário.
-- O bloqueio "meta CANCELADA/CONCLUIDA no vínculo" do card só vale na criação do item (`criarItem` → `resolverMeta`), não em `POST /:id/vincular-meta` com `metaId`.
+- ~~**Segurança (IDOR):** em `vincularMeta`, quando `metaId` é informado, o service pula `resolverMeta` e grava o vínculo sem checar se a meta é do usuário nem se está ATIVA/PAUSADA.~~ — Corrigido em PULSO-TASK-173 (`vincularMeta` agora sempre valida dono e status via `resolverMeta`).
+- ~~O bloqueio "meta CANCELADA/CONCLUIDA no vínculo" do card só vale na criação do item (`criarItem` → `resolverMeta`), não em `POST /:id/vincular-meta` com `metaId`.~~ — Corrigido em PULSO-TASK-173.
 - RN-092 prevê "opção" de registrar a transação; o código sempre cria a despesa.
 - `marcarComprado` não usa transação de banco: criação da despesa, atualização do item e conclusão da meta são operações separadas (falha no meio deixa estado parcial).
 - `desvincularMeta` não bloqueia itens COMPRADO.
@@ -29,5 +29,5 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-173 (SEC-02) — Corrigir IDOR no vínculo de meta da compra
+- PULSO-TASK-173 (SEC-02) — Corrigir IDOR no vínculo de meta da compra — ✅ corrigido: `purchasePlanningService.vincularMeta` passa sempre por `resolverMeta`, exigindo que `metaId` pertença ao usuário autenticado (`404`) e tenha status `ATIVA` ou `PAUSADA` (`400`).
 - PULSO-TASK-207 (PRD-14) — Dar a opção de não registrar a despesa no "Comprei!" (RN-092) e gravar em transação

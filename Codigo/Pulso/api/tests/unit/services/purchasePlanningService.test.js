@@ -94,4 +94,76 @@ describe('purchasePlanningService', () => {
             expect.objectContaining({ status: 'CONCLUIDA' })
         );
     });
+
+    describe('vincularMeta (SEC-02 / PULSO-TASK-173)', () => {
+        it('responde 404 quando a meta pertence a outro usuário ou não existe', async () => {
+            purchasePlanningRepository.buscarPorId.mockResolvedValue(itemBase());
+            metaRepository.buscarPorId.mockResolvedValue(null);
+
+            await expect(
+                purchasePlanningService.vincularMeta('u1', 'item-1', { metaId: 'meta-outro-user' })
+            ).rejects.toMatchObject({
+                statusCode: 404,
+                message: 'Meta não encontrada',
+            });
+
+            expect(metaRepository.buscarPorId).toHaveBeenCalledWith('meta-outro-user', 'u1');
+            expect(purchasePlanningRepository.atualizar).not.toHaveBeenCalled();
+        });
+
+        it.each(['CONCLUIDA', 'CANCELADA'])(
+            'recusa vínculo com meta %s respondendo 400',
+            async (status) => {
+                purchasePlanningRepository.buscarPorId.mockResolvedValue(itemBase());
+                metaRepository.buscarPorId.mockResolvedValue({
+                    id: 'meta-1',
+                    usuarioId: 'u1',
+                    status,
+                });
+
+                await expect(
+                    purchasePlanningService.vincularMeta('u1', 'item-1', { metaId: 'meta-1' })
+                ).rejects.toMatchObject({
+                    statusCode: 400,
+                    message: 'Meta indisponível para vínculo',
+                });
+
+                expect(purchasePlanningRepository.atualizar).not.toHaveBeenCalled();
+            }
+        );
+
+        it('vincula meta ATIVA pertencente ao usuário autenticado', async () => {
+            purchasePlanningRepository.buscarPorId.mockResolvedValue(itemBase());
+            metaRepository.buscarPorId.mockResolvedValue({
+                id: 'meta-1',
+                usuarioId: 'u1',
+                status: 'ATIVA',
+            });
+            purchasePlanningRepository.atualizar.mockResolvedValue(
+                itemBase({
+                    metaId: 'meta-1',
+                    meta: {
+                        id: 'meta-1',
+                        nome: 'Reserva Notebook',
+                        valorAlvo: 3000,
+                        status: 'ATIVA',
+                        aportes: [{ valor: 500 }],
+                    },
+                })
+            );
+
+            const resultado = await purchasePlanningService.vincularMeta('u1', 'item-1', {
+                metaId: 'meta-1',
+            });
+
+            expect(purchasePlanningRepository.atualizar).toHaveBeenCalledWith('item-1', {
+                metaId: 'meta-1',
+            });
+            expect(resultado.meta).toMatchObject({
+                id: 'meta-1',
+                nome: 'Reserva Notebook',
+                status: 'ATIVA',
+            });
+        });
+    });
 });

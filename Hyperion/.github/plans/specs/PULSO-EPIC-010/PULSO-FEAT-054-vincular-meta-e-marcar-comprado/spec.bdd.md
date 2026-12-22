@@ -34,12 +34,12 @@ And o item fica vinculado a ela
 And ao desvincular (`DELETE /:id/vincular-meta`) a resposta é 200 com `meta: null`
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
-### Scenario 5: Meta indisponível na criação do item
+### Scenario 5: Meta indisponível na criação ou vínculo do item
 Given uma meta do usuário com status CONCLUIDA ou CANCELADA
-When ele cria um item com `{ "vincularMeta": true, "metaId": "<id>" }`
+When ele cria um item com `{ "vincularMeta": true, "metaId": "<id>" }` ou chama `POST /:id/vincular-meta` com `{ "metaId": "<id>" }`
 Then a resposta é 400 com "Meta indisponível para vínculo"
 And com `metaId` inexistente a resposta é 404 com "Meta não encontrada"
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` › "vincularMeta (SEC-02 / PULSO-TASK-173)" › "recusa vínculo com meta %s respondendo 400"
 
 ### Scenario 6: Vínculo sem meta ou em item comprado
 Given um item do usuário
@@ -60,5 +60,5 @@ And se `categoriaId` for de RECEITA ou não for do usuário a resposta é 400 co
 Given um item que pertence a outro usuário
 When o usuário autenticado chama `vincular-meta` (POST/DELETE) ou `comprar` nesse item
 Then a resposta é 404 com "Item não encontrado"
-And ⚠️ comportamento real: em `POST /:id/vincular-meta` com `metaId` de **outro usuário** (sem `ajustarMetaValor`), o service não valida dono nem status e grava o vínculo; a resposta expõe nome e valores da meta alheia
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And quando `POST /:id/vincular-meta` recebe `metaId` de outro usuário, a resposta é 404 com "Meta não encontrada" sem gravar vínculo nem expor dados da meta alheia
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` › "vincularMeta (SEC-02 / PULSO-TASK-173)" › "responde 404 quando a meta pertence a outro usuário ou não existe"

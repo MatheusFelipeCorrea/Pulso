@@ -285,15 +285,16 @@ const vincularMeta = async (usuarioId, id, dados) => {
         throw new AppError('Item já foi comprado', 400);
     }
 
-    let metaId = dados.metaId;
-    if (!metaId && dados.criarMeta) {
-        metaId = await resolverMeta(usuarioId, {
-            ...dados,
-            nome: item.nome,
-            valorEstimado: Number(item.valorEstimado),
-            vincularMeta: true,
-        });
-    }
+    // PULSO-TASK-173 (SEC-02): validar dono e status da meta também quando metaId é informado diretamente
+    // let metaId = dados.metaId;
+    // if (!metaId && dados.criarMeta) {
+    const metaId = await resolverMeta(usuarioId, {
+        ...dados,
+        nome: item.nome,
+        valorEstimado: Number(item.valorEstimado),
+        vincularMeta: true,
+    });
+    // }
 
     if (!metaId) throw new AppError('Informe uma meta para vincular', 400);
 
