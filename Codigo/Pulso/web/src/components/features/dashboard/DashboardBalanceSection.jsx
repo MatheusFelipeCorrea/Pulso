@@ -84,12 +84,14 @@ export function DashboardBalanceSection({ saldoTotal, recursos = [], loading }) 
   const total = Number(saldoTotal?.valor ?? 0)
 
   return (
-    <section className="dashboard-balance" aria-label="Saldos por recurso">
+    <section className="dashboard-balance" aria-label="Saldos do mês por recurso">
       <article className="dashboard-balance__hero">
-        <p className="dashboard-balance__hero-label">Saldo total disponível</p>
+        {/* <p className="dashboard-balance__hero-label">Saldo total disponível</p> PRD-08 (PULSO-TASK-219): era acumulado */}
+        <p className="dashboard-balance__hero-label">Saldo do mês</p>
         <p className="dashboard-balance__hero-value" title={formatCurrency(total)}>
           {formatCurrency(total)}
         </p>
+        <p className="dashboard-balance__hero-hint">Receitas − despesas do mês consultado</p>
         <VariacaoBadge variacao={saldoTotal?.variacao} />
       </article>
 
@@ -125,13 +127,13 @@ export function DashboardBalanceSection({ saldoTotal, recursos = [], loading }) 
           className="dashboard-balance__track"
           role="list"
           tabIndex={isScrollable ? 0 : undefined}
-          aria-label="Recursos financeiros"
+          aria-label="Saldo do mês por recurso"
         >
           {recursos.map((item) => {
             const subtitle =
               item.tipo === 'VR' && item.sugestaoDiaria
                 ? `${formatCurrency(item.sugestaoDiaria)}/dia`
-                : 'Disponível'
+                : 'No mês'
 
             return (
               <ResourceCard

@@ -138,6 +138,37 @@ const obterSaldosRecursos = async (usuarioId, mesReferencia) => {
     }));
 };
 
+// PRD-08 (PULSO-TASK-219): saldo do mês consultado (RF-007) = receitas − despesas (e transferências)
+// do intervalo, por recurso. O VT vem das transações do mês para que a soma dos cards bata com o total.
+const obterSaldosDoMes = async (usuarioId, inicio, fim) => {
+    const transacoes = await prisma.transacao.findMany({
+        where: mergeWhere(
+            { usuarioId, data: { gte: inicio, lte: fim } },
+            whereExcluiAjusteSaldoImportacao
+        ),
+        select: { tipo: true, recurso: true, recursoDestino: true, valor: true },
+    });
+    return calcularSaldosPorRecurso(transacoes);
+};
+
+const montarRecursosDoMes = (saldos, mesReferencia) => {
+    const saldoVr = round2(saldos.VR ?? 0);
+    const sugestaoVr = saldoVr > 0 ? round2(saldoVr / diasUteisRestantesNoMes(mesReferencia)) : null;
+    return RECURSOS_DASHBOARD.map((tipo) => ({
+        tipo,
+        saldo: round2(saldos[tipo] ?? 0),
+        sugestaoDiaria: tipo === 'VR' && sugestaoVr != null ? sugestaoVr : null,
+    }));
+};
+
+const somarRecursos = (recursos) => round2(recursos.reduce((acc, r) => acc + r.saldo, 0));
+
+const formatarRecurso = (r) => ({
+    ...r,
+    saldo: r.saldo.toFixed(2),
+    sugestaoDiaria: r.sugestaoDiaria != null ? r.sugestaoDiaria.toFixed(2) : null,
+});
+
 // PRD-15 (PULSO-TASK-202): mesmo limite para o bônus do score e para o item "metas" do checklist.
 const PROGRESSO_MINIMO_METAS = 30;
 
@@ -219,6 +250,8 @@ const obterDashboard = async (usuarioId, query = {}) => {
         transacoesSaldo,
         metasRaw,
         statusOrcamento,
+        saldosMes,
+        saldosMesAnterior,
     ] = await Promise.all([
         transactionService.calcularResumo(usuarioId, { periodo: mesReferenciaToQuery(mesReferencia) }),
         transactionService.calcularResumo(usuarioId, {
@@ -236,16 +269,24 @@ const obterDashboard = async (usuarioId, query = {}) => {
         }),
         metaRepository.listarPorUsuario(usuarioId, { status: 'ATIVA' }, { pagina: 1, limite: 4 }),
         budgetService.obterStatusOrcamento(usuarioId, { mes: mesReferenciaToQuery(mesReferencia) }),
+        obterSaldosDoMes(usuarioId, inicio, fim),
+        obterSaldosDoMes(usuarioId, inicioAnterior, fimAnterior),
     ]);
 
+    // PRD-08 (PULSO-TASK-219): saldo acumulado (todas as transações) segue disponível em
+    // `saldoAcumulado` / `recursosAcumulados`; o Dashboard passa a exibir o saldo do mês.
     const saldosMap = calcularSaldosPorRecurso(transacoesSaldo);
-    const saldoTotal = round2(saldoTotalDisponivel(saldosMap));
-    const saldoTotalAnterior = round2(
+    const saldoAcumulado = round2(saldoTotalDisponivel(saldosMap));
+    const saldoAcumuladoAnterior = round2(
         saldoTotalDisponivel(saldosMap) -
             (Number(resumoMes.saldo) - Number(resumoAnterior.saldo))
     );
 
-    const recursos = await obterSaldosRecursos(usuarioId, mesReferencia);
+    const recursosAcumulados = await obterSaldosRecursos(usuarioId, mesReferencia);
+
+    const recursos = montarRecursosDoMes(saldosMes, mesReferencia);
+    const saldoTotal = somarRecursos(recursos);
+    const saldoTotalAnterior = somarRecursos(montarRecursosDoMes(saldosMesAnterior, mesAnteriorRef));
 
     const metasAtivas = metasRaw.metas.map((meta) => {
         const mapped = mapMeta(meta);
@@ -281,12 +322,13 @@ const obterDashboard = async (usuarioId, query = {}) => {
             valor: saldoTotal.toFixed(2),
             variacao: buildVariacaoPercentual(saldoTotal, saldoTotalAnterior),
         },
+        saldoAcumulado: {
+            valor: saldoAcumulado.toFixed(2),
+            variacao: buildVariacaoPercentual(saldoAcumulado, saldoAcumuladoAnterior),
+        },
         resumoMes,
-        recursos: recursos.map((r) => ({
-            ...r,
-            saldo: r.saldo.toFixed(2),
-            sugestaoDiaria: r.sugestaoDiaria != null ? r.sugestaoDiaria.toFixed(2) : null,
-        })),
+        recursos: recursos.map(formatarRecurso),
+        recursosAcumulados: recursosAcumulados.map(formatarRecurso),
         receitasDespesas: {
             receitasTotal: resumoMes.receitas?.total ?? '0.00',
             despesasTotal: resumoMes.despesas?.total ?? '0.00',

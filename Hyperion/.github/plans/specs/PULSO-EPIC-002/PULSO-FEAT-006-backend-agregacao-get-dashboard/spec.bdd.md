@@ -14,8 +14,16 @@ Given um usuário autenticado
 When envia `GET /api/dashboard?mes=2026-03`
 Then `resumoMes`, `receitasDespesas.serie`, `gastosPorCategoria`, `ultimasTransacoes` (até 25) e `alertasOrcamento` são calculados para março/2026
 And a variação do saldo total compara o saldo do mês com o do mês anterior (`mesAnterior`)
-And `saldoTotal.valor` e `recursos[]` continuam sendo saldos acumulados de todas as transações, independentes do mês
-- **Evidência:** `Codigo/Pulso/api/tests/unit/utils/monthUtils.test.js` › "mesReferenciaFromQuery converte query válida", "mesAnterior retorna primeiro dia do mês anterior" (⚠️ Lacuna: agregação sem teste)
+And `saldoTotal.valor` e `recursos[]` são o saldo do mês consultado (RF-007): receitas − despesas (e transferências) de março/2026 por recurso, sem os ajustes de importação
+And o saldo acumulado de todas as transações continua disponível em `saldoAcumulado` e `recursosAcumulados[]`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/utils/monthUtils.test.js` › "mesReferenciaFromQuery converte query válida", "mesAnterior retorna primeiro dia do mês anterior"; `Codigo/Pulso/api/tests/unit/services/dashboardService.test.js` › "saldo total e recursos refletem só o mês consultado", "a variação compara com o saldo do mês anterior", "mês sem transações mostra saldo zero", "mantém o acumulado em campos separados" (PULSO-TASK-219)
+
+### Scenario 2b: Soma dos recursos bate com o saldo do mês
+Given um usuário com receitas e despesas em DINHEIRO, VA, VR e VT no mês consultado e configuração de VT
+When envia `GET /api/dashboard?mes=2026-03`
+Then a soma de `recursos[].saldo` (incluindo VT) é igual a `saldoTotal.valor`
+And o card do Dashboard exibe o título "Saldo do mês" com a descrição "Receitas − despesas do mês consultado"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/dashboardService.test.js` › "a soma dos recursos (incluindo VT) bate com o saldo total"; `Codigo/Pulso/web/tests/unit/components/dashboardBalanceSection.test.jsx` › "rotula o saldo como do mês consultado" (PULSO-TASK-219)
 
 ### Scenario 3: Formato de mês inválido
 Given um usuário autenticado
@@ -26,7 +34,7 @@ Then a API responde `400` "Formato de mês inválido. Use YYYY-MM"
 ### Scenario 4: Contrato do payload
 Given um usuário autenticado
 When a agregação termina
-Then o JSON contém `mes`, `saldoTotal { valor, variacao { tipo, valor } }`, `resumoMes`, `recursos[] { tipo, saldo, sugestaoDiaria }` (DINHEIRO, VA, VR, VT), `receitasDespesas { receitasTotal, despesasTotal, serie[] }`, `gastosPorCategoria[]`, `ultimasTransacoes[]`, `alertasOrcamento[]`, `metasAtivas[]` e `saudeFinanceira`
+Then o JSON contém `mes`, `saldoTotal { valor, variacao { tipo, valor } }`, `saldoAcumulado { valor, variacao }`, `resumoMes`, `recursos[] { tipo, saldo, sugestaoDiaria }` (DINHEIRO, VA, VR, VT), `recursosAcumulados[]`, `receitasDespesas { receitasTotal, despesasTotal, serie[] }`, `gastosPorCategoria[]`, `ultimasTransacoes[]`, `alertasOrcamento[]`, `metasAtivas[]` e `saudeFinanceira`
 And `variacao.tipo` é `igual`, `sem_base`, `valor_novo` ou `percentual`
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
@@ -34,7 +42,8 @@ And `variacao.tipo` é `igual`, `sem_base`, `valor_novo` ou `percentual`
 Given transações de "ajuste de saldo" geradas por importação e configuração de VT
 When a série diária e os gastos por categoria são calculados
 Then os ajustes são excluídos via `whereExcluiAjusteSaldoImportacao`
-And o saldo VT em `recursos` vem de `transportService.obterSaldoVt` quando há configuração (falha é ignorada e mantém o saldo derivado das transações)
+And o saldo VT em `recursos` vem das transações de VT do mês consultado (PULSO-TASK-219)
+And o saldo VT em `recursosAcumulados` vem de `transportService.obterSaldoVt` quando há configuração (falha é ignorada e mantém o saldo derivado das transações)
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
 ### Scenario 6: Não autenticado

@@ -18,8 +18,8 @@
 | Scenario 7 | — | ⚠️ lacuna |
 
 ## Divergências entre card e código
-- Card: "todos os blocos refletem março/2026". `saldoTotal` e `recursos` somam **todas** as transações do usuário (saldo acumulado até hoje), não o saldo do mês consultado; RF-007 fala em "saldo do mês corrente".
-- `saldoTotal` usa o saldo VT derivado de transações, enquanto `recursos` substitui o VT pelo saldo de `transportService`: a soma dos cards pode não bater com o saldo total.
+- ~~Card: "todos os blocos refletem março/2026". `saldoTotal` e `recursos` somam **todas** as transações do usuário (saldo acumulado até hoje), não o saldo do mês consultado; RF-007 fala em "saldo do mês corrente".~~ ✅ corrigido em PULSO-TASK-219 (acumulado movido para `saldoAcumulado`/`recursosAcumulados`).
+- ~~`saldoTotal` usa o saldo VT derivado de transações, enquanto `recursos` substitui o VT pelo saldo de `transportService`: a soma dos cards pode não bater com o saldo total.~~ ✅ corrigido em PULSO-TASK-219 (`saldoTotal` = soma de `recursos`, VT do mês).
 - `diasUteisRestantesNoMes` parte do dia de hoje mesmo para meses passados/futuros, então a sugestão diária de VR em mês histórico é imprecisa.
 - `dashboardService.js` está excluído da cobertura (`jest.config.js`) e não há teste dedicado (pendência já reconhecida no épico).
 
@@ -27,5 +27,5 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-219 (PRD-08) — Mostrar no Dashboard o saldo do mês consultado (RF-007)
+- PULSO-TASK-219 (PRD-08) — Mostrar no Dashboard o saldo do mês consultado (RF-007) — ✅ corrigido: `saldoTotal` e `recursos` passam a ser receitas − despesas do mês consultado (VT incluso, soma bate com o total); o acumulado segue em `saldoAcumulado`/`recursosAcumulados` e o card do web virou "Saldo do mês".
 - PULSO-TASK-227 (TST-02) — Escrever os testes prometidos pelas features de QA

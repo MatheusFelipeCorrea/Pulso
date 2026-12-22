@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-219"
 title: "Mostrar no Dashboard o saldo do mês consultado (RF-007) (PRD-08)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -43,5 +43,9 @@ Saldo total e recursos são acumulados de todas as transações, não do mês; o
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- Decisão do dono: o Dashboard mostra o **saldo do mês consultado** (RF-007).
+- `dashboardService.obterDashboard`: `saldoTotal` e `recursos` passam a ser receitas − despesas (e transferências) do mês consultado por recurso, sem ajustes de importação; o VT vem das transações do mês e `saldoTotal` é a soma dos recursos (sempre bate). A variação compara com o saldo do mês anterior.
+- Compatibilidade: o saldo acumulado antigo continua no payload em `saldoAcumulado` e `recursosAcumulados` (VT de `transportService`); saúde financeira não dependia do acumulado e não mudou.
+- Web (`DashboardBalanceSection`): título "Saldo do mês" com a descrição "Receitas − despesas do mês consultado"; cards de recurso com legenda "No mês".
+- Testes: `api/tests/unit/services/dashboardService.test.js` (5 cenários de `obterDashboard`) e `web/tests/unit/components/dashboardBalanceSection.test.jsx`.
