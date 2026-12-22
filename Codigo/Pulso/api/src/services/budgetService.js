@@ -232,10 +232,15 @@ const criarNotificacaoOrcamento = async ({
             ? `Orçamento de ${categoriaNome} atingiu 80%`
             : `Orçamento de ${categoriaNome} estourou!`;
 
+    // BUG-20 (PULSO-TASK-203): os dois tipos usavam a mesma mensagem.
+    // const mensagem =
+    //     tipo === 'ALERTA_ORCAMENTO'
+    //         ? `Você gastou ${formatCurrency(gastoValor)} de ${formatCurrency(limiteValor)} planejados.`
+    //         : `Você gastou ${formatCurrency(gastoValor)} de ${formatCurrency(limiteValor)} planejados.`;
     const mensagem =
         tipo === 'ALERTA_ORCAMENTO'
-            ? `Você gastou ${formatCurrency(gastoValor)} de ${formatCurrency(limiteValor)} planejados.`
-            : `Você gastou ${formatCurrency(gastoValor)} de ${formatCurrency(limiteValor)} planejados.`;
+            ? `Você gastou ${formatCurrency(gastoValor)} de ${formatCurrency(limiteValor)} planejados. Restam ${formatCurrency(limiteValor - gastoValor)} no mês.`
+            : `Você gastou ${formatCurrency(gastoValor)} e ultrapassou em ${formatCurrency(gastoValor - limiteValor)} o limite de ${formatCurrency(limiteValor)}.`;
 
     return notificationService.criarNotificacao(usuarioId, {
         tipo,
@@ -257,7 +262,12 @@ const verificarLimitesUsuarioENotificar = async (usuarioId, mesReferencia = null
     let criadas = 0;
 
     for (const categoria of status.categorias) {
-        if (categoria.percentualUsado >= 100) {
+        // BUG-20 (PULSO-TASK-203): `percentualUsado` do status vem arredondado (79,96 → 80,0);
+        // a fronteira do alerta usa o percentual exato.
+        const percentualExato =
+            categoria.limiteValor > 0 ? (categoria.gastoValor / categoria.limiteValor) * 100 : 0;
+        // if (categoria.percentualUsado >= 100) {
+        if (percentualExato >= 100) {
             const notif = await criarNotificacaoOrcamento({
                 usuarioId,
                 tipo: 'ORCAMENTO_ESTOURADO',
@@ -269,7 +279,8 @@ const verificarLimitesUsuarioENotificar = async (usuarioId, mesReferencia = null
                 percentual: Math.round(categoria.percentualUsado),
             });
             if (notif) criadas += 1;
-        } else if (categoria.percentualUsado >= 80) {
+        // } else if (categoria.percentualUsado >= 80) {
+        } else if (percentualExato >= 80) {
             const notif = await criarNotificacaoOrcamento({
                 usuarioId,
                 tipo: 'ALERTA_ORCAMENTO',

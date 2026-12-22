@@ -381,6 +381,65 @@ describe('budgetService', () => {
         ).rejects.toMatchObject({ statusCode: 404 });
     });
 
+    describe('fronteira dos alertas (BUG-20)', () => {
+        const prepararGasto = (gasto) => {
+            budgetRepository.contarPorUsuarioEMes.mockResolvedValue(1);
+            budgetRepository.buscarPorUsuarioEMes.mockResolvedValue([
+                {
+                    categoriaId: 'c1',
+                    limiteValor: 2500,
+                    categoria: { nome: 'Mercado', icone: 'Cart', cor: '#111' },
+                },
+            ]);
+            budgetRepository.calcularGastosPorCategoria.mockResolvedValue({ c1: gasto });
+            prisma.configuracaoUsuario.findUnique.mockResolvedValue(null);
+            categoryRepository.listarPorUsuario.mockResolvedValue([]);
+            notificationService.verificarNotificacaoDuplicada.mockResolvedValue(false);
+            notificationService.criarNotificacao.mockResolvedValue({ id: 'n1' });
+        };
+        const mes = new Date('2026-02-01T00:00:00.000Z');
+
+        it('79,96% não dispara o alerta de 80%', async () => {
+            prepararGasto(1999);
+
+            const result = await budgetService.verificarLimitesUsuarioENotificar('u1', mes);
+
+            expect(result.criadas).toBe(0);
+            expect(notificationService.criarNotificacao).not.toHaveBeenCalled();
+        });
+
+        it('80% exatos disparam o alerta de 80% com mensagem própria', async () => {
+            prepararGasto(2000);
+
+            const result = await budgetService.verificarLimitesUsuarioENotificar('u1', mes);
+
+            expect(result.criadas).toBe(1);
+            const [, payload] = notificationService.criarNotificacao.mock.calls[0];
+            expect(payload.tipo).toBe('ALERTA_ORCAMENTO');
+            expect(payload.mensagem).toContain('Restam');
+        });
+
+        it('99,98% ainda é alerta de 80%, não estouro', async () => {
+            prepararGasto(2499.5);
+
+            await budgetService.verificarLimitesUsuarioENotificar('u1', mes);
+
+            const [, payload] = notificationService.criarNotificacao.mock.calls[0];
+            expect(payload.tipo).toBe('ALERTA_ORCAMENTO');
+        });
+
+        it('estouro usa mensagem diferente da do alerta de 80%', async () => {
+            prepararGasto(2600);
+
+            await budgetService.verificarLimitesUsuarioENotificar('u1', mes);
+
+            const [, payload] = notificationService.criarNotificacao.mock.calls[0];
+            expect(payload.tipo).toBe('ORCAMENTO_ESTOURADO');
+            expect(payload.mensagem).toContain('ultrapassou');
+            expect(payload.mensagem).not.toContain('Restam');
+        });
+    });
+
     it('não cria notificação duplicada ao verificar limites', async () => {
         budgetRepository.buscarUsuariosComOrcamentoNoMes.mockResolvedValue(['u1']);
         budgetRepository.buscarPorUsuarioEMes.mockResolvedValue([

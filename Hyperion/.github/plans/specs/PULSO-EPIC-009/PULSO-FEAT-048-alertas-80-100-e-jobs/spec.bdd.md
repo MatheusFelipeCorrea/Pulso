@@ -51,3 +51,12 @@ When o usuário registra nova despesa nessa categoria
 Then a transação é criada normalmente (o módulo de transações não consulta orçamentos)
 And o alerta só surge na próxima execução do job ou do sync
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado; comportamento garantido por ausência de acoplamento
+
+### Scenario 8: Fronteira de 80% e mensagens distintas (BUG-20)
+Given uma categoria com limite R$ 2.500
+When o gasto é R$ 1.999 (79,96%)
+Then nenhum alerta é criado
+And com gasto de R$ 2.000 (80%) é criado `ALERTA_ORCAMENTO` com a mensagem "Restam … no mês."
+And com gasto de R$ 2.499,50 (99,98%) o tipo continua `ALERTA_ORCAMENTO`, não estouro
+And com gasto acima do limite é criado `ORCAMENTO_ESTOURADO` com a mensagem "… ultrapassou em … o limite de …"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "fronteira dos alertas (BUG-20)"

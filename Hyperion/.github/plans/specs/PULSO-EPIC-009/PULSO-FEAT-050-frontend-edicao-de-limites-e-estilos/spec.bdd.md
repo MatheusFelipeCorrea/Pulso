@@ -12,8 +12,8 @@ And mostra o toast "Limites de orçamento salvos com sucesso!", fecha o modal e 
 ### Scenario 2: Modal pré-carregado com dados do mês
 Given o mês tem categorias com limite, uma delas com `valorRollover > 0`
 When o usuário clica "Editar limites" (ou "Definir limite" de uma categoria sem orçamento)
-Then cada linha mostra o limite atual e o estado do toggle de rollover
-And a linha com rollover mostra "+ R$ X do mês anterior"
+Then cada linha mostra o limite base (sem a sobra herdada) e o estado do toggle de rollover
+And a linha com rollover mostra "+ R$ X do mês anterior = R$ total no mês"
 And, se veio de "Definir limite", a categoria já fica selecionada em "Adicionar limite para..."
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
@@ -53,3 +53,11 @@ When a tela é exibida em desktop ou mobile
 Then o texto é truncado e ganha tooltip e foco por teclado (`tabIndex=0`) somente quando realmente cortado
 And `budget.css` aplica os ajustes de layout via `@media`
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado (verificação visual)
+
+### Scenario 8: Limite base separado da sobra herdada e erro tratado (BUG-20)
+Given uma categoria com limite armazenado R$ 600 e `valorRollover` R$ 100
+When o modal de edição abre
+Then o campo mostra a base R$ 500 e a dica "+ R$ 100,00 do mês anterior = R$ 600,00 no mês"
+And ao salvar sem mudanças o payload envia `limiteValor: 600` (base + sobra)
+And se `onSalvar` falhar o modal trata o erro, continua aberto e não deixa promise rejeitada
+- **Evidência:** `Codigo/Pulso/web/tests/unit/components/budgetEditModal.test.jsx`

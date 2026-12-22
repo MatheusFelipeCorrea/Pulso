@@ -22,6 +22,14 @@ import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { categoriaToSelectOption } from '@/utils/filterOptions.js'
 
+const roundMoney = (valor) => Math.round(Number(valor) * 100) / 100
+
+const limiteBase = (item) =>
+  Math.max(0, roundMoney(Number(item.limiteValor || 0) - Number(item.valorRollover || 0)))
+
+const limiteTotal = (item) =>
+  roundMoney(Number(item.limiteValor || 0) + Number(item.valorRollover || 0))
+
 export function BudgetEditModal({
   open,
   onClose,
@@ -44,7 +52,9 @@ export function BudgetEditModal({
         categoriaNome: item.categoriaNome,
         categoriaIcone: item.categoriaIcone,
         categoriaCor: item.categoriaCor,
-        limiteValor: item.limiteValor,
+        // BUG-20 (PULSO-TASK-203): o limite salvo já inclui a sobra herdada; o campo edita só a base.
+        // limiteValor: item.limiteValor,
+        limiteValor: limiteBase(item),
         rolloverAtivo: item.rolloverAtivo ?? false,
         valorRollover: item.valorRollover ?? 0,
       }))
@@ -69,7 +79,8 @@ export function BudgetEditModal({
 
   const categoriaOptions = categoriasDisponiveis.map(categoriaToSelectOption)
 
-  const orcamentoTotal = limites.reduce((sum, item) => sum + Number(item.limiteValor || 0), 0)
+  // const orcamentoTotal = limites.reduce((sum, item) => sum + Number(item.limiteValor || 0), 0)
+  const orcamentoTotal = limites.reduce((sum, item) => sum + limiteTotal(item), 0)
   const sobra = rendaMensal - orcamentoTotal
   const sobraPct = rendaMensal > 0 ? Math.round((sobra / rendaMensal) * 100) : 0
   const acimaDaRenda = rendaMensal > 0 && orcamentoTotal > rendaMensal
@@ -115,14 +126,21 @@ export function BudgetEditModal({
   }
 
   const handleSalvar = async () => {
-    await onSalvar?.({
-      mesReferencia,
-      limites: limites.map((item) => ({
-        categoriaId: item.categoriaId,
-        limiteValor: Number(item.limiteValor),
-        rolloverAtivo: Boolean(item.rolloverAtivo),
-      })),
-    })
+    // BUG-20 (PULSO-TASK-203): a página já exibe o toast de erro e relança; sem o catch a
+    // rejeição ficava sem tratamento.
+    try {
+      await onSalvar?.({
+        mesReferencia,
+        limites: limites.map((item) => ({
+          categoriaId: item.categoriaId,
+          // limiteValor: Number(item.limiteValor),
+          limiteValor: limiteTotal(item),
+          rolloverAtivo: Boolean(item.rolloverAtivo),
+        })),
+      })
+    } catch {
+      // modal continua aberto para o usuário tentar de novo
+    }
   }
 
   return (
@@ -169,8 +187,11 @@ export function BudgetEditModal({
                     <span className="budget-edit-modal__cat-name-wrap">
                       <span className="budget-edit-modal__cat-name">{item.categoriaNome}</span>
                       {item.valorRollover > 0 && (
-                        <span className="budget-edit-modal__rollover-hint">
-                          + {formatCurrency(item.valorRollover)} do mês anterior
+                        <span
+                          className="budget-edit-modal__rollover-hint"
+                          data-testid={`budget-rollover-hint-${item.categoriaId}`}
+                        >
+                          + {formatCurrency(item.valorRollover)} do mês anterior = {formatCurrency(limiteTotal(item))} no mês
                         </span>
                       )}
                     </span>

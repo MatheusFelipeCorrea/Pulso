@@ -15,18 +15,19 @@
 | Scenario 5 | — | ⚠️ lacuna |
 | Scenario 6 | — | ⚠️ lacuna |
 | Scenario 7 | — | ⚠️ lacuna |
+| Scenario 8 | `Codigo/Pulso/web/tests/unit/components/budgetEditModal.test.jsx` | ✅ coberto |
 
 ## Divergências entre card e código
 - Categoria adicionada entra com limite R$ 0 e não há validação no cliente: salvar sem preencher gera `400` da API.
 - Sem renda configurada (renda = 0), o modal mostra "Ótimo! Seu orçamento está dentro da sua renda." e sobra negativa, o que é enganoso.
-- Ao falhar, `BudgetPage.handleSalvar` relança o erro e o modal não o trata (rejeição de promise não tratada no clique).
-- O limite exibido para editar já inclui o rollover herdado; salvar mantém o valor inflado como novo limite (sem separar base e sobra).
+- ~~Ao falhar, `BudgetPage.handleSalvar` relança o erro e o modal não o trata (rejeição de promise não tratada no clique).~~ ✅ Corrigido em PULSO-TASK-203
+- ~~O limite exibido para editar já inclui o rollover herdado; salvar mantém o valor inflado como novo limite (sem separar base e sobra).~~ ✅ Corrigido em PULSO-TASK-203
 - O teste do client usa payload fora do contrato real (`limite` em vez de `limiteValor` e `mesReferencia` `YYYY-MM`), então não protege o formato enviado.
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-203 (BUG-20) — Corrigir alertas e edição de limites do orçamento
+- PULSO-TASK-203 (BUG-20) — Corrigir alertas e edição de limites do orçamento — ✅ corrigido: o modal edita só a base (limite − sobra herdada), mostra "+ sobra do mês anterior = total no mês" e envia base + sobra (o valor armazenado não muda de significado); erro ao salvar é tratado no modal, que continua aberto.
 - PULSO-TASK-205 (PRD-09) — Disparar o alerta de orçamento após a transação e alinhar a tela
 - PULSO-TASK-228 (TST-03) — Corrigir dados fora do domínio nos testes
