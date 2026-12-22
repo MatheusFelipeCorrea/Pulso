@@ -1,0 +1,16 @@
+flowchart TD
+    A[resolvePurchaseItemImage] --> B{imagemUrl informada?}
+    B -- sim --> C{URL direta de imagem?}
+    C -- sim --> C1[fonte url_direta]
+    C -- não --> D[og:image da página da imagemUrl]
+    D -- achou --> D1[fonte pagina_imagem]
+    D -- não achou --> E
+    B -- não --> E{linkProduto informado?}
+    E -- sim --> F[og:image / twitter:image do link]
+    F -- achou --> F1[fonte link_produto]
+    F -- não achou --> G
+    E -- não --> G{buscarNaInternet e nome?}
+    G -- sim --> H[Wikipedia pt/en e Wikimedia Commons]
+    H -- achou --> H1[fonte busca_internet]
+    H -- não achou --> Z[imagemUrl null, fonte null]
+    G -- não --> Z

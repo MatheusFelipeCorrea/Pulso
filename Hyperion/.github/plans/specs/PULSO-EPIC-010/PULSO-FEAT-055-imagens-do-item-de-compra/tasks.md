@@ -1,0 +1,24 @@
+# Tasks — Imagens do item de compra
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-112 | Backend — imagem do item (resolve e upload) | `resolvePurchaseItemImage` (URL direta, og/twitter:image, Wikipedia/Commons, timeout 9 s), storage Vercel Blob ou disco local, middleware multer (campo `imagem`, 2 MB), rotas `resolver-imagem` e `/:id/imagem`, integração com criar/editar via `obterImagemUrl` e migration da coluna `imagem_url`. | API / Banco | `Codigo/Pulso/api/src/services/purchaseItemImageService.js`, `Codigo/Pulso/api/src/services/purchaseItemImageStorageService.js`, `Codigo/Pulso/api/src/middlewares/purchaseItemImageUploadMiddleware.js`, `Codigo/Pulso/api/src/routes/purchasePlanningRoutes.js`, `Codigo/Pulso/api/src/app.js`, `Codigo/Pulso/api/prisma/migrations/20260620160000_item_compra_imagem/migration.sql` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | — | ⚠️ lacuna |
+| Scenario 2 | — | ⚠️ lacuna |
+| Scenario 3 | — | ⚠️ lacuna |
+| Scenario 4 | — | ⚠️ lacuna |
+| Scenario 5 | — | ⚠️ lacuna |
+| Scenario 6 | — | ⚠️ lacuna |
+| Scenario 7 | — | ⚠️ lacuna |
+| Scenario 8 | — | ⚠️ lacuna |
+
+## Divergências entre card e código
+- **Segurança (SSRF):** `resolver-imagem` e o auto-resolve no criar/editar fazem `fetch` server-side de qualquer URL http/https informada pelo usuário, sem bloquear hosts internos/privados.
+- O storage local (`uploads/compras`) é efêmero em hospedagens como Render/Vercel; só o Vercel Blob persiste.
+- No upload, o multer processa o arquivo antes da verificação de dono do item (o 404 vem depois do parse).
+- A ordem real tem uma etapa a mais que o card: se `imagemUrl` não for imagem direta, a API tenta o og:image dessa própria página (`fonte` = "pagina_imagem") antes do `linkProduto`.
