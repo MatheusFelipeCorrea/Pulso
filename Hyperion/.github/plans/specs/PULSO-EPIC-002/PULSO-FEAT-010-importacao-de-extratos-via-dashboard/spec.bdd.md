@@ -35,10 +35,10 @@ And o web mostra toast de sucesso, chama `onImported()` (recarrega o dashboard) 
 ### Scenario 5: PDF via Gemini
 Given um PDF que os parsers locais não reconhecem
 When a análise roda
-Then o texto (ou o binário) é enviado ao Gemini com o modelo `GEMINI_PDF_MODEL`
+Then o texto (ou o binário) é enviado ao Gemini com o modelo `GEMINI_PDF_MODEL` autenticando via header `x-goog-api-key` (sem expor a chave na URL nem em mensagens de erro/logs)
 And sem `GEMINI_API_KEY_PDF` a API responde `503` "Importação de PDF requer GEMINI_API_KEY_PDF configurada no servidor"
 And cota esgotada vira `429`; PDF sem transações reconhecidas vira `422`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/parsers/extractPdfText.test.js` (só conversão de buffer) (⚠️ Lacuna: `pdfParser.js`/Gemini sem teste)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/parsers/extractPdfText.test.js`; `Codigo/Pulso/api/tests/unit/parsers/pdfParser.test.js` › "pdfParser — autenticação Gemini via header (SEC-09 / PULSO-TASK-175)"
 
 ### Scenario 6: Arquivo e payload inválidos
 Given um usuário autenticado

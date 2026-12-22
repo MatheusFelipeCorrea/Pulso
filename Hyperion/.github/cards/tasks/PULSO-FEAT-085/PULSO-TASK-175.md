@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-175"
 title: "Enviar a chave do Gemini por header (SEC-09)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -43,5 +43,7 @@ A chave do Gemini vai na URL (`?key=`) e pode aparecer em logs.
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/parsers/pdfParser.js`: removido `?key=` das URLs do Gemini em `parsePdfWithGeminiText` e `parsePdfWithGemini`, enviando `GEMINI_API_KEY_PDF` no header `x-goog-api-key` e mascarando eventual eco da chave em mensagens de erro (`parseGeminiError`).
+- `Codigo/Pulso/api/tests/unit/parsers/pdfParser.test.js`: testes cobrindo envio por header `x-goog-api-key` (texto e binário), ausência da chave na URL e sanitização de mensagens de erro/logs.
+- Spec `PULSO-FEAT-010` (`spec.bdd.md` e `tasks.md`) atualizada.

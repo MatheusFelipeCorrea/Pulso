@@ -13,14 +13,14 @@
 | Scenario 2 | `Codigo/Pulso/api/tests/unit/services/importService.test.js`, `Codigo/Pulso/api/tests/unit/utils/importBeneficioUtils.test.js` | ✅ coberto |
 | Scenario 3 | `Codigo/Pulso/api/tests/unit/utils/importHashUtils.test.js` | ⚠️ parcial (preview sem teste) |
 | Scenario 4 | `Codigo/Pulso/api/tests/unit/services/importService.test.js` | ✅ coberto (toast/recarga sem teste) |
-| Scenario 5 | `Codigo/Pulso/api/tests/unit/parsers/extractPdfText.test.js` | ⚠️ lacuna (Gemini sem teste) |
+| Scenario 5 | `Codigo/Pulso/api/tests/unit/parsers/extractPdfText.test.js`, `Codigo/Pulso/api/tests/unit/parsers/pdfParser.test.js` | ✅ coberto |
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/services/importService.test.js`, `Codigo/Pulso/api/tests/unit/schemas/importSchemas.test.js` | ⚠️ parcial |
 | Scenario 7 | `Codigo/Pulso/api/tests/unit/services/importService.test.js` | ✅ coberto |
 | Scenario 8 | `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` | ⚠️ parcial |
 
 ## Divergências entre card e código
 - **Requisito não atendido (RF-155/156/160):** card, TASK-020 e o doc de requisitos dão OFX/CSV/XLSX como entregues, mas `statementImportUploadMiddleware` aceita só `pdf` e `importStatementTypes.js` também; os parsers OFX/CSV/XLSX (com testes) e o passo de mapeamento CSV ficam inalcançáveis.
-- **Segurança:** a chave do Gemini vai na query string (`?key=`) da URL chamada pelo servidor, o que pode expô-la em logs de proxy/observabilidade; preferir o header `x-goog-api-key`.
+- ~~**Segurança:** a chave do Gemini vai na query string (`?key=`) da URL chamada pelo servidor, o que pode expô-la em logs de proxy/observabilidade; preferir o header `x-goog-api-key`.~~ — Corrigido em PULSO-TASK-175 (`pdfParser.js` envia `x-goog-api-key` no header e mascara a chave em mensagens de erro).
 - `mapeamento` inválido (JSON malformado) em `/analisar` gera `SyntaxError` não tratado → `500` "Erro interno do servidor" em vez de `400`.
 - Passos do card: `pick → mapping? → preview → balance? → confirmar`; no código o passo `manual` ("Informar saldo") é um caminho alternativo a partir de `pick`, não após o preview.
 - Recarga do dashboard (`onImported`) e toast existem, mas o modal avisa que as transações importadas só aparecem em Transações ampliando o período (o filtro padrão é o mês atual).
@@ -29,6 +29,6 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-175 (SEC-09) — Enviar a chave do Gemini por header
+- PULSO-TASK-175 (SEC-09) — Enviar a chave do Gemini por header — ✅ corrigido: chamadas ao Gemini em `pdfParser.js` usam o header `x-goog-api-key` sem querystring e mascaram a chave em erros.
 - PULSO-TASK-217 (PRD-01) — Habilitar a importação de OFX, CSV e XLSX (RF-155/156/160)
 - PULSO-TASK-218 (BUG-18) — Responder 400 para mapeamento de importação inválido
