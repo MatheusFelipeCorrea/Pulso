@@ -2,8 +2,8 @@
 
 Documento de rastreamento de todos os requisitos funcionais e não funcionais do sistema **Pulso**.
 
-> **Última revisão:** código alinhado a **ago/2026** — Dashboard (RF-007–014) e importação core (RF-155–158, RF-160) entregues; pendentes **RF-139** (quick-add/chatbot) e **RF-159** (aprendizado de categorização na importação).  
-> Auditoria PO: [03-Auditorias/Product Owner/00-Sumario-Executivo.md](../03-Auditorias/Product%20Owner/00-Sumario-Executivo.md) · Técnico: [Web](../02-Engenharia/Web/Readme.md) · [API](../02-Engenharia/API/Readme.md) · [Banco](../02-Engenharia/API/Database.md) · Agents: [`.github/INDEX.md`](../../.github/INDEX.md)
+> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/Groq) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens) e **RNF-017 a RNF-021**.  
+> Auditoria PO: [03-Auditorias/Product Owner/00-Sumario-Executivo.md](../03-Auditorias/Product%20Owner/00-Sumario-Executivo.md) · Técnico: [Web](../02-Engenharia/Web/Readme.md) · [API](../02-Engenharia/API/Readme.md) · [Banco](../02-Engenharia/API/Database.md) · Kit: [`Hyperion/CLAUDE.md`](../../Hyperion/CLAUDE.md)
 
 ---
 
@@ -11,13 +11,13 @@ Documento de rastreamento de todos os requisitos funcionais e não funcionais do
 
 | Categoria | Total | Concluídos | Progresso |
 |---|---|---|---|
-| Requisitos Funcionais | 195 | 107 | ~55% |
-| Requisitos Não Funcionais | 16 | 10 | ~63% |
-| **Total** | **211** | **117** | **~55%** |
+| Requisitos Funcionais | 199 | 114 | ~57% |
+| Requisitos Não Funcionais | 21 | 10 | ~48% |
+| **Total** | **220** | **124** | **~56%** |
 
-Contagem considera requisitos **implementados e utilizáveis**. Módulos entregues: auth, **dashboard** (8/9 RFs), transações, VT, orçamento, calendário/lembretes, dívidas, metas, viagens + moedas, grupos, homepage, notificações, **planejamento de compra**, **divisão de despesas** e **importação de extratos** (5/6 RFs).
+Contagem considera apenas requisitos **100% implementados e utilizáveis**. Módulos com tela placeholder no menu (Insights, Chatbot, Relatórios, Perfil/Configurações, Gamificação) e requisitos pendentes em módulos quase prontos (`RF-139` no Dashboard, `RF-159` na Importação, `RF-198–200` em Viagens) constam como **não prontos**.
 
-**Módulos ainda planejados:** Onboarding guiado, Cartão de Crédito e Faturas, Integrações e Bots (Telegram/Discord), Modo Casal/Família, PWA + Notificações Push e **Veículos & FIPE**.
+**Módulos ainda não prontos / planejados:** Insights e Chatbot, Relatórios, Perfil e Configurações, Gamificação, Onboarding guiado, Cartão de Crédito e Faturas, Integrações e Bots (Telegram/Discord), Modo Casal/Família, PWA + Notificações Push e **Veículos & FIPE**.
 
 **Fora da lista de RF (entregue):** busca global de destinos (GeoNames), estimativas de passagem com ajuste sazonal, integração opcional Duffel/Amadeus, observações na viagem, tema claro/escuro na área autenticada (`UserMenu`).
 
@@ -31,17 +31,17 @@ Contagem considera requisitos **implementados e utilizáveis**. Módulos entregu
 | 📊 Dashboard | 9 | 8 | 🟡 |
 | 💳 Transações | 13 | 13 | ✅ |
 | 🎯 Metas | 8 | 8 | ✅ |
-| 🌍 Viagens e Moedas | 11 | 11 | ✅ |
-| 🤖 Insights | 9 | 0 |  |
-| 💬 Chatbot | 5 | 0 |  |
-| 📅 Lembretes | 5 | 5 | ✅ |
+| 🌍 Viagens e Moedas | 14 | 11 | 🟡 |
+| 🤖 Insights | 9 | 0 | ⏳ |
+| 💬 Chatbot | 5 | 0 | ⏳ |
+| 📅 Lembretes | 6 | 6 | ✅ |
 | 🚌 Vale Transporte | 6 | 6 | ✅ |
-| 📈 Relatórios | 6 | 0 |  |
+| 📈 Relatórios | 6 | 0 | ⏳ |
 | 👤 Perfil e Configurações | 13 | 1 | 🟡 |
-| 🎮 Gamificação | 7 | 0 |  |
+| 🎮 Gamificação | 7 | 0 | ⏳ |
 | 🏠 Homepage | 4 | 4 | ✅ |
 | 👥 Grupos | 15 | 15 | ✅ |
-| ⚙️ Não Funcionais | 16 | 10 | 🟡 |
+| ⚙️ Não Funcionais | 21 | 10 | 🟡 |
 | 📊 Orçamento Mensal | 7 | 7 | ✅ |
 | 💸 Divisão de Despesas | 6 | 6 | ✅ |
 | 📅 Calendário Financeiro | 5 | 5 | ✅ |
@@ -143,8 +143,12 @@ Contagem considera requisitos **implementados e utilizáveis**. Módulos entregu
 | - [x] | RF-041 | O sistema deve permitir editar e remover pretensões individuais dentro da viagem | 🟡 Importante |
 | - [x] | RF-042 | O sistema deve permitir criar múltiplas viagens simultâneas | 🟡 Importante |
 | - [x] | RF-043 | O sistema deve vincular uma viagem a uma meta financeira existente para acompanhar o progresso | 🟢 Desejável |
+| - [ ] | RF-198 | O sistema deve consultar e listar opções reais de voos baratos e seguros para o destino e datas da viagem por meio de API 100% gratuita ou agregador próprio *(em estudo técnico)* | 🟡 Importante |
+| - [ ] | RF-199 | O sistema deve consultar e listar rotas e tarifas reais de ônibus rodoviários e fretamento (ex.: Buser/rodoviárias) por meio de API 100% gratuita ou serviço próprio *(em estudo técnico)* | 🟡 Importante |
+| - [ ] | RF-200 | O sistema deve consultar e listar opções e tarifas de trem para destinos atendidos por malha ferroviária por meio de fonte 100% gratuita ou serviço próprio *(em estudo técnico)* | 🟢 Desejável |
 
 > **Nota (jul/2026):** RF-033 usa fonte gratuita (AwesomeAPI/Frankfurter) com **cache de 5 minutos por instância** (memória local). Em serverless o cache efetivo pode ser menor — ver achado T5. Termo "tempo real" foi removido.
+> **Nota (dez/2026):** RF-198, RF-199 e RF-200 entram em **fase de estudo técnico** antes de alterar o cálculo atual de estimativa de passagens (`tripFlightPriceService.js`), avaliando fontes gratuitas para aéreo, ônibus/Buser e trem (inclusive agregador próprio com cache).
 
 ---
 
@@ -508,8 +512,13 @@ Contagem considera requisitos **implementados e utilizáveis**. Módulos entregu
 | - [x] | RNF-014 | O sistema deve implementar CORS configurado apenas para origens permitidas | Segurança | 🔴 Essencial |
 | - [x] | RNF-015 | O sistema deve manter cobertura mínima de 85% de testes unitários nas camadas de serviço, podendo ser superior | Qualidade | 🔴 Essencial |
 | - [x] | RNF-016 | Todo valor monetário deve ser armazenado como decimal de precisão fixa (nunca float/double), para evitar erros de arredondamento em rateios, parcelas e câmbio | Confiabilidade | 🔴 Essencial |
+| - [ ] | RNF-017 | Cada job agendado e evento assíncrono deve operar em fila dedicada no RabbitMQ (Topic Exchange + Dead-Letter Queue), com fallback automático (`publishOrRun`) para execução direta caso o broker fique indisponível | Mensageria | 🔴 Essencial |
+| - [ ] | RNF-018 | A camada de mensageria deve operar em conexão TCP singleton compartilhada com `prefetch` controlado, retry com backoff exponencial e chave de idempotência para evitar duplicidade | Escalabilidade | 🔴 Essencial |
+| - [ ] | RNF-019 | Notificações in-app e mensagens do chat de grupos devem ser entregues em tempo real via WebSocket autenticado por JWT (salas por usuário e por grupo), eliminando polling HTTP periódico | Tempo Real | 🔴 Essencial |
+| - [ ] | RNF-020 | Funcionalidades baseadas em LLM (Chatbot e Insights) devem operar sob roteador resiliente com rotação de chaves Gemini e fallback automático para provedor gratuito secundário (ex.: Groq Llama 3.3) | Confiabilidade | 🔴 Essencial |
+| - [ ] | RNF-021 | Os ambientes `DEV` (Lab de homologação) e `PROD` (`main`) devem ser estritamente isolados em Front (Vercel), API (Render), Banco (Neon branches) e Filas (CloudAMQP), seguindo o fluxo `dev → Sprint-X → card → Sprint-X → dev → main` | DevOps | 🔴 Essencial |
 
-> **⚠️ Tensão free tier (jul/2026):** RNF-001 (≤2s "sempre"), RNF-007 (500 simultâneos) e RNF-009 (95% uptime) são **aspiracionais** no free tier (Vercel Hobby + Neon com autosuspend/cold start). Documentado como limite conhecido; metas serão revisadas se/quando houver upgrade de infra.
+> **⚠️ Arquitetura free tier revisada (dez/2026):** Front hospedado na **Vercel** (`main` = Produção, `dev` = Lab), API Node persistente no **Render Free** (`pulso-api-prod` + `pulso-api-dev` hibernando quando ocioso para respeitar as 750h/mês), banco no **Neon** (branches `main` e `dev` isoladas) e filas no **CloudAMQP Little Lemur** (até 100 filas / 1M msgs/mês). RNF-001 (≤2s exceto cold start após hibernação), RNF-007 e RNF-009 permanecem condicionados aos limites de plano gratuito.
 >
 > **RNF-003:** Vercel provisiona TLS e força HTTPS automaticamente em todos os domínios (produção e preview); não há configuração própria a fazer.
 >
@@ -642,14 +651,14 @@ O fluxo atual (criar tag ao digitar na transação, reutilizar no catálogo, íc
 
 ## 📊 Distribuição por Prioridade
 
-Contagem dos **195 requisitos funcionais** ativos (RF-001 a RF-197, excluindo RF-064/RF-065 removidos).
+Contagem dos **199 requisitos funcionais** ativos (RF-001 a RF-200, incluindo RF-058b e excluindo RF-064/RF-065 removidos).
 
 | Prioridade | Quantidade | Percentual |
 |---|---|---|
-| 🔴 Essencial | 89 | 46% |
-| 🟡 Importante | 82 | 42% |
-| 🟢 Desejável | 24 | 12% |
-| **Total** | **195** | **100%** |
+| 🔴 Essencial | 89 | 45% |
+| 🟡 Importante | 85 | 43% |
+| 🟢 Desejável | 25 | 12% |
+| **Total** | **199** | **100%** |
 
 ---
 

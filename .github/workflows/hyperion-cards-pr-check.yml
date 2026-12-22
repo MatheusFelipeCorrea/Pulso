@@ -1,6 +1,7 @@
 name: Hyperion — Cards PR Board Guard
 
-# Adaptado para kit nested (kit.root: Hyperion). Directional board guard.
+# Directional board guard — blocks external drift, allows forward-pending PR edits.
+# Enable Merge Queue + mark board-guard as required check in branch rulesets.
 
 on:
   pull_request:
@@ -22,6 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     if: github.event_name == 'merge_group' || github.event.pull_request.head.repo.full_name == github.repository
+    defaults:
+      run:
+        working-directory: Hyperion
     steps:
       - name: Checkout PR / merge-group head
         uses: actions/checkout@v5
@@ -32,7 +36,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Directional board drift guard
         env:
@@ -42,16 +46,19 @@ jobs:
           GITHUB_BASE_SHA: ${{ github.event_name == 'merge_group' && github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
           CARDS_CI_REQUIRE_PROJECT: "true"
           CARDS_CI_STRICT_GIT: "true"
-        run: node Hyperion/scripts/cards-sync/pr-board-guard.mjs
+        run: node scripts/cards-sync/pr-board-guard.mjs
 
   board-guard-fork:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+    defaults:
+      run:
+        working-directory: Hyperion
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: "22"
+          node-version: "24"
       - name: Validate cards only (fork — no board token)
-        run: node Hyperion/scripts/cards-sync/validate.mjs
+        run: node scripts/cards-sync/validate.mjs

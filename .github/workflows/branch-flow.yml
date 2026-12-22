@@ -1,0 +1,64 @@
+name: Branch Flow & PR Convention
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  branch-flow:
+    name: Governança · Fluxo de Branches & PR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar origem, destino e nomenclatura do PR
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          echo "PR: '${PR_TITLE}' | ${HEAD_REF} -> ${BASE_REF} (same_repo=${SAME_REPO})"
+
+          # 1. Título em Conventional Commits (ou Merge/Promote padrão)
+          if ! echo "${PR_TITLE}" | grep -Eq '^(feat|fix|chore|docs|refactor|test|perf|ci|build|style|revert|hotfix)(\([a-zA-Z0-9_./-]+\))?!?: .+'; then
+            echo "::error title=Título fora do padrão Conventional Commits::Use o formato 'tipo(escopo): descrição' (ex.: 'feat(messaging): criar filas dedicadas no RabbitMQ' ou 'chore(release): promover dev para main')."
+            exit 1
+          fi
+
+          # 2. Regras para main (Produção): só aceita promoção vinda de dev (ou hotfix/* emergencial) do mesmo repositório
+          if [ "${BASE_REF}" = "main" ]; then
+            if [ "${SAME_REPO}" != "true" ]; then
+              echo "::error title=PR externo para main bloqueado::Branches de fork não podem apontar direto para 'main'."
+              exit 1
+            fi
+            if [ "${HEAD_REF}" != "dev" ] && ! echo "${HEAD_REF}" | grep -Eq '^hotfix/[a-z0-9._-]+$'; then
+              echo "::error title=Fluxo inválido para main::A 'main' é Produção e só recebe promoção da branch 'dev' (ou 'hotfix/*'). Fluxo correto: card -> Sprint-X -> dev -> main."
+              exit 1
+            fi
+            echo "✅ Promoção válida para 'main' a partir de '${HEAD_REF}'."
+            exit 0
+          fi
+
+          # 3. Regras para dev (Lab de Testes): aceita Sprint-X, chore/*, docs/*, hotfix/* ou dependabot/*
+          if [ "${BASE_REF}" = "dev" ]; then
+            if echo "${HEAD_REF}" | grep -Eq '^(Sprint-[0-9]+|(chore|docs|hotfix|ci)/[a-zA-Z0-9._-]+|dependabot/.+)$'; then
+              echo "✅ Entrada válida em 'dev' a partir de '${HEAD_REF}'."
+              exit 0
+            fi
+            echo "::error title=Card apontando direto para dev::Branches de feature/bugfix ('${HEAD_REF}') devem apontar primeiro para a branch da Sprint ativa ('Sprint-X'), e depois a 'Sprint-X' abre PR para 'dev'."
+            exit 1
+          fi
+
+          # 4. Regras para Sprint-X: aceita branches de cards padronizadas
+          if echo "${BASE_REF}" | grep -Eq '^Sprint-[0-9]+$'; then
+            if echo "${HEAD_REF}" | grep -Eq '^(feat|fix|refactor|test|chore|docs|perf)/[a-zA-Z0-9._-]+$'; then
+              echo "✅ Branch de card '${HEAD_REF}' válida para '${BASE_REF}'."
+              exit 0
+            fi
+            echo "::error title=Nome de branch fora do padrão::Para apontar para '${BASE_REF}', nomeie a branch como '<tipo>/<PULSO-ID-slug>' (ex.: 'feat/PULSO-205-filas-rabbitmq' ou 'fix/PULSO-210-chat-ws')."
+            exit 1
+          fi
+
+          echo "✅ Fluxo permitido (${HEAD_REF} -> ${BASE_REF})."

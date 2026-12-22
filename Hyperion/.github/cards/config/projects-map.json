@@ -8,13 +8,13 @@
     "backend": "github",
     "fieldMap": {
       "status": "Status",
-      "type": "Type",
-      "priority": "Priority",
+      "type": "Tipo",
+      "priority": "Prioridade",
       "sprint": "Sprint",
       "storyPoints": "Story Points",
-      "reporter": "Reporter",
-      "parent": "Parent (Epic/Feature)",
-      "dueDate": "Due Date"
+      "reporter": "Relator",
+      "parent": "Pai (Epic/Feature)",
+      "dueDate": "Data Limite"
     },
     "defaults": {
       "status": "Backlog"

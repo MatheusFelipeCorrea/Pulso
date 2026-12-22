@@ -3,24 +3,38 @@ name: Hyperion — Sync Cards
 # Pull → verify → push cards on push to main (production sync), or a
 # manual forward/reverse-only run via workflow_dispatch. See
 # scripts/cards-sync/ci-sync.mjs for the actual pull-verify-push logic.
+#
+# This repo's own copy is workflow_dispatch-only, unlike the adopter
+# template (scripts/hyperion/templates/workflows/hyperion-sync-cards.yml),
+# which keeps the push trigger. Hyperion's own repo is the kit itself, not
+# a real product — it was never meant to bind its cards to a real GitHub
+# Project board, so there's no projectNumber configured on purpose, and a
+# push-triggered run would just fail CI's projectNumber check forever.
+# Adopters installing the kit into an actual product DO want the push
+# trigger, so it stays in the template.
+#
+# hyperion:no-auto-refresh — this marker tells auditSyncCardsWorkflow
+# (scripts/hyperion/pipeline-lib.mjs) to treat this file as intentionally
+# customized rather than "outdated". Without it, hyperion:doctor's own
+# suggested fix (pipeline-apply --refresh-sync --yes) would silently
+# overwrite this file back to the generic template — reintroducing the
+# push trigger PR #69 removed on purpose.
 
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Run without persisting changes"
+        # Defaults to true on purpose: a manual "Run workflow" click that
+        # forgets to touch this dropdown must never write to the live
+        # board by accident — same fail-closed principle as watch.mjs.
+        # Set to "false" explicitly when you actually want a real sync.
+        description: "Run without persisting changes (set to false for a real sync)"
         required: false
-        default: "false"
+        default: "true"
       sync_direction:
         description: "pull-forward | forward-only | reverse"
         required: false
         default: "pull-forward"
-  push:
-    branches: [main]
-    paths:
-      - ".github/cards/**/*.md"
-      - ".github/cards/config/projects-map.json"
-      - "scripts/cards-sync/**"
 
 concurrency:
   group: hyperion-sync-cards-${{ github.workflow }}-${{ github.ref }}
@@ -84,3 +98,13 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
         run: node scripts/cards-sync/sync.mjs --reverse
+
+      - name: Notify (Slack/Discord)
+        # Runs even if a step above failed, so a broken sync gets reported
+        # too — not just successes. No-ops silently if neither webhook
+        # secret is configured (see scripts/cards-sync/notify.mjs).
+        if: always()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: node scripts/cards-sync/notify.mjs

@@ -8,6 +8,13 @@ Quick decisions that do not warrant a full ADR. For architecture, use `.github/d
 | D-002 | 2026-08-26 | Manter CI de produto (`ci.yml`, `security.yml`, `labeler.yml`) | Pipeline Pulso já cobre api/web; template `hyperion-product-ci` é genérico demais |
 | D-003 | 2026-08-26 | `hyperion-sync-cards.yml` adaptado para paths `Hyperion/` | Templates stock assumem kit na raiz |
 | D-004 | 2026-08-26 | Desligar `kit_validation` e `security_scan` do Hyperion no product CI | Validate do kit é para maintainers; security já existe no produto |
+| D-005 | 2026-12-22 | Upgrade do Hyperion para `v0.3.0` + campos pt-BR no GitHub Project #26 | `Type` virou nome reservado no GitHub Projects V2; `fieldMap` migrado para `Tipo`, `Prioridade`, `Relator`, `Pai (Epic/Feature)`, `Data Limite` |
+| D-006 | 2026-12-22 | Arquitetura $0 separada: Front na Vercel + API Node persistente no Render Free + Postgres no Neon | Elimina limite de 30s serverless da Vercel e viabiliza WebSocket persistente e consumidores RabbitMQ contínuos; `api-dev` hiberna quando ocioso para preservar a cota de 750h/mês |
+| D-007 | 2026-12-22 | RabbitMQ (CloudAMQP Free) com 1 fila dedicada por job/evento + fallback direto (`publishOrRun`) | 16 filas organizadas sob 1 conexão TCP singleton (`prefetch` controlado + Topic Exchange + DLQ); se o broker cair, os jobs assumem localmente sem parar o sistema |
+| D-008 | 2026-12-22 | Tempo real via WebSocket (`Socket.IO` + JWT) para Notificações e Chat de Grupos | Substitui o polling HTTP de 30s (`useNotifications`) e o `setInterval` do chat de grupos por salas `user:{id}` e `group:{grupoId}` |
+| D-009 | 2026-12-22 | Roteador de IA com fallback (`aiProviderRouter`) para Chatbot e Insights | Pool de chaves Gemini como primário + fallback automático para provedor gratuito secundário (Groq Llama 3.3) sob erro `429`/timeout/5xx |
+| D-010 | 2026-12-22 | Isolamento estrito `DEV` (Lab) vs `PROD` (`main`) + fluxo `dev → Sprint-X → card → Sprint-X → dev → main` | Branches de banco separadas no Neon, instâncias/vhosts isolados no CloudAMQP, serviços distintos no Render e ambientes distintos na Vercel |
+| D-011 | 2026-12-22 | Transporte multimodal gratuito em Viagens (`RF-198` Voos, `RF-199` Ônibus/Buser, `RF-200` Trens) entra como trilha de estudo | Mantém estimativa atual intacta enquanto estudamos APIs 100% gratuitas ou agregador próprio antes de redesenhar back e front |
 
 ## Migration 2026-08-26
 
