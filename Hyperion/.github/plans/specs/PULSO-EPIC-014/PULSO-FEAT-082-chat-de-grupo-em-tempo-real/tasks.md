@@ -1,0 +1,25 @@
+# Tasks — Chat de grupo em tempo real
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-164 | Backend — eventos do chat de grupo (enviar, digitando, lido) | Handlers `chat:join`/`chat:leave` (com checagem de membro) e `chat:typing` (throttle 1,5 s, só para quem está na sala); `enviarMensagemGrupo` persiste pela API REST e emite `chat:message`; `grupoNotificationService` emite `group:updated`. | API | `Codigo/Pulso/api/src/realtime/groupChatHandlers.js`, `Codigo/Pulso/api/src/services/grupoService.js`, `Codigo/Pulso/api/src/services/grupoNotificationService.js`, `Codigo/Pulso/api/src/schemas/grupoSchemas.js` |
+| PULSO-TASK-165 | Frontend — GroupDetailPage com WebSocket (remover setInterval) | Página assina `chat:message`, `chat:typing` e `group:updated`; entra/sai da sala; intervalos de 3 s/30 s só sem conexão; `mesclarMensagensChat` deduplica por `id`; card do chat mostra "está digitando…". | Web | `Codigo/Pulso/web/src/pages/GroupDetailPage.jsx`, `Codigo/Pulso/web/src/utils/groupDetailUtils.js`, `Codigo/Pulso/web/src/components/features/groups/detail/GroupDetailChatCard.jsx`, `Codigo/Pulso/web/src/hooks/useRealtime.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | `Codigo/Pulso/api/tests/integration/realtime.test.js` | ⚠️ parcial (emissão testada via `emitToGroup`; REST e web sem teste) |
+| Scenario 2 | `Codigo/Pulso/api/tests/integration/realtime.test.js` | ⚠️ parcial (throttle/TTL sem teste) |
+| Scenario 3 | — | ⚠️ lacuna |
+| Scenario 4 | `Codigo/Pulso/api/tests/integration/realtime.test.js` | ⚠️ parcial (`404` do REST sem teste) |
+| Scenario 5 | `Codigo/Pulso/api/tests/integration/realtime.test.js` | ✅ coberto |
+| Scenario 6 | — | ⚠️ lacuna |
+| Scenario 7 | — | ⚠️ lacuna |
+
+## Divergências entre card e código
+- A PULSO-TASK-164 lista `chat:message` como evento de envio pelo socket com persistência via Prisma; o servidor não trata `chat:message` vindo do cliente. O envio segue pelo REST e o socket só distribui. O arquivo `src/services/groupChatService.js` citado não existe: a lógica está em `grupoService.js`.
+- O evento de leitura ("lido") não foi implementado.
+- **Segurança:** membro que sai ou é removido do grupo (`sairDoGrupo`/`removerMembroGrupo`) não é retirado da sala `group:{id}` e continua recebendo mensagens até desconectar.
+- O front ignora o ack do `chat:join`: se a entrada for negada, a página não volta ao polling (fica sem atualização de chat até reconectar).
+- Não há teste Vitest para `GroupDetailPage` nem para `mesclarMensagensChat`.

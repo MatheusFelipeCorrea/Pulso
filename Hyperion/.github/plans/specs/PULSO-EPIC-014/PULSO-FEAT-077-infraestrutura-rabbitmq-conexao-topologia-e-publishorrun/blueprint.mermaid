@@ -1,0 +1,17 @@
+flowchart TD
+    A[publishOrRun fila, payload, handlerLocal] --> B{broker status = up?}
+    B -- não --> L[executa handlerLocal<br/>mode: local]
+    B -- sim --> C[publish em pulso.jobs<br/>routing key prefix.fila<br/>persistent + messageId]
+    C --> D{confirmado em 5 s?}
+    D -- não --> L
+    D -- sim --> Q[(fila prefix.fila)]
+    Q --> E[createMessageHandler]
+    E --> F{messageId já processado?}
+    F -- sim --> ACK[ack sem reexecutar]
+    F -- não --> G{JSON válido?}
+    G -- não --> DLQ[(prefix.dlq)]
+    G -- sim --> H[handler]
+    H -- sucesso --> M[marca messageId + ack]
+    H -- erro --> R{x-retries < 3?}
+    R -- sim --> P[republica com x-retries+1 + ack] --> Q
+    R -- não --> N[nack sem requeue] --> DLQ
