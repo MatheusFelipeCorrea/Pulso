@@ -3,7 +3,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const AppError = require('../utils/appError');
 const authRepository = require('../repositories/authRepository');
-const emailProvider = require('../providers/emailProvider');
+const { emitEvent, EVENT_QUEUES } = require('../messaging/events');
 const categoryService = require('./categoryService');
 const logger = require('../utils/logger');
 const env = require('../config/env');
@@ -13,6 +13,9 @@ const {
     createRefreshTokenValue,
     getRefreshTokenExpiry,
 } = require('../utils/tokenUtils');
+
+/** Na fila o envio ganha retentativas; sem broker é síncrono e a falha chega ao chamador como antes. */
+const enviarEmail = (template, email, token) => emitEvent(EVENT_QUEUES.EMAIL, { template, email, token });
 
 const SENHA_FORTE_REGEX =
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/;
@@ -92,7 +95,7 @@ const registerUser = async ({ nome, email, senha, confirmarSenha }) => {
     await categoryService.seedCategoriasPadrao(usuario.id);
 
     try {
-        await emailProvider.sendVerificationEmail(email, tokenVerificacaoEmail);
+        await enviarEmail('verification', email, tokenVerificacaoEmail);
     } catch (error) {
         logger.warn(`Falha ao enviar email de verificação para ${email}: ${error.message}`);
 
@@ -165,7 +168,7 @@ const resendVerificationEmail = async (email) => {
     });
 
     try {
-        await emailProvider.sendVerificationEmail(normalizedEmail, tokenVerificacaoEmail);
+        await enviarEmail('verification', normalizedEmail, tokenVerificacaoEmail);
     } catch (error) {
         logger.warn(
             `Falha ao reenviar email de verificação para ${normalizedEmail}: ${error.message}`
@@ -355,7 +358,7 @@ const requestPasswordReset = async (email) => {
     });
 
     try {
-        await emailProvider.sendPasswordResetEmail(normalizedEmail, tokenResetSenha);
+        await enviarEmail('password-reset', normalizedEmail, tokenResetSenha);
     } catch (error) {
         logger.warn(
             `Falha ao enviar email de recuperação para ${normalizedEmail}: ${error.message}`
