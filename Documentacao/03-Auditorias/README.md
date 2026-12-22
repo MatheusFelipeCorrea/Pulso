@@ -26,6 +26,7 @@ Guia do pack (skills, comandos, fluxo): [`.github/INDEX.md`](../../.github/INDEX
 | [Code Review/](./Code%20Review/) | Revisão profunda (DEV-N-NN) | `dev-senior.md` · `dev-senior-review` |
 | [UX Design/](./UX%20Design/) | Padronização DS (UX-N-NN) | `ux-design.md` · `ux-audit` |
 | [Architecture/](./Architecture/) | Arquitetura (ARCH-N-NN) — incl. fases iniciais | `architecture.md` · `architecture-audit` |
+| [Specs Retroativas/](./Specs%20Retroativas/) | Achados das specs retroativas da Fase 6 (dez/2026): segurança, bugs, produto e testes | `acceptance-spec` · `/spec` |
 | [Prompts/](./Prompts/) | Redirect → `.github/audits/prompts/` | — |
 
 ## Product Owner — índice principal
