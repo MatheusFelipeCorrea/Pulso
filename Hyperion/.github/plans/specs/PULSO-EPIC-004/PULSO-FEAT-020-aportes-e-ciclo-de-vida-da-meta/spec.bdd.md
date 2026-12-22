@@ -1,0 +1,58 @@
+# Spec BDD — Aportes e ciclo de vida da meta
+
+## Feature: Aportes, auto-conclusão, transições de status e reabertura
+
+### Scenario 1: Aporte parcial
+Given uma meta ATIVA com `valorAlvo` 200 e `valorAtual` 0
+When o usuário envia `POST /api/metas/:id/aportes` com `{ valor: 50, data: hoje }`
+Then a API responde `201` com `{ meta, aporte }`
+And a meta continua ATIVA com `valorAtual` "50.00" e `valorRestante` "150.00"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "registra aporte parcial sem concluir meta"
+
+### Scenario 2: Aporte que atinge o alvo (RN-063, RF-032)
+Given uma meta ATIVA com `valorAlvo` 100 e `valorAtual` 80
+When o usuário registra um aporte de 20
+Then a meta passa a CONCLUIDA com `concluidaEm` preenchido e `valorRestante` "0.00"
+And é criada uma notificação `META_ATINGIDA` com título "Meta atingida", mensagem `Meta "{nome}" concluída!` e `linkAcao: '/goals'`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "conclui meta quando aporte atinge valor alvo" (⚠️ a notificação não é verificada)
+
+### Scenario 3: Pausar e retomar
+Given uma meta ATIVA
+When o usuário envia `PATCH /api/metas/:id` com `{ status: 'PAUSADA' }` e depois `{ status: 'ATIVA' }`
+Then a meta é pausada e retomada (retomar limpa `concluidaEm`)
+And pausar meta não ATIVA responde `400` "Somente metas ativas podem ser pausadas"; retomar meta não PAUSADA responde `400` "Somente metas pausadas podem ser retomadas"
+- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+
+### Scenario 4: Excluir aporte reabre meta concluída
+Given uma meta CONCLUIDA (alvo 100, atual 100) com aportes de 80 e 20
+When o usuário envia `DELETE /api/metas/:id/aportes/:aporteId` para o aporte de 20
+Then `valorAtual` vira 80, o status volta para ATIVA e `concluidaEm` fica `null`
+And a API responde `200` com a meta atualizada (`valorRestante` "20.00"); em meta ATIVA ou PAUSADA o status é mantido
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "exclui aporte de meta concluída e reabre a meta", "exclui aporte de meta ativa sem alterar status"
+
+### Scenario 5: Conclusão manual, cancelamento e meta concluída
+Given uma meta com valor restante maior que zero
+When o usuário envia `PATCH` com `{ status: 'CONCLUIDA' }`
+Then a API responde `400` "Meta só pode ser concluída quando o valor alvo for atingido"
+And `{ status: 'CANCELADA' }` responde `400` "Use a exclusão para remover metas. Metas canceladas não podem ser reativadas"
+And qualquer `PATCH` sem `status: 'CONCLUIDA'` em meta concluída responde `400` "Meta concluída não pode ser alterada"
+- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+
+### Scenario 6: Aporte acima do restante ou com data futura (RN-062)
+Given uma meta ATIVA com `valorAlvo` 200 e `valorAtual` 150
+When o usuário tenta aportar 100, ou informa uma data posterior a hoje
+Then a API responde `400` "Valor do aporte não pode ultrapassar o que falta para atingir a meta"
+And para data futura responde `400` "Data do aporte não pode ser futura"; valor ≤ 0 responde `400` "Valor deve ser maior que zero"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "bloqueia aporte acima do saldo restante" (⚠️ só o status 400; data futura e valor ≤ 0 sem teste)
+
+### Scenario 7: Aporte em meta que não está ativa (RN-064, RN-066)
+Given uma meta PAUSADA, CONCLUIDA ou CANCELADA
+When o usuário tenta registrar um aporte
+Then a API responde `400` com "Meta pausada não recebe aportes", "Meta concluída não recebe mais aportes" ou "Meta não está ativa", respectivamente
+- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+
+### Scenario 8: Meta ou aporte de outro usuário (segurança)
+Given uma meta ou um aporte que não pertence ao usuário autenticado (ou aporte de outra meta)
+When ele tenta registrar ou excluir aporte
+Then a API responde `404` "Meta não encontrada" ou `404` "Aporte não encontrado" (consultas filtradas por `usuarioId` e `metaId`)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "rejeita excluir aporte inexistente" (⚠️ parcial: meta de outro usuário sem teste)

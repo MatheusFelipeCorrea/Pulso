@@ -1,0 +1,26 @@
+# Tasks — Cálculos, progresso e reserva de emergência
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-038 | Backend — metaBalanceUtils e metaMapper | Funções puras `roundMoney`, `diffMesesAte` (mínimo 1), `inferirTipoMeta`, `calcProgressoMeta`, `calcValorMensalSugerido`, `calcSugestaoReservaEmergencia`, `metaEstaVencida`, `podeReceberAporte`; `mapMeta`/`mapAporte` com valores em string de 2 casas. Utilitários espelhados no web. | API / Web | `Codigo/Pulso/api/src/utils/metaBalanceUtils.js`, `Codigo/Pulso/api/src/utils/metaMapper.js`, `Codigo/Pulso/web/src/utils/goalBalanceUtils.js` |
+| PULSO-TASK-041 | Backend — sugestão reserva de emergência (RF-142) | `sugerirReservaEmergencia` agrega despesas dos 3 meses completos anteriores via `calcularAgregados`, divide por 3 e multiplica por `meses` (padrão 6, máx. 60 via Zod); rota autenticada. | API | `Codigo/Pulso/api/src/services/metaService.js`, `Codigo/Pulso/api/src/routes/metaRoutes.js`, `Codigo/Pulso/api/src/schemas/metaSchemas.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | `Codigo/Pulso/api/tests/unit/services/metaService.test.js` | ✅ coberto |
+| Scenario 2 | `Codigo/Pulso/api/tests/unit/services/metaService.test.js`, `Codigo/Pulso/api/tests/unit/utils/metaBalanceUtils.test.js` | ✅ coberto |
+| Scenario 3 | `Codigo/Pulso/api/tests/unit/utils/metaBalanceUtils.test.js` | ✅ coberto |
+| Scenario 4 | — | ⚠️ lacuna |
+| Scenario 5 | `Codigo/Pulso/api/tests/unit/services/metaService.test.js` | ⚠️ parcial |
+| Scenario 6 | — | ⚠️ lacuna |
+| Scenario 7 | — | ⚠️ lacuna |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js`, `Codigo/Pulso/api/tests/unit/services/metaService.test.js` | ⚠️ parcial |
+
+## Divergências entre card e código
+- RF-029 pede sugestão "por mês/semana"; só existe o valor mensal.
+- A média de gasto sempre divide por 3, mesmo que o usuário tenha menos de 3 meses de histórico, o que subestima a sugestão para contas novas.
+- A janela da sugestão usa `new Date()` (fuso do servidor), enquanto o restante do módulo usa `todayInTimezone()`; na virada do mês o período analisado pode deslocar um mês.
+- `diffMesesAte` retorna no mínimo 1: metas vencidas exibem `mesesRestantes: 1` e `valorMensalSugerido` igual ao valor restante inteiro.
+- O web (`goalBalanceUtils.js`) recalcula meses com `date-fns` no fuso do navegador; a prévia pode diferir em 1 mês do valor da API perto da virada de dia.
