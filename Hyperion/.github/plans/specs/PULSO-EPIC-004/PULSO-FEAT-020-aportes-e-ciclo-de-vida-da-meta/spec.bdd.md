@@ -14,7 +14,7 @@ Given uma meta ATIVA com `valorAlvo` 100 e `valorAtual` 80
 When o usuário registra um aporte de 20
 Then a meta passa a CONCLUIDA com `concluidaEm` preenchido e `valorRestante` "0.00"
 And é criada uma notificação `META_ATINGIDA` com título "Meta atingida", mensagem `Meta "{nome}" concluída!` e `linkAcao: '/goals'`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "conclui meta quando aporte atinge valor alvo" (⚠️ a notificação não é verificada)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "conclui meta quando aporte atinge valor alvo" (notificação verificada desde PULSO-TASK-199)
 
 ### Scenario 3: Pausar e retomar
 Given uma meta ATIVA
@@ -45,6 +45,13 @@ When o usuário tenta aportar 100, ou informa uma data posterior a hoje
 Then a API responde `400` "Valor do aporte não pode ultrapassar o que falta para atingir a meta"
 And para data futura responde `400` "Data do aporte não pode ser futura"; valor ≤ 0 responde `400` "Valor deve ser maior que zero"
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "bloqueia aporte acima do saldo restante" (⚠️ só o status 400; data futura e valor ≤ 0 sem teste)
+
+### Scenario 6b: Aportes simultâneos não passam do alvo (RN-062)
+Given uma meta ATIVA com `valorAlvo` 100 e `valorAtual` 50
+When dois aportes de 50 chegam ao mesmo tempo
+Then cada aporte é gravado numa transação de banco que trava a linha da meta, cria o aporte, recalcula `valorAtual` pela soma dos aportes e conclui a meta quando atinge o alvo
+And o segundo aporte, ao ver a soma passar de 100, responde `400` "Valor do aporte não pode ultrapassar o que falta para atingir a meta" e nada dele é gravado
+- **Evidência:** `Codigo/Pulso/api/tests/unit/repositories/metaRepository.test.js` › "metaRepository.registrarAporteComSoma (BUG-15a)"; `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "propaga 400 quando a soma dos aportes passaria do alvo (aporte concorrente, RN-062)" (PULSO-TASK-199)
 
 ### Scenario 7: Aporte em meta que não está ativa (RN-064, RN-066)
 Given uma meta PAUSADA, CONCLUIDA ou CANCELADA

@@ -74,19 +74,29 @@ describe('metaService', () => {
 
     it('registra aporte parcial sem concluir meta', async () => {
         metaRepository.buscarPorId.mockResolvedValue(metaBase({ valorAlvo: 200, valorAtual: 0 }));
-        metaRepository.criarAporte.mockResolvedValue({
-            id: 'ap-1',
-            valor: 50,
-            data: new Date('2026-06-10T12:00:00.000Z'),
-            criadoEm: new Date('2026-06-10T12:00:00.000Z'),
+        metaRepository.registrarAporteComSoma.mockResolvedValue({
+            aporte: {
+                id: 'ap-1',
+                valor: 50,
+                data: new Date('2026-06-10T12:00:00.000Z'),
+                criadoEm: new Date('2026-06-10T12:00:00.000Z'),
+            },
+            meta: metaBase({ valorAlvo: 200, valorAtual: 50 }),
         });
-        metaRepository.atualizar.mockResolvedValue(metaBase({ valorAlvo: 200, valorAtual: 50 }));
 
         const result = await metaService.registrarAporte('usr-1', 'meta-1', {
             valor: 50,
             data: '2026-06-10',
         });
 
+        expect(metaRepository.registrarAporteComSoma).toHaveBeenCalledWith(
+            'meta-1',
+            'usr-1',
+            expect.objectContaining({ valor: 50, data: expect.any(Date) }),
+            expect.objectContaining({ onExcedeAlvo: expect.any(Function) })
+        );
+        expect(metaRepository.criarAporte).not.toHaveBeenCalled();
+        expect(metaRepository.atualizar).not.toHaveBeenCalled();
         expect(result.meta.status).toBe('ATIVA');
         expect(result.meta.valorAtual).toBe('50.00');
         expect(result.meta.valorRestante).toBe('150.00');
@@ -94,22 +104,20 @@ describe('metaService', () => {
 
     it('conclui meta quando aporte atinge valor alvo', async () => {
         metaRepository.buscarPorId.mockResolvedValue(metaBase({ valorAlvo: 100, valorAtual: 80 }));
-        metaRepository.criarAporte.mockResolvedValue({
-            id: 'ap-2',
-            valor: 20,
-            data: new Date('2026-06-10T12:00:00.000Z'),
-            criadoEm: new Date('2026-06-10T12:00:00.000Z'),
+        metaRepository.registrarAporteComSoma.mockResolvedValue({
+            aporte: {
+                id: 'ap-2',
+                valor: 20,
+                data: new Date('2026-06-10T12:00:00.000Z'),
+                criadoEm: new Date('2026-06-10T12:00:00.000Z'),
+            },
+            meta: metaBase({
+                valorAlvo: 100,
+                valorAtual: 100,
+                status: 'CONCLUIDA',
+                concluidaEm: new Date('2026-06-10T12:00:00.000Z'),
+            }),
         });
-        metaRepository.atualizar
-            .mockResolvedValueOnce(metaBase({ valorAlvo: 100, valorAtual: 100 }))
-            .mockResolvedValueOnce(
-                metaBase({
-                    valorAlvo: 100,
-                    valorAtual: 100,
-                    status: 'CONCLUIDA',
-                    concluidaEm: new Date('2026-06-10T12:00:00.000Z'),
-                })
-            );
 
         const result = await metaService.registrarAporte('usr-1', 'meta-1', {
             valor: 20,
@@ -118,6 +126,25 @@ describe('metaService', () => {
 
         expect(result.meta.status).toBe('CONCLUIDA');
         expect(result.meta.valorRestante).toBe('0.00');
+        expect(require('../../../src/services/notificationService').criarNotificacao).toHaveBeenCalledWith(
+            'usr-1',
+            expect.objectContaining({ tipo: 'META_ATINGIDA' })
+        );
+    });
+
+    it('propaga 400 quando a soma dos aportes passaria do alvo (aporte concorrente, RN-062)', async () => {
+        metaRepository.buscarPorId.mockResolvedValue(metaBase({ valorAlvo: 100, valorAtual: 50 }));
+        metaRepository.registrarAporteComSoma.mockImplementation(async (_m, _u, _d, { onExcedeAlvo }) => {
+            throw onExcedeAlvo();
+        });
+
+        await expect(
+            metaService.registrarAporte('usr-1', 'meta-1', { valor: 50, data: '2026-06-10' })
+        ).rejects.toMatchObject({
+            statusCode: 400,
+            message: 'Valor do aporte não pode ultrapassar o que falta para atingir a meta',
+        });
+        expect(require('../../../src/services/notificationService').criarNotificacao).not.toHaveBeenCalled();
     });
 
     it('sugere valor de reserva de emergência com base no gasto médio mensal', async () => {

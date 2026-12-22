@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-199"
 title: "Gravar aportes de meta em transação (RN-062) (BUG-15a)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,8 @@ Criar o aporte e atualizar `valorAtual` são escritas separadas; aportes simult�
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `api/src/repositories/metaRepository.js`: novo `registrarAporteComSoma` em `prisma.$transaction` — `updateMany` com `increment` trava a linha da meta (serializa aportes simultâneos), cria o aporte, recalcula `valorAtual` pela soma dos aportes, aborta com 400 se passar do alvo (RN-062) e conclui a meta quando atinge o alvo.
+- `api/src/services/metaService.js` (`registrarAporte`): usa a nova função; a notificação `META_ATINGIDA` sai só após o commit. Fluxo antigo mantido comentado.
+- Testes: novo `api/tests/unit/repositories/metaRepository.test.js` (4 casos) e `metaService.test.js` ajustado (+ caso do aporte concorrente; notificação verificada).
+- Fora do escopo: `excluirAporte` segue recalculando por subtração e sem transação (divergência registrada na spec).

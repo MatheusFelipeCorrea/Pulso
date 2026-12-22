@@ -334,22 +334,33 @@ const registrarAporte = async (usuarioId, metaId, dados) => {
         throw new AppError('Valor do aporte não pode ultrapassar o que falta para atingir a meta', 400);
     }
 
-    const aporte = await metaRepository.criarAporte({
+    // BUG-15a (PULSO-TASK-199): aporte + valorAtual (pela soma) + conclusão numa única transação,
+    // com a linha da meta travada — aportes simultâneos não passam do alvo (RN-062).
+    const resultado = await metaRepository.registrarAporteComSoma(
         metaId,
-        valor: valorAporte,
-        data: validarDataAporte(dados.data),
-    });
+        usuarioId,
+        { valor: valorAporte, data: validarDataAporte(dados.data) },
+        {
+            onExcedeAlvo: () =>
+                new AppError('Valor do aporte não pode ultrapassar o que falta para atingir a meta', 400),
+        }
+    );
+    if (!resultado) {
+        throw new AppError('Meta não encontrada', 404);
+    }
 
-    const novoValorAtual = roundMoney(Number(meta.valorAtual) + valorAporte);
-    let metaAtualizada = await metaRepository.atualizar(metaId, usuarioId, {
-        valorAtual: novoValorAtual,
-    });
-
+    const { aporte } = resultado;
     const aportes = [aporte, ...meta.aportes];
-    const antesConclusao = metaAtualizada.status;
-    metaAtualizada = await sincronizarConclusao({ ...metaAtualizada, aportes });
+    const metaAtualizada = { ...resultado.meta, aportes };
 
-    if (antesConclusao !== 'CONCLUIDA' && metaAtualizada.status === 'CONCLUIDA') {
+    // Fluxo anterior (escritas separadas, valorAtual pela leitura anterior):
+    // const aporte = await metaRepository.criarAporte({ metaId, valor: valorAporte, data: validarDataAporte(dados.data) });
+    // const novoValorAtual = roundMoney(Number(meta.valorAtual) + valorAporte);
+    // let metaAtualizada = await metaRepository.atualizar(metaId, usuarioId, { valorAtual: novoValorAtual });
+    // const antesConclusao = metaAtualizada.status;
+    // metaAtualizada = await sincronizarConclusao({ ...metaAtualizada, aportes });
+
+    if (meta.status !== 'CONCLUIDA' && metaAtualizada.status === 'CONCLUIDA') {
         await notificationService.criarNotificacao(usuarioId, {
             tipo: 'META_ATINGIDA',
             titulo: 'Meta atingida',

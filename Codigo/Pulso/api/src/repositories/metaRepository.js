@@ -127,6 +127,50 @@ const excluir = async (metaId, usuarioId) =>
 
 const criarAporte = async (dados) => prisma.aporteMeta.create({ data: dados });
 
+const roundMoney = (value) => Math.round(Number(value) * 100) / 100;
+
+/**
+ * Registra o aporte e recalcula `valorAtual` pela soma dos aportes numa única transação.
+ * O primeiro `updateMany` trava a linha da meta, então aportes simultâneos são serializados;
+ * se a soma passar do alvo, `onExcedeAlvo` é lançado e nada é gravado (RN-062).
+ * Retorna `null` quando a meta não existe para o usuário.
+ */
+const registrarAporteComSoma = async (metaId, usuarioId, { valor, data }, { onExcedeAlvo }) =>
+    prisma.$transaction(async (tx) => {
+        const travada = await tx.meta.updateMany({
+            where: { id: metaId, usuarioId },
+            data: { valorAtual: { increment: valor } },
+        });
+        if (!travada.count) return null;
+
+        const aporte = await tx.aporteMeta.create({ data: { metaId, valor, data } });
+
+        const soma = await tx.aporteMeta.aggregate({
+            where: { metaId },
+            _sum: { valor: true },
+        });
+        const valorAtual = roundMoney(soma._sum.valor ?? 0);
+
+        const meta = await tx.meta.findFirst({ where: { id: metaId, usuarioId } });
+        const valorAlvo = roundMoney(meta.valorAlvo);
+        if (valorAtual > valorAlvo) {
+            throw onExcedeAlvo();
+        }
+
+        const updateData = { valorAtual };
+        if (valorAtual >= valorAlvo && meta.status !== 'CONCLUIDA') {
+            updateData.status = 'CONCLUIDA';
+            updateData.concluidaEm = new Date();
+        }
+
+        const atualizada = await tx.meta.update({
+            where: { id: metaId, usuarioId },
+            data: updateData,
+        });
+
+        return { aporte, meta: atualizada };
+    });
+
 const buscarAporte = async (aporteId, metaId, usuarioId) =>
     prisma.aporteMeta.findFirst({
         where: {
@@ -152,6 +196,7 @@ module.exports = {
     atualizar,
     excluir,
     criarAporte,
+    registrarAporteComSoma,
     buscarAporte,
     excluirAporte,
 };
