@@ -1,0 +1,25 @@
+# Tasks — Aportes e ciclo de vida da meta
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-042 | Backend — registrarAporte e notificação META_ATINGIDA | `registrarAporte` valida status ATIVA, valor ≤ restante e data não futura; cria `AporteMeta`, incrementa `valorAtual`, auto-conclui via `sincronizarConclusao` e notifica `META_ATINGIDA` (`linkAcao: '/goals'`, `escopo: 'PESSOAL'`). | API | `Codigo/Pulso/api/src/services/metaService.js`, `Codigo/Pulso/api/src/repositories/metaRepository.js`, `Codigo/Pulso/api/src/controllers/metaController.js`, `Codigo/Pulso/api/src/schemas/metaSchemas.js` |
+| PULSO-TASK-043 | Backend — transições de status e excluirAporte com reabertura | `editarMeta` aplica a máquina de estados (pausar/retomar/concluir, CANCELADA bloqueada, meta concluída protegida); `excluirAporte` subtrai o valor e reabre CONCLUIDA → ATIVA quando volta a faltar valor. | API | `Codigo/Pulso/api/src/services/metaService.js`, `Codigo/Pulso/api/src/routes/metaRoutes.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | `Codigo/Pulso/api/tests/unit/services/metaService.test.js` | ✅ coberto |
+| Scenario 2 | `Codigo/Pulso/api/tests/unit/services/metaService.test.js` | ⚠️ parcial (notificação não verificada) |
+| Scenario 3 | — | ⚠️ lacuna |
+| Scenario 4 | `Codigo/Pulso/api/tests/unit/services/metaService.test.js` | ✅ coberto |
+| Scenario 5 | — | ⚠️ lacuna |
+| Scenario 6 | `Codigo/Pulso/api/tests/unit/services/metaService.test.js` | ⚠️ parcial |
+| Scenario 7 | — | ⚠️ lacuna |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/metaService.test.js` | ⚠️ parcial |
+
+## Divergências entre card e código
+- **Regra de negócio:** o bloqueio de meta concluída só olha `dados.status !== 'CONCLUIDA'`. Um `PATCH` com `status: 'CONCLUIDA'` mais outros campos altera nome, prazo ou `valorAlvo` de meta já concluída; aumentar o alvo deixa uma meta CONCLUIDA com valor restante > 0.
+- **Concorrência:** criar o aporte e atualizar `valorAtual` são escritas separadas, sem transação, e o novo valor é calculado a partir da leitura anterior. Dois aportes simultâneos podem ultrapassar o alvo (RN-062) ou perder incremento.
+- Reduzir `valorAlvo` até igualar o `valorAtual` via `PATCH` não auto-conclui a meta (só o aporte chama `sincronizarConclusao`).
+- `excluirAporte` recalcula por subtração (`valorAtual - aporte.valor`, mínimo 0), não pela soma dos aportes restantes.
