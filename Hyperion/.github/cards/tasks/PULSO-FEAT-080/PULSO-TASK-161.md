@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-161"
 title: "Backend — Socket.IO com JWT, salas e CORS"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-8"
@@ -43,5 +43,5 @@ Salas `user:{id}` (automática) e `group:{grupoId}` (valida `MembroGrupo`). Reut
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #618)

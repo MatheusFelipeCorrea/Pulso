@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-165"
 title: "Frontend — GroupDetailPage com WebSocket (remover setInterval)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-8"
@@ -42,5 +42,5 @@ Substituir os dois `setInterval`, mesclar mensagens recebidas via socket com o h
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #618)

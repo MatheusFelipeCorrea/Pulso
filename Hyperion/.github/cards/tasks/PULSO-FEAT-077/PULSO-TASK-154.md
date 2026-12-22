@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-154"
 title: "Backend — topologia (exchange, 16 filas e DLQ) e catálogo de filas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-8"
@@ -42,5 +42,5 @@ Exchange topic `pulso.jobs`; fila = `${prefix}.${nome}`; DLQ `${prefix}.dlq` com
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #615)

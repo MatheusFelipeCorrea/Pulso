@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-083"
 title: "Observabilidade, documentação e testes de contrato da mensageria"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: "Sprint-8"
@@ -39,5 +39,5 @@ Tornar a mensageria visível e testável: health com status do broker e do WebSo
 ### ✅ Concluído
 - Escopo definido e decisões registradas (D-007, D-008, D-010)
 
-### ⏳ Pendente
-- PULSO-TASK-166 — Backend e Docs — health da mensageria, diagramas e Postman
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #619)

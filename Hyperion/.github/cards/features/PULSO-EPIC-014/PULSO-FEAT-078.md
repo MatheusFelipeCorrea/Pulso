@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-078"
 title: "Migração dos 11 jobs para filas"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-8"
@@ -41,7 +41,5 @@ Fazer o agendador (`node-cron`) apenas **publicar** mensagens, e mover a execuç
 ### ✅ Concluído
 - Escopo definido e decisões registradas (D-007, D-008, D-010)
 
-### ⏳ Pendente
-- PULSO-TASK-156 — Backend — jobs de alertas e recorrência via fila
-- PULSO-TASK-157 — Backend — jobs de limpeza via fila
-- PULSO-TASK-158 — Testes — fallback sem broker e idempotência dos consumidores
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #616)

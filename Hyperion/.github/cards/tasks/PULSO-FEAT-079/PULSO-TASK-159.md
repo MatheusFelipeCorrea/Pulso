@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-159"
 title: "Backend — event.notification e event.email"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-8"
@@ -42,5 +42,5 @@ Notificação persiste no banco e dispara evento de tempo real (FEAT-081); e-mai
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #617)

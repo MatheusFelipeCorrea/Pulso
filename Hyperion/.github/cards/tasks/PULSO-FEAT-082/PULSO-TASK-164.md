@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-164"
 title: "Backend — eventos do chat de grupo (enviar, digitando, lido)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-8"
@@ -42,5 +42,5 @@ Eventos: `chat:join`, `chat:message`, `chat:typing`. Persistir com Prisma e emit
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #618)

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-079"
 title: "Filas de eventos (notificação, e-mail, calendário, IA)"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-8"
@@ -40,6 +40,5 @@ Desacoplar efeitos colaterais das requisições HTTP usando as 4 filas de evento
 ### ✅ Concluído
 - Escopo definido e decisões registradas (D-007, D-008, D-010)
 
-### ⏳ Pendente
-- PULSO-TASK-159 — Backend — event.notification e event.email
-- PULSO-TASK-160 — Backend — event.calendar-sync e event.ai-insights (stub)
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #617)

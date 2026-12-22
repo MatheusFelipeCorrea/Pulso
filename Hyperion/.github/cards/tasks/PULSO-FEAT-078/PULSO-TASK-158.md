@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-158"
 title: "Testes — fallback sem broker e idempotência dos consumidores"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-8"
@@ -43,5 +43,5 @@ Cobrir: broker ausente executa localmente; mensagem repetida não duplica efeito
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #616)

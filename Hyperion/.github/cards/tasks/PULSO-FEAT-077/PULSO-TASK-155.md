@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-155"
 title: "Backend — publishOrRun, consumidores idempotentes, retry e DLQ"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-8"
@@ -43,5 +43,5 @@ Retry limitado (header `x-retries`, máx. 3) e envio para DLQ ao exceder. `publi
 ### ✅ Concluído
 - Escopo definido
 
-### ⏳ Pendente
-- Implementar e testar
+### ✅ Entregue
+- Implementado e testado na Sprint-8 (PR #615)
