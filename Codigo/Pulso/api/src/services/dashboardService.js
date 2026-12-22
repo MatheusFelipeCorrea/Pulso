@@ -138,6 +138,9 @@ const obterSaldosRecursos = async (usuarioId, mesReferencia) => {
     }));
 };
 
+// PRD-15 (PULSO-TASK-202): mesmo limite para o bônus do score e para o item "metas" do checklist.
+const PROGRESSO_MINIMO_METAS = 30;
+
 const calcularSaudeFinanceira = ({ resumoMes, alertasOrcamento, metasAtivas }) => {
     const receitas = Number(resumoMes.receitas?.total ?? 0);
     const despesas = Number(resumoMes.despesas?.total ?? 0);
@@ -155,7 +158,7 @@ const calcularSaudeFinanceira = ({ resumoMes, alertasOrcamento, metasAtivas }) =
         metasAtivas.length > 0
             ? metasAtivas.reduce((acc, m) => acc + m.progresso, 0) / metasAtivas.length
             : 0;
-    if (progressoMedio >= 30) score += 10;
+    if (progressoMedio >= PROGRESSO_MINIMO_METAS) score += 10;
 
     score = Math.max(0, Math.min(100, Math.round(score)));
 
@@ -182,7 +185,8 @@ const calcularSaudeFinanceira = ({ resumoMes, alertasOrcamento, metasAtivas }) =
         },
         {
             id: 'metas',
-            ok: metasAtivas.length === 0 || progressoMedio >= 20,
+            // ok: metasAtivas.length === 0 || progressoMedio >= 20, // PRD-15: limite antigo divergente do score
+            ok: metasAtivas.length === 0 || progressoMedio >= PROGRESSO_MINIMO_METAS,
             texto:
                 metasAtivas.length === 0
                     ? 'Crie metas para acompanhar objetivos financeiros'
@@ -298,4 +302,5 @@ const obterDashboard = async (usuarioId, query = {}) => {
 
 module.exports = {
     obterDashboard,
+    calcularSaudeFinanceira,
 };

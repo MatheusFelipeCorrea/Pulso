@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-202"
 title: "Alinhar o checklist de metas do health score ao score (PRD-15)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,8 @@ O checklist marca metas como ok com 20% de progresso; o score só dá bônus a p
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/services/dashboardService.js`: constante `PROGRESSO_MINIMO_METAS = 30` usada no bônus do score e no item "metas" do checklist (o limite de 20% ficou comentado); `calcularSaudeFinanceira` exportado.
+- Escolhido 30% (regra documentada na PULSO-TASK-019 e no Scenario 5); nenhum dado armazenado muda.
+- Testes: `Codigo/Pulso/api/tests/unit/services/dashboardService.test.js` (25% sem bônus e não ok; 30% com bônus e ok; sem metas ok sem bônus).
+- Spec PULSO-FEAT-009 atualizada (Scenario 7, divergência e correção registrada).
