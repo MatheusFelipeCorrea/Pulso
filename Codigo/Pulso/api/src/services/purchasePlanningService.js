@@ -200,14 +200,18 @@ const obterImagemUrl = async (nome, dados = {}, itemAtual = null) => {
 
     if (dados.imagemUrl === null) return null;
 
-    const { imagemUrl } = await resolvePurchaseItemImage({
-        nome,
-        imagemUrl: imagemInformada,
-        linkProduto,
-        buscarNaInternet,
-    });
+    const resolved =
+        (await resolvePurchaseItemImage({
+            nome,
+            imagemUrl: imagemInformada,
+            linkProduto,
+            buscarNaInternet,
+        })) || {};
 
-    return imagemUrl || imagemInformada || null;
+    // PULSO-TASK-174 (SEC-03): não persistir imagemInformada caso tenha sido bloqueada por SSRF
+    if (resolved.blocked) return null;
+
+    return resolved.imagemUrl || imagemInformada || null;
 };
 
 const criarItem = async (usuarioId, dados) => {
@@ -370,13 +374,18 @@ const marcarComprado = async (usuarioId, id, dados = {}) => {
     return mapItem(atualizado, contexto);
 };
 
-const resolverImagemPreview = async (dados) =>
-    resolvePurchaseItemImage({
+const resolverImagemPreview = async (dados) => {
+    const resultado = await resolvePurchaseItemImage({
         nome: dados.nome,
         imagemUrl: dados.imagemUrl,
         linkProduto: dados.linkProduto,
         buscarNaInternet: dados.buscarNaInternet !== false,
     });
+    return {
+        imagemUrl: resultado?.imagemUrl ?? null,
+        fonte: resultado?.fonte ?? null,
+    };
+};
 
 const enviarImagemItem = async (usuarioId, id, file) => {
     const item = await buscarItem(id, usuarioId);

@@ -54,3 +54,10 @@ When o usuário envia `POST /:id/imagem`
 Then a resposta é 404 com "Item não encontrado" (item alheio) ou 400 com "Itens comprados não podem ser alterados"
 And sem token JWT, `resolver-imagem` e `/:id/imagem` respondem 401
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
+
+### Scenario 9: Segurança — bloqueio de SSRF na resolução de imagem
+Given uma URL com esquema fora de `http(s)` ou apontando para loopback, rede privada, link-local/metadata (diretamente, via DNS ou em redirecionamento), ou com redirecionamentos/tamanho acima do limite
+When o usuário chama `POST /api/planejamento-compra/resolver-imagem` ou aciona o auto-resolve ao criar/editar item
+Then nenhuma requisição `fetch` é enviada ao host interno/bloqueado
+And a resolução descarta a URL insegura e retorna `{ "imagemUrl": null, "fonte": null }` quando não há outra fonte pública válida
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchaseItemImageService.test.js` › "purchaseItemImageService — proteção contra SSRF (SEC-03 / PULSO-TASK-174)"
