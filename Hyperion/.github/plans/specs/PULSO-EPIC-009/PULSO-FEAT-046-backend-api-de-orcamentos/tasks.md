@@ -1,0 +1,27 @@
+# Tasks — Backend — API de orçamentos
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-093 | Banco de dados — model Orcamento | Model `Orcamento` (`limiteValor`, `rolloverAtivo`, `valorRollover`, unique usuário+categoria+mês, cascade em usuário/categoria) e migration que adiciona as colunas de rollover. | Banco | `Codigo/Pulso/api/prisma/schema.prisma`, `Codigo/Pulso/api/prisma/migrations/20260714150000_add_orcamento_rollover/migration.sql` |
+| PULSO-TASK-094 | Backend — budgetRepository e gastos do mês | Busca por usuário+mês (ordenada por nome), por id+usuário, contagem, upsert, remoção (unitária e fora da lista), cópia entre meses, `groupBy` de despesas no intervalo do mês e usuários distintos com orçamento. | API / Banco | `Codigo/Pulso/api/src/repositories/budgetRepository.js`, `Codigo/Pulso/api/src/utils/monthUtils.js` |
+| PULSO-TASK-096 | Backend — budgetService core e rotas | `listarOrcamentos`, `obterStatusOrcamento`, `salvarOrcamentos` (valida DESPESA do usuário → `403`), `removerOrcamento` (`404`); schemas Zod; controller; rotas autenticadas montadas em `/orcamentos`. | API | `Codigo/Pulso/api/src/services/budgetService.js`, `Codigo/Pulso/api/src/schemas/budgetSchemas.js`, `Codigo/Pulso/api/src/controllers/budgetController.js`, `Codigo/Pulso/api/src/routes/budgetRoutes.js`, `Codigo/Pulso/api/src/routes/index.js` |
+| PULSO-TASK-097 | Backend — copiar orçamento entre meses | `POST /orcamentos/copiar` com `copiarOrcamentoSchema`; `409` destino ocupado, `404` origem vazia, `200 { mesDestino, orcamentos, quantidadeCopiada }`. | API | `Codigo/Pulso/api/src/services/budgetService.js`, `Codigo/Pulso/api/src/repositories/budgetRepository.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
+| Scenario 2 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
+| Scenario 3 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
+| Scenario 4 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ⚠️ parcial (`copiarParaMes` do repository sem teste) |
+| Scenario 5 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
+| Scenario 6 | `Codigo/Pulso/api/tests/unit/middlewares/validateMiddleware.test.js` | ⚠️ parcial (schemas de orçamento sem teste) |
+| Scenario 7 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js`, `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` | ⚠️ parcial (sem teste de rota/controller) |
+
+## Divergências entre card e código
+- Não há migration que crie a tabela `orcamentos`: a `init` não a contém e `20260714150000_add_orcamento_rollover` só faz `ALTER TABLE`. Um `prisma migrate deploy` em banco novo tende a falhar nessa migration.
+- `salvarOrcamentos` faz os upserts e a remoção fora da lista sem transação: uma falha no meio deixa o mês parcialmente salvo.
+- `categoriaId` repetida no mesmo lote cai no `403` ("não pertence ao usuário"), mensagem enganosa para o caso.
+- `DELETE /orcamentos/:id` existe, mas o web não o usa (a remoção acontece pelo `POST` com a lista sem a categoria).
