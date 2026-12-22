@@ -21,7 +21,7 @@
 ## Divergências entre card e código
 - O conversor não usa `GET /moedas/converter` (o `converterMoeda` do web fica sem uso); a conversão é feita no navegador com as cotações das favoritas.
 - O texto "Atualizado há X min" é calculado só na renderização e não se atualiza sozinho com a página aberta.
-- Editar uma viagem com destino vindo do GeoNames tende a falhar com `400` por causa do schema de edição da API (ver PULSO-FEAT-024).
+- ✅ Corrigido (PULSO-TASK-213): ~~Editar uma viagem com destino vindo do GeoNames tende a falhar com `400` por causa do schema de edição da API (ver PULSO-FEAT-024).~~
 - Falha em `GET /moedas/favoritas` (ex.: `502` do provider de cotações) derruba a carga inteira da página, inclusive a lista de viagens, por causa do `Promise.all`.
 - Existem arquivos vazios legados em `Codigo/Pulso/web/src/components/features/trips/` (`TripCard/`, `TripList/`, `TripForm/`, `CurrencyConverter/`, `CurrencyChart/`) e `Codigo/Pulso/web/src/pages/Trips.jsx`, sem uso.
 
@@ -29,6 +29,6 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-213 (BUG-03) — Aceitar destino do GeoNames na edição de viagem
+- PULSO-TASK-213 (BUG-03) — Aceitar destino do GeoNames na edição de viagem — ✅ corrigido: o `PATCH /api/viagens/:id` aceita o mesmo `destinoMeta` da criação, então o `TripFormModal` edita viagens do GeoNames sem `400`.
 - PULSO-TASK-214 (BUG-19) — Não derrubar as telas de viagem quando a cotação falha
 - PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web

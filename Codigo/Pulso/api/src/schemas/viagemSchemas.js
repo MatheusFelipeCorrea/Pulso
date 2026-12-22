@@ -17,30 +17,34 @@ const categoriaDespesaSchema = z.enum([
 
 
 
+// PULSO-TASK-213 (BUG-03): criação e edição compartilham o mesmo formato de destino
+// (catálogo ou GeoNames) para que a edição não descarte geonameId/source/region/lat/lng/hubIata.
+const destinoMetaSchema = z
+    .object({
+        source: z.enum(['geonames', 'catalog']).optional(),
+        geonameId: z.number().int().positive().nullable().optional(),
+        catalogId: z.string().trim().min(1).max(64),
+        iata: z.string().trim().min(3).max(3),
+        label: z.string().trim().min(1).max(80),
+        region: z.string().trim().max(80).nullable().optional(),
+        countryCode: z.string().trim().min(2).max(2),
+        countryName: z.string().trim().min(1).max(80),
+        moedaSugerida: z.string().trim().toUpperCase().length(3),
+        domestic: z.boolean(),
+        lat: z.number().nullable().optional(),
+        lng: z.number().nullable().optional(),
+        hubIata: z.string().trim().length(3).optional(),
+    })
+    .nullable()
+    .optional();
+
 const criarViagemSchema = z.object({
 
     body: z.object({
 
         destino: z.string().trim().min(1).max(120),
 
-        destinoMeta: z
-            .object({
-                source: z.enum(['geonames', 'catalog']).optional(),
-                geonameId: z.number().int().positive().nullable().optional(),
-                catalogId: z.string().trim().min(1).max(64),
-                iata: z.string().trim().min(3).max(3),
-                label: z.string().trim().min(1).max(80),
-                region: z.string().trim().max(80).nullable().optional(),
-                countryCode: z.string().trim().min(2).max(2),
-                countryName: z.string().trim().min(1).max(80),
-                moedaSugerida: z.string().trim().toUpperCase().length(3),
-                domestic: z.boolean(),
-                lat: z.number().nullable().optional(),
-                lng: z.number().nullable().optional(),
-                hubIata: z.string().trim().length(3).optional(),
-            })
-            .nullable()
-            .optional(),
+        destinoMeta: destinoMetaSchema,
 
         moeda: z.string().trim().toUpperCase().length(3),
 
@@ -62,18 +66,9 @@ const editarViagemSchema = z.object({
 
             destino: z.string().trim().min(1).max(120).optional(),
 
-            destinoMeta: z
-                .object({
-                    catalogId: z.string().trim().min(1).max(64),
-                    iata: z.string().trim().min(3).max(3),
-                    label: z.string().trim().min(1).max(80),
-                    countryCode: z.string().trim().min(2).max(2),
-                    countryName: z.string().trim().min(1).max(80),
-                    moedaSugerida: z.string().trim().toUpperCase().length(3),
-                    domestic: z.boolean(),
-                })
-                .nullable()
-                .optional(),
+            // PULSO-TASK-213 (BUG-03): antes aceitava só os campos de catálogo (sem geonameId/source),
+            // o que fazia a edição com destino do GeoNames responder 400.
+            destinoMeta: destinoMetaSchema,
 
             moeda: z.string().trim().toUpperCase().length(3).optional(),
 

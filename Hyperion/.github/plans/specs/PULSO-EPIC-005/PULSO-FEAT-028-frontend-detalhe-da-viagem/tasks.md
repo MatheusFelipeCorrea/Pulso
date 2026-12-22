@@ -23,13 +23,13 @@
 - **RN-070 / RF-040 no sentido inverso:** as pretensões são digitadas em BRL ("Valor estimado (R$)") e o web calcula o total na moeda local (`totalBrl ÷ bid`). O requisito descreve converter o custo da moeda do destino para BRL.
 - **Cotação indisponível derruba a página:** `carregar()` aguarda `listarCotacoes` dentro do mesmo fluxo; um `502` do provider leva ao toast de erro e ao redirecionamento para `/trips`, em vez de mostrar "Cotação indisponível".
 - Se a cotação vier sem `bid` válido, `calcTripTotalInCurrency` devolve o próprio valor em BRL, que a barra lateral formata como se fosse moeda estrangeira.
-- "Vincular meta" usa o fluxo de edição da viagem: em viagens com destino do GeoNames tende a falhar com `400` (ver PULSO-FEAT-024).
+- ✅ Corrigido (PULSO-TASK-213): ~~"Vincular meta" usa o fluxo de edição da viagem: em viagens com destino do GeoNames tende a falhar com `400` (ver PULSO-FEAT-024).~~
 - A PULSO-TASK-059 lista `tripFlagImages.js` como fonte de `CurrencyFlag`, mas o componente usa `currencyFlags.js`.
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-213 (BUG-03) — Aceitar destino do GeoNames na edição de viagem
+- PULSO-TASK-213 (BUG-03) — Aceitar destino do GeoNames na edição de viagem — ✅ corrigido: "Vincular meta" (que usa a edição da viagem) deixa de responder `400` em viagens com destino do GeoNames.
 - PULSO-TASK-214 (BUG-19) — Não derrubar as telas de viagem quando a cotação falha
 - PULSO-TASK-215 (PRD-11) — Corrigir o sentido da conversão das pretensões (RN-070/RF-040)

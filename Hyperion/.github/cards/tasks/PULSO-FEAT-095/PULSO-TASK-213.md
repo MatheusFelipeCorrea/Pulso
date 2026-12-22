@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-213"
 title: "Aceitar destino do GeoNames na edição de viagem (BUG-03)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -43,5 +43,7 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/schemas/viagemSchemas.js`: novo `destinoMetaSchema` compartilhado por `criarViagemSchema` e `editarViagemSchema`; a edição passa a aceitar `source`, `geonameId`, `region`, `lat`, `lng` e `hubIata` (antes eram descartados e o destino caía no ramo de catálogo com `400`).
+- Teste `Codigo/Pulso/api/tests/unit/schemas/viagemSchemas.test.js`: compara o `destinoMeta` validado na criação e na edição e executa `editarViagem` com destino do GeoNames após o schema (sem a correção, rejeita com "Destino inválido. Selecione um local da lista.").
+- Specs atualizadas: PULSO-FEAT-024 (Scenario 4b), PULSO-FEAT-027 e PULSO-FEAT-028 (divergências e correções registradas).
