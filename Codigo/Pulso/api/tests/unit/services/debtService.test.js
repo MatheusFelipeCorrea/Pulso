@@ -136,8 +136,30 @@ describe('debtService', () => {
         expect(result).toEqual({
             meDevem: { total: '100.00', quantidade: 1 },
             euDevo: { total: '30.00', quantidade: 1 },
+            saldoLiquido: '70.00',
             contadores: { meDevem: 1, euDevo: 1, quitadas: 3 },
         });
+    });
+
+    it('saldo líquido fica negativo quando devo mais do que me devem (RN-080, PULSO-TASK-212)', async () => {
+        debtRepository.listarAtivasComPagamentos.mockResolvedValue([
+            dividaBase({ direcao: 'ME_DEVEM', valor: 10.1 }),
+            dividaBase({ id: 'div-2', direcao: 'EU_DEVO', valor: 25.3 }),
+        ]);
+        debtRepository.contarPorAba.mockResolvedValue({ meDevem: 1, euDevo: 1, quitadas: 0 });
+
+        const result = await debtService.calcularResumo('usr-1');
+
+        expect(result.saldoLiquido).toBe('-15.20');
+    });
+
+    it('saldo líquido é zero sem dívidas em aberto (PULSO-TASK-212)', async () => {
+        debtRepository.listarAtivasComPagamentos.mockResolvedValue([]);
+        debtRepository.contarPorAba.mockResolvedValue({ meDevem: 0, euDevo: 0, quitadas: 0 });
+
+        const result = await debtService.calcularResumo('usr-1');
+
+        expect(result.saldoLiquido).toBe('0.00');
     });
 
     it('lista dívidas com paginação e mapeamento', async () => {

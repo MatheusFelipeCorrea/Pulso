@@ -31,7 +31,9 @@
 
 .debts-summary {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* PULSO-TASK-212: terceiro card (saldo líquido). */
+  /* grid-template-columns: repeat(2, minmax(0, 1fr)); */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -98,6 +100,11 @@
 .debts-summary__card--receive .debts-summary__icon {
   color: #16a34a;
   background: color-mix(in srgb, #22c55e 14%, transparent);
+}
+
+.debts-summary__card--saldo .debts-summary__icon {
+  color: var(--ds-color-primary);
+  background: color-mix(in srgb, var(--ds-color-primary) 14%, transparent);
 }
 
 .debts-summary__card--clickable {

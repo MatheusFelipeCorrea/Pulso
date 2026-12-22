@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-212"
 title: "Calcular e exibir o saldo líquido das dívidas (RN-080) (PRD-03)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -45,5 +45,8 @@ A RN-080 define "me devem − eu devo", mas nem a API nem a tela calculam.
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- API: `debtService.calcularResumo` (via `montarResumo`) devolve `saldoLiquido` = me devem − eu devo, em string com 2 casas (negativo = a pagar); campos existentes inalterados.
+- Web: `DebtSummaryCards` ganhou o card "Saldo líquido" (sinal +, legenda "A receber" / "A pagar" / "Tudo equilibrado"); se a API não enviar `saldoLiquido`, calcula pelos totais. Grade de resumo passou a 3 colunas (1 no celular).
+- Testes: `debtService.test.js` (positivo, negativo e zero) e `web/tests/unit/components/debtSummaryCards.test.jsx` (4 testes).
+- Specs FEAT-066 (Scenarios 1 e 2, `tasks.md`, `story.md`) e FEAT-068 (`tasks.md`) atualizadas.

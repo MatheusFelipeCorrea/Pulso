@@ -13,7 +13,7 @@ Como usuário com vários empréstimos, quero ver quanto me devem e quanto eu de
 - [x] A quitação é sincronizada antes de agregar: dívida já totalmente paga sai do saldo
 - [x] `contadores` traz `{ meDevem, euDevo, quitadas }` sobre todas as dívidas do usuário, usando a quitação efetiva (`isDividaQuitada`)
 - [x] A listagem (`GET /api/dividas`) sincroniza a quitação antes de aplicar o filtro de aba
-- [ ] RN-080 fala em saldo consolidado "me devem − eu devo"; a API e a tela não expõem esse saldo líquido (ver divergências)
+- [x] RN-080 fala em saldo consolidado "me devem − eu devo"; a API devolve `saldoLiquido` e a tela mostra o card "Saldo líquido" (PULSO-TASK-212)
 
 ## Fora de Escopo
 - Renderização dos cards e badges de contagem (PULSO-FEAT-068)

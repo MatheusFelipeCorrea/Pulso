@@ -125,6 +125,9 @@ const montarResumo = (dividas) => {
         }
     }
 
+    // PULSO-TASK-212 (PRD-03, RN-080): saldo líquido = me devem − eu devo (negativo = a pagar).
+    resumo.saldoLiquido = roundMoney(Number(resumo.meDevem.total) - Number(resumo.euDevo.total)).toFixed(2);
+
     return resumo;
 };
 

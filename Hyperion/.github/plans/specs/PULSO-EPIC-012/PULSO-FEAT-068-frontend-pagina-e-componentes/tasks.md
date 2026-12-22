@@ -22,11 +22,11 @@
 - `getDebtStatusBadge` decide "quitada" pelo flag `divida.quitada`, enquanto lista e card usam `isDividaQuitada` (saldo efetivo); uma dívida com saldo zero e flag ainda falso mostraria badge de prazo até ser sincronizada pela API.
 - O texto do `SettleDebtModal` diz que a dívida "só irá para Quitadas quando o total estiver pago", mas a ação sempre paga o saldo inteiro e quita na hora.
 - ~~A página filtra de novo no cliente (`dividasVisiveis`) o que já veio filtrado da API; somado ao filtro pós-paginação do servidor, uma página pode exibir menos itens que o limite.~~ ✅ Corrigido em PULSO-TASK-210 (a API agora filtra no banco antes de paginar; o filtro do cliente virou só uma salvaguarda e não remove itens).
-- RN-080 (saldo líquido "me devem − eu devo") não é exibido; só os dois totais separados.
+- ~~RN-080 (saldo líquido "me devem − eu devo") não é exibido; só os dois totais separados.~~ ✅ Corrigido em PULSO-TASK-212.
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-210 (BUG-16b) — Corrigir a paginação da lista de dívidas — ✅ corrigido: a API devolve só as dívidas da aba (quitada/direção filtradas no banco) com `X-Total-Count` coerente, então a página do front não fica com menos itens que o limite.
-- PULSO-TASK-212 (PRD-03) — Calcular e exibir o saldo líquido das dívidas (RN-080)
+- PULSO-TASK-212 (PRD-03) — Calcular e exibir o saldo líquido das dívidas (RN-080) — ✅ corrigido: `DebtSummaryCards` ganhou o terceiro card "Saldo líquido" (sinal, "A receber"/"A pagar"/"Tudo equilibrado"), usando `saldoLiquido` da API ou, na falta dele, a diferença dos totais.
