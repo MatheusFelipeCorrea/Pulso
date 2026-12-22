@@ -46,5 +46,12 @@ Then o servidor emite `group:updated { grupoId, actorId }` e a página recarrega
 Given a `GroupDetailPage` aberta
 When o socket está desconectado
 Then o chat é sincronizado a cada 3 s (apenas com a aba visível) e o grupo a cada 30 s
-And ao conectar os intervalos são removidos, o histórico recente é sincronizado uma vez e a página emite `chat:join`
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado de `GroupDetailPage.jsx`
+And ao conectar a página emite `chat:join` e, só depois do ack `{ ok: true }`, os intervalos são removidos e o histórico recente é sincronizado uma vez
+- **Evidência:** `Codigo/Pulso/web/tests/unit/hooks/useGroupChatRoom.test.js` › "só considera a sala ativa depois do ack { ok: true }", "ao desconectar volta a inativa e sai da sala" (⚠️ Lacuna: `GroupDetailPage.jsx` em si sem teste)
+
+### Scenario 8: Entrada na sala negada mantém o polling (PULSO-TASK-181)
+Given a `GroupDetailPage` aberta e o socket conectado
+When o servidor responde ao `chat:join` com ack `{ ok: false }` (ex.: `FORBIDDEN` ou `INTERNAL`) ou ainda não respondeu
+Then a sala é considerada inativa e os intervalos de 3 s (chat) e 30 s (grupo) continuam ativos
+And o front não emite `chat:typing` enquanto a sala não estiver confirmada
+- **Evidência:** `Codigo/Pulso/web/tests/unit/hooks/useGroupChatRoom.test.js` › "ack negado mantém a sala inativa (o chamador segue no polling)"

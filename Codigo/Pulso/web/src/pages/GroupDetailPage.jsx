@@ -22,7 +22,7 @@ import * as grupoService from '@/services/grupoService.js'
 import * as moedaService from '@/services/moedaService.js'
 import * as viagemService from '@/services/viagemService.js'
 import { getSocket } from '@/services/socketClient.js'
-import { useSocketConnected, useSocketEvent } from '@/hooks/useRealtime.js'
+import { useGroupChatRoom, useSocketConnected, useSocketEvent } from '@/hooks/useRealtime.js'
 import { mesclarMensagensChat } from '@/utils/groupDetailUtils.js'
 
 const TYPING_TTL_MS = 4000
@@ -101,14 +101,16 @@ export default function GroupDetailPage() {
     }
   }, [id])
 
-  useEffect(() => {
-    if (!id || !realtimeConectado) return undefined
-    const socket = getSocket()
-    socket.emit('chat:join', { grupoId: id })
-    return () => {
-      socket.emit('chat:leave', { grupoId: id })
-    }
-  }, [id, realtimeConectado])
+  // PULSO-TASK-181 (BUG-23): o ack do chat:join era ignorado; agora só sai do polling com a sala confirmada.
+  // useEffect(() => {
+  //   if (!id || !realtimeConectado) return undefined
+  //   const socket = getSocket()
+  //   socket.emit('chat:join', { grupoId: id })
+  //   return () => {
+  //     socket.emit('chat:leave', { grupoId: id })
+  //   }
+  // }, [id, realtimeConectado])
+  const salaRealtimeAtiva = useGroupChatRoom(id, realtimeConectado)
 
   useSocketEvent('group:updated', (payload) => {
     if (payload?.grupoId === id) recarregarGrupoSilencioso()
@@ -139,16 +141,16 @@ export default function GroupDetailPage() {
   }, [digitando])
 
   const handleTyping = useCallback(() => {
-    if (!realtimeConectado) return
+    if (!salaRealtimeAtiva) return
     getSocket().emit('chat:typing', { grupoId: id, digitando: true })
-  }, [id, realtimeConectado])
+  }, [id, salaRealtimeAtiva])
 
   useEffect(() => {
-    if (!id || loading || realtimeConectado) return undefined
+    if (!id || loading || salaRealtimeAtiva) return undefined
 
     const interval = setInterval(recarregarGrupoSilencioso, 30000)
     return () => clearInterval(interval)
-  }, [id, loading, realtimeConectado, recarregarGrupoSilencioso])
+  }, [id, loading, salaRealtimeAtiva, recarregarGrupoSilencioso])
 
   const applyGrupo = (data) => {
     setGrupo(data)
@@ -183,13 +185,13 @@ export default function GroupDetailPage() {
     }
 
     syncChat()
-    if (realtimeConectado) return undefined
+    if (salaRealtimeAtiva) return undefined
 
     const interval = setInterval(() => {
       if (document.visibilityState === 'visible') syncChat()
     }, 3000)
     return () => clearInterval(interval)
-  }, [id, realtimeConectado])
+  }, [id, salaRealtimeAtiva])
 
   const carregarMensagensAntigas = async () => {
     if (loadingOlderChat || chatPagina >= chatPaginas) return
