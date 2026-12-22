@@ -1,0 +1,27 @@
+# Tasks — Backend — API de lembretes
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-061 | Banco de dados — Lembrete e config Google | Model `Lembrete` (hora padrão "10:00", recorrência mensal, `repetirCadaDias`, autorrelação de template), enums `AntecedenciaLembrete`/`CategoriaLembrete`, campos Google em `ConfiguracaoUsuario` e índices; migrations de recorrência, hora e check de `repetirCadaDias`. | Banco | `Codigo/Pulso/api/prisma/schema.prisma`, `Codigo/Pulso/api/prisma/migrations/20260609120000_lembrete_recorrencia`, `Codigo/Pulso/api/prisma/migrations/20260707165414_add_hora_lembrete`, `Codigo/Pulso/api/prisma/migrations/20260715160000_lembrete_repetir_cada_dias_check` |
+| PULSO-TASK-062 | Backend — reminderRepository, mapper e categorias | Repository com busca escopada por `usuarioId`, listagem por período e próximos não pagos (máx. 50); `mapLembrete` com labels; 52 categorias em 11 grupos + mapa legado; mapas de antecedência em dias/minutos. | API | `Codigo/Pulso/api/src/repositories/reminderRepository.js`, `Codigo/Pulso/api/src/utils/reminderMapper.js`, `Codigo/Pulso/api/src/constants/reminderCategories.js`, `Codigo/Pulso/api/src/utils/reminderAntecedencia.js` |
+| PULSO-TASK-063 | Backend — reminderService CRUD e marcar pago | CRUD com `aplicarSyncGoogle`, preservação do lembrete quando o sync falha na criação, re-sync na edição, `marcarComoPago` sem transação e remoção de evento via fila `CALENDAR_SYNC` (executa na hora sem broker). | API | `Codigo/Pulso/api/src/services/reminderService.js`, `Codigo/Pulso/api/src/messaging/consumers/calendarSyncConsumer.js` |
+| PULSO-TASK-064 | Backend — reminderRoutes, controller e schemas | Rotas autenticadas `GET/POST /`, `PATCH/DELETE /:id`, `POST /:id/pagar` com validação Zod; montadas em `/api/lembretes`. | API | `Codigo/Pulso/api/src/routes/reminderRoutes.js`, `Codigo/Pulso/api/src/controllers/reminderController.js`, `Codigo/Pulso/api/src/schemas/reminderSchemas.js`, `Codigo/Pulso/api/src/routes/index.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js`, `Codigo/Pulso/api/tests/unit/utils/reminderMapper.test.js` | ✅ coberto |
+| Scenario 2 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` | ✅ coberto |
+| Scenario 3 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` | ⚠️ parcial (limite 1–28 sem teste) |
+| Scenario 4 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` | ✅ coberto |
+| Scenario 5 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` | ✅ coberto |
+| Scenario 6 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` | ✅ coberto |
+| Scenario 7 | — | ⚠️ lacuna |
+| Scenario 8 | `Codigo/Pulso/api/tests/unit/services/reminderService.test.js`, `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` | ⚠️ parcial |
+
+## Divergências entre card e código
+- `repetirCadaDias` é citado como opcional no card, mas `criarLembreteSchema` e `atualizarLembreteSchema` não o declaram: o Zod descarta o campo e ele nunca chega ao service pela API de lembretes (só é gravado por outros fluxos, como a Divisão de Despesas).
+- Na edição com `sincronizarGoogle: true` e Google desconectado, a API responde `400`, mas as alterações já foram gravadas antes do sync (a requisição "falha" com os dados persistidos). Na criação, o mesmo cenário responde `201` com `sincronizado: false`; o comportamento é assimétrico.
+- `PATCH` aceita `pago` no corpo: marcar pago por essa rota não remove o evento Google (se o sync estiver ativo, o evento é re-sincronizado), ao contrário de `POST /:id/pagar` (RN-099).
+- O filtro `?mes=` monta o intervalo com `new Date(ano, mes-1, 1)` no fuso do servidor, enquanto o restante do módulo usa os utilitários de fuso (`dateTimezone`); lembretes nas bordas do mês podem cair no mês vizinho.

@@ -1,0 +1,24 @@
+# Tasks — Jobs — alertas e recorrência
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-068 | Backend — jobs alerta e recorrência | `verificarLembretesENotificar` (data de alerta = vencimento − antecedência no fuso do app, deduplicação por `lembreteId` + `dataAlerta`, link `/calendar`); `gerarInstanciasMensais` e `avancarRepeticaoPorDias` (teto 10.000, guarda `> 0`); jobs registrados no registry e disparados por `/api/cron/daily`. | API / Cron | `Codigo/Pulso/api/src/services/reminderAlertService.js`, `Codigo/Pulso/api/src/jobs/reminderAlertJob.js`, `Codigo/Pulso/api/src/jobs/reminderRecurrenceJob.js`, `Codigo/Pulso/api/src/jobs/registry.js`, `Codigo/Pulso/api/src/controllers/cronController.js`, `Codigo/Pulso/api/src/middlewares/cronAuthMiddleware.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | `Codigo/Pulso/api/tests/unit/services/reminderAlertService.test.js`, `Codigo/Pulso/api/tests/unit/utils/reminderAntecedencia.test.js` | ✅ coberto |
+| Scenario 2 | `Codigo/Pulso/api/tests/unit/services/reminderAlertService.test.js`, `Codigo/Pulso/api/tests/unit/services/notificationService.test.js` | ⚠️ parcial |
+| Scenario 3 | `Codigo/Pulso/api/tests/unit/jobs/reminderRecurrenceJob.test.js` | ✅ coberto |
+| Scenario 4 | `Codigo/Pulso/api/tests/unit/jobs/reminderRecurrenceJob.test.js` | ✅ coberto |
+| Scenario 5 | `Codigo/Pulso/api/tests/unit/jobs/reminderRecurrenceJob.test.js` | ✅ coberto |
+| Scenario 6 | `Codigo/Pulso/api/tests/unit/jobs/reminderRecurrenceJob.test.js` | ✅ coberto |
+| Scenario 7 | `Codigo/Pulso/api/tests/unit/middlewares/cronAuthMiddleware.test.js`, `Codigo/Pulso/api/tests/unit/jobs/registry.test.js`, `Codigo/Pulso/api/tests/unit/jobs/reminderAlertJob.test.js` | ⚠️ parcial (`cronController.daily` sem teste) |
+
+## Divergências entre card e código
+- **RN-098:** `gerarInstanciasMensais` só considera templates com `pago: false`. Quando o usuário marca como pago o lembrete original (o template), a recorrência mensal para de gerar novas instâncias.
+- As instâncias geradas não copiam `horaLembrete` (ficam com o padrão "10:00") nem `repetirCadaDias`, e não são sincronizadas com o Google (`sincronizado: false`, `googleEventId: null`) até um resync manual.
+- A instância é gerada para o **mês corrente** em que o cron roda, não "no próximo mês" como diz RN-098. Se o template for criado depois do dia de recorrência, a instância do mês já nasce vencida e seu alerta não dispara.
+- O teste de `obterDataAlerta` usa a antecedência `DOIS_DIAS`, que não existe no enum (cobre apenas o fallback para 1 dia).
+- O job de alertas carrega todos os lembretes não pagos de todos os usuários sem paginação (pendência registrada no épico).

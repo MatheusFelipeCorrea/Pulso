@@ -1,0 +1,63 @@
+# Spec BDD — Backend — API de lembretes
+
+## Feature: CRUD de lembretes financeiros em `/api/lembretes`
+
+### Scenario 1: Criar lembrete sem sincronizar com o Google
+Given um usuário autenticado
+When envia `POST /api/lembretes` com `{ titulo: " Conta ", dataVencimento: "<ISO datetime>" }` sem `sincronizarGoogle`
+Then a API responde `201` com o lembrete mapeado (título aparado, `horaLembrete` "10:00", `antecedencia` "UM_DIA", `categoria` "OUTRO", `sincronizado: false`)
+And o corpo inclui `diasAteVencimento`, `antecedenciaLabel` e `categoriaLabel`
+And nenhuma chamada ao Google é feita
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "cria lembrete sem sincronizar Google"; `Codigo/Pulso/api/tests/unit/utils/reminderMapper.test.js` › "mapLembrete mapeia campos com labels de antecedência e categoria"
+
+### Scenario 2: Listar lembretes do mês
+Given um usuário com lembretes em vários meses
+When envia `GET /api/lembretes?mes=2026-01`
+Then a API responde `200` com apenas os lembretes do usuário com vencimento no mês, ordenados por `dataVencimento` ascendente
+And cada item traz `diasAteVencimento` calculado em relação a hoje
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "lista lembretes do mês"
+
+### Scenario 3: Recorrência mensal normalizada
+Given um usuário autenticado
+When cria um lembrete com `repetirMensal: true` e `diaRecorrencia: 15`
+Then o lembrete é persistido com `repetirMensal: true` e `diaRecorrencia: 15`
+And, se `diaRecorrencia` não vier, usa o dia da data de vencimento limitado ao intervalo 1–28
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "normaliza recorrência mensal com dia informado" (⚠️ Lacuna: limite 1–28 sem `diaRecorrencia` informado sem teste)
+
+### Scenario 4: Falha de sync na criação preserva o lembrete (RN-097)
+Given um usuário que pediu `sincronizarGoogle: true`
+And o Google Agenda está desconectado ou a chamada ao Google falha
+When envia `POST /api/lembretes`
+Then o lembrete continua salvo e a resposta é `201` com `sincronizado: false` e `googleEventId: null`
+And o erro de sync não é propagado ao cliente
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "preserva lembrete quando sync falha (RF-058b)", "preserva lembrete quando Google não está conectado (RF-058b)"
+
+### Scenario 5: Editar e desligar a sincronização
+Given um lembrete sincronizado (`googleEventId` "evt-4")
+When envia `PATCH /api/lembretes/:id` com `{ titulo: "Conta Atualizada", sincronizarGoogle: false }`
+Then o evento Google é removido e o lembrete fica com `googleEventId: null` e `sincronizado: false`
+And, se o sync falhar com `sincronizarGoogle: true`, o lembrete é marcado `sincronizado: false` e o erro é propagado (ex.: `400` "Conecte o Google Agenda para sincronizar lembretes.")
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "atualiza lembrete e remove sync ao desativar sincronização", "reverte sync parcial quando atualização com Google falha"
+
+### Scenario 6: Marcar como pago e excluir (RN-099)
+Given um lembrete com `googleEventId`
+When envia `POST /api/lembretes/:id/pagar`
+Then o evento Google é removido e a resposta `200` traz `pago: true`, `googleEventId: null`, `sincronizado: false`
+And nenhuma transação é criada
+When envia `DELETE /api/lembretes/:id`
+Then o evento Google (se houver) é removido, o lembrete é excluído e a resposta é `204`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "marca lembrete como pago removendo evento google", "remove lembrete e evento google quando vinculado"
+
+### Scenario 7: Dados inválidos
+Given um usuário autenticado
+When envia `POST /api/lembretes` com `titulo` vazio, `dataVencimento` fora do formato ISO datetime, `horaLembrete` "25:00", `antecedencia`/`categoria` fora dos enums ou `diaRecorrencia` 29
+Then a API responde `400` com a primeira mensagem do Zod (ex.: "Título é obrigatório", "Data de vencimento inválida", "Use o formato HH:MM")
+And `GET /api/lembretes?mes=2026-1` responde `400` "Use o formato YYYY-MM"
+- **Evidência:** ⚠️ Lacuna: sem teste automatizado dos schemas `reminderSchemas.js` nem das rotas
+
+### Scenario 8: Lembrete de outro usuário ou requisição sem autenticação (segurança)
+Given um lembrete que pertence a outro usuário
+When envia `PATCH`, `POST /:id/pagar` ou `DELETE` com esse `id`
+Then a busca filtra por `{ id, usuarioId }` e a API responde `404` "Lembrete não encontrado"
+And qualquer rota de `/api/lembretes` sem access token válido responde `401` ("Token não fornecido ou inválido." / "Token expirado." / "Token inválido.")
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "rejeita atualização para lembrete inexistente"; `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` › "rejeita quando header não existe" (⚠️ Lacuna: isolamento por usuário em `/pagar` e `DELETE` sem teste)
