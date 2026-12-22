@@ -12,6 +12,7 @@
 |---------|-------|----------|
 | Scenario 1 | `Codigo/Pulso/web/tests/unit/services/calendarService.test.js`, `Codigo/Pulso/web/tests/unit/utils/notificationRoutes.test.js` | ⚠️ parcial (página/componentes sem teste) |
 | Scenario 2 | `Codigo/Pulso/web/tests/unit/services/reminderService.test.js` | ⚠️ parcial (modal sem teste) |
+| Scenario 2b | `Codigo/Pulso/web/tests/unit/utils/reminderUtils.test.js` | ✅ coberto (regra do toast; página sem teste) |
 | Scenario 3 | — | ⚠️ lacuna |
 | Scenario 4 | `Codigo/Pulso/web/tests/unit/utils/reminderUtils.test.js`, `Codigo/Pulso/web/tests/unit/utils/confirmDeleteMessages.test.js`, `Codigo/Pulso/web/tests/unit/services/reminderService.test.js` | ⚠️ parcial (fluxo na página sem teste) |
 | Scenario 5 | `Codigo/Pulso/web/tests/unit/services/calendarService.test.js` | ⚠️ parcial |
@@ -20,7 +21,7 @@
 | Scenario 8 | — | ⚠️ lacuna |
 
 ## Divergências entre card e código
-- O toast de criação usa `payload.sincronizarGoogle` e não a resposta da API: se o sync falhar (a API devolve `201` com `sincronizado: false`, RN-097), o usuário vê "Lembrete criado e sincronizado com o Google Agenda!".
+- ~~O toast de criação usa `payload.sincronizarGoogle` e não a resposta da API: se o sync falhar (a API devolve `201` com `sincronizado: false`, RN-097), o usuário vê "Lembrete criado e sincronizado com o Google Agenda!".~~ ✅ Corrigido em PULSO-TASK-191.
 - O card pede "Marcar pago / excluir com confirmação"; só excluir usa `ConfirmModal`. Marcar pago é imediato e não tem desfazer na UI.
 - Na edição, o toggle de sync inicia com `lembrete.sincronizado`. Um lembrete com `googleEventId` mas `sincronizado: false` (ex.: após edição com falha) é salvo com `sincronizarGoogle: false`, e o evento Google é removido.
 - O fluxo OAuth só trata `?google=connected`; falhas no callback não voltam para a tela (a API responde JSON direto, ver PULSO-FEAT-031).
@@ -31,5 +32,5 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-191 (BUG-11) — Mostrar o resultado real da sincronização no toast
+- PULSO-TASK-191 (BUG-11) — Mostrar o resultado real da sincronização no toast — ✅ corrigido: `CalendarPage` usa o `sincronizado` devolvido pela API (via `getReminderSaveFeedback`) e mostra aviso quando o sync falhou, na criação e na edição.
 - PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web

@@ -37,7 +37,7 @@ import * as calendarService from '@/services/calendarService.js'
 
 import * as reminderService from '@/services/reminderService.js'
 import { deleteReminderMessage } from '@/utils/confirmDeleteMessages.js'
-import { reminderHasPayment } from '@/utils/reminderUtils.js'
+import { getReminderSaveFeedback, reminderHasPayment } from '@/utils/reminderUtils.js'
 
 
 
@@ -330,22 +330,21 @@ export default function CalendarPage() {
 
     try {
 
-      if (editingReminder) {
+      // PULSO-TASK-191 (BUG-11): o toast segue o `sincronizado` devolvido pela API.
+      const lembrete = editingReminder
+        ? await reminderService.atualizarLembrete(editingReminder.id, payload)
+        : await reminderService.criarLembrete(payload)
 
-        await reminderService.atualizarLembrete(editingReminder.id, payload)
+      const feedback = getReminderSaveFeedback({
+        editing: Boolean(editingReminder),
+        requestedSync: Boolean(payload.sincronizarGoogle),
+        lembrete,
+      })
 
-        toast.success('Lembrete atualizado!')
-
+      if (feedback.type === 'warning') {
+        toast.warning(feedback.message)
       } else {
-
-        await reminderService.criarLembrete(payload)
-
-        toast.success(
-          payload.sincronizarGoogle
-            ? 'Lembrete criado e sincronizado com o Google Agenda!'
-            : 'Lembrete criado!'
-        )
-
+        toast.success(feedback.message)
       }
 
       setModalOpen(false)

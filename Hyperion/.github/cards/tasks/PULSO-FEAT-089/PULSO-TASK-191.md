@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-191"
 title: "Mostrar o resultado real da sincronização no toast (BUG-11)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -41,5 +41,8 @@ O toast "criado e sincronizado com o Google Agenda" aparece mesmo quando o sync 
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `web/src/utils/reminderUtils.js`: novo `getReminderSaveFeedback`, que decide o toast a partir do `sincronizado` devolvido pela API.
+- `web/src/pages/CalendarPage.jsx`: criação e edição usam o lembrete retornado; sync pedido e não realizado mostra `toast.warning` em vez da mensagem de sucesso.
+- Testes: `tests/unit/utils/reminderUtils.test.js` (sucesso, falha na criação, falha na edição, sync não pedido).
+- Observação: o `npm run lint` do web já tinha erros anteriores (inclusive em `CalendarPage.jsx`, regras `react-hooks/*`); esta mudança não adicionou nenhum.
