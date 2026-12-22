@@ -20,9 +20,9 @@ And nenhum token é gerado e nenhum email é enviado
 ### Scenario 3: Validar link de reset
 Given um token de reset existente e dentro de 1h
 When a tela `/reset-password/:token` chama `GET /api/auth/reset-password/:token`
-Then a API responde `200` `{ valid: true, email }` (email completo)
+Then a API responde `200` `{ valid: true, email: "m***@dominio" }` (email mascarado)
 And o web exibe o formulário de nova senha com indicador de força
-- **Evidência:** `Codigo/Pulso/web/tests/unit/services/authService.test.js` › "forgot/reset/verify usam endpoints corretos" (⚠️ Lacuna: `validateResetToken` da API e a tela sem teste)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/authService.test.js` › "validateResetToken" › "retorna email mascarado quando o token é válido"; `Codigo/Pulso/web/tests/unit/services/authService.test.js` › "forgot/reset/verify usam endpoints corretos" (⚠️ Lacuna: tela sem teste)
 
 ### Scenario 4: Redefinir senha
 Given um token de reset válido

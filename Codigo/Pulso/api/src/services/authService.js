@@ -391,7 +391,9 @@ const validateResetToken = async (token) => {
 
     return {
         valid: true,
-        email: usuario.email,
+        // PULSO-TASK-168 (SEC-07): mascarar email ao validar token de reset
+        // email: usuario.email,
+        email: maskEmail(usuario.email),
     };
 };
 

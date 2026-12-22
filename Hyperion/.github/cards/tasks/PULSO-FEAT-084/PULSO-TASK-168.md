@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-168"
 title: "Mascarar o email no GET /reset-password/:token (SEC-07)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -43,5 +43,7 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/services/authService.js`: `validateResetToken` passa a mascarar `usuario.email` com `maskEmail` antes de responder ao `GET /reset-password/:token`.
+- `Codigo/Pulso/api/tests/unit/authService.test.js`: testes para `validateResetToken` verificando o formato mascarado e a rejeição de token inválido.
+- Spec `PULSO-FEAT-004` atualizada.

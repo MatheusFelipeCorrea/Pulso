@@ -373,6 +373,33 @@ describe('authService', () => {
         });
     });
 
+    describe('validateResetToken', () => {
+        it('retorna email mascarado quando o token é válido', async () => {
+            authRepositoryMock.findByResetToken.mockResolvedValue({
+                id: 'usr-1',
+                email: 'matheus@gmail.com',
+                tokenResetExpira: new Date(Date.now() + 60_000),
+            });
+
+            const result = await authService.validateResetToken('token-valido');
+
+            expect(result).toEqual({
+                valid: true,
+                email: 'm***@gmail.com',
+            });
+            expect(result.email).not.toContain('matheus');
+        });
+
+        it('rejeita token inexistente ou expirado', async () => {
+            authRepositoryMock.findByResetToken.mockResolvedValue(null);
+
+            await expect(authService.validateResetToken('invalido')).rejects.toMatchObject({
+                statusCode: 400,
+                message: 'Token inválido ou expirado.',
+            });
+        });
+    });
+
     describe('resetPassword', () => {
         it('rejeita token expirado', async () => {
             authRepositoryMock.findByResetToken.mockResolvedValue({
