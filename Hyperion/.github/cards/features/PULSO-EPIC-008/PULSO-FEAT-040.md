@@ -34,7 +34,7 @@ Expor endpoints `/api/grupos` para ciclo de vida do grupo e gestão de membros.
 | GET | `/grupos/preview?codigo=` | Pré-visualizar convite (rate limit) |
 | POST | `/grupos/entrar` | Entrar com código PULSO-XXXX |
 | GET/POST | `/grupos` | Listar / criar |
-| GET/PATCH/DELETE | `/grupos/:id` | Detalhe / editar / excluir (admin) |
+| GET/PATCH/DELETE | `/grupos/:id` | Detalhe / editar (nome, descrição e `urlImagem` http/https; `null` volta para a capa da viagem) / excluir (admin) |
 | POST | `/grupos/:id/sair` | Sair (RN-113 se único admin) |
 | POST | `/grupos/:id/codigo/renovar` | Novo código (admin) |
 | DELETE/PATCH | `/grupos/:id/membros/:usuarioId` | Remover / alterar papel |

@@ -20,14 +20,14 @@
 | Scenario 8 | `Codigo/Pulso/api/tests/unit/middlewares/cronAuthMiddleware.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
-- O card manda o `GuestRoute` redirecionar para `/transactions`; o código usa `DEFAULT_AUTHENTICATED_ROUTE` = `/dashboard`.
-- A PULSO-TASK-010 pede invocar o job também pelo cron local em `server.js`; em `jobs/registry.js` o `unverified-cleanup` tem `schedule: null` e só roda via `GET /api/cron/daily`.
-- A PULSO-TASK-012 cita `unit/store/authSlice.test.js`; o arquivo real fica em `Codigo/Pulso/web/tests/unit/store/slices/authSlice.test.js`.
-- A PULSO-TASK-012 lista `unit/utils/googleOAuth.test.js` como teste de auth, mas ele cobre o cliente OAuth do Google Calendar, não o login.
+- ~~O card manda o `GuestRoute` redirecionar para `/transactions`; o código usa `DEFAULT_AUTHENTICATED_ROUTE` = `/dashboard`.~~ ✅ Corrigido em PULSO-TASK-230.
+- ~~A PULSO-TASK-010 pede invocar o job também pelo cron local em `server.js`; em `jobs/registry.js` o `unverified-cleanup` tem `schedule: null` e só roda via `GET /api/cron/daily`.~~ ✅ Corrigido em PULSO-TASK-230 (card alinhado ao código).
+- ~~A PULSO-TASK-012 cita `unit/store/authSlice.test.js`; o arquivo real fica em `Codigo/Pulso/web/tests/unit/store/slices/authSlice.test.js`.~~ ✅ Corrigido em PULSO-TASK-230.
+- ~~A PULSO-TASK-012 lista `unit/utils/googleOAuth.test.js` como teste de auth, mas ele cobre o cliente OAuth do Google Calendar, não o login.~~ ✅ Corrigido em PULSO-TASK-230.
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-170 (SEC-05) — Validar o tipo do JWT e revalidar a sessão do socket — ✅ corrigido: `signAccessToken` inclui `type: 'access'` e `authMiddleware` rejeita qualquer JWT cujo `type` não seja `'access'`.
-- PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados
+- PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados — ✅ corrigido: PULSO-FEAT-005 e PULSO-TASK-011 citam o redirect do `GuestRoute` para `/dashboard`; PULSO-TASK-010 descreve o disparo só por `/api/cron/daily`; PULSO-TASK-012 corrige o caminho de `authSlice.test.js` e o escopo de `googleOAuth.test.js`.

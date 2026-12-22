@@ -34,7 +34,7 @@ Como **usuário**, quero entrar com Google em um clique e ser autenticado automa
 
 ### Cenário 2 — Callback sucesso
 **Quando** `/auth/callback?exchange=...`,  
-**Então** `exchangeOAuth` → `getMe` → Redux `setUser` → redirect `/transactions`.
+**Então** `exchangeOAuth` → `getMe` → Redux `setUser` → redirect para `DEFAULT_AUTHENTICATED_ROUTE` (`/dashboard`).
 
 ### Cenário 3 — Callback erro
 **Quando** `?error=google_auth_failed`,  

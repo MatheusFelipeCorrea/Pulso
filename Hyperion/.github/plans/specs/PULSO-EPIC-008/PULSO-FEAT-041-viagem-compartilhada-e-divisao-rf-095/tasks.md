@@ -18,7 +18,7 @@
 | Scenario 8 | `Codigo/Pulso/api/tests/unit/services/grupoService.test.js` | ⚠️ parcial (só modo de divisão) |
 
 ## Divergências entre card e código
-- O card usa `DIVISAO_IGUAL`; o enum, o schema Zod e o front usam `IGUAL`.
+- ~~O card usa `DIVISAO_IGUAL`; o enum, o schema Zod e o front usam `IGUAL`.~~ ✅ Corrigido em PULSO-TASK-230.
 - O card cita `calcularSaldosViagem` como regra do RF-095, mas ela existe só no web (`Codigo/Pulso/web/src/utils/groupDetailUtils.js`). A API não calcula saldos.
 - ~~RN-114 diz que o admin gerencia a viagem, mas vincular viagem (`POST /viagem`) e trocar `modoDivisao` não exigem admin: qualquer membro pode fazer isso. Só editar e desvincular exigem admin.~~ ✅ Corrigido em PULSO-TASK-178.
 - Embora a RN-117 seja atendida na API (as pretensões permanecem e entram no `totalGrupo`), o front (`mergeTripMemberColumns`) monta as colunas só com os membros atuais. Assim, as pretensões de quem saiu somem das colunas, mas continuam no total e no cálculo da parte igual.

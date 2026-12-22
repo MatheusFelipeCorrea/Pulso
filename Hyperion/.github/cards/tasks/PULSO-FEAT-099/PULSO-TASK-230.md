@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-230"
 title: "Atualizar cards desatualizados (TST-05)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -45,5 +45,11 @@ Cards com nomes de arquivo, enums, rotas e redirects desatualizados (ex.: `/tran
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- **Redirect pós-login (`/transactions` → `/dashboard`):** PULSO-EPIC-001, PULSO-FEAT-002, PULSO-FEAT-005, PULSO-TASK-005 (inclusive a tabela de `defaultAuthenticatedRoute.js`), PULSO-TASK-007 e PULSO-TASK-011 citam `DEFAULT_AUTHENTICATED_ROUTE` (`/dashboard`). As menções a `/transactions` como rota da página de transações continuam válidas e não mudaram.
+- **Enum de divisão do grupo:** PULSO-TASK-081 e PULSO-FEAT-041 usam `IGUAL` no lugar de `DIVISAO_IGUAL`.
+- **Estimativa de passagem:** PULSO-FEAT-026 e PULSO-TASK-054 documentam `?origem=` no lugar de `?origemId=`.
+- **Filas:** PULSO-TASK-158 cita `tests/unit/messaging/publisher.test.js` (não `publishOrRun.test.js`) e o caso de DLQ em `consumer.test.js`.
+- **Outros pontos de card desatualizado nas specs citadas:** vínculo do `googleId` em conta Google existente (PULSO-FEAT-003); caminho de `authSlice.test.js` e escopo de `googleOAuth.test.js` (PULSO-TASK-012); `unverified-cleanup` só via `/api/cron/daily` (PULSO-TASK-010); `imagemExibicao` retorna `null` sem foto nem capa (PULSO-TASK-082); `urlImagem` no `PATCH /grupos/:id` (PULSO-FEAT-040).
+- Só documentação; nenhum código mudou. Divergências de comportamento (não de card) dessas specs seguem registradas como estão.
+- Specs PULSO-FEAT-002, 003, 005, 026, 040, 041 e 078 atualizadas; `npm run cards:validate` verde.

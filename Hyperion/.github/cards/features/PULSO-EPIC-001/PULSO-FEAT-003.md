@@ -37,7 +37,8 @@ Fluxo: botão Google → redirect `GET /auth/google` (Passport) → callback API
 
 ### Cenário 2 — Conta Google existente
 **Quando** `googleId` já cadastrado,  
-**Então** autentica usuário existente.
+**Então** autentica usuário existente.  
+Se o email já existe com `provedorAuth=GOOGLE` e sem `googleId`, a conta é vinculada ao `googleId` do perfil e autenticada.
 
 ### Cenário 3 — Email já cadastrado com senha
 **Quando** email existe com `provedorAuth=EMAIL`,  

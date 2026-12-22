@@ -30,7 +30,7 @@ Como **usuário**, quero fazer login, manter sessão entre visitas e ser redirec
 
 ### Cenário 1 — Login
 **Quando** credenciais corretas,  
-**Então** Redux `setUser`, toast boas-vindas, redirect `/transactions`.
+**Então** Redux `setUser`, toast boas-vindas, redirect para `DEFAULT_AUTHENTICATED_ROUTE` (`/dashboard`).
 
 ### Cenário 2 — Lembrar-me
 **Quando** checkbox marcado,  
@@ -61,7 +61,7 @@ Como **usuário**, quero fazer login, manter sessão entre visitas e ser redirec
 |---------|--------|
 | `Codigo/Pulso/web/src/services/api.js` | `withCredentials: true`, `refreshPromise` mutex, interceptor 401 |
 | `Codigo/Pulso/web/src/services/authService.js` | `login`, `refresh`, `logout`, `getMe` |
-| `Codigo/Pulso/web/src/config/defaultAuthenticatedRoute.js` | `/transactions` |
+| `Codigo/Pulso/web/src/config/defaultAuthenticatedRoute.js` | `/dashboard` |
 
 Registrar em `App.jsx` — `/login` com `GuestRoute`; árvore protegida com `ProtectedRoute`
 

@@ -19,7 +19,7 @@
 | Scenario 8 | `Codigo/Pulso/web/tests/unit/services/api.test.js` | ⚠️ parcial (`AuthBootstrap` sem teste) |
 
 ## Divergências entre card e código
-- O card e a task pedem redirect pós-login para `/transactions`; `DEFAULT_AUTHENTICATED_ROUTE` é `/dashboard`.
+- ~~O card e a task pedem redirect pós-login para `/transactions`; `DEFAULT_AUTHENTICATED_ROUTE` é `/dashboard`.~~ ✅ Corrigido em PULSO-TASK-230.
 - ~~O `403` de email não verificado é checado **antes** da comparação de senha: qualquer pessoa que conheça o email descobre que a conta existe e não foi verificada (vazamento leve de enumeração, contrário ao espírito de "mensagens genéricas").~~ — **Corrigido em PULSO-TASK-167:** a senha agora é validada antes de retornar `403`.
 
 ## Correções registradas (PULSO-EPIC-016)
@@ -27,4 +27,4 @@
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-167 (SEC-06) — Evitar enumeração de contas no login e na recuperação de senha — ✅ corrigido: `loginUser` valida a senha antes de informar email não verificado (`403`).
-- PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados
+- PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados — ✅ corrigido: PULSO-FEAT-002, PULSO-TASK-005 e PULSO-EPIC-001 passaram a citar o redirect para `DEFAULT_AUTHENTICATED_ROUTE` (`/dashboard`).
