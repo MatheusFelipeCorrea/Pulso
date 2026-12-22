@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const AppError = require('../../src/utils/appError');
+const logger = require('../../src/utils/logger');
 const authService = require('../../src/services/authService');
 const { authRepositoryMock, emailProviderMock } = require('../helpers/authMocks');
 
@@ -142,7 +143,7 @@ describe('authService', () => {
     });
 
     describe('loginUser', () => {
-        it('bloqueia login de email não verificado', async () => {
+        it('bloqueia login de email não verificado quando a senha está correta', async () => {
             const hash = await bcrypt.hash(validPassword, 10);
             authRepositoryMock.findByEmailOrNome.mockResolvedValue({
                 ...usuarioBase,
@@ -153,6 +154,19 @@ describe('authService', () => {
             await expect(
                 authService.loginUser({ email: usuarioBase.email, senha: validPassword })
             ).rejects.toMatchObject({ statusCode: 403 });
+        });
+
+        it('rejeita com 401 antes de revelar email não verificado quando a senha está incorreta', async () => {
+            const hash = await bcrypt.hash(validPassword, 10);
+            authRepositoryMock.findByEmailOrNome.mockResolvedValue({
+                ...usuarioBase,
+                senhaHash: hash,
+                verificado: false,
+            });
+
+            await expect(
+                authService.loginUser({ email: usuarioBase.email, senha: 'Errada@123' })
+            ).rejects.toMatchObject({ statusCode: 401, message: 'Email ou senha incorretos.' });
         });
 
         it('rejeita credenciais inválidas', async () => {
@@ -336,6 +350,26 @@ describe('authService', () => {
             expect(authRepositoryMock.updateUser).toHaveBeenCalledTimes(1);
             expect(emailProviderMock.sendPasswordResetEmail).toHaveBeenCalledTimes(1);
             expect(result.email).toMatch(/^t\*\*\*@/);
+        });
+
+        it('mantém resposta genérica e registra log quando o envio do email falha', async () => {
+            const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => {});
+            authRepositoryMock.findByEmail.mockResolvedValue({
+                ...usuarioBase,
+                senhaHash: 'hash',
+            });
+            emailProviderMock.sendPasswordResetEmail.mockRejectedValue(new Error('SMTP indisponível'));
+
+            const result = await authService.requestPasswordReset(usuarioBase.email);
+
+            expect(result).toEqual({
+                message: 'Email de recuperação enviado.',
+                email: 't***@pulso.dev',
+            });
+            expect(warnSpy).toHaveBeenCalledWith(
+                expect.stringContaining('Falha ao enviar email de recuperação')
+            );
+            warnSpy.mockRestore();
         });
     });
 

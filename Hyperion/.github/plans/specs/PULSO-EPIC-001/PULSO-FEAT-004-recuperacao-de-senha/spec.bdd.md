@@ -50,6 +50,5 @@ And o web mantém o botão desabilitado até todas as regras passarem
 Given uma conta EMAIL com senha
 And o envio do email falha
 When envia `POST /api/auth/forgot-password`
-Then a API responde `503` "Não foi possível enviar o email de recuperação. Tente novamente em instantes."
-And o web exibe a mensagem no formulário
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+Then a API registra a falha no log e responde `200` com a mesma mensagem genérica e email mascarado (evitando enumeração de contas quando o SMTP falha)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/authService.test.js` › "requestPasswordReset" › "mantém resposta genérica e registra log quando o envio do email falha"

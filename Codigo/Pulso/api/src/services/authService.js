@@ -254,17 +254,25 @@ const loginUser = async ({ email, senha, lembrarMe = false }) => {
         throw new AppError('Email ou senha incorretos.', 401);
     }
 
-    if (!usuario.verificado) {
-        throw new AppError(
-            'Você precisa verificar seu email antes de fazer login. Verifique sua caixa de entrada.',
-            403
-        );
-    }
+    // PULSO-TASK-167 (SEC-06): checar senha antes de revelar status de verificação (evita enumeração)
+    // if (!usuario.verificado) {
+    //     throw new AppError(
+    //         'Você precisa verificar seu email antes de fazer login. Verifique sua caixa de entrada.',
+    //         403
+    //     );
+    // }
 
     const senhaValida = await bcrypt.compare(senha, usuario.senhaHash);
 
     if (!senhaValida) {
         throw new AppError('Email ou senha incorretos.', 401);
+    }
+
+    if (!usuario.verificado) {
+        throw new AppError(
+            'Você precisa verificar seu email antes de fazer login. Verifique sua caixa de entrada.',
+            403
+        );
     }
 
     const { accessToken, refreshToken, refreshExpiresAt } = await issueAuthTokens(usuario, lembrarMe);
@@ -364,10 +372,11 @@ const requestPasswordReset = async (email) => {
             `Falha ao enviar email de recuperação para ${normalizedEmail}: ${error.message}`
         );
 
-        throw new AppError(
-            'Não foi possível enviar o email de recuperação. Tente novamente em instantes.',
-            503
-        );
+        // PULSO-TASK-167 (SEC-06): manter resposta genérica para não revelar existência da conta quando o SMTP falha
+        // throw new AppError(
+        //     'Não foi possível enviar o email de recuperação. Tente novamente em instantes.',
+        //     503
+        // );
     }
 
     return response;

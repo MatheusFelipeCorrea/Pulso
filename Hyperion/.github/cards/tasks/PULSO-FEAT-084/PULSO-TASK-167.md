@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-167"
 title: "Evitar enumeração de contas no login e na recuperação de senha (SEC-06)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -44,5 +44,7 @@ No login, o `403` de email não verificado é devolvido antes da checagem da sen
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/api/src/services/authService.js`: em `loginUser`, a comparação `bcrypt.compare` agora ocorre antes da verificação de `usuario.verificado` (senha errada sempre devolve `401` genérico); em `requestPasswordReset`, falha de envio de email é registrada via `logger.warn` mantendo o retorno genérico `200`.
+- `Codigo/Pulso/api/tests/unit/authService.test.js`: testes cobrindo senha incorreta em conta não verificada (`401`) e falha de SMTP em `requestPasswordReset` retornando resposta genérica e registrando log.
+- Specs `PULSO-FEAT-002` e `PULSO-FEAT-004` atualizadas.
