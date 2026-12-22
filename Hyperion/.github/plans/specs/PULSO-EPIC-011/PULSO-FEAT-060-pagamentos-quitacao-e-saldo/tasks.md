@@ -1,0 +1,24 @@
+# Tasks — Pagamentos, quitação e saldo
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-121 | Backend — marcar/desmarcar pago e quitação | `marcarParticipantePago` (PAGO + `dataPagamento`, cancela lembretes cobertos), `desmarcarParticipantePago` (volta PENDENTE) e `sincronizarStatusDivisao` (quita/reabre via repository); rotas `PATCH .../pagar` e `.../despagar`. | API | `Codigo/Pulso/api/src/services/expenseSplitService.js`, `Codigo/Pulso/api/src/repositories/expenseSplitRepository.js`, `Codigo/Pulso/api/src/controllers/expenseSplitController.js`, `Codigo/Pulso/api/src/routes/expenseSplitRoutes.js` |
+| PULSO-TASK-122 | Backend — saldo consolidado (resumo) | `calcularResumo` soma `meDevem`/`euDevo` nas divisões `ATIVA`, arredonda com `roundMoney` e usa `contarTodasCriadas` para `possuiDivisoes`; rota `GET /resumo`. | API | `Codigo/Pulso/api/src/services/expenseSplitService.js`, `Codigo/Pulso/api/src/repositories/expenseSplitRepository.js`, `Codigo/Pulso/api/src/routes/expenseSplitRoutes.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` | ✅ coberto |
+| Scenario 2 | — | ⚠️ lacuna |
+| Scenario 3 | `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` | ✅ coberto |
+| Scenario 4 | `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` | ⚠️ parcial |
+| Scenario 5 | — | ⚠️ lacuna |
+| Scenario 6 | `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` | ✅ coberto |
+| Scenario 7 | `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` | ✅ coberto |
+| Scenario 8 | — | ⚠️ lacuna |
+
+## Divergências entre card e código
+- O resumo é só do ponto de vista do organizador: se o organizador marcou a própria parte como `PAGO` sem ter pago a conta, a divisão não entra em nenhuma das somas; dívidas entre outros participantes nunca entram (coerente com o card, mas não explícito nele).
+- Desmarcar um pagamento não reativa o lembrete de cobrança que já tinha sido cancelado (marcado como pago) quando todos os cobertos quitaram.
+- Pagar/despagar não é atômico: atualizar participante, cancelar lembretes e quitar/reabrir a divisão são chamadas separadas, sem transação.
