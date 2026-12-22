@@ -21,7 +21,7 @@ Given uma meta ativa com `valorAlvo` 1000 e soma de aportes 900
 When um membro aporta 100
 Then a meta passa a `CONCLUIDA`
 And todos os membros, inclusive quem aportou, recebem `META_ATINGIDA` "Meta \"<nome>\" concluída!" com `metadados.escopo: "GRUPO"`
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado. ⚠️ Comportamento esperado, não o observado: `grupoRepository.criarAporte` envia `concluidaEm` no `metaGrupo.update`, mas o model `MetaGrupo` não tem esse campo. Pela leitura, o Prisma rejeita o update, a transação é revertida e a API responde erro (provável 500) sem gravar o aporte.
+- **Evidência:** `Codigo/Pulso/api/tests/unit/repositories/grupoRepository.criarAporte.test.js` › "conclui a meta e grava concluidaEm quando o aporte atinge o alvo", "não notifica de novo quando a meta já estava concluída". ✅ Corrigido (PULSO-TASK-180): a migration `20260805110000_meta_grupo_concluida_em` adiciona `concluida_em` a `metas_grupo` e o model `MetaGrupo` passou a ter `concluidaEm`; antes o update era rejeitado e o aporte revertido.
 
 ### Scenario 4: Limite de 5 metas ativas
 Given um grupo com 4 metas ativas

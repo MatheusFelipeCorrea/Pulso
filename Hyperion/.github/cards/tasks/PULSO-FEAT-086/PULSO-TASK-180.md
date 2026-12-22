@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-180"
 title: "Corrigir a conclusão automática da meta de grupo (RN-119) (BUG-01)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -43,5 +43,7 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- Migration `20260805110000_meta_grupo_concluida_em` (`ADD COLUMN IF NOT EXISTS concluida_em`) e campo `concluidaEm` no model `MetaGrupo`.
+- `criarAporte` passa a concluir a meta e a notificação `META_ATINGIDA` deixa de ser bloqueada pelo erro do update.
+- Testes: `tests/unit/repositories/grupoRepository.criarAporte.test.js` (4 casos, incluindo verificação do schema).

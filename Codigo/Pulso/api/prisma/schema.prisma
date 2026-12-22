@@ -761,6 +761,7 @@ model MetaGrupo {
   prazo        DateTime
   status       StatusMeta @default(ATIVA)
   descricao    String?    @db.VarChar(500)
+  concluidaEm  DateTime?  @map("concluida_em") // PULSO-TASK-180 (BUG-01): gravado por criarAporte ao atingir o alvo
   criadoEm     DateTime   @default(now()) @map("criado_em")
   atualizadoEm DateTime   @updatedAt @map("atualizado_em")
 
