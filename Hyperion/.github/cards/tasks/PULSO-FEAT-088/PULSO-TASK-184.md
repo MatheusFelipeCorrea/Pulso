@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-184"
 title: "Copiar o recurso de destino nas transferências recorrentes (BUG-04)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -43,5 +43,7 @@ O job cria as filhas de uma transferência recorrente sem `recursoDestino`; o sa
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `api/src/jobs/recurringTransactions.js`: a filha gerada passa a receber `recursoDestino` da mãe (nulo para receita/despesa), então a transferência recorrente debita a origem e credita o destino.
+- Testes: `api/tests/unit/jobs/recurringTransactions.test.js` › "copia recursoDestino nas filhas de transferência recorrente (BUG-04)" e "grava recursoDestino nulo nas filhas de receita/despesa".
+- Specs: PULSO-FEAT-014 (Scenario 8, divergência marcada como corrigida) e PULSO-FEAT-015 (Scenario 2, correções registradas).

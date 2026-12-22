@@ -126,6 +126,62 @@ describe('recurringTransactions job', () => {
         expect(transactionRepository.criar).toHaveBeenCalled();
     });
 
+    it('copia recursoDestino nas filhas de transferência recorrente (BUG-04)', async () => {
+        transactionRepository.listarRecorrentesMae.mockResolvedValue([
+            {
+                id: 'm1',
+                usuarioId: 'u1',
+                categoriaId: null,
+                tipo: 'TRANSFERENCIA',
+                recurso: 'DINHEIRO',
+                recursoDestino: 'POUPANCA',
+                valor: 100,
+                descricao: 'reserva',
+                data: new Date('2025-12-10T12:00:00.000Z'),
+                regraRecorrencia: 'FREQ=MONTHLY',
+                tags: [],
+            },
+        ]);
+        prisma.transacao.findFirst.mockResolvedValue(null);
+        transactionRepository.criar.mockResolvedValue({ id: 'f1' });
+
+        await runRecurringTransactions();
+
+        expect(transactionRepository.criar).toHaveBeenCalledWith(
+            expect.objectContaining({
+                tipo: 'TRANSFERENCIA',
+                recurso: 'DINHEIRO',
+                recursoDestino: 'POUPANCA',
+                categoriaId: null,
+                paiId: 'm1',
+            })
+        );
+    });
+
+    it('grava recursoDestino nulo nas filhas de receita/despesa', async () => {
+        transactionRepository.listarRecorrentesMae.mockResolvedValue([
+            {
+                id: 'm1',
+                usuarioId: 'u1',
+                categoriaId: 'c1',
+                tipo: 'DESPESA',
+                recurso: 'DINHEIRO',
+                valor: 20,
+                data: new Date('2025-12-10T12:00:00.000Z'),
+                regraRecorrencia: 'FREQ=MONTHLY',
+                tags: [],
+            },
+        ]);
+        prisma.transacao.findFirst.mockResolvedValue(null);
+        transactionRepository.criar.mockResolvedValue({ id: 'f1' });
+
+        await runRecurringTransactions();
+
+        expect(transactionRepository.criar).toHaveBeenCalledWith(
+            expect.objectContaining({ recursoDestino: null })
+        );
+    });
+
     it('ignora regra desconhecida ou ausente', async () => {
         transactionRepository.listarRecorrentesMae.mockResolvedValue([
             { id: 'm1', data: new Date('2026-01-10T12:00:00.000Z'), regraRecorrencia: null },

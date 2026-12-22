@@ -24,7 +24,7 @@
 - **Mãe com data futura duplica a ocorrência:** a mãe já é um lançamento na sua data; quando essa data chega, o job (que usa a data da mãe como base e só procura filhas) cria também uma filha no mesmo dia — valor contado duas vezes.
 - **"Excluir esta e futuras" na mãe não remove a mãe:** só filhas ≥ corte são apagadas; a mãe vira lançamento comum (o teste confirma `excluir` não chamado). Para o usuário, "esta" continua na lista.
 - **"Excluir só esta" na mãe encerra a série:** `paiId` tem `onDelete: SetNull`; as filhas ficam órfãs e o job não gera mais ocorrências (não há mãe), sem aviso na UI.
-- **Transferência recorrente:** as filhas não recebem `recursoDestino` (ver PULSO-FEAT-014).
+- ~~**Transferência recorrente:** as filhas não recebem `recursoDestino` (ver PULSO-FEAT-014).~~ ✅ Corrigido em PULSO-TASK-184.
 - `MONTHLY` exige o mesmo dia do mês: séries no dia 29–31 pulam meses mais curtos.
 - O card fala em agendamento em `server.js`; o cron está em `jobs/registry.js` (`'5 0 * * *'`, sem `timezone`, ou seja, no fuso do servidor) e `server.js` só chama `startJobSchedulers` fora da Vercel.
 - O formulário de edição mostra o checkbox "Repetir automaticamente", mas a API não aceita alterar `recorrente`/`regraRecorrencia` no `PATCH`.
@@ -33,7 +33,7 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-184 (BUG-04) — Copiar o recurso de destino nas transferências recorrentes
+- PULSO-TASK-184 (BUG-04) — Copiar o recurso de destino nas transferências recorrentes — ✅ corrigido: as filhas geradas pelo job herdam `recursoDestino` da mãe (ver PULSO-FEAT-014, Scenario 8).
 - PULSO-TASK-185 (BUG-05) — Não duplicar a ocorrência da mãe recorrente com data futura
 - PULSO-TASK-186 (BUG-06) — Corrigir a exclusão de recorrência a partir da mãe
 - PULSO-TASK-188 (BUG-08) — Tratar recorrência mensal nos dias 29 a 31

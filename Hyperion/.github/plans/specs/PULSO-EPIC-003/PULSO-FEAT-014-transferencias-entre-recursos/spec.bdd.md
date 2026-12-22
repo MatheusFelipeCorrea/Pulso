@@ -50,3 +50,10 @@ Given uma transferência com `recurso=VT`
 When ela é validada
 Then a regra recurso × categoria não é aplicada (não há categoria)
 - **Evidência:** `Codigo/Pulso/api/tests/unit/utils/recursoCategoriaRules.test.js` › "não valida transferências (RF-140, sem categoria)"
+
+### Scenario 8: Transferência recorrente gera filhas com destino
+Given uma transferência recorrente mensal de `DINHEIRO` para `POUPANCA`
+When o job `runRecurringTransactions` gera a ocorrência do período
+Then a filha é criada com `tipo=TRANSFERENCIA`, `recurso=DINHEIRO` e `recursoDestino=POUPANCA` (sem categoria)
+And o saldo sai da origem e entra no destino
+- **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/recurringTransactions.test.js` › "copia recursoDestino nas filhas de transferência recorrente (BUG-04)" (PULSO-TASK-184)

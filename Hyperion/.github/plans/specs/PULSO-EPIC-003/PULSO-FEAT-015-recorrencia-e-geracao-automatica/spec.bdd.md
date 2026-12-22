@@ -14,7 +14,7 @@ And o toast exibe "Transação recorrente criada! Ela será gerada automaticamen
 Given uma mãe `FREQ=MONTHLY` cuja data base tem o mesmo dia do mês de hoje e com a tag "tag-1"
 And não existe filha dessa mãe com data de hoje
 When o job `runRecurringTransactions` executa
-Then é criada uma filha com os dados da mãe, `data` = início de hoje, `recorrente=false` e `paiId` = mãe
+Then é criada uma filha com os dados da mãe (incluindo `recursoDestino` em transferências), `data` = início de hoje, `recorrente=false` e `paiId` = mãe
 And a tag "tag-1" é vinculada à filha
 And para `FREQ=WEEKLY` a filha só é criada no mesmo dia da semana (respeitando `INTERVAL`); para `FREQ=YEARLY`, no mesmo dia e mês
 - **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/recurringTransactions.test.js` › "cria transação filha para ocorrência do dia", "cria filha para FREQ=WEEKLY no mesmo dia da semana", "ignora FREQ=WEEKLY quando dia da semana não coincide", "cria filha para FREQ=YEARLY na mesma data"

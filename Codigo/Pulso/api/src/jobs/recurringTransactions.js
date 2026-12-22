@@ -72,6 +72,7 @@ const runRecurringTransactions = async () => {
             categoriaId: mae.categoriaId,
             tipo: mae.tipo,
             recurso: mae.recurso,
+            recursoDestino: mae.recursoDestino ?? null,
             valor: mae.valor,
             descricao: mae.descricao,
             data: startOfDay(new Date()),
