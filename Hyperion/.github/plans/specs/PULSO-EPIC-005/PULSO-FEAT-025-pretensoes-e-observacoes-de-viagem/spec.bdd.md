@@ -43,6 +43,13 @@ When envia título vazio, `linkUrl` que não é URL, conteúdo acima de 1000 car
 Then a API responde `400` (Zod; no service, "Informe o título da observação" / "Informe uma URL válida para o link")
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
+### Scenario 6b: Link da observação restrito a http(s) (PULSO-TASK-176 / SEC-13)
+Given uma viagem do usuário
+When cria ou edita uma observação com `linkUrl` de outro esquema (`javascript:`, `data:`, `vbscript:`, `ftp:`)
+Then o schema Zod e o service respondem `400` e nada é gravado; `http://`, `https://`, `""` e `null` continuam aceitos
+And no web o formulário recusa o link ("Informe uma URL válida começando com http:// ou https://.") e observações antigas gravadas com outro esquema não viram `<a href>`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/schemas/viagemObservacaoLink.test.js` (schemas de criação/edição e `viagemService`); `Codigo/Pulso/web/tests/unit/utils/safeExternalUrl.test.jsx` (utilitário e render da seção de observações)
+
 ### Scenario 7: Itens de outra viagem ou de outro usuário (segurança)
 Given uma pretensão/observação que pertence a outra viagem ou a viagem de outro usuário
 When tenta editar ou excluir pela rota da viagem do usuário

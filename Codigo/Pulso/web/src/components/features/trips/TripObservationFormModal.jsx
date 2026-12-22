@@ -18,6 +18,7 @@ import { Textarea } from '@/design-system/components/inputs/Textarea/Textarea.js
 import { Checkbox } from '@/design-system/components/forms/Checkbox/Checkbox.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { inferObservationTipo } from '@/utils/tripObservationTypes.js'
+import { isHttpUrl } from '@/utils/safeExternalUrl.js'
 import { REQUIRED_FIELD_ERROR, isRequiredValueEmpty } from '@/utils/formValidation.js'
 import { formatTripDetailDate } from '@/utils/tripDetailUtils.js'
 import { formatTripDestinationDisplay } from '@/utils/tripDestinationDisplay.js'
@@ -121,14 +122,10 @@ export function TripObservationFormModal({
     setFieldErrors({})
 
     const linkUrl = form.linkUrl.trim()
-    if (linkUrl) {
-      try {
-        // eslint-disable-next-line no-new
-        new URL(linkUrl)
-      } catch {
-        setError('Informe uma URL válida para o link.')
-        return
-      }
+    // PULSO-TASK-176 (SEC-13): `new URL` aceitava qualquer esquema (ex.: javascript:).
+    if (linkUrl && !isHttpUrl(linkUrl)) {
+      setError('Informe uma URL válida começando com http:// ou https://.')
+      return
     }
 
     const checklist = form.checklist

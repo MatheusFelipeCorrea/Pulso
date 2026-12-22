@@ -14,17 +14,18 @@
 | Scenario 4 | — | ⚠️ lacuna |
 | Scenario 5 | — | ⚠️ lacuna |
 | Scenario 6 | — | ⚠️ lacuna |
+| Scenario 6b | `Codigo/Pulso/api/tests/unit/schemas/viagemObservacaoLink.test.js`, `Codigo/Pulso/web/tests/unit/utils/safeExternalUrl.test.jsx` | ✅ coberto |
 | Scenario 7 | — | ⚠️ lacuna |
 
 ## Divergências entre card e código
 - A feature inteira está sem teste automatizado; a PULSO-TASK-060 (QA) não prevê suíte para pretensões nem observações, apesar de o card de QA citar "pretensões" no contexto.
 - O enum `TipoObservacaoViagem` e o schema aceitam `DICA` e `DOCUMENTOS`, mas o servidor nunca grava esses tipos (sempre infere `CHECKLIST`/`LINK`/`GERAL`).
-- `linkUrl` aceita qualquer esquema que `new URL`/Zod aceitem (ex.: `javascript:`). No web o link é renderizado em `href` com `rel="noopener noreferrer"`; o React 19 bloqueia `javascript:` em `href`, mas a API não restringe a `http(s)`.
+- ✅ Corrigido (PULSO-TASK-176): ~~`linkUrl` aceita qualquer esquema que `new URL`/Zod aceitem (ex.: `javascript:`). No web o link é renderizado em `href` com `rel="noopener noreferrer"`; o React 19 bloqueia `javascript:` em `href`, mas a API não restringe a `http(s)`.~~
 - O nome `totalBrl` assume que `valorEstimado` está em BRL; o web trata assim e converte para a moeda local (PULSO-FEAT-028), enquanto o RF-040 descreve a conversão no sentido inverso (moeda local → BRL).
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-176 (SEC-13) — Restringir links das observações de viagem a http(s)
+- PULSO-TASK-176 (SEC-13) — Restringir links das observações de viagem a http(s) — ✅ corrigido: schemas de criação/edição e `viagemService` aceitam só `http:`/`https:` (`utils/httpUrl.js`); no web o formulário valida o esquema e a seção de observações só renderiza `<a>` para links http(s) (`utils/safeExternalUrl.js`).
 - PULSO-TASK-215 (PRD-11) — Corrigir o sentido da conversão das pretensões (RN-070/RF-040)

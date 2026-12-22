@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-176"
 title: "Restringir links das observações de viagem a http(s) (SEC-13)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -42,5 +42,8 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- API: `Codigo/Pulso/api/src/utils/httpUrl.js` (`isHttpUrl`); `viagemSchemas.js` usa um `linkUrlSchema` compartilhado (criação e edição) que só aceita `http(s)`, `""` ou `null`; `viagemService.js` repete a checagem ao criar/editar observação (antes só `new URL`).
+- Web: `Codigo/Pulso/web/src/utils/safeExternalUrl.js`; `TripObservationFormModal` recusa outros esquemas; `TripDetailObservationsSection` só renderiza o `<a>` para links http(s) (dados antigos gravados com `javascript:` deixam de virar link).
+- Testes: `Codigo/Pulso/api/tests/unit/schemas/viagemObservacaoLink.test.js` e `Codigo/Pulso/web/tests/unit/utils/safeExternalUrl.test.jsx`.
+- Spec PULSO-FEAT-025 atualizada (Scenario 6b).

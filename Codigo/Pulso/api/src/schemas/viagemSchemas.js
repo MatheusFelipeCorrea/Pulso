@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { isHttpUrl } = require('../utils/httpUrl');
 
 
 
@@ -170,6 +171,17 @@ const checklistItemSchema = z.object({
 
 
 
+// PULSO-TASK-176 (SEC-13): o link da observação só aceita http(s) (bloqueia javascript:, data: etc.).
+const linkUrlSchema = z
+    .string()
+    .trim()
+    .max(500)
+    .refine((value) => value === '' || isHttpUrl(value), {
+        message: 'Informe um link válido começando com http:// ou https://',
+    })
+    .nullable()
+    .optional();
+
 const observacaoBodySchema = z.object({
 
     body: z.object({
@@ -180,11 +192,9 @@ const observacaoBodySchema = z.object({
 
         tipo: tipoObservacaoSchema.nullable().optional(),
 
-        linkUrl: z
-
-            .union([z.string().trim().url().max(500), z.literal(''), z.null()])
-
-            .optional(),
+        // PULSO-TASK-176 (SEC-13): antes `z.union([z.string().trim().url().max(500), z.literal(''), z.null()])`,
+        // que aceitava qualquer esquema.
+        linkUrl: linkUrlSchema,
 
         checklist: z.array(checklistItemSchema).max(50).nullable().optional(),
 
@@ -206,11 +216,8 @@ const editarObservacaoSchema = z.object({
 
             tipo: tipoObservacaoSchema.nullable().optional(),
 
-            linkUrl: z
-
-                .union([z.string().trim().url().max(500), z.literal(''), z.null()])
-
-                .optional(),
+            // PULSO-TASK-176 (SEC-13): mesmo schema da criação (só http/https).
+            linkUrl: linkUrlSchema,
 
             checklist: z.array(checklistItemSchema).max(50).nullable().optional(),
 

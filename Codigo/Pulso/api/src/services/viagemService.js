@@ -11,6 +11,7 @@ const { resolveDestinationAirport } = require('../constants/tripDestinationAirpo
 const geonamesProvider = require('../providers/geonamesProvider');
 const tripDestinationResolver = require('./tripDestinationResolver');
 const { attachCoverImage } = require('./tripDestinationImageService');
+const { isHttpUrl } = require('../utils/httpUrl');
 const {
     formatDateOnly,
     parseVencimentoDate,
@@ -362,10 +363,8 @@ const validarObservacao = (dados) => {
         linkUrl = null;
     } else if (linkUrl !== null) {
         linkUrl = String(linkUrl).trim();
-        try {
-            // eslint-disable-next-line no-new
-            new URL(linkUrl);
-        } catch {
+        // PULSO-TASK-176 (SEC-13): `new URL` aceitava qualquer esquema (ex.: javascript:).
+        if (!isHttpUrl(linkUrl)) {
             throw new AppError('Informe uma URL válida para o link', 400);
         }
     }
@@ -422,10 +421,8 @@ const editarObservacao = async (usuarioId, viagemId, observacaoId, dados) => {
             payload.linkUrl = null;
         } else {
             linkUrl = String(linkUrl).trim();
-            try {
-                // eslint-disable-next-line no-new
-                new URL(linkUrl);
-            } catch {
+            // PULSO-TASK-176 (SEC-13): só http(s).
+            if (!isHttpUrl(linkUrl)) {
                 throw new AppError('Informe uma URL válida para o link', 400);
             }
             payload.linkUrl = linkUrl;
