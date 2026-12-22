@@ -1,0 +1,15 @@
+flowchart TD
+    A[Usuário acessa uma URL] --> B{Rota}
+    B -->|/| C{sessionChecked e isAuthenticated?}
+    C -->|Sim| D[Navigate replace para /dashboard]
+    C -->|Não| E[Renderiza LandingPage]
+    E --> F{Há hash na URL?}
+    F -->|Sim| G[Após 100 ms: scrollIntoView suave até o id]
+    F -->|Não| H[Exibe topo da landing]
+    B -->|/login ou /register| I{GuestRoute: sessionChecked?}
+    I -->|Não| J[Renderiza null]
+    I -->|Sim| K{isAuthenticated?}
+    K -->|Sim| D
+    K -->|Não| L[Renderiza Login ou Register]
+    B -->|/termos ou /privacidade| M[LegalDocumentLayout]
+    B -->|rota desconhecida| N[Navigate replace para /]

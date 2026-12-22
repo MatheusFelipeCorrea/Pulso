@@ -1,0 +1,30 @@
+# Tasks — Header, footer, mobile e estilos
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-077 | Frontend — PublicHeader e LandingFooter | Header com `PulsoBrand`, nav por âncoras (scroll em `/`, `Link` para `/#id` fora dela), toggle Sol/Lua via `useTheme` e CTAs com `activeAuth`; footer com `id="roadmap"`, colunas de `FOOTER_LINKS`, ícones sociais e copyright. `LandingHeader.jsx` apenas reexporta o `PublicHeader`. | Web | `Codigo/Pulso/web/src/components/features/landing/PublicHeader.jsx`, `Codigo/Pulso/web/src/components/features/landing/LandingFooter.jsx`, `Codigo/Pulso/web/src/components/features/landing/LandingHeader.jsx`, `Codigo/Pulso/web/src/components/layouts/AuthLayout/AuthLayout.jsx` |
+| PULSO-TASK-078 | Frontend — seção mobile e phone mockup | `LandingMobile` com links `href` + `download` para APK/IPA e nota sobre autorização no iOS; `LandingPhoneHomeShowcase` renderiza mockup de celular com dados fictícios por tema. | Web | `Codigo/Pulso/web/src/components/features/landing/LandingSections.jsx`, `Codigo/Pulso/web/src/components/features/landing/LandingPhoneHomeMockup.jsx` |
+| PULSO-TASK-079 | Frontend — landing.css responsivo | Folha de estilos da landing e do preview (`.ldash`), variantes `.dark`, cores por `tone`, botões de download e breakpoints 640px/899px/900px/1024px; importada globalmente. | Web | `Codigo/Pulso/web/src/styles/landing.css`, `Codigo/Pulso/web/src/main.jsx` |
+| PULSO-TASK-080 | Frontend — páginas legais e QA (parent oficial: PULSO-FEAT-039) | Parte legal: `TermsOfUse` e `PrivacyPolicy` renderizam `LegalDocumentLayout` com conteúdo de `content/legal/`. A parte de QA está em PULSO-FEAT-039. | Web | `Codigo/Pulso/web/src/pages/LegalDocumentLayout.jsx`, `Codigo/Pulso/web/src/pages/TermsOfUse.jsx`, `Codigo/Pulso/web/src/pages/PrivacyPolicy.jsx`, `Codigo/Pulso/web/src/content/legal/termsOfUse.js`, `Codigo/Pulso/web/src/content/legal/privacyPolicy.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | — | ⚠️ lacuna |
+| Scenario 2 | — | ⚠️ lacuna |
+| Scenario 3 | — | ⚠️ lacuna |
+| Scenario 4 | — | ⚠️ lacuna |
+| Scenario 5 | — | ⚠️ lacuna |
+| Scenario 6 | — | ⚠️ lacuna |
+| Scenario 7 | — | ⚠️ lacuna |
+
+## Divergências entre card e código
+- `public/downloads/` não existe: os botões de download apontam para `/downloads/pulso-android.apk` e `/downloads/pulso-ios.ipa`, que não estão no repositório (a TASK-078 pedia criar placeholders se necessário).
+- O link de IPA contraria a decisão D-012 (iOS não permite sideload livre; depende de conta Apple Developer/TestFlight).
+- A TASK-079 previa "nav collapse/hamburger em mobile", mas abaixo de 900px a navegação e o link "Entrar" simplesmente somem; no mobile não há CTA "Entrar" na landing (RF-085 atendido só parcialmente em telas pequenas).
+- Não existe seção "Roadmap": o `id="roadmap"` é o próprio rodapé.
+- Os links de navegação do rodapé são `<a href="#...">` simples (salto sem scroll suave, diferente do header).
+- Nas páginas legais, "Voltar ao cadastro" sempre leva a `/register`, mesmo quando o visitante veio do rodapé da landing.
+- Links sociais/Comunidade apontam para as homes genéricas (`https://github.com`, `https://instagram.com`, `https://linkedin.com`), não para perfis do Pulso.
+- PULSO-FEAT-038 lista a PULSO-TASK-080 como sub-issue, mas o `parent` da task é PULSO-FEAT-039.
