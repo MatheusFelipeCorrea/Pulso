@@ -24,6 +24,40 @@ Arquitetura gratuita com isolamento completo entre **Produção (`main`)** e **L
 - Postman: ambientes **DEV** e **PROD** + coleção *Pulso API — Smoke & Contract* (health e guardas 401).
 - Segredos (JWT, banco, Google, AMQP) ficam apenas nos painéis Render/Vercel, nunca no repositório.
 
+## Clientes OAuth do Google (projeto `pulso-494118`)
+
+Os **Client IDs não são secretos**; os **secrets** ficam só no Render e no `.env` local (nunca no git).
+
+| Cliente | Tipo | Client ID | Onde é usado |
+|---|---|---|---|
+| Pulso Local | Web | `758052952163-d7vdqnh51ibpc9a9g94mq8mlkbs89r9p.apps.googleusercontent.com` | `Codigo/Pulso/api/.env` |
+| Pulso Dev | Web | `758052952163-f42modhokbaor7fct4qjp8qm6cu0chjr.apps.googleusercontent.com` | Render `pulso-api-dev` |
+| Pulso Prod | Web | `758052952163-b3s4oklep0rq764ptlsfb9c81o2sefqa.apps.googleusercontent.com` | Render `pulso-api-prod` |
+| Pulso Android Dev (`br.com.pulso.app.dev`) | Android | `758052952163-r0l0qf1um0ifdr4pmmg5b320s29qo2sn.apps.googleusercontent.com` | App mobile (futuro) |
+| Pulso Android Prod (`br.com.pulso.app`) | Android | `758052952163-i9i2vkbm12ogms5hrv8t92igmvces8n4.apps.googleusercontent.com` | App mobile (futuro) |
+| Pulso iOS Dev (`br.com.pulso.app.dev`) | iOS | `758052952163-f9agc6j0csekijse0sl4h3q0tvddp7e6.apps.googleusercontent.com` | App mobile (futuro) |
+| Pulso iOS Prod (`br.com.pulso.app`) | iOS | `758052952163-npp01ki3of5dh4sqbsttaqpmvgdko9ek.apps.googleusercontent.com` | App mobile (futuro) |
+
+- Clientes mobile não têm secret nem redirect URI: o app obtém um ID token do Google e a API o valida (RF-202/RF-204).
+- Android Dev usa o SHA-1 do keystore de debug; Android Prod usa o SHA-1 do keystore de upload (guardado fora do repositório, com backup obrigatório).
+
+## Migrations Automáticas (Neon)
+
+Cada serviço do Render inicia com `npx prisma migrate deploy && npm start` ([`render.yaml`](../../../render.yaml)):
+
+| Merge em | Deploy | Migrations aplicadas em |
+|---|---|---|
+| `dev` | `pulso-api-dev` | Neon branch `dev` |
+| `main` | `pulso-api-prod` | Neon branch `production` |
+
+- `migrate deploy` só aplica migrations versionadas em `prisma/migrations`, em ordem, sem resetar nem apagar dados. Se falhar, a API não sobe e o Render mantém a versão anterior.
+- Criar migrations apenas com `npx prisma migrate dev` apontando para banco **local** ou **dev**, e commitar a pasta gerada. Nunca rodar `migrate dev` ou `db push` contra produção.
+- O `.env` local possui blocos comentados para **local**, **dev** (ativo) e **prod**.
+
+## Distribuição do App Mobile (APK)
+
+Enquanto o app não for publicado nas lojas, o APK assinado é distribuído por download direto na homepage (RF-203). iOS exige conta Apple Developer / TestFlight (decisão futura).
+
 ---
 
 ## 1. Banco de Dados — Neon (Branching `main` e `dev`)

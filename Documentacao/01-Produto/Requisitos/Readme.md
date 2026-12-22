@@ -2,7 +2,7 @@
 
 Documento de rastreamento de todos os requisitos funcionais e não funcionais do sistema **Pulso**.
 
-> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens) e **RNF-017 a RNF-021**.  
+> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens), **RF-201 a RF-204** (app mobile React Native, login Google nativo e download do APK na homepage) e **RNF-017 a RNF-021**.  
 > Auditoria PO: [03-Auditorias/Product Owner/00-Sumario-Executivo.md](../03-Auditorias/Product%20Owner/00-Sumario-Executivo.md) · Técnico: [Web](../02-Engenharia/Web/Readme.md) · [API](../02-Engenharia/API/Readme.md) · [Banco](../02-Engenharia/API/Database.md) · Kit: [`Hyperion/CLAUDE.md`](../../Hyperion/CLAUDE.md)
 
 ---
@@ -11,9 +11,9 @@ Documento de rastreamento de todos os requisitos funcionais e não funcionais do
 
 | Categoria | Total | Concluídos | Progresso |
 |---|---|---|---|
-| Requisitos Funcionais | 199 | 114 | ~57% |
+| Requisitos Funcionais | 203 | 114 | ~56% |
 | Requisitos Não Funcionais | 21 | 10 | ~48% |
-| **Total** | **220** | **124** | **~56%** |
+| **Total** | **224** | **124** | **~55%** |
 
 Contagem considera apenas requisitos **100% implementados e utilizáveis**. Módulos com tela placeholder no menu (Insights, Chatbot, Relatórios, Perfil/Configurações, Gamificação) e requisitos pendentes em módulos quase prontos (`RF-139` no Dashboard, `RF-159` na Importação, `RF-198–200` em Viagens) constam como **não prontos**.
 
@@ -440,6 +440,10 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [ ] | RF-182 | O sistema deve solicitar permissão e habilitar notificações push no navegador via Web Push (VAPID) | 🟡 Importante |
 | - [ ] | RF-183 | O sistema deve enviar notificações push para eventos financeiros relevantes (fatura a vencer, meta atingida, orçamento estourado, VA/VR/VT acabando) | 🟡 Importante |
 | - [ ] | RF-184 | O sistema deve permitir ao usuário gerenciar quais tipos de notificação push deseja receber | 🟢 Desejável |
+| - [ ] | RF-201 | O sistema deve contar com um aplicativo mobile nativo (React Native) para Android e iOS, reutilizando a API existente | 🟢 Desejável |
+| - [ ] | RF-202 | O aplicativo mobile deve permitir login com Google de forma nativa (ID token) | 🟡 Importante |
+| - [ ] | RF-203 | A homepage deve oferecer o download direto do APK Android (distribuição fora das lojas), com versão e instruções de instalação | 🟡 Importante |
+| - [ ] | RF-204 | A API deve validar ID tokens do Google emitidos para os clientes mobile (Android/iOS) e iniciar a sessão do usuário (GOOGLE_MOBILE_CLIENT_IDS) | 🟡 Importante |
 
 > **Nota (jul/2026):** o envio dos push de eventos agendados (fatura, dívida, orçamento) reutiliza os mesmos jobs migrados para GitHub Actions. A geração de conteúdo continua rule-based, sem custo de LLM.
 
@@ -651,14 +655,14 @@ O fluxo atual (criar tag ao digitar na transação, reutilizar no catálogo, íc
 
 ## 📊 Distribuição por Prioridade
 
-Contagem dos **199 requisitos funcionais** ativos (RF-001 a RF-200, incluindo RF-058b e excluindo RF-064/RF-065 removidos).
+Contagem dos **203 requisitos funcionais** ativos (RF-001 a RF-204, incluindo RF-058b e excluindo RF-064/RF-065 removidos).
 
 | Prioridade | Quantidade | Percentual |
 |---|---|---|
-| 🔴 Essencial | 89 | 45% |
-| 🟡 Importante | 85 | 43% |
-| 🟢 Desejável | 25 | 12% |
-| **Total** | **199** | **100%** |
+| 🔴 Essencial | 89 | 44% |
+| 🟡 Importante | 88 | 43% |
+| 🟢 Desejável | 26 | 13% |
+| **Total** | **203** | **100%** |
 
 ---
 

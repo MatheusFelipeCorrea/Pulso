@@ -15,6 +15,8 @@ Quick decisions that do not warrant a full ADR. For architecture, use `.github/d
 | D-009 | 2026-12-22 | Roteador de IA com fallback (`aiProviderRouter`) para Chatbot e Insights | Pool de chaves Gemini como primário + fallback automático para provedor gratuito secundário (OpenRouter `openrouter/free`; Groq descartado em 2026-12-22 por falha no login da conta) sob erro `429`/timeout/5xx |
 | D-010 | 2026-12-22 | Isolamento estrito `DEV` (Lab) vs `PROD` (`main`) + fluxo `dev → Sprint-X → card → Sprint-X → dev → main` | Branches de banco separadas no Neon, instâncias/vhosts isolados no CloudAMQP, serviços distintos no Render e ambientes distintos na Vercel |
 | D-011 | 2026-12-22 | Transporte multimodal gratuito em Viagens (`RF-198` Voos, `RF-199` Ônibus/Buser, `RF-200` Trens) entra como trilha de estudo | Mantém estimativa atual intacta enquanto estudamos APIs 100% gratuitas ou agregador próprio antes de redesenhar back e front |
+| D-012 | 2026-12-22 | App mobile em **React Native** (Android + iOS), distribuído por **APK direto na homepage** (sem lojas) por ora | Login Google nativo por ID token com clientes OAuth Android/iOS dev/prod; APK assinado com o keystore de upload (SHA-1 já registrado no cliente Android Prod). iOS não permite sideload livre: depende de conta Apple Developer/TestFlight (decidir depois) |
+| D-013 | 2026-12-22 | Migrations automáticas por ambiente via prisma migrate deploy no start do Render (main→Neon production, dev→Neon dev) + job de CI que aplica todas as migrations em Postgres efêmero | Elimina execução manual na Neon; migration quebrada é barrada no PR |
 
 ## Migration 2026-08-26
 
