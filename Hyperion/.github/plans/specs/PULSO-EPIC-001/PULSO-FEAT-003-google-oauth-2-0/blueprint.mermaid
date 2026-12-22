@@ -1,0 +1,26 @@
+sequenceDiagram
+    actor U as Usuário
+    participant W as Web
+    participant A as API /api/auth
+    participant G as Google
+
+    U->>W: Clica "Entrar com o Google"
+    W->>A: GET /google (redirect full page)
+    A->>G: OAuth (scope profile, email)
+    G-->>A: GET /google/callback
+    A->>A: authenticateGoogle(profile)
+    alt sucesso
+        A-->>W: 302 /auth/callback?exchange=JWT(60s)
+        W->>A: POST /oauth/exchange { exchange }
+        alt JWT válido
+            A-->>W: 200 { user } + cookies httpOnly
+            W->>A: GET /me
+            W->>U: navega /dashboard
+        else expirado/inválido
+            A-->>W: 401 / 400
+            W->>U: toast + /login
+        end
+    else erro / cancelado / 409
+        A-->>W: 302 /auth/callback?error=google_auth_failed&message=...
+        W->>U: card "Não foi possível entrar"
+    end

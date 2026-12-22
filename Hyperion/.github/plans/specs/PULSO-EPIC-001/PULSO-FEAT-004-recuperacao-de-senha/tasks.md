@@ -1,0 +1,22 @@
+# Tasks — Recuperação de senha
+
+## Compilado do que foi entregue
+| Task | Título | O que foi entregue | Camada | Arquivos principais |
+|------|--------|--------------------|--------|---------------------|
+| PULSO-TASK-008 | Backend — recuperação e reset de senha | `requestPasswordReset` (anti-enumeração, ignora contas sem senha ou não EMAIL), `validateResetToken` e `resetPassword` (bcrypt, limpa token, revoga todas as sessões); controller limpa cookies; rate limits próprios para forgot e reset. | API | `Codigo/Pulso/api/src/services/authService.js`, `Codigo/Pulso/api/src/controllers/authController.js`, `Codigo/Pulso/api/src/routes/authRoutes.js`, `Codigo/Pulso/api/src/middlewares/authRateLimit.js`, `Codigo/Pulso/api/src/providers/emailProvider.js` |
+| PULSO-TASK-009 | Frontend — telas de recuperação de senha | 4 telas do fluxo (pedir, email enviado, redefinir com `PasswordStrengthBar`, sucesso) e schemas Zod `forgotPasswordSchema` / `resetPasswordSchema`. | Web | `Codigo/Pulso/web/src/pages/ForgotPassword.jsx`, `Codigo/Pulso/web/src/pages/ForgotPasswordEmailSent.jsx`, `Codigo/Pulso/web/src/pages/ResetPassword.jsx`, `Codigo/Pulso/web/src/pages/ResetPasswordSuccess.jsx`, `Codigo/Pulso/web/src/schemas/authSchemas.js` |
+
+## Cobertura de testes
+| Cenário | Teste | Situação |
+|---------|-------|----------|
+| Scenario 1 | `Codigo/Pulso/api/tests/unit/authService.test.js` | ✅ coberto |
+| Scenario 2 | `Codigo/Pulso/api/tests/unit/authService.test.js` | ⚠️ parcial (Google-only sem teste) |
+| Scenario 3 | `Codigo/Pulso/web/tests/unit/services/authService.test.js` | ⚠️ parcial (API e tela sem teste) |
+| Scenario 4 | `Codigo/Pulso/api/tests/unit/authService.test.js`, `Codigo/Pulso/api/tests/unit/controllers/authController.test.js` | ✅ coberto |
+| Scenario 5 | `Codigo/Pulso/api/tests/unit/authService.test.js` | ✅ coberto |
+| Scenario 6 | `Codigo/Pulso/web/tests/unit/schemas/authSchemas.test.js` | ⚠️ parcial (API sem teste) |
+| Scenario 7 | — | ⚠️ lacuna |
+
+## Divergências entre card e código
+- A PULSO-TASK-008 diz que `GET /reset-password/:token` retorna email mascarado; o código retorna o email completo (`usuario.email`) para quem tiver o token.
+- O card promete "resposta sempre genérica", mas a falha de envio do email para uma conta real retorna `503`, o que difere da resposta para email inexistente (`200`) e permite enumeração quando o SMTP está fora.
