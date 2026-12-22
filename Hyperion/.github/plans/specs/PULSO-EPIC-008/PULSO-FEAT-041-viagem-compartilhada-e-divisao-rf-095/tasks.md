@@ -23,3 +23,9 @@
 - RN-114 diz que o admin gerencia a viagem, mas vincular viagem (`POST /viagem`) e trocar `modoDivisao` não exigem admin: qualquer membro pode fazer isso. Só editar e desvincular exigem admin.
 - Embora a RN-117 seja atendida na API (as pretensões permanecem e entram no `totalGrupo`), o front (`mergeTripMemberColumns`) monta as colunas só com os membros atuais. Assim, as pretensões de quem saiu somem das colunas, mas continuam no total e no cálculo da parte igual.
 - Desvincular a viagem apaga as pretensões em cascata.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-178 (SEC-11) — Restringir ao admin a gestão de viagem, divisão e metas do grupo (RN-114)

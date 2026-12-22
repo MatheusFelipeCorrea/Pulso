@@ -25,3 +25,11 @@
 - `salvarOrcamentos` faz os upserts e a remoção fora da lista sem transação: uma falha no meio deixa o mês parcialmente salvo.
 - `categoriaId` repetida no mesmo lote cai no `403` ("não pertence ao usuário"), mensagem enganosa para o caso.
 - `DELETE /orcamentos/:id` existe, mas o web não o usa (a remoção acontece pelo `POST` com a lista sem a categoria).
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-183 (BUG-02) — Fazer o histórico de migrations criar um banco do zero
+- PULSO-TASK-204 (BUG-15b) — Salvar o orçamento do mês em transação
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários

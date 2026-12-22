@@ -25,3 +25,10 @@ Nenhum componente da página (`TransactionsPage`, `TransactionFormModal`, `Trans
 - O `DatePicker` do formulário não limita datas futuras; o bloqueio de data futura (não recorrente) só acontece na API.
 - No modo edição o checkbox "Repetir automaticamente" é exibido, mas a recorrência não é alterada pela API (campo descartado no `PATCH`).
 - Existem arquivos vazios legados (ex.: `Codigo/Pulso/web/src/pages/Transactions.jsx`, `Codigo/Pulso/web/src/hooks/useTransactions.js`, pastas `TransactionForm/`, `TransactionItem/`) que não fazem parte da implementação real.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-187 (BUG-07) — Corrigir a edição de transação (recorrência e tags)
+- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web

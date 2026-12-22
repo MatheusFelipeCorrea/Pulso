@@ -18,3 +18,9 @@
 ## Divergências entre card e código
 - A feature e a PULSO-TASK-080 estão com status Done, mas `landingPage.test.jsx`, `landingPage.redirect.test.jsx` e `publicHeader.test.jsx` não existem em `Codigo/Pulso/web/tests/unit/`.
 - Os testes existentes `Codigo/Pulso/web/tests/unit/store/slices/themeSlice.test.js` e `Codigo/Pulso/web/tests/unit/store/slices/authSlice.test.js` não cobrem a homepage: o `PublicHeader` usa o hook `useTheme` do design system (não o `themeSlice`) e nenhum teste exercita `LandingPage` ou `GuestRoute`.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-227 (TST-02) — Escrever os testes prometidos pelas features de QA

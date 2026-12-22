@@ -25,3 +25,10 @@
 - Erros no callback (ex.: `code` inválido) seguem para o handler de erro e devolvem JSON na aba do navegador, em vez de redirecionar ao front com um status de falha.
 - O escopo `futuros_nao_pagos` existe na API (inclui lembretes já sincronizados), mas não é usado pela UI.
 - A importação (RF-058b) cobre no máximo 250 eventos, na janela de −90 a +365 dias.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-171 (SEC-01) — Corrigir CSRF na vinculação do Google Agenda
+- PULSO-TASK-172 (SEC-10) — Apagar os tokens do Google ao desconectar a agenda

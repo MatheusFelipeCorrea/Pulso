@@ -25,3 +25,10 @@
 - O "gauge de comprometimento" aparece só no formulário; os cards mostram linhas de simulação com ícone de nível.
 - O formulário não envia `categoria`: a categoria é sempre inferida pelo backend na criação e não pode ser alterada pela UI.
 - Os seletores de meta listam só metas com status ATIVA, embora o backend aceite PAUSADA.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-206 (PRD-02) — Corrigir o alerta de impacto da compra (RN-091)
+- PULSO-TASK-208 (PRD-13b) — Criar a UI para desvincular meta e escolher a categoria do item

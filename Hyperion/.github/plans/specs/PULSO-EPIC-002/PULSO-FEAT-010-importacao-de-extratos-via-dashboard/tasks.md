@@ -24,3 +24,11 @@
 - `mapeamento` inválido (JSON malformado) em `/analisar` gera `SyntaxError` não tratado → `500` "Erro interno do servidor" em vez de `400`.
 - Passos do card: `pick → mapping? → preview → balance? → confirmar`; no código o passo `manual` ("Informar saldo") é um caminho alternativo a partir de `pick`, não após o preview.
 - Recarga do dashboard (`onImported`) e toast existem, mas o modal avisa que as transações importadas só aparecem em Transações ampliando o período (o filtro padrão é o mês atual).
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-175 (SEC-09) — Enviar a chave do Gemini por header
+- PULSO-TASK-217 (PRD-01) — Habilitar a importação de OFX, CSV e XLSX (RF-155/156/160)
+- PULSO-TASK-218 (BUG-18) — Responder 400 para mapeamento de importação inválido

@@ -28,3 +28,12 @@
 - `MONTHLY` exige o mesmo dia do mês: séries no dia 29–31 pulam meses mais curtos.
 - O card fala em agendamento em `server.js`; o cron está em `jobs/registry.js` (`'5 0 * * *'`, sem `timezone`, ou seja, no fuso do servidor) e `server.js` só chama `startJobSchedulers` fora da Vercel.
 - O formulário de edição mostra o checkbox "Repetir automaticamente", mas a API não aceita alterar `recorrente`/`regraRecorrencia` no `PATCH`.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-184 (BUG-04) — Copiar o recurso de destino nas transferências recorrentes
+- PULSO-TASK-185 (BUG-05) — Não duplicar a ocorrência da mãe recorrente com data futura
+- PULSO-TASK-186 (BUG-06) — Corrigir a exclusão de recorrência a partir da mãe
+- PULSO-TASK-188 (BUG-08) — Tratar recorrência mensal nos dias 29 a 31

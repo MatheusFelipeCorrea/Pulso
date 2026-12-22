@@ -21,3 +21,9 @@
 - `debtMapper.test.js` usa direções inexistentes no enum (`A_RECEBER`, `A_PAGAR`); o teste passa porque o mapper não valida a direção, mas os dados não refletem o domínio.
 - `debtDetailsModal.test.js` testa só o helper `getPaymentHistoryText`, não a renderização do modal.
 - `debtAlertJob.test.js` existe mas não está listado no card.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-228 (TST-03) — Corrigir dados fora do domínio nos testes

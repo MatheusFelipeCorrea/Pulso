@@ -20,3 +20,9 @@
 - Não há testes de rotas/integração HTTP de `/api/grupos` (permissões 401/403/404).
 - Nenhum teste exercita `criarAporte` até a conclusão, o que deixou passar o provável bug do campo `concluidaEm` inexistente em `MetaGrupo` (ver PULSO-FEAT-042).
 - Os testes de `mesclarMensagensChat` e do `JoinGroupModal` não existem.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-227 (TST-02) — Escrever os testes prometidos pelas features de QA

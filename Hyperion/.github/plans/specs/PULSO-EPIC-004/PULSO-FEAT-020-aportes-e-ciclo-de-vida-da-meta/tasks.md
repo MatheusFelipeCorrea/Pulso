@@ -23,3 +23,10 @@
 - **Concorrência:** criar o aporte e atualizar `valorAtual` são escritas separadas, sem transação, e o novo valor é calculado a partir da leitura anterior. Dois aportes simultâneos podem ultrapassar o alvo (RN-062) ou perder incremento.
 - Reduzir `valorAlvo` até igualar o `valorAtual` via `PATCH` não auto-conclui a meta (só o aporte chama `sincronizarConclusao`).
 - `excluirAporte` recalcula por subtração (`valorAtual - aporte.valor`, mínimo 0), não pela soma dos aportes restantes.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-198 (BUG-14) — Impedir a edição de meta concluída via PATCH
+- PULSO-TASK-199 (BUG-15a) — Gravar aportes de meta em transação (RN-062)

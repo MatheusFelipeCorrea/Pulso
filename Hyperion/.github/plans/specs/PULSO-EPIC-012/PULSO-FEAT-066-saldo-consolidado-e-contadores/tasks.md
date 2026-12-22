@@ -18,3 +18,9 @@
 ## Divergências entre card e código
 - RN-080 define o saldo consolidado como "total que me devem − total que eu devo". A API devolve os dois totais separados e a tela (`DebtSummaryCards`) mostra dois cards; o saldo líquido não é calculado nem exibido.
 - `GET /resumo` e `contarPorAba` carregam todas as dívidas do usuário em memória (sem agregação no banco); funciona, mas não escala para volumes grandes.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-212 (PRD-03) — Calcular e exibir o saldo líquido das dívidas (RN-080)

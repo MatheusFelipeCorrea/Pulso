@@ -24,3 +24,10 @@
 - A PULSO-TASK-010 pede invocar o job também pelo cron local em `server.js`; em `jobs/registry.js` o `unverified-cleanup` tem `schedule: null` e só roda via `GET /api/cron/daily`.
 - A PULSO-TASK-012 cita `unit/store/authSlice.test.js`; o arquivo real fica em `Codigo/Pulso/web/tests/unit/store/slices/authSlice.test.js`.
 - A PULSO-TASK-012 lista `unit/utils/googleOAuth.test.js` como teste de auth, mas ele cobre o cliente OAuth do Google Calendar, não o login.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-170 (SEC-05) — Validar o tipo do JWT e revalidar a sessão do socket
+- PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados

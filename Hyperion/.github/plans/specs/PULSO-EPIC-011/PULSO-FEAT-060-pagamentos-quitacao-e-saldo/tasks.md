@@ -22,3 +22,10 @@
 - O resumo é só do ponto de vista do organizador: se o organizador marcou a própria parte como `PAGO` sem ter pago a conta, a divisão não entra em nenhuma das somas; dívidas entre outros participantes nunca entram (coerente com o card, mas não explícito nele).
 - Desmarcar um pagamento não reativa o lembrete de cobrança que já tinha sido cancelado (marcado como pago) quando todos os cobertos quitaram.
 - Pagar/despagar não é atômico: atualizar participante, cancelar lembretes e quitar/reabrir a divisão são chamadas separadas, sem transação.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-195 (BUG-13) — Limpar e reativar lembretes de cobrança corretamente
+- PULSO-TASK-196 (BUG-15e) — Gravar pagamentos e lembrete de cobrança em transação

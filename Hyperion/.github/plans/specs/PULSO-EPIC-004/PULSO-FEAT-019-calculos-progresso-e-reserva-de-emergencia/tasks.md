@@ -24,3 +24,10 @@
 - A janela da sugestão usa `new Date()` (fuso do servidor), enquanto o restante do módulo usa `todayInTimezone()`; na virada do mês o período analisado pode deslocar um mês.
 - `diffMesesAte` retorna no mínimo 1: metas vencidas exibem `mesesRestantes: 1` e `valorMensalSugerido` igual ao valor restante inteiro.
 - O web (`goalBalanceUtils.js`) recalcula meses com `date-fns` no fuso do navegador; a prévia pode diferir em 1 mês do valor da API perto da virada de dia.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-193 (BUG-21) — Usar o fuso do app em datas de lembretes, calendário e metas
+- PULSO-TASK-201 (PRD-12) — Ajustar a tela de metas (concluída, vencida, filtro de prazo, RF-029)

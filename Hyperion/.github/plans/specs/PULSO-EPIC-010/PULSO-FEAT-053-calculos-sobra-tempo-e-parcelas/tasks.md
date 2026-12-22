@@ -22,3 +22,9 @@
 - RN-091 fala em comprometimento **total** de parcelas > 30%; o resumo calcula `mediaImpactoRenda` como **média** dos percentuais por item (com `simularParcelas`), o que subestima o impacto somado de vários itens.
 - A sobra inclui o mês atual (parcial) na média de 3 meses, o que pode reduzir a sobra no início do mês.
 - `rendaMensal` usa `rendaMensalPlanejada ?? valorSalario` e, se 0, as receitas do mês atual; o card só cita `obterRendaMensalPlanejada`.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-206 (PRD-02) — Corrigir o alerta de impacto da compra (RN-091)

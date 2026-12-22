@@ -21,3 +21,9 @@
 - O badge "Em breve" do Dashboard está desatualizado: o app já tem `DashboardPage` em `/dashboard` (o próprio épico pede alinhar badges ao roadmap).
 - A âncora `#precos` aponta para o CTA final, não para uma seção de preços; o rótulo "Preços" no menu pode confundir.
 - A prova social "+5.000 usuários já confiam no Pulso" e os depoimentos são textos fixos/fictícios (sem fonte de dados) — risco de comunicação enganosa.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-222 (PRD-07) — Revisar o conteúdo da homepage

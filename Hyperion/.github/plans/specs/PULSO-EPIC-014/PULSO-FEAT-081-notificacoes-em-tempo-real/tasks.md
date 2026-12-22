@@ -20,3 +20,9 @@
 ## Divergências entre card e código
 - O contador soma 1 a cada `notification:new` sem checar `id` (só a lista deduplica); uma reentrega do mesmo evento infla o contador até o próximo recarregamento.
 - Com broker ativo, a entrega depende do consumidor de `event.notification` rodar no mesmo processo que o Socket.IO (válido com uma instância no Render; não funciona com consumidor separado).
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-224 (BUG-22) — Deduplicar o contador de notificações em tempo real

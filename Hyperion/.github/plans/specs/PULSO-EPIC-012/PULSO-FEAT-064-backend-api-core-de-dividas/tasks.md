@@ -26,3 +26,11 @@ Mapper: `Codigo/Pulso/api/tests/unit/utils/debtMapper.test.js` cobre formataçã
 - `listarDividas` aplica um filtro em memória depois da paginação do banco, mas `total`/`X-Total-Count` vêm do `count` sem esse filtro: a página pode vir com menos itens que o `limite`.
 - O código tem filtros não citados no card: `status` (`vencida`/`vence_breve`) e período de prazo (`prazoInicio`/`prazoFim`). O filtro "valor" do card é só ordenação (`ordenarValor`), não faixa de valor.
 - O card da TASK-130 cita `contarPorAba` e o mapper de pagamento como parte do core; ambos existem, mas `contarPorAba` serve ao resumo (PULSO-FEAT-066).
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-210 (BUG-16b) — Corrigir a paginação da lista de dívidas
+- PULSO-TASK-211 (BUG-17) — Revalidar o prazo ao editar a data do empréstimo
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários

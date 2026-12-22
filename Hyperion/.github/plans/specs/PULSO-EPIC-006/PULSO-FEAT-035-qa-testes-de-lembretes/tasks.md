@@ -22,3 +22,9 @@
 - Os testes de `reminderService` verificam `removerEventoLembrete` passando pelo `emitEvent` da fila `CALENDAR_SYNC`, que só executa o handler na hora quando não há broker. A asserção depende desse fallback.
 - `reminderAlertService.test.js` usa a antecedência inexistente `DOIS_DIAS` e não cobre o ramo de notificação duplicada.
 - Não há testes de rota/HTTP (Zod, `401`, `404` cross-user) nem de componentes React do calendário, embora o card fale em "fluxos críticos documentados no epic".
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-228 (TST-03) — Corrigir dados fora do domínio nos testes

@@ -22,3 +22,11 @@
 - Ao falhar, `BudgetPage.handleSalvar` relança o erro e o modal não o trata (rejeição de promise não tratada no clique).
 - O limite exibido para editar já inclui o rollover herdado; salvar mantém o valor inflado como novo limite (sem separar base e sobra).
 - O teste do client usa payload fora do contrato real (`limite` em vez de `limiteValor` e `mesReferencia` `YYYY-MM`), então não protege o formato enviado.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-203 (BUG-20) — Corrigir alertas e edição de limites do orçamento
+- PULSO-TASK-205 (PRD-09) — Disparar o alerta de orçamento após a transação e alinhar a tela
+- PULSO-TASK-228 (TST-03) — Corrigir dados fora do domínio nos testes

@@ -22,3 +22,10 @@
 - O storage local (`uploads/compras`) é efêmero em hospedagens como Render/Vercel; só o Vercel Blob persiste.
 - No upload, o multer processa o arquivo antes da verificação de dono do item (o 404 vem depois do parse).
 - A ordem real tem uma etapa a mais que o card: se `imagemUrl` não for imagem direta, a API tenta o og:image dessa própria página (`fonte` = "pagina_imagem") antes do `linkProduto`.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-174 (SEC-03) — Bloquear SSRF na busca de imagem do item de compra
+- PULSO-TASK-209 (BUG-25) — Garantir armazenamento persistente das imagens de compra

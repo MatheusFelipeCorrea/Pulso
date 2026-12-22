@@ -31,3 +31,10 @@
 - O toast "Aporte removido. Meta reaberta." aparece sempre que o status final é ATIVA, mesmo se a meta já estava ativa.
 - Não há o texto literal "Meta vencida" (RN-068); o alerta é o label "Venceu em …" mais o insight "Prazo vencido. …".
 - Arquivos legados não referenciados continuam no repositório (`pages/Goals.jsx`, `services/goalService.js`, `store/slices/goalSlice.js`, `components/features/goals/GoalForm/`, `components/features/goals/ContributionForm/`).
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-201 (PRD-12) — Ajustar a tela de metas (concluída, vencida, filtro de prazo, RF-029)
+- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web

@@ -24,3 +24,9 @@
 - "Consumidores idempotentes" vale só para a mesma mensagem (`messageId`) no mesmo processo; cada disparo do cron gera mensagem nova, então a não duplicação de notificações/dados depende das checagens internas de cada job.
 - Com broker, `/api/cron/*` passa a responder `{ queued: true, messageId }` em vez do resultado do job (mudança de contrato da resposta).
 - Os consumidores de jobs só são registrados se `AMQP_URL` existir no boot; o teste de idempotência do PULSO-TASK-158 para "excedeu retries vai para DLQ" está em `consumer.test.js`, não em teste de integração.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados

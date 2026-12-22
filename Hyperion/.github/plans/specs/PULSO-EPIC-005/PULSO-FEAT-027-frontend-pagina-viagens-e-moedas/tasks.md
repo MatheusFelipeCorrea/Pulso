@@ -24,3 +24,11 @@
 - Editar uma viagem com destino vindo do GeoNames tende a falhar com `400` por causa do schema de edição da API (ver PULSO-FEAT-024).
 - Falha em `GET /moedas/favoritas` (ex.: `502` do provider de cotações) derruba a carga inteira da página, inclusive a lista de viagens, por causa do `Promise.all`.
 - Existem arquivos vazios legados em `Codigo/Pulso/web/src/components/features/trips/` (`TripCard/`, `TripList/`, `TripForm/`, `CurrencyConverter/`, `CurrencyChart/`) e `Codigo/Pulso/web/src/pages/Trips.jsx`, sem uso.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-213 (BUG-03) — Aceitar destino do GeoNames na edição de viagem
+- PULSO-TASK-214 (BUG-19) — Não derrubar as telas de viagem quando a cotação falha
+- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web

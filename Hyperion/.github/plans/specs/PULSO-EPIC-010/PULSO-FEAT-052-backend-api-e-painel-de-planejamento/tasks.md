@@ -23,3 +23,9 @@
 - O histórico `comprados` do painel é limitado a 8 itens; o card não define limite nem há rota de histórico completo.
 - `repository.atualizar`/`excluir` filtram só por `id`; o escopo por usuário depende do `buscarItem` prévio no service (correto hoje, mas frágil).
 - O formulário web nunca envia `categoria`, então na prática a categoria é sempre inferida na criação e não muda na edição pela UI.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários

@@ -21,3 +21,10 @@
 ## Divergências entre card e código
 - O card e a task pedem redirect pós-login para `/transactions`; `DEFAULT_AUTHENTICATED_ROUTE` é `/dashboard`.
 - O `403` de email não verificado é checado **antes** da comparação de senha: qualquer pessoa que conheça o email descobre que a conta existe e não foi verificada (vazamento leve de enumeração, contrário ao espírito de "mensagens genéricas").
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-167 (SEC-06) — Evitar enumeração de contas no login e na recuperação de senha
+- PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados

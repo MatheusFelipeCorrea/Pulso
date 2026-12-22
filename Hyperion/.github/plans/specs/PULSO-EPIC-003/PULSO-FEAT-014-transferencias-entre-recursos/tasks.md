@@ -19,3 +19,9 @@
 ## Divergências entre card e código
 - O formulário permite marcar "Repetir automaticamente" em uma transferência, e a API aceita, mas o job `runRecurringTransactions` cria as filhas **sem** `recursoDestino` — gerando TRANSFERENCIA sem destino (dado inconsistente, saldo só debitado na origem).
 - No `PATCH`, o service só exige `recursoDestino` quando o tipo final é TRANSFERENCIA; o schema de edição não tem o `superRefine` da criação, então a mensagem "obrigatório" não aparece na edição (cai em "deve ser diferente").
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-184 (BUG-04) — Copiar o recurso de destino nas transferências recorrentes

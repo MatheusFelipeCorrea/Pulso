@@ -23,3 +23,10 @@
 - O `percentual` entra nos metadados, mas não na deduplicação: cada categoria recebe no máximo um alerta de cada tipo por mês. A busca olha só as 200 notificações mais recentes do tipo, e o job de limpeza de notificações pode permitir reenvio.
 - A comparação com 80/100 usa o `percentualUsado` já arredondado a 1 casa (79,96% dispara alerta de 80%).
 - Os dois tipos usam a mesma mensagem (o ternário tem ramos idênticos).
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-203 (BUG-20) — Corrigir alertas e edição de limites do orçamento
+- PULSO-TASK-205 (PRD-09) — Disparar o alerta de orçamento após a transação e alinhar a tela

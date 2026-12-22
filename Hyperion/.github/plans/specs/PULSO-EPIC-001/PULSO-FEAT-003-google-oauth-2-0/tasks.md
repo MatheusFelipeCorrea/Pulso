@@ -22,3 +22,10 @@
 - A conta Google existente encontrada por email (com `provedorAuth=GOOGLE` e sem `googleId`) é vinculada ao `googleId` do perfil; esse caminho não aparece no card.
 - O `exchange` é um JWT sem controle de uso único: pode ser trocado mais de uma vez dentro dos 60s.
 - `Codigo/Pulso/api/tests/unit/utils/googleOAuth.test.js` (citado na PULSO-TASK-012) testa o `OAuth2Client` de `google-auth-library`, que não é usado no login via Passport.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-169 (SEC-08) — Tornar de uso único o código de troca do login Google
+- PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados

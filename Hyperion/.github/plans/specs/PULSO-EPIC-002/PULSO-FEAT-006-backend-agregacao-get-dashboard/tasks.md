@@ -22,3 +22,10 @@
 - `saldoTotal` usa o saldo VT derivado de transações, enquanto `recursos` substitui o VT pelo saldo de `transportService`: a soma dos cards pode não bater com o saldo total.
 - `diasUteisRestantesNoMes` parte do dia de hoje mesmo para meses passados/futuros, então a sugestão diária de VR em mês histórico é imprecisa.
 - `dashboardService.js` está excluído da cobertura (`jest.config.js`) e não há teste dedicado (pendência já reconhecida no épico).
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-219 (PRD-08) — Mostrar no Dashboard o saldo do mês consultado (RF-007)
+- PULSO-TASK-227 (TST-02) — Escrever os testes prometidos pelas features de QA

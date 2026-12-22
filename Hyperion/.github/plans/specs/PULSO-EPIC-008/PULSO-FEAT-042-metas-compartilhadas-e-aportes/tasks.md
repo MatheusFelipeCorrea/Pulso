@@ -21,3 +21,10 @@
 - RN-114 cita o admin como gestor da meta do grupo, mas qualquer membro pode criar metas.
 - A transação de aporte não usa isolamento `Serializable`. Dois aportes simultâneos que cruzem o alvo podem, em tese, gerar dupla notificação `META_ATINGIDA` (não há teste).
 - PULSO-TASK-092 previa testes de metas em `grupoService.test.js`, mas a suíte não cobre metas nem aportes.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-178 (SEC-11) — Restringir ao admin a gestão de viagem, divisão e metas do grupo (RN-114)
+- PULSO-TASK-180 (BUG-01) — Corrigir a conclusão automática da meta de grupo (RN-119)

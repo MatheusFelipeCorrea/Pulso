@@ -23,3 +23,10 @@
 - `limite` não tem máximo no schema Zod; o repositório corta em 100, mas o service calcula `paginas` com o `limite` bruto, então `X-Total-Pages` fica errado para `limite > 100`.
 - O status `CANCELADA` existe no enum e nos filtros, mas nenhum fluxo da API chega nele (o `PATCH` bloqueia `CANCELADA` e o `DELETE` remove fisicamente).
 - O resumo calcula `totalEmMetas`, `totalAcumulado` e `progressoMedio` só sobre metas ATIVA + PAUSADA (concluídas ficam de fora); o card não define o escopo.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-200 (BUG-16a) — Corrigir X-Total-Pages de metas com limite acima de 100
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários

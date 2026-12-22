@@ -22,3 +22,10 @@
 - O card atribui ao frontend o disparo de `importarAlteracoesDoGoogle` ao carregar o mês. Na prática isso é feito no backend (`calendarController.obterMes`), em toda requisição de mês de usuário conectado.
 - O `resumo` exclui o ajuste de saldo de importação (`whereExcluiAjusteSaldoImportacao`), mas os marcadores do mês e os totais do dia não aplicam esse filtro: o dia do ajuste pode exibir receita/despesa que não entra no resumo.
 - As chaves de dia das transações usam `getDate()` no fuso do servidor, enquanto as dos lembretes usam `formatDateOnly` (fuso do app); em servidor UTC, transações perto da meia-noite podem cair no dia vizinho.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-192 (PRD-10) — Mostrar só lembretes futuros no calendário (RN-100)
+- PULSO-TASK-193 (BUG-21) — Usar o fuso do app em datas de lembretes, calendário e metas

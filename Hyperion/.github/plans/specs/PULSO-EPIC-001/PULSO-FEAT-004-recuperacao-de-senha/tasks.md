@@ -20,3 +20,10 @@
 ## Divergências entre card e código
 - A PULSO-TASK-008 diz que `GET /reset-password/:token` retorna email mascarado; o código retorna o email completo (`usuario.email`) para quem tiver o token.
 - O card promete "resposta sempre genérica", mas a falha de envio do email para uma conta real retorna `503`, o que difere da resposta para email inexistente (`200`) e permite enumeração quando o SMTP está fora.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-167 (SEC-06) — Evitar enumeração de contas no login e na recuperação de senha
+- PULSO-TASK-168 (SEC-07) — Mascarar o email no GET /reset-password/:token

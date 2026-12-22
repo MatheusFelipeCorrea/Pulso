@@ -22,3 +22,10 @@
 - A instância é gerada para o **mês corrente** em que o cron roda, não "no próximo mês" como diz RN-098. Se o template for criado depois do dia de recorrência, a instância do mês já nasce vencida e seu alerta não dispara.
 - O teste de `obterDataAlerta` usa a antecedência `DOIS_DIAS`, que não existe no enum (cobre apenas o fallback para 1 dia).
 - O job de alertas carrega todos os lembretes não pagos de todos os usuários sem paginação (pendência registrada no épico).
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-189 (BUG-09) — Manter a recorrência mensal após pagar o lembrete original (RN-098)
+- PULSO-TASK-228 (TST-03) — Corrigir dados fora do domínio nos testes

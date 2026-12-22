@@ -25,3 +25,11 @@
 - Na edição com `sincronizarGoogle: true` e Google desconectado, a API responde `400`, mas as alterações já foram gravadas antes do sync (a requisição "falha" com os dados persistidos). Na criação, o mesmo cenário responde `201` com `sincronizado: false`; o comportamento é assimétrico.
 - `PATCH` aceita `pago` no corpo: marcar pago por essa rota não remove o evento Google (se o sync estiver ativo, o evento é re-sincronizado), ao contrário de `POST /:id/pagar` (RN-099).
 - O filtro `?mes=` monta o intervalo com `new Date(ano, mes-1, 1)` no fuso do servidor, enquanto o restante do módulo usa os utilitários de fuso (`dateTimezone`); lembretes nas bordas do mês podem cair no mês vizinho.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-190 (BUG-10) — Corrigir validação e sincronização da API de lembretes
+- PULSO-TASK-193 (BUG-21) — Usar o fuso do app em datas de lembretes, calendário e metas
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários

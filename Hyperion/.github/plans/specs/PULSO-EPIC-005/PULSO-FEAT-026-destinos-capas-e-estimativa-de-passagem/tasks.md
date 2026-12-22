@@ -22,3 +22,9 @@
 - A capa é resolvida de forma síncrona no `POST`/`PATCH`: até 10 requisições sequenciais de 5 s no pior caso. A listagem já evita isso, mas criar/editar ainda pode ficar lento ou estourar o tempo limite serverless.
 - `resolveTripCoverImage` grava URLs com largura `420px`, que o próprio serviço (`isBrokenCoverUrl`/`repairWikiThumbUrl`) considera quebradas e corrige para `330px` só em edições seguintes e no web.
 - A cadeia Duffel → Amadeus → estimativa e o `amadeusProvider` não têm teste.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados

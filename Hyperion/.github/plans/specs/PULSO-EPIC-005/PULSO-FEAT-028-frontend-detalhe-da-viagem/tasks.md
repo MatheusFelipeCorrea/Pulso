@@ -25,3 +25,11 @@
 - Se a cotação vier sem `bid` válido, `calcTripTotalInCurrency` devolve o próprio valor em BRL, que a barra lateral formata como se fosse moeda estrangeira.
 - "Vincular meta" usa o fluxo de edição da viagem: em viagens com destino do GeoNames tende a falhar com `400` (ver PULSO-FEAT-024).
 - A PULSO-TASK-059 lista `tripFlagImages.js` como fonte de `CurrencyFlag`, mas o componente usa `currencyFlags.js`.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-213 (BUG-03) — Aceitar destino do GeoNames na edição de viagem
+- PULSO-TASK-214 (BUG-19) — Não derrubar as telas de viagem quando a cotação falha
+- PULSO-TASK-215 (PRD-11) — Corrigir o sentido da conversão das pretensões (RN-070/RF-040)

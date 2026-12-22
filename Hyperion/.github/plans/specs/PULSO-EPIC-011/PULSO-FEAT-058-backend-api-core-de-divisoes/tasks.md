@@ -21,3 +21,10 @@
 
 ## Divergências entre card e código
 - Editar participantes apaga e recria todas as linhas (`substituirParticipantes`); os vínculos N:N com lembretes de cobrança caem em cascata e o lembrete ativo fica órfão no calendário (não é removido nem cancelado), ao contrário do cuidado tomado em `excluirDivisao`.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-194 (BUG-12) — Corrigir a edição da divisão de despesas
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários

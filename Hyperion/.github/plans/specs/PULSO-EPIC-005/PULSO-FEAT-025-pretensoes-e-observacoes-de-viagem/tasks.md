@@ -21,3 +21,10 @@
 - O enum `TipoObservacaoViagem` e o schema aceitam `DICA` e `DOCUMENTOS`, mas o servidor nunca grava esses tipos (sempre infere `CHECKLIST`/`LINK`/`GERAL`).
 - `linkUrl` aceita qualquer esquema que `new URL`/Zod aceitem (ex.: `javascript:`). No web o link é renderizado em `href` com `rel="noopener noreferrer"`; o React 19 bloqueia `javascript:` em `href`, mas a API não restringe a `http(s)`.
 - O nome `totalBrl` assume que `valorEstimado` está em BRL; o web trata assim e converte para a moeda local (PULSO-FEAT-028), enquanto o RF-040 descreve a conversão no sentido inverso (moeda local → BRL).
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-176 (SEC-13) — Restringir links das observações de viagem a http(s)
+- PULSO-TASK-215 (PRD-11) — Corrigir o sentido da conversão das pretensões (RN-070/RF-040)

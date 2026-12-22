@@ -23,3 +23,10 @@
 - **Segurança:** membro que sai ou é removido do grupo (`sairDoGrupo`/`removerMembroGrupo`) não é retirado da sala `group:{id}` e continua recebendo mensagens até desconectar.
 - O front ignora o ack do `chat:join`: se a entrada for negada, a página não volta ao polling (fica sem atualização de chat até reconectar).
 - Não há teste Vitest para `GroupDetailPage` nem para `mesclarMensagensChat`.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-177 (SEC-04) — Remover da sala do socket quem sai ou é removido do grupo
+- PULSO-TASK-181 (BUG-23) — Voltar ao polling quando o chat:join é negado

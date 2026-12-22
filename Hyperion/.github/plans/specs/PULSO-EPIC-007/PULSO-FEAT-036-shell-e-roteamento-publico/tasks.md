@@ -18,3 +18,9 @@
 ## Divergências entre card e código
 - O card diz que login/register têm "o mesmo redirect" da landing, mas o comportamento difere enquanto a sessão não foi verificada: `GuestRoute` retorna `null`, já a `LandingPage` renderiza a landing e só redireciona depois (possível "piscar" da landing para usuário logado).
 - Os testes `landingPage.test.jsx` e `landingPage.redirect.test.jsx` previstos na PULSO-TASK-080 não existem em `Codigo/Pulso/web/tests/`.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-223 (PRD-16) — Evitar que a landing pisque para usuário logado

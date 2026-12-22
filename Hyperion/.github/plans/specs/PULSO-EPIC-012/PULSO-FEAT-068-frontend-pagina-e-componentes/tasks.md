@@ -23,3 +23,10 @@
 - O texto do `SettleDebtModal` diz que a dívida "só irá para Quitadas quando o total estiver pago", mas a ação sempre paga o saldo inteiro e quita na hora.
 - A página filtra de novo no cliente (`dividasVisiveis`) o que já veio filtrado da API; somado ao filtro pós-paginação do servidor, uma página pode exibir menos itens que o limite.
 - RN-080 (saldo líquido "me devem − eu devo") não é exibido; só os dois totais separados.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-210 (BUG-16b) — Corrigir a paginação da lista de dívidas
+- PULSO-TASK-212 (PRD-03) — Calcular e exibir o saldo líquido das dívidas (RN-080)

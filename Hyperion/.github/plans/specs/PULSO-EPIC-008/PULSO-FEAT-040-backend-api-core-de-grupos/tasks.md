@@ -27,3 +27,11 @@
 - `imagemExibicao` não devolve gradiente: quando não há foto nem capa da viagem, a API retorna `null` e o fallback visual fica no front.
 - `PATCH /grupos/:id` também aceita `urlImagem` (URL http/https; `null` remove a foto e volta para a capa da viagem). Isso não está no card.
 - `excluirGrupo` notifica os membros (RN-120), mas apenas após o delete e sem link para o grupo; quando o último membro sai, o grupo é excluído sem notificação (não há outros membros).
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-179 (SEC-12) — Padronizar a resposta para quem não é membro do grupo
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários
+- PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados

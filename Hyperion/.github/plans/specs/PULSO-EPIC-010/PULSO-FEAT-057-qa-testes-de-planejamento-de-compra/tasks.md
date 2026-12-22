@@ -20,3 +20,10 @@
 - A PULSO-TASK-116 promete cobrir "painel, CRUD, comprar" no service; só existem 2 testes (sobra e RN-093). `listarPainel`, `criarItem`, `editarItem`, `excluirItem`, `vincularMeta`, `desvincularMeta` e os erros de `marcarComprado` não têm teste.
 - Não há testes de integração HTTP do módulo (rotas, 401, isolamento por usuário) nem testes de `purchasePlanningMapper`, `purchaseItemImageService` ou componentes React.
 - O mock `itemBase` usa `categoria: 'TECNOLOGIA'`, valor fora do enum `CategoriaItemCompra` (inofensivo no teste, mas não representa dado real).
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-227 (TST-02) — Escrever os testes prometidos pelas features de QA
+- PULSO-TASK-228 (TST-03) — Corrigir dados fora do domínio nos testes

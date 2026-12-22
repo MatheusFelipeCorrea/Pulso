@@ -26,3 +26,11 @@
 - Existem arquivos legados não roteados (`Codigo/Pulso/web/src/pages/Groups.jsx`, `Codigo/Pulso/web/src/pages/GroupDetail.jsx` e as subpastas `GroupCard/`, `GroupList/`, `GroupDetail/` etc. em `components/features/groups/`). O `App.jsx` usa `GroupsPage` e `GroupDetailPage`.
 - `GroupDetailFooter.jsx` existe, mas não é usado: excluir e sair ficam no header.
 - Desde o PULSO-EPIC-014, os pollings de 30 s e 3 s só rodam quando o Socket.IO está desconectado.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-178 (SEC-11) — Restringir ao admin a gestão de viagem, divisão e metas do grupo (RN-114)
+- PULSO-TASK-182 (PRD-13a) — Criar a UI para editar e desvincular a viagem do grupo
+- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web

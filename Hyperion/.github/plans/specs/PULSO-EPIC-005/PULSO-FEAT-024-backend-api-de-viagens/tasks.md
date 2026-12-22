@@ -24,3 +24,10 @@
 - Não há nenhum teste de `viagemService`, `viagemRepository`, `viagemMapper` nem das rotas `/api/viagens` (a PULSO-TASK-060 também não os prevê).
 - Em corrida com o mesmo `metaId`, a constraint `@@unique([metaId])` é a última barreira; o `errorMiddleware` converte o P2002 em `meta_id` para `409` "Esta meta já está vinculada a outra viagem" (comportamento correto, mas sem teste).
 - O `POST` resolve a capa (Wikipedia/Commons) de forma síncrona antes de gravar; o épico já lista "capa assíncrona na criação" como pendência.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-213 (BUG-03) — Aceitar destino do GeoNames na edição de viagem
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários

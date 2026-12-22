@@ -26,3 +26,10 @@ Não há testes de integração HTTP para `/api/transacoes` (schemas Zod, header
 - Em `editarTransacao`, a transação é atualizada **antes** de validar as tags; se uma tag não existir, a API retorna `404` mas os demais campos já foram gravados (atualização parcial sem transação de banco).
 - A task cita `transactionFilterService.obterOpcoes`; o nome real é `obterOpcoesFiltro`.
 - O resumo também exclui lançamentos de "ajuste de saldo de importação" (`whereExcluiAjusteSaldoImportacao`), comportamento não previsto no card.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-187 (BUG-07) — Corrigir a edição de transação (recorrência e tags)
+- PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários

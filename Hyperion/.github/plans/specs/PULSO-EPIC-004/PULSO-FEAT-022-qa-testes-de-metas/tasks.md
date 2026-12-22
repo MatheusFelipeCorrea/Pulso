@@ -23,3 +23,9 @@
 - `goalCard.test.jsx` deveria cobrir progresso e labels; só verifica o nome.
 - O `metaService.test.js` do web deveria cobrir as chamadas HTTP; só cobre `sugerirReservaEmergencia`.
 - Não há testes de `editarMeta` (transições), `listarMetas`, `calcularResumo`, `excluirMeta`, do controller/rotas/schemas nem de isolamento entre usuários; a notificação `META_ATINGIDA` nunca é verificada.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-227 (TST-02) — Escrever os testes prometidos pelas features de QA

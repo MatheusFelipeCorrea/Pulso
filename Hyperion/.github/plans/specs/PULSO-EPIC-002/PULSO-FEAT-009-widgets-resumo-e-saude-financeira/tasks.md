@@ -22,3 +22,9 @@
 - A TASK-019 diz que a fórmula está "documentada na feature", mas a PULSO-FEAT-009 não detalha bônus/penalidades; a regra real só existe no código.
 - `calcularSaudeFinanceira` não é exportado nem testado (regra de negócio RF-014 sem cobertura).
 - Dispensa do banner por mês em `localStorage` foi entregue além do escopo do card.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-202 (PRD-15) — Alinhar o checklist de metas do health score ao score

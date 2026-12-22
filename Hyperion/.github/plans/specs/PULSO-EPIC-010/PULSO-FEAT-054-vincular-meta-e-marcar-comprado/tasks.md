@@ -24,3 +24,10 @@
 - RN-092 prevê "opção" de registrar a transação; o código sempre cria a despesa.
 - `marcarComprado` não usa transação de banco: criação da despesa, atualização do item e conclusão da meta são operações separadas (falha no meio deixa estado parcial).
 - `desvincularMeta` não bloqueia itens COMPRADO.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-173 (SEC-02) — Corrigir IDOR no vínculo de meta da compra
+- PULSO-TASK-207 (PRD-14) — Dar a opção de não registrar a despesa no "Comprei!" (RN-092) e gravar em transação

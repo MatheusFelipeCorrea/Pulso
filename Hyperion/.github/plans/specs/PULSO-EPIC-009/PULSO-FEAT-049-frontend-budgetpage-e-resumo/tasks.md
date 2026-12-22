@@ -24,3 +24,9 @@
 - O filtro é por intervalo de datas, mas a página usa só o mês de `dataInicio`; o `?mes=` da URL é lido, porém a URL não é atualizada ao filtrar.
 - A seção "Categorias sem limite" e a dica continuam visíveis mesmo no empty state, e a dica usa a lista não filtrada.
 - O card cita "ordenar por %" na lista: a ordenação vem pronta da API, o componente não ordena.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-205 (PRD-09) — Disparar o alerta de orçamento após a transação e alinhar a tela

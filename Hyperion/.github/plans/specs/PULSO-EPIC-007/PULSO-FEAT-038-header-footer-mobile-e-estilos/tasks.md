@@ -28,3 +28,11 @@
 - Nas páginas legais, "Voltar ao cadastro" sempre leva a `/register`, mesmo quando o visitante veio do rodapé da landing.
 - Links sociais/Comunidade apontam para as homes genéricas (`https://github.com`, `https://instagram.com`, `https://linkedin.com`), não para perfis do Pulso.
 - PULSO-FEAT-038 lista a PULSO-TASK-080 como sub-issue, mas o `parent` da task é PULSO-FEAT-039.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-220 (PRD-05) — Corrigir os botões de download do app
+- PULSO-TASK-221 (PRD-06) — Criar o menu mobile da homepage (RF-085)
+- PULSO-TASK-222 (PRD-07) — Revisar o conteúdo da homepage

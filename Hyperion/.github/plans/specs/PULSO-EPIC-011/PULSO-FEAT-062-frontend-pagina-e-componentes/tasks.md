@@ -25,3 +25,10 @@
 - Na edição a categoria volta para vazio e o payload envia `icone: null` e `cor: null`, apagando ícone e cor da divisão se o usuário não reescolher a categoria.
 - Em "Outra pessoa", o nome digitado precisa coincidir com um participante adicionado; a UI não valida nem adiciona o pagador, e a API responde `400` "Quem pagou a conta precisa ser um dos participantes (ou \"Você\")".
 - A fórmula "R$ X ÷ N = R$ Y por pessoa" usa `valorTotal / n` sem distribuir centavos, enquanto o preview usa `splitEqual`; a nota "Valores negativos indicam que a pessoa deve receber" não corresponde a nenhum caso possível.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-194 (BUG-12) — Corrigir a edição da divisão de despesas
+- PULSO-TASK-197 (PRD-04) — Permitir desfazer pagamento pela UI (RF-118)

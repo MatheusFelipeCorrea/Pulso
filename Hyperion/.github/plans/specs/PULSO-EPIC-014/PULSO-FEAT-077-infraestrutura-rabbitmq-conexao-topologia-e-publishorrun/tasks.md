@@ -24,3 +24,9 @@
 - A PULSO-TASK-153 diz que o prefixo padrão é `local`; o código usa `NODE_ENV` primeiro e só cai em `local` se ele também estiver vazio.
 - A idempotência é só em memória por processo: reinício da API ou mais de uma instância perde a deduplicação.
 - O retry republica imediatamente pelo canal de consumo (sem atraso entre tentativas e sem confirmação de publicação).
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-225 (BUG-24) — Tornar a idempotência e o retry da mensageria confiáveis

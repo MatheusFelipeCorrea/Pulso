@@ -26,3 +26,10 @@
 - O fluxo OAuth só trata `?google=connected`; falhas no callback não voltam para a tela (a API responde JSON direto, ver PULSO-FEAT-031).
 - Não há UI para `repetirCadaDias` nem para o escopo `futuros_nao_pagos` da API.
 - Os arquivos legados vazios `Codigo/Pulso/web/src/pages/Reminders.jsx`, `Codigo/Pulso/web/src/hooks/useReminders.js`, `Codigo/Pulso/web/src/store/slices/reminderSlice.js`, `Codigo/Pulso/web/src/schemas/reminderSchemas.js` e `Codigo/Pulso/web/src/components/features/reminders/**` (0 bytes) continuam no repositório, mas não são usados.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-191 (BUG-11) — Mostrar o resultado real da sincronização no toast
+- PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web

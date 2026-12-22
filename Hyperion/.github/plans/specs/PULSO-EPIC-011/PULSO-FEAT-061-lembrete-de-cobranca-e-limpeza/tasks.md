@@ -22,3 +22,11 @@
 - Editar os participantes de uma divisão (`substituirParticipantes`) apaga os vínculos N:N e deixa o lembrete ativo órfão no calendário — o card pede que não sobrem lembretes órfãos, mas só a exclusão trata isso.
 - O job de 180 dias exclui a divisão, mas não os lembretes vinculados (já marcados como pagos); eles permanecem no módulo Lembretes sem vínculo.
 - O lembrete é criado antes do vínculo N:N, fora de transação: se o vínculo falhar, sobra um lembrete sem participantes.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-194 (BUG-12) — Corrigir a edição da divisão de despesas
+- PULSO-TASK-195 (BUG-13) — Limpar e reativar lembretes de cobrança corretamente
+- PULSO-TASK-196 (BUG-15e) — Gravar pagamentos e lembrete de cobrança em transação
