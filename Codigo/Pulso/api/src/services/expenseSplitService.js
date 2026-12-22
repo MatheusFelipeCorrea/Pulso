@@ -291,6 +291,21 @@ const cancelarLembretesQuitados = async (usuarioId, participanteId) => {
     }
 };
 
+/**
+ * PULSO-TASK-195 (BUG-13): ao desfazer um pagamento, o lembrete de cobrança que tinha sido cancelado
+ * automaticamente volta a ficar pendente, para seguir cobrando quem passou a dever de novo.
+ */
+const reativarLembretesCancelados = async (usuarioId, participanteId) => {
+    const ativos = await expenseSplitRepository.listarLembretesAtivosDeParticipantes([participanteId]);
+    if (ativos.length > 0) return;
+
+    // Só o mais recente: reativar vários geraria cobranças duplicadas para o mesmo participante.
+    const [maisRecente] = await expenseSplitRepository.listarLembretesPagosDeParticipantes([participanteId]);
+    if (maisRecente) {
+        await reminderService.atualizarLembrete(usuarioId, maisRecente.id, { pago: false });
+    }
+};
+
 const marcarParticipantePago = async (usuarioId, divisaoId, participanteId) => {
     const divisao = await buscarDivisaoOuFalhar(divisaoId, usuarioId);
     const participante = buscarParticipanteOuFalhar(divisao, participanteId);
@@ -328,6 +343,8 @@ const desmarcarParticipantePago = async (usuarioId, divisaoId, participanteId) =
         status: 'PENDENTE',
         dataPagamento: null,
     });
+
+    await reativarLembretesCancelados(usuarioId, participanteId);
 
     const atualizada = await buscarDivisaoOuFalhar(divisaoId, usuarioId);
     return sincronizarStatusDivisao(atualizada);

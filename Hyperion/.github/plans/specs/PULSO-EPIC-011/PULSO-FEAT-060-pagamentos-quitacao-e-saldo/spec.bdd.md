@@ -21,8 +21,9 @@ Given uma divisão `QUITADA` em que "João" está `PAGO`
 When o usuário envia `PATCH /api/divisoes/d1/participantes/p1/despagar`
 Then "João" volta a `PENDENTE` com `dataPagamento: null`
 And a divisão volta a `ATIVA` com `quitadaEm: null`
+And o lembrete de cobrança mais recente de "João" que tinha sido cancelado volta a ficar pendente (`pago: false`), a menos que ele já tenha um lembrete ativo (PULSO-TASK-195)
 And a API responde `200`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` › "marcarParticipantePago / desmarcarParticipantePago" › "desmarcar pagamento reabre a divisão quitada (RN-085, via inversa)"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` › "marcarParticipantePago / desmarcarParticipantePago" › "desmarcar pagamento reabre a divisão quitada (RN-085, via inversa)", "desmarcar pagamento reativa o lembrete de cobrança cancelado mais recente (PULSO-TASK-195)", "desmarcar pagamento não reativa lembrete se o participante já tem um ativo"
 
 ### Scenario 4: Bloqueios ao marcar como pago
 Given uma divisão do usuário

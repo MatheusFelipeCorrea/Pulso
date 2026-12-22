@@ -47,8 +47,9 @@ And para uma divisão `QUITADA` a API responde `400` "Não é possível excluir 
 ### Scenario 7: Limpeza diária de quitadas antigas
 Given divisões `QUITADA` com `quitadaEm` anterior a hoje − 180 dias
 When o job `expense-split-cleanup` roda (agendado `30 2 * * *` em `America/Sao_Paulo` e também disparado por `/api/cron/daily`)
-Then essas divisões (e seus participantes, em cascata) são excluídas e o job retorna `{ removidas: N }`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/expenseSplitCleanupJob.test.js` › "expenseSplitCleanupJob" › "remove divisões quitadas antigas" (⚠️ parcial: o filtro `status`/`quitadaEm` do repository não é testado)
+Then os lembretes de cobrança vinculados a essas divisões são removidos antes via `reminderService.removerLembrete` (uma falha isolada é registrada em log e não interrompe a limpeza) (PULSO-TASK-195)
+And essas divisões (e seus participantes, em cascata) são excluídas e o job retorna `{ removidas: N, lembretesRemovidos: M }`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/expenseSplitCleanupJob.test.js` › "expenseSplitCleanupJob" › "remove divisões quitadas antigas", "remove os lembretes vinculados antes de excluir as divisões (PULSO-TASK-195)", "falha ao remover um lembrete não impede a limpeza" (⚠️ parcial: o filtro `status`/`quitadaEm` do repository não é testado)
 
 ### Scenario 8: Participante de outra divisão ou divisão de outro usuário (segurança)
 Given um `participanteId` que não pertence à divisão informada, ou uma divisão de outro usuário

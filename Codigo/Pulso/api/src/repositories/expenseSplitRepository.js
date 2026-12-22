@@ -84,10 +84,13 @@ const excluir = async (divisaoId, usuarioId) =>
         where: { id: divisaoId, usuarioId },
     });
 
-const excluirQuitadasAntigas = async (diasLimite = 180) => {
+const limiteQuitadasAntigas = (diasLimite) => {
     const limite = new Date();
     limite.setDate(limite.getDate() - diasLimite);
+    return limite;
+};
 
+const excluirQuitadasAntigas = async (diasLimite = 180, limite = limiteQuitadasAntigas(diasLimite)) => {
     const resultado = await prisma.divisao.deleteMany({
         where: {
             status: 'QUITADA',
@@ -97,6 +100,17 @@ const excluirQuitadasAntigas = async (diasLimite = 180) => {
 
     return resultado.count;
 };
+
+/** Lembretes de cobrança vinculados às divisões quitadas que a limpeza de retenção vai excluir. */
+const listarLembretesDeQuitadasAntigas = async (diasLimite = 180, limite = limiteQuitadasAntigas(diasLimite)) =>
+    prisma.lembrete.findMany({
+        where: {
+            divisaoParticipantes: {
+                some: { divisao: { status: 'QUITADA', quitadaEm: { lt: limite } } },
+            },
+        },
+        select: { id: true, usuarioId: true },
+    });
 
 const buscarParticipante = async (participanteId, divisaoId, usuarioId) =>
     prisma.divisaoParticipante.findFirst({
@@ -133,6 +147,17 @@ const listarLembretesAtivosDeParticipantes = async (participanteIds) =>
         include: { divisaoParticipantes: true },
     });
 
+/** Lembretes de cobrança já cancelados (marcados como pagos) vinculados aos participantes, mais recente primeiro. */
+const listarLembretesPagosDeParticipantes = async (participanteIds) =>
+    prisma.lembrete.findMany({
+        where: {
+            pago: true,
+            divisaoParticipantes: { some: { id: { in: participanteIds } } },
+        },
+        select: { id: true },
+        orderBy: { criadoEm: 'desc' },
+    });
+
 /** Todos os lembretes de cobrança (pagos ou não) vinculados a qualquer participante da divisão. */
 const listarLembretesDaDivisao = async (divisaoId) =>
     prisma.lembrete.findMany({
@@ -152,10 +177,13 @@ module.exports = {
     quitar,
     reabrir,
     excluir,
+    limiteQuitadasAntigas,
     excluirQuitadasAntigas,
+    listarLembretesDeQuitadasAntigas,
     buscarParticipante,
     atualizarParticipante,
     vincularLembreteAParticipantes,
     listarLembretesAtivosDeParticipantes,
+    listarLembretesPagosDeParticipantes,
     listarLembretesDaDivisao,
 };

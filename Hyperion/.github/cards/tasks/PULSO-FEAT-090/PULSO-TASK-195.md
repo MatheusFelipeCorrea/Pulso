@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-195"
 title: "Limpar e reativar lembretes de cobrança corretamente (BUG-13)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -44,5 +44,9 @@ O job de 180 dias não apaga os lembretes vinculados; despagar não reativa o le
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `jobs/expenseSplitCleanupJob.js`: antes de excluir as divisões quitadas há mais de 180 dias, lista os lembretes vinculados (`listarLembretesDeQuitadasAntigas`, mesmo limite de data) e remove cada um via `reminderService.removerLembrete` (inclui o evento do Google); falha isolada vai para o log sem interromper a limpeza. Retorno ganhou `lembretesRemovidos`.
+- `expenseSplitService.desmarcarParticipantePago`: reativa (`pago: false`, via `reminderService.atualizarLembrete`) o lembrete cancelado mais recente do participante, se ele não tiver outro lembrete ativo.
+- `expenseSplitRepository.js`: `limiteQuitadasAntigas`, `listarLembretesDeQuitadasAntigas` e `listarLembretesPagosDeParticipantes`; `excluirQuitadasAntigas` aceita o limite calculado (compatível com a chamada antiga).
+- Testes: `api/tests/unit/jobs/expenseSplitCleanupJob.test.js` (ajustado ao novo retorno e com os casos novos) e `api/tests/unit/services/expenseSplitService.test.js` (reativação e não reativação).
+- Specs atualizadas: FEAT-060 e FEAT-061.

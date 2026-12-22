@@ -3,6 +3,7 @@ jest.mock('../../../src/services/reminderService', () => ({
     criarLembrete: jest.fn(),
     marcarComoPago: jest.fn(),
     removerLembrete: jest.fn(),
+    atualizarLembrete: jest.fn(),
 }));
 
 const expenseSplitRepository = require('../../../src/repositories/expenseSplitRepository');
@@ -54,6 +55,7 @@ describe('expenseSplitService', () => {
         jest.clearAllMocks();
         expenseSplitRepository.listarLembretesAtivosDeParticipantes.mockResolvedValue([]);
         expenseSplitRepository.listarLembretesDaDivisao.mockResolvedValue([]);
+        expenseSplitRepository.listarLembretesPagosDeParticipantes.mockResolvedValue([]);
     });
 
     describe('criarDivisao', () => {
@@ -330,6 +332,45 @@ describe('expenseSplitService', () => {
 
             expect(expenseSplitRepository.reabrir).toHaveBeenCalledWith('d1', 'u1');
             expect(resultado.status).toBe('ATIVA');
+        });
+
+        const divisaoComJoaoPago = () =>
+            divisaoBase({
+                participantes: [
+                    participante({ status: 'PAGO' }),
+                    organizador({ pagouAConta: true, status: 'PAGO' }),
+                ],
+            });
+
+        it('desmarcar pagamento reativa o lembrete de cobrança cancelado mais recente (PULSO-TASK-195)', async () => {
+            expenseSplitRepository.buscarPorId
+                .mockResolvedValueOnce(divisaoComJoaoPago())
+                .mockResolvedValueOnce(divisaoBase({ participantes: [participante()] }));
+            expenseSplitRepository.atualizarParticipante.mockResolvedValueOnce({});
+            expenseSplitRepository.listarLembretesPagosDeParticipantes.mockResolvedValueOnce([
+                { id: 'lembrete-novo' },
+                { id: 'lembrete-antigo' },
+            ]);
+
+            await expenseSplitService.desmarcarParticipantePago('u1', 'd1', 'p1');
+
+            expect(expenseSplitRepository.listarLembretesPagosDeParticipantes).toHaveBeenCalledWith(['p1']);
+            expect(reminderService.atualizarLembrete).toHaveBeenCalledTimes(1);
+            expect(reminderService.atualizarLembrete).toHaveBeenCalledWith('u1', 'lembrete-novo', { pago: false });
+        });
+
+        it('desmarcar pagamento não reativa lembrete se o participante já tem um ativo', async () => {
+            expenseSplitRepository.buscarPorId
+                .mockResolvedValueOnce(divisaoComJoaoPago())
+                .mockResolvedValueOnce(divisaoBase({ participantes: [participante()] }));
+            expenseSplitRepository.atualizarParticipante.mockResolvedValueOnce({});
+            expenseSplitRepository.listarLembretesAtivosDeParticipantes.mockResolvedValueOnce([
+                { id: 'lembrete-ativo', divisaoParticipantes: [{ id: 'p1' }] },
+            ]);
+
+            await expenseSplitService.desmarcarParticipantePago('u1', 'd1', 'p1');
+
+            expect(reminderService.atualizarLembrete).not.toHaveBeenCalled();
         });
     });
 
