@@ -28,7 +28,7 @@ describe('recurringTransactions job', () => {
                 recurso: 'DINHEIRO',
                 valor: 20,
                 descricao: 'assinatura',
-                data: new Date('2026-01-10T12:00:00.000Z'),
+                data: new Date('2025-12-10T12:00:00.000Z'),
                 regraRecorrencia: 'FREQ=MONTHLY',
                 tags: [{ tagId: 'tag-1' }],
             },
@@ -47,7 +47,7 @@ describe('recurringTransactions job', () => {
         transactionRepository.listarRecorrentesMae.mockResolvedValue([
             {
                 id: 'm1',
-                data: new Date('2026-01-10T12:00:00.000Z'),
+                data: new Date('2025-12-10T12:00:00.000Z'),
                 regraRecorrencia: 'FREQ=MONTHLY',
             },
         ]);
@@ -124,6 +124,55 @@ describe('recurringTransactions job', () => {
 
         await runRecurringTransactions();
         expect(transactionRepository.criar).toHaveBeenCalled();
+    });
+
+    it('não cria filha no dia da própria mãe (mãe futura que chegou ou criada hoje) (BUG-05)', async () => {
+        transactionRepository.listarRecorrentesMae.mockResolvedValue([
+            {
+                id: 'm1',
+                usuarioId: 'u1',
+                categoriaId: 'c1',
+                tipo: 'DESPESA',
+                recurso: 'DINHEIRO',
+                valor: 20,
+                data: new Date('2026-01-10T12:00:00.000Z'),
+                regraRecorrencia: 'FREQ=MONTHLY',
+                tags: [],
+            },
+            {
+                id: 'm2',
+                data: new Date('2026-01-10T12:00:00.000Z'),
+                regraRecorrencia: 'FREQ=WEEKLY',
+                tags: [],
+            },
+            {
+                id: 'm3',
+                data: new Date('2026-01-10T12:00:00.000Z'),
+                regraRecorrencia: 'FREQ=YEARLY',
+                tags: [],
+            },
+        ]);
+        prisma.transacao.findFirst.mockResolvedValue(null);
+
+        await runRecurringTransactions();
+
+        expect(prisma.transacao.findFirst).not.toHaveBeenCalled();
+        expect(transactionRepository.criar).not.toHaveBeenCalled();
+    });
+
+    it('não cria filha antes da data de uma mãe futura', async () => {
+        transactionRepository.listarRecorrentesMae.mockResolvedValue([
+            {
+                id: 'm1',
+                data: new Date('2026-02-10T12:00:00.000Z'),
+                regraRecorrencia: 'FREQ=MONTHLY',
+                tags: [],
+            },
+        ]);
+
+        await runRecurringTransactions();
+
+        expect(transactionRepository.criar).not.toHaveBeenCalled();
     });
 
     it('copia recursoDestino nas filhas de transferência recorrente (BUG-04)', async () => {

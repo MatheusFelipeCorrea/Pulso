@@ -12,6 +12,7 @@
 | Scenario 1 | `Codigo/Pulso/web/tests/unit/utils/transactionRecurrence.test.js` | ⚠️ parcial |
 | Scenario 2 | `Codigo/Pulso/api/tests/unit/jobs/recurringTransactions.test.js` | ✅ coberto |
 | Scenario 3 | `Codigo/Pulso/api/tests/unit/jobs/recurringTransactions.test.js` | ✅ coberto |
+| Scenario 3b | `Codigo/Pulso/api/tests/unit/jobs/recurringTransactions.test.js` | ✅ coberto |
 | Scenario 4 | — | ⚠️ lacuna |
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js`, `Codigo/Pulso/web/tests/unit/services/transactionService.test.js` | ✅ coberto |
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/services/transactionService.test.js` | ✅ coberto |
@@ -21,7 +22,7 @@
 `recurrenceUtils.js` (API) não tem teste unitário próprio; é exercitado indiretamente pelos testes de exclusão.
 
 ## Divergências entre card e código
-- **Mãe com data futura duplica a ocorrência:** a mãe já é um lançamento na sua data; quando essa data chega, o job (que usa a data da mãe como base e só procura filhas) cria também uma filha no mesmo dia — valor contado duas vezes.
+- ~~**Mãe com data futura duplica a ocorrência:** a mãe já é um lançamento na sua data; quando essa data chega, o job (que usa a data da mãe como base e só procura filhas) cria também uma filha no mesmo dia — valor contado duas vezes.~~ ✅ Corrigido em PULSO-TASK-185.
 - **"Excluir esta e futuras" na mãe não remove a mãe:** só filhas ≥ corte são apagadas; a mãe vira lançamento comum (o teste confirma `excluir` não chamado). Para o usuário, "esta" continua na lista.
 - **"Excluir só esta" na mãe encerra a série:** `paiId` tem `onDelete: SetNull`; as filhas ficam órfãs e o job não gera mais ocorrências (não há mãe), sem aviso na UI.
 - ~~**Transferência recorrente:** as filhas não recebem `recursoDestino` (ver PULSO-FEAT-014).~~ ✅ Corrigido em PULSO-TASK-184.
@@ -34,6 +35,6 @@
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-184 (BUG-04) — Copiar o recurso de destino nas transferências recorrentes — ✅ corrigido: as filhas geradas pelo job herdam `recursoDestino` da mãe (ver PULSO-FEAT-014, Scenario 8).
-- PULSO-TASK-185 (BUG-05) — Não duplicar a ocorrência da mãe recorrente com data futura
+- PULSO-TASK-185 (BUG-05) — Não duplicar a ocorrência da mãe recorrente com data futura — ✅ corrigido: o job não gera filha no dia da mãe nem antes dele; a primeira filha nasce no período seguinte (Scenario 3b).
 - PULSO-TASK-186 (BUG-06) — Corrigir a exclusão de recorrência a partir da mãe
 - PULSO-TASK-188 (BUG-08) — Tratar recorrência mensal nos dias 29 a 31

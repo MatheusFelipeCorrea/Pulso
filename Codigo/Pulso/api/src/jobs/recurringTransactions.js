@@ -15,6 +15,10 @@ const isOccurrenceToday = (regra, dataBase) => {
     const hoje = startOfDay(new Date());
     const base = startOfDay(dataBase);
 
+    // A mãe já é o lançamento da sua própria data: a primeira filha só nasce no período
+    // seguinte, senão o valor conta duas vezes (BUG-05, PULSO-TASK-185).
+    if (hoje <= base) return false;
+
     if (regra.includes('UNTIL=')) {
         const untilMatch = regra.match(/UNTIL=(\d{8})/);
         if (untilMatch) {

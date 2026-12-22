@@ -11,7 +11,7 @@ And o toast exibe "Transação recorrente criada! Ela será gerada automaticamen
 - **Evidência:** `Codigo/Pulso/web/tests/unit/utils/transactionRecurrence.test.js` › "adiciona UNTIL quando fim é por data", "cria RRULE por frequência com fallback mensal" (⚠️ parcial: criação no service com data futura sem teste)
 
 ### Scenario 2: Job diário gera a filha do dia
-Given uma mãe `FREQ=MONTHLY` cuja data base tem o mesmo dia do mês de hoje e com a tag "tag-1"
+Given uma mãe `FREQ=MONTHLY` de um mês anterior cuja data base tem o mesmo dia do mês de hoje e com a tag "tag-1"
 And não existe filha dessa mãe com data de hoje
 When o job `runRecurringTransactions` executa
 Then é criada uma filha com os dados da mãe (incluindo `recursoDestino` em transferências), `data` = início de hoje, `recorrente=false` e `paiId` = mãe
@@ -24,6 +24,13 @@ Given uma mãe cuja filha de hoje já existe, ou cuja regra tem `UNTIL` anterior
 When o job executa
 Then nenhuma filha é criada
 - **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/recurringTransactions.test.js` › "não cria filha quando já existe transação do dia", "ignora ocorrência quando regra UNTIL já passou", "ignora regra desconhecida ou ausente"
+
+### Scenario 3b: Mãe com data futura não duplica a ocorrência
+Given uma mãe recorrente criada com data futura (ou com data de hoje)
+When o job executa no dia da própria mãe ou antes dele
+Then nenhuma filha é criada, pois a mãe já é o lançamento daquela data
+And a primeira filha só é gerada no período seguinte ao da mãe
+- **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/recurringTransactions.test.js` › "não cria filha no dia da própria mãe (mãe futura que chegou ou criada hoje) (BUG-05)", "não cria filha antes da data de uma mãe futura" (PULSO-TASK-185)
 
 ### Scenario 4: Excluir só esta ocorrência
 Given uma transação recorrente (mãe ou filha) exibida na lista

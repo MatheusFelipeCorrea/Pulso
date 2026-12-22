@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-185"
 title: "Não duplicar a ocorrência da mãe recorrente com data futura (BUG-05)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,7 @@ Quando a data da mãe chega, o job cria também uma filha no mesmo dia; o valor 
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `api/src/jobs/recurringTransactions.js`: `isOccurrenceToday` retorna falso quando hoje ≤ data da mãe; a mãe já é o lançamento da sua data e a primeira filha só nasce no período seguinte (vale para WEEKLY, MONTHLY e YEARLY, e também para mãe criada com data de hoje).
+- Testes: `api/tests/unit/jobs/recurringTransactions.test.js` › "não cria filha no dia da própria mãe (mãe futura que chegou ou criada hoje) (BUG-05)" e "não cria filha antes da data de uma mãe futura"; os testes existentes que usavam mãe com data de hoje passaram a usar uma mãe do mês anterior (mesma intenção).
+- Spec PULSO-FEAT-015: Scenario 3b novo, Scenario 2 ajustado, divergência e correção registradas.
