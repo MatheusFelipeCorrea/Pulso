@@ -22,7 +22,7 @@
 - ~~Sem renda configurada (renda = 0), o modal mostra "Ótimo! Seu orçamento está dentro da sua renda." e sobra negativa, o que é enganoso.~~ ✅ Corrigido em PULSO-TASK-205 (aviso neutro; a linha de sobra continua exibida)
 - ~~Ao falhar, `BudgetPage.handleSalvar` relança o erro e o modal não o trata (rejeição de promise não tratada no clique).~~ ✅ Corrigido em PULSO-TASK-203
 - ~~O limite exibido para editar já inclui o rollover herdado; salvar mantém o valor inflado como novo limite (sem separar base e sobra).~~ ✅ Corrigido em PULSO-TASK-203
-- O teste do client usa payload fora do contrato real (`limite` em vez de `limiteValor` e `mesReferencia` `YYYY-MM`), então não protege o formato enviado.
+- ~~O teste do client usa payload fora do contrato real (`limite` em vez de `limiteValor` e `mesReferencia` `YYYY-MM`), então não protege o formato enviado.~~ ✅ Corrigido em PULSO-TASK-228: o teste envia `mesReferencia`/`mesOrigem`/`mesDestino` em `YYYY-MM-01` e `limiteValor`, como nos schemas Zod da API.
 
 ## Correções registradas (PULSO-EPIC-016)
 
@@ -30,4 +30,4 @@ Achados desta spec com correção registrada no relatório `Documentacao/03-Audi
 
 - PULSO-TASK-203 (BUG-20) — Corrigir alertas e edição de limites do orçamento — ✅ corrigido: o modal edita só a base (limite − sobra herdada), mostra "+ sobra do mês anterior = total no mês" e envia base + sobra (o valor armazenado não muda de significado); erro ao salvar é tratado no modal, que continua aberto.
 - PULSO-TASK-205 (PRD-09) — Disparar o alerta de orçamento após a transação e alinhar a tela — ✅ corrigido: sem renda configurada o modal mostra "Configure sua renda mensal para comparar o orçamento com ela." em vez de "Ótimo!".
-- PULSO-TASK-228 (TST-03) — Corrigir dados fora do domínio nos testes
+- PULSO-TASK-228 (TST-03) — Corrigir dados fora do domínio nos testes — ✅ corrigido: `web/tests/unit/services/budgetService.test.js` usa o payload do contrato (`limiteValor`, `rolloverAtivo`, meses `YYYY-MM-01`) e confere que campos extras não são enviados.

@@ -18,7 +18,7 @@
 
 ## Divergências entre card e código
 - O card lista "reabrir" no escopo do `debtService.test.js`, mas só a reabertura automática por exclusão de pagamento é testada; `reabrirDivida` não tem teste.
-- `debtMapper.test.js` usa direções inexistentes no enum (`A_RECEBER`, `A_PAGAR`); o teste passa porque o mapper não valida a direção, mas os dados não refletem o domínio.
+- ~~`debtMapper.test.js` usa direções inexistentes no enum (`A_RECEBER`, `A_PAGAR`); o teste passa porque o mapper não valida a direção, mas os dados não refletem o domínio.~~ ✅ Corrigido em PULSO-TASK-228 (`ME_DEVEM`/`EU_DEVO`).
 - `debtDetailsModal.test.js` testa só o helper `getPaymentHistoryText`, não a renderização do modal.
 - `debtAlertJob.test.js` existe mas não está listado no card.
 
@@ -26,4 +26,4 @@
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
-- PULSO-TASK-228 (TST-03) — Corrigir dados fora do domínio nos testes
+- PULSO-TASK-228 (TST-03) — Corrigir dados fora do domínio nos testes — ✅ corrigido: `debtMapper.test.js` usa as direções do enum `DirecaoDivida` (`ME_DEVEM` e `EU_DEVO`).

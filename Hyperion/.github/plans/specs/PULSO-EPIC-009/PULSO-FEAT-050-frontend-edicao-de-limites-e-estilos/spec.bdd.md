@@ -7,7 +7,7 @@ Given o modal aberto com os limites atuais do mês
 When o usuário altera um valor no `InputMoney`, liga o toggle de rollover e clica "Salvar Limites"
 Then o web envia `POST /orcamentos` com `{ mesReferencia: "YYYY-MM-01", limites: [{ categoriaId, limiteValor: Number, rolloverAtivo: Boolean }] }`
 And mostra o toast "Limites de orçamento salvos com sucesso!", fecha o modal e recarrega o status
-- **Evidência:** `Codigo/Pulso/web/tests/unit/services/budgetService.test.js` › "services/budgetService" › "salva, copia e remove orcamento" (⚠️ Lacuna: `BudgetEditModal` sem teste)
+- **Evidência:** `Codigo/Pulso/web/tests/unit/services/budgetService.test.js` › "services/budgetService" › "salva, copia e remove orcamento" (payload do contrato desde PULSO-TASK-228) (⚠️ Lacuna: toggle de rollover e toast do `BudgetEditModal` sem teste)
 
 ### Scenario 2: Modal pré-carregado com dados do mês
 Given o mês tem categorias com limite, uma delas com `valorRollover > 0`

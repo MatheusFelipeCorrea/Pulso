@@ -25,7 +25,7 @@ Then garantem status conectado/desconectado, URL com `state`, callback persistin
 Given as suítes de jobs com Prisma e relógio controlados (`jest.useFakeTimers`)
 When rodam
 Then garantem a notificação só na data de alerta, a geração de instância mensal sem duplicar, o avanço por N dias e as guardas contra `repetirCadaDias <= 0` e o teto de 10.000 iterações
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderAlertService.test.js` › "cria notificações só para lembretes da data de alerta"; `Codigo/Pulso/api/tests/unit/jobs/reminderAlertJob.test.js` › "executa alertas de lembretes"; `Codigo/Pulso/api/tests/unit/jobs/reminderRecurrenceJob.test.js` › "gera instância para template sem ocorrência no mês", "pula template quando instância já existe no mês", "ignora lembrete com repetirCadaDias <= 0 em vez de travar em loop infinito", "para de avançar ao atingir o teto de iterações em vez de rodar indefinidamente"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderAlertService.test.js` › "cria notificações só para lembretes da data de alerta", "calcula data de alerta por antecedência %s", "não duplica a notificação de um lembrete já avisado na data de alerta" (PULSO-TASK-228); `Codigo/Pulso/api/tests/unit/jobs/reminderAlertJob.test.js` › "executa alertas de lembretes"; `Codigo/Pulso/api/tests/unit/jobs/reminderRecurrenceJob.test.js` › "gera instância para template sem ocorrência no mês", "pula template quando instância já existe no mês", "ignora lembrete com repetirCadaDias <= 0 em vez de travar em loop infinito", "para de avançar ao atingir o teto de iterações em vez de rodar indefinidamente"
 
 ### Scenario 5: Visão do calendário e utilitários
 Given as suítes de calendário e utilitários

@@ -10,7 +10,7 @@ describe('debtMapper', () => {
 
             id: 'div-1',
 
-            direcao: 'A_RECEBER',
+            direcao: 'ME_DEVEM',
 
             nomePessoa: 'Maria',
 
@@ -40,7 +40,7 @@ describe('debtMapper', () => {
 
             id: 'div-1',
 
-            direcao: 'A_RECEBER',
+            direcao: 'ME_DEVEM',
 
             nomePessoa: 'Maria',
 
@@ -80,7 +80,7 @@ describe('debtMapper', () => {
 
             id: 'div-2',
 
-            direcao: 'A_PAGAR',
+            direcao: 'EU_DEVO',
 
             nomePessoa: 'João',
 

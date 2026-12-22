@@ -15,7 +15,8 @@ Given um lembrete com antecedência fora do mapa
 When a data de alerta é calculada
 Then usa 1 dia antes como padrão
 And, se já existe notificação com o mesmo `lembreteId` e `dataAlerta` nos metadados, nenhuma nova é criada
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderAlertService.test.js` › "calcula data de alerta por antecedência"; `Codigo/Pulso/api/tests/unit/services/notificationService.test.js` › "verifica duplicidade de lembrete apenas com metadados completos" (⚠️ Lacuna: o caminho "duplicada → não cria" em `reminderAlertService` sem teste)
+And para os valores do enum (`NO_DIA`, `UM_DIA`, `TRES_DIAS`, `CINCO_DIAS`, `UMA_SEMANA`) a data de alerta é 0, 1, 3, 5 e 7 dias antes do vencimento
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderAlertService.test.js` › "calcula data de alerta por antecedência %s", "usa 1 dia antes quando a antecedência não é reconhecida", "não duplica a notificação de um lembrete já avisado na data de alerta" (PULSO-TASK-228); `Codigo/Pulso/api/tests/unit/services/notificationService.test.js` › "verifica duplicidade de lembrete apenas com metadados completos"
 
 ### Scenario 3: Gerar instância mensal do template (RN-098)
 Given hoje é 05/01/2026 e um template (pago ou não) com `repetirMensal: true` e `diaRecorrencia: 10`

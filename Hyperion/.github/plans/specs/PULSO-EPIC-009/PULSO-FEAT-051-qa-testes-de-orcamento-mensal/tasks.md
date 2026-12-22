@@ -18,5 +18,5 @@
 
 ## Divergências entre card e código
 - Fora da matriz do card e sem nenhum teste: `budgetRepository` (incluindo `calcularGastosPorCategoria` e o rollover em `copiarParaMes`), `budgetController`/`budgetRoutes`/`budgetSchemas`, `userSyncService`/`syncController`, `cronController`, o atalho `skipped` de `verificarLimitesUsuarioENotificar` e todos os componentes/páginas React do módulo.
-- O teste do client web usa `limite` em vez de `limiteValor` e `mesReferencia` no formato `YYYY-MM`, diferente do contrato da API.
+- ~~O teste do client web usa `limite` em vez de `limiteValor` e `mesReferencia` no formato `YYYY-MM`, diferente do contrato da API.~~ ✅ Corrigido em PULSO-TASK-228.
 - Sem cenário de fronteira para alertas (79% não notifica) nem para o arredondamento do percentual usado nos alertas.

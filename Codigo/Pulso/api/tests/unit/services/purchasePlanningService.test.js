@@ -27,7 +27,8 @@ const itemBase = (overrides = {}) => ({
     nome: 'Notebook',
     valorEstimado: 3000,
     prioridade: 'ALTA',
-    categoria: 'TECNOLOGIA',
+    // PULSO-TASK-228 (TST-03): TECNOLOGIA foi fundida em ELETRONICOS (migration 20260707220214).
+    categoria: 'ELETRONICOS',
     status: 'DESEJADO',
     metaId: null,
     simularParcelas: true,
@@ -265,7 +266,6 @@ describe('purchasePlanningService', () => {
             purchasePlanningRepository.listarComprados.mockResolvedValue([
                 itemBase({
                     id: 'comprado',
-                    categoria: 'ELETRONICOS',
                     status: 'COMPRADO',
                     criadoEm: new Date('2026-01-01T12:00:00.000Z'),
                     compradoEm: new Date('2026-01-11T12:00:00.000Z'),
