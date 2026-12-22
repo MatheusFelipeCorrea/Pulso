@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-224"
 title: "Deduplicar o contador de notificações em tempo real (BUG-22)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -42,5 +42,7 @@ O contador soma 1 a cada `notification:new` sem checar o `id`.
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Corrigir e testar
+### ✅ Entregue
+- `Codigo/Pulso/web/src/hooks/useNotifications.js`: `useNotificationCount` agora mantém um `Set` limitado de `id`s já recebidos em `notification:new` e ignora reentregas duplicadas do mesmo `id`.
+- `Codigo/Pulso/web/tests/unit/hooks/useNotificationsRealtime.test.js`: teste automatizado cobrindo reentrega de evento com o mesmo `id` e incremento apenas para `id` novo.
+- Spec `PULSO-FEAT-081` atualizada.

@@ -58,6 +58,18 @@ describe('hooks/useNotifications — tempo real', () => {
     expect(result.current.quantidade).toBe(3)
   })
 
+  it('ignora reentrega de notification:new com o mesmo id no contador', async () => {
+    const { result } = renderHook(() => useNotificationCount(), { reactStrictMode: false })
+    await waitFor(() => expect(result.current.quantidade).toBe(2))
+
+    act(() => fakeSocket.trigger(NOTIFICATION_EVENT, apiNotificacao))
+    act(() => fakeSocket.trigger(NOTIFICATION_EVENT, apiNotificacao))
+    expect(result.current.quantidade).toBe(3)
+
+    act(() => fakeSocket.trigger(NOTIFICATION_EVENT, { ...apiNotificacao, id: 'n10' }))
+    expect(result.current.quantidade).toBe(4)
+  })
+
   it('volta ao polling quando o socket desconecta', async () => {
     fakeSocket.connected = true
     const setIntervalSpy = vi.spyOn(window, 'setInterval')
