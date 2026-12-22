@@ -45,9 +45,7 @@ if (!process.env.VERCEL) {
 }
 
 // Health check
-app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', message: '💜 Pulso API rodando!' });
-});
+app.use('/api/health', require('./routes/healthRoutes'));
 
 // Rotas da API
 const routes = require('./routes');
