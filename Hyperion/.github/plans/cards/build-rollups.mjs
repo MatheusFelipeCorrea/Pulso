@@ -263,6 +263,22 @@ const EPICS = {
       ...Array.from({ length: 15 }, (_, i) => `tasks/PULSO-TASK-${String(i + 239).padStart(3, '0')}.md`),
     ],
   },
+  Gamificacao: {
+    outfile: '[EPIC] Gamificacao.md',
+    title: 'Gamificação',
+    hierarchy: `| Epic | PULSO-EPIC-019 | Gamificação |
+| Feature | PULSO-FEAT-103 | Motor de gamificação: XP, elos, streak e módulo opcional |
+| Feature | PULSO-FEAT-104 | Catálogo de 76 conquistas, avaliador e badges |
+| Feature | PULSO-FEAT-105 | Quiz diário personalizado (7 perguntas) |
+| Feature | PULSO-FEAT-106 | Desafios mensais personalizados com recompensa em XP |
+| Feature | PULSO-FEAT-107 | Tela de Gamificação (/achievements) |
+| Task | PULSO-TASK-254–268 | Motor, conquistas, quiz, desafios, tela e requisitos |`,
+    files: [
+      'epics/PULSO-EPIC-019.md',
+      ...['103', '104', '105', '106', '107'].map((n) => `features/PULSO-FEAT-${n}.md`),
+      ...Array.from({ length: 15 }, (_, i) => `tasks/PULSO-TASK-${String(i + 254).padStart(3, '0')}.md`),
+    ],
+  },
 };
 
 function buildEpic(config) {
