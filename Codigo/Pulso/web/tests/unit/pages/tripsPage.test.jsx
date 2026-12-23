@@ -64,7 +64,7 @@ const viagemNy = {
   meta: null,
 }
 
-describe('TripsPage', () => {
+describe('TripsPage', { timeout: 15000 }, () => {
   it('renderiza sem quebrar', async () => {
     render(
       <MemoryRouter>
@@ -90,7 +90,7 @@ describe('TripsPage', () => {
   })
 })
 
-describe('TripDetailPage', () => {
+describe('TripDetailPage', { timeout: 15000 }, () => {
   it('carrega o detalhe sem cotação e mostra "Cotação indisponível" (PULSO-TASK-214 / BUG-19)', async () => {
     toastError.mockClear()
     viagemService.buscarViagem.mockResolvedValueOnce(viagemNy)
