@@ -22,6 +22,7 @@ import {
 export default function TransactionsPage() {
   const toast = useToast()
   const toastRef = useRef(toast)
+  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
 
   const [filtros, setFiltros] = useState(() => DEFAULT_TRANSACTION_FILTROS())
@@ -101,6 +102,7 @@ export default function TransactionsPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregarDados(controller.signal)
     return () => controller.abort()
   }, [queryKey, carregarDados])

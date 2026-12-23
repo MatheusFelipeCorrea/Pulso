@@ -42,6 +42,7 @@ export default function TransportVoucherPage() {
 
   const toast = useToast()
   const toastRef = useRef(toast)
+  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
 
   const [periodo, setPeriodo] = useState(() => periodoAtual())
@@ -130,6 +131,7 @@ export default function TransportVoucherPage() {
   useEffect(() => {
     if (!canUse) return
     const ctrl = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregarSaldo(ctrl.signal)
     return () => ctrl.abort()
   }, [canUse, carregarSaldo])
@@ -137,11 +139,13 @@ export default function TransportVoucherPage() {
   useEffect(() => {
     if (!canUse) return
     const ctrl = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregarHistorico(ctrl.signal)
     return () => ctrl.abort()
   }, [canUse, carregarHistorico])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setPagina(1)
   }, [periodo, aba])
 

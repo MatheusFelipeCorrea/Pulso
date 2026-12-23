@@ -44,6 +44,7 @@ const CHART_THEME = {
   },
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export function currentDashboardPeriodo() {
   const now = new Date()
   const y = now.getFullYear()

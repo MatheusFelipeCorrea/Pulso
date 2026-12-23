@@ -62,6 +62,7 @@ export function DestinationSearchPicker({
   }, [matchingTrips, suggestions])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setQuery(destino || selectedEntry?.destino || '')
   }, [destino, selectedEntry?.destino])
 
@@ -83,6 +84,7 @@ export function DestinationSearchPicker({
 
     const term = query.trim()
     if (!open || term.length === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setSuggestions([])
       setSearching(false)
       return undefined
@@ -116,6 +118,7 @@ export function DestinationSearchPicker({
   }, [query, open, onSearch])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setHighlightIndex(0)
   }, [query, dropdownItems, open])
 

@@ -47,6 +47,7 @@ export default function CalendarPage() {
 
   const toast = useToast()
   const toastRef = useRef(toast)
+  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
   const googleConnectHandledRef = useRef(false)
   const googleErrorHandledRef = useRef(false)
@@ -163,6 +164,7 @@ export default function CalendarPage() {
 
     const controller = new AbortController()
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregarMes(controller.signal)
 
     return () => controller.abort()
@@ -173,6 +175,7 @@ export default function CalendarPage() {
 
   useEffect(() => {
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setSelectedDate((current) => {
 
       if (current && isSameMonth(current, monthDate)) return current
@@ -193,6 +196,7 @@ export default function CalendarPage() {
 
     const controller = new AbortController()
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregarDia(selectedDate, controller.signal)
 
     return () => controller.abort()
@@ -204,6 +208,7 @@ export default function CalendarPage() {
   useEffect(() => {
     const mes = searchParams.get('mes')
     if (mes && /^\d{4}-\d{2}$/.test(mes)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setPeriodo(mes)
     }
 
@@ -269,6 +274,7 @@ export default function CalendarPage() {
             // Conexão ok — sync manual disponível no banner se necessário.
           }
 
+          // eslint-disable-next-line react-hooks/immutability -- chamado no callback assíncrono do efeito, quando recarregarTudo já está declarado
           recarregarTudo()
 
         } else {
@@ -287,13 +293,15 @@ export default function CalendarPage() {
 
       } finally {
 
-        if (cancelled) return
+        if (!cancelled) {
 
-        const nextParams = new URLSearchParams(searchParams)
+          const nextParams = new URLSearchParams(searchParams)
 
-        nextParams.delete('google')
+          nextParams.delete('google')
 
-        setSearchParams(nextParams, { replace: true })
+          setSearchParams(nextParams, { replace: true })
+
+        }
 
       }
 

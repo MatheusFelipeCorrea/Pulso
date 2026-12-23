@@ -7,6 +7,7 @@ import { ToastContainer } from './ToastContainer.jsx'
  * Fornece um sistema centralizado de notificações toast
  * que pode ser acessado de qualquer lugar da aplicação via useToast()
  */
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export const ToastContext = createContext(null)
 
 /**

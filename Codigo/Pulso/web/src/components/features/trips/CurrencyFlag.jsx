@@ -30,6 +30,7 @@ export function CurrencyFlag({ code, size = 20, className = '' }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export function buildCurrencySelectOptions(catalog = [], { exclude = [] } = {}) {
   const excluded = new Set(exclude.map((code) => String(code).toUpperCase()))
 

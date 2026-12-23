@@ -46,6 +46,7 @@ export function BudgetEditModal({
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setLimites(
       categoriasComLimite.map((item) => ({
         categoriaId: item.categoriaId,

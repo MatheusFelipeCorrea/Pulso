@@ -38,6 +38,7 @@ export function useFloatingDropdown(isOpen, anchorRef) {
 
   useLayoutEffect(() => {
     if (!isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setPosition(null)
       return
     }

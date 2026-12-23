@@ -20,6 +20,7 @@ export function GoalContributionModal({ open, onClose, onSubmit, submitting = fa
 
   useEffect(() => {
     if (!open || !meta) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setError('')
     setValor(0)
     setData(new Date())

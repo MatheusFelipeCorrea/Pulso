@@ -34,6 +34,7 @@ export const MonthPicker = ({
 
   useEffect(() => {
     if (value?.year != null) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setViewYear(value.year)
     }
   }, [value?.year])

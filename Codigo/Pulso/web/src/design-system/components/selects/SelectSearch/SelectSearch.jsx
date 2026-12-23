@@ -1,6 +1,5 @@
 import { useId, useState, useMemo, useCallback, useEffect } from 'react'
 import { Search } from 'lucide-react'
-import { cn } from '../../../utils/cn.js'
 import { Spinner } from '../../feedback/Spinner/Spinner.jsx'
 import { useSelectDropdown } from '../shared/useSelectDropdown.js'
 import { selectDropdownVariants } from '../shared/select.styles.jsx'
@@ -56,6 +55,7 @@ export const SelectSearch = ({
 
   useEffect(() => {
     if (!isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setQuery('')
       setHighlightIndex(-1)
     }

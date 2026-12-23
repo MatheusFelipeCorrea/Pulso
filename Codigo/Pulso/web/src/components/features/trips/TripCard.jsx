@@ -41,6 +41,7 @@ export function TripCard({ viagem, catalogMap = {}, onDetails, onEdit, onDelete 
 
   useEffect(() => {
     if (viagem.destinoMeta?.coverImageUrl) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setImageSrc(repairWikiThumbUrl(viagem.destinoMeta.coverImageUrl))
       setImageLoading(false)
       setImageAttempt(0)

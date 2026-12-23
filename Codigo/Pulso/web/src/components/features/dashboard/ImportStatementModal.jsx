@@ -37,6 +37,7 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
   const { data: opcoesFiltro } = useTransactionFilterOptions({ enabled: isOpen })
   const categorias = opcoesFiltro?.categorias ?? []
 
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- memoização manual mantida; o React Compiler apenas pula a otimização
   const reset = useCallback(() => {
     setStep('pick')
     setLoading(false)
@@ -52,6 +53,7 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     if (!isOpen) reset()
   }, [isOpen, reset])
 

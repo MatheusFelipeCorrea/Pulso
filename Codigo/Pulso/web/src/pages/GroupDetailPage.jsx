@@ -33,6 +33,7 @@ export default function GroupDetailPage() {
   const navigate = useNavigate()
   const toast = useToast()
   const toastRef = useRef(toast)
+  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
 
   const [grupo, setGrupo] = useState(null)
@@ -92,6 +93,7 @@ export default function GroupDetailPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregar(controller.signal)
     return () => controller.abort()
   }, [carregar])

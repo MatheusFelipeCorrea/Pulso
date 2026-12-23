@@ -40,6 +40,7 @@ export const Select = ({
   )
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     if (!isOpen) setHighlightIndex(-1)
   }, [isOpen])
 

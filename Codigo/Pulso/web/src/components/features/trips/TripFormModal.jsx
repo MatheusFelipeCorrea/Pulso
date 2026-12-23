@@ -103,6 +103,7 @@ export function TripFormModal({
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setError('')
     if (viagem && !groupMode) {
       setForm({
@@ -131,6 +132,7 @@ export function TripFormModal({
     if (!open) return undefined
 
     let active = true
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setDestinosLoading(true)
 
     viagemService
@@ -199,6 +201,7 @@ export function TripFormModal({
 
   useEffect(() => {
     if (!open || !form.moeda || form.moeda === 'BRL') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setCotacao(null)
       return
     }

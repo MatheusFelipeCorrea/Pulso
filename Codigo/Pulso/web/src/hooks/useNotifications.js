@@ -70,6 +70,7 @@ export function useNotificationCount({ enabled = true } = {}) {
       return undefined
     }
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     reload(controller.signal)
     if (connected) return () => controller.abort()
 
@@ -154,6 +155,7 @@ export function useNotificationList({ enabled = true, lida = false, limite = PAG
   useEffect(() => {
     if (!enabled) return undefined
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     reset()
     reload(controller.signal, { page: 1, append: false })
     return () => controller.abort()

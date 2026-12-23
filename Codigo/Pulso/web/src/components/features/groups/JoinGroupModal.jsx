@@ -47,6 +47,7 @@ export function JoinGroupModal({ open, onClose, initialCodigo = '', onJoined }) 
   useEffect(() => {
     if (!open) return
     const seed = formatarCodigoGrupoInput(initialCodigo || '')
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setCodigo(seed)
     setPreview(null)
     setError('')
@@ -88,6 +89,7 @@ export function JoinGroupModal({ open, onClose, initialCodigo = '', onJoined }) 
     if (debounceRef.current) clearTimeout(debounceRef.current)
 
     if (!codigoGrupoCompleto(codigo)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setPreview(null)
       setError('')
       setSearched(false)

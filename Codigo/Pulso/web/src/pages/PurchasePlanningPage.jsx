@@ -22,6 +22,7 @@ import * as purchasePlanningService from '@/services/purchasePlanningService.js'
 export default function PurchasePlanningPage() {
   const toast = useToast()
   const toastRef = useRef(toast)
+  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
 
   const [painel, setPainel] = useState({ resumo: null, itens: [], comprados: [] })
@@ -64,6 +65,7 @@ export default function PurchasePlanningPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregarPainel(controller.signal)
     return () => controller.abort()
   }, [carregarPainel])

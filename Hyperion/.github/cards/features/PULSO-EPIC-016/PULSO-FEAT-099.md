@@ -36,6 +36,7 @@ Corrigir os achados abaixo, registrados no relatório `Documentacao/03-Auditoria
 - PULSO-TASK-229
 - PULSO-TASK-230
 - PULSO-TASK-231
+- PULSO-TASK-238
 
 ## 📋 Resumo
 
@@ -48,3 +49,4 @@ Corrigir os achados abaixo, registrados no relatório `Documentacao/03-Auditoria
 - PULSO-TASK-228 — TST-03: Corrigir dados fora do domínio nos testes
 - PULSO-TASK-229 — TST-04: Remover arquivos vazios legados do web
 - PULSO-TASK-230 — TST-05: Atualizar cards desatualizados
+- PULSO-TASK-238 — Zerar os erros de lint do web e ativar o lint da API

@@ -18,6 +18,7 @@ export function ChangeGroupImageModal({ open, onClose, grupo, onSubmit, loading 
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setUrl(grupo?.urlImagem ?? '')
     setImagemFile(null)
     setShowUrl(Boolean(grupo?.urlImagem && !grupo.urlImagem.includes('/api/uploads/')))

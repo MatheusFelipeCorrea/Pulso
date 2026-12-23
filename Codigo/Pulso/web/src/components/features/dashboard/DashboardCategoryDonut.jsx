@@ -106,6 +106,7 @@ function DonutChart({ segments, total, activeId, onHover }) {
         const dashoffset = -offset
         const isActive = !activeId || activeId === segment.id
 
+        // eslint-disable-next-line react-hooks/immutability -- acumulador local do map dos segmentos, executado de forma síncrona no render
         offset += segmentLength
 
         return (

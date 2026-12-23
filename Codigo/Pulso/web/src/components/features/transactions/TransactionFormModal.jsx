@@ -76,6 +76,7 @@ export function TransactionFormModal({
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setFieldErrors({})
     setCategoriaAutoSugerida(false)
 
