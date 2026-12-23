@@ -650,16 +650,17 @@
   gap: 6px;
   padding: 10px 12px;
   border-radius: var(--ds-radius-lg);
-  border: 1px solid var(--ds-color-border);
-  background: var(--ds-color-card-bg);
-  box-shadow: var(--ds-shadow-md);
+  border: 1px solid var(--ds-color-tooltip-border);
+  background: var(--ds-color-tooltip-bg);
+  color: var(--ds-color-tooltip-text);
+  box-shadow: var(--ds-shadow-tooltip);
   min-width: 160px;
 }
 
 .dashboard-flow-chart__tooltip-date {
   font-size: 11px;
   font-weight: var(--ds-font-weight-medium);
-  color: var(--ds-color-text-secondary);
+  color: var(--ds-color-tooltip-muted);
   text-transform: capitalize;
 }
 
@@ -672,7 +673,7 @@
 }
 
 .dashboard-flow-chart__tooltip-row span {
-  color: var(--ds-color-text-secondary);
+  color: var(--ds-color-tooltip-muted);
 }
 
 .dashboard-flow-chart__tooltip-row strong {

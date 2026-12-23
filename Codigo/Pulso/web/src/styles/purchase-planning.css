@@ -621,18 +621,6 @@
   white-space: nowrap;
 }
 
-.pp-tooltip {
-  background: var(--ds-color-modal-bg) !important;
-  color: var(--ds-color-text) !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.01em;
-  border: 1px solid color-mix(in srgb, var(--ds-color-primary) 32%, var(--ds-color-border)) !important;
-  border-radius: 8px !important;
-  padding: 6px 10px !important;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--ds-color-primary) 14%, transparent) !important;
-}
-
 .pp-recent__empty {
   margin: 0;
   font-size: 13px;
@@ -977,9 +965,10 @@
   font-size: 11.5px;
   font-weight: 700;
   white-space: nowrap;
-  color: var(--ds-color-text);
-  background: var(--ds-color-input-bg, var(--ds-color-surface));
-  border: 1px solid var(--ds-color-border);
+  color: var(--ds-color-tooltip-text);
+  background: var(--ds-color-tooltip-bg);
+  border: 1px solid var(--ds-color-tooltip-border);
+  box-shadow: var(--ds-shadow-tooltip);
 }
 
 .pp-form__gauge-legend {

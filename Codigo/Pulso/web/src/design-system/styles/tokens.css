@@ -75,8 +75,13 @@
      ============================================================ */
   --ds-color-overlay: rgba(0, 0, 0, 0.4);
   --ds-color-modal-bg: #FFFFFF;
-  --ds-color-tooltip-bg: #18181B;
-  --ds-color-tooltip-text: #FAFAFA;
+  --ds-color-tooltip-bg: #FFFFFF;
+  --ds-color-tooltip-text: #18181B;
+  --ds-color-tooltip-muted: #71717A;
+  --ds-color-tooltip-border: color-mix(in srgb, #7C3AED 22%, #E4E4E7);
+  --ds-shadow-tooltip:
+    0 12px 28px -10px rgba(124, 58, 237, 0.32),
+    0 2px 6px rgba(9, 9, 11, 0.08);
 
   /* ============================================================
      COMPONENTES ESPECÍFICOS
@@ -229,8 +234,13 @@
   /* OVERLAY / MODAL / TOOLTIP */
   --ds-color-overlay: rgba(0, 0, 0, 0.6);
   --ds-color-modal-bg: #18181B;
-  --ds-color-tooltip-bg: #FAFAFA;
-  --ds-color-tooltip-text: #09090B;
+  --ds-color-tooltip-bg: #1E1B26;
+  --ds-color-tooltip-text: #FAFAFA;
+  --ds-color-tooltip-muted: #A1A1AA;
+  --ds-color-tooltip-border: color-mix(in srgb, #A78BFA 32%, #27272A);
+  --ds-shadow-tooltip:
+    0 14px 32px -10px rgba(0, 0, 0, 0.7),
+    0 0 18px -6px rgba(167, 139, 250, 0.35);
 
   /* COMPONENTES ESPECÍFICOS */
   --ds-color-skeleton-base: #27272A;

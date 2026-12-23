@@ -4,6 +4,7 @@ import { AlertTriangle, FileText, Wallet } from 'lucide-react'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Checkbox } from '@/design-system/components/forms/Checkbox/Checkbox.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { categoriaToSelectOption } from '@/utils/filterOptions.js'
 import { categoriaCompativelImportacao, isOrigemComSaldoExtrato } from '@/utils/importBeneficioUtils.js'
@@ -170,9 +171,11 @@ export function ImportPreviewStep({
                 >
                   <td className="col-check">
                     {linha.duplicata ? (
-                      <span className="dashboard-import-preview__dup" title="Possível duplicata">
-                        <AlertTriangle size={14} aria-hidden />
-                      </span>
+                      <Tooltip content="Possível duplicata">
+                        <span className="dashboard-import-preview__dup" aria-label="Possível duplicata">
+                          <AlertTriangle size={14} aria-hidden />
+                        </span>
+                      </Tooltip>
                     ) : (
                       <Checkbox
                         checked={linha.incluir !== false}

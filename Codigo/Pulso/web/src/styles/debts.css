@@ -558,51 +558,6 @@
   background: color-mix(in srgb, var(--ds-color-danger) 12%, transparent) !important;
 }
 
-@keyframes debts-tooltip-pulse {
-  0%,
-  100% {
-    box-shadow:
-      0 4px 14px color-mix(in srgb, var(--ds-color-primary) 14%, transparent),
-      0 0 0 1px color-mix(in srgb, var(--ds-color-primary) 28%, transparent);
-  }
-
-  50% {
-    box-shadow:
-      0 6px 22px color-mix(in srgb, var(--ds-color-primary) 24%, transparent),
-      0 0 16px color-mix(in srgb, var(--ds-color-primary) 16%, transparent),
-      0 0 0 1px color-mix(in srgb, var(--ds-color-primary) 42%, transparent);
-  }
-}
-
-.debts-tooltip {
-  background: var(--ds-color-modal-bg) !important;
-  color: var(--ds-color-text) !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.01em;
-  border: 1px solid color-mix(in srgb, var(--ds-color-primary) 32%, var(--ds-color-border)) !important;
-  border-radius: 8px !important;
-  padding: 6px 10px !important;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--ds-color-primary) 14%, transparent) !important;
-  animation: debts-tooltip-pulse 2.6s ease-in-out infinite;
-}
-
-.debts-tooltip--top::after {
-  border-top-color: var(--ds-color-modal-bg) !important;
-}
-
-.debts-tooltip--bottom::after {
-  border-bottom-color: var(--ds-color-modal-bg) !important;
-}
-
-.debts-tooltip--left::after {
-  border-left-color: var(--ds-color-modal-bg) !important;
-}
-
-.debts-tooltip--right::after {
-  border-right-color: var(--ds-color-modal-bg) !important;
-}
-
 .debts-card__avatar {
   flex-shrink: 0;
 }

@@ -441,18 +441,20 @@
   left: calc(100% + 10px);
   top: 50%;
   transform: translateY(-50%);
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--sidebar-text);
-  color: var(--sidebar-bg);
+  padding: 7px 11px;
+  border: 1px solid var(--ds-color-tooltip-border);
+  border-radius: 10px;
+  background: var(--ds-color-tooltip-bg);
+  color: var(--ds-color-tooltip-text);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transition: opacity 150ms ease;
   z-index: 50;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+  box-shadow: var(--ds-shadow-tooltip);
 }
 
 .sidebar-item--collapsed:hover::after {

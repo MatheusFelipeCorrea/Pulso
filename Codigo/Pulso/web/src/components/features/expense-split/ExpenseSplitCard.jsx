@@ -100,7 +100,7 @@ export function ExpenseSplitCard({
             >
               <Avatar name={participante.nome} size="sm" fallback="color" />
               <div className="expense-split-card__participant-info">
-                <span className="expense-split-card__participant-name" title={participante.nome}>
+                <span className="expense-split-card__participant-name">
                   {participante.nome}
                 </span>
                 <strong className="expense-split-card__participant-value">
