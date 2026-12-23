@@ -1014,3 +1014,15 @@ model MensagemProcessada {
   @@index([processadoEm])
   @@map("mensagens_processadas")
 }
+
+// Códigos de uso único (state do OAuth do Google, exchange code do login) consumidos.
+// A chave é o hash SHA-256 do código; nunca o valor em texto puro.
+model CodigoUsoUnico {
+  chave    String   @id @db.VarChar(100)
+  tipo     String   @db.VarChar(50)
+  usadoEm  DateTime @default(now()) @map("usado_em")
+  expiraEm DateTime @map("expira_em")
+
+  @@index([expiraEm])
+  @@map("codigos_uso_unico")
+}
