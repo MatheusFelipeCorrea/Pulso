@@ -80,6 +80,8 @@ O usuário escolhe um período e enxerga, numa única tela:
 
 ### ✅ Concluído
 - Escopo e decisões do PO definidos; protótipo aprovado
+- API de relatórios (FEAT-100), tela `/reports` (FEAT-101) e exportação em PDF, Excel e CSV (FEAT-102)
+- Requisitos atualizados (TASK-253): RF-067..072 e RF-205..208 entregues; spec BDD do épico em `plans/specs/PULSO-EPIC-018/spec.bdd.md`
 
 ### ⏳ Pendente
-- API de relatórios (FEAT-100), tela `/reports` (FEAT-101), exportação (FEAT-102) e atualização dos requisitos (TASK-253)
+- Code review da exportação (FEAT-102) e eventuais correções

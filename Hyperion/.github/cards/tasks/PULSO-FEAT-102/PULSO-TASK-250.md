@@ -24,7 +24,7 @@ categories:
 - Adicionar `exceljs` (suporta estilos e imagens); carregado com `import('exceljs')` só no clique
 
 ### `web/src/utils/reports/reportXlsxWorkbook.js` (NOVO — CRIAR)
-- **Resumo:** título, período, comparativo, métricas e as imagens dos gráficos (PNG gerado como no PDF)
+- **Resumo:** logo, período, comparativo, métricas, gastos por recurso e gráficos nativos do Excel (`xlsxNativeCharts.js`)
 - **Transações:** data, descrição, tipo, categoria, recurso, valor, tags
 - **Receitas x Despesas**, **Gastos por recurso**, **Evolução do saldo**, **Maiores gastos**, **Categorias**
 - Cabeçalho roxo com texto branco, formato `R$ #.##0,00`, datas `dd/mm/aaaa`, primeira linha congelada, autofiltro e larguras ajustadas
@@ -44,6 +44,8 @@ categories:
 - `exceljs` ^4.4.0 adicionado; chunk `exceljs.min` separado, carregado só no clique
 - Planilha com 7 abas conferida com dados reais (523 transações, 2 imagens no Resumo); relida pelo próprio ExcelJS nos testes
 - Menu "Exportar" no cabeçalho de `/reports` (PDF, Excel, CSV) com navegação por teclado; ocupa a largura toda no celular
+- Resumo refeito (PR #655): logo do Pulso, cartões espaçados e tabelas delimitadas; gráficos viraram **gráficos nativos do Excel** (interativos, ligados às abas de dados) no lugar dos PNGs, injetados por `xlsxNativeCharts.js`
+- Corrigido bug do ExcelJS (IDs de imagem duplicados) que trocava a logo de lugar no Excel Web
 
 ### ⚠️ Desvios
 - `npm audit` acusa `unzipper` (só leitura de xlsx, não usado) e `uuid` como dependências transitivas do `exceljs`; correção só com `--force`

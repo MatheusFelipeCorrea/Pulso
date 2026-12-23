@@ -1,4 +1,4 @@
----
+﻿---
 card_id: "PULSO-FEAT-102"
 title: "Exportação de relatórios (PDF, Excel e CSV)"
 status: "Done"
@@ -28,7 +28,7 @@ Como usuário, eu quero baixar meu relatório em PDF e meus dados em Excel e CSV
 | Formato | Nome | Conteúdo |
 |---------|------|----------|
 | PDF | `pulso-relatorio-2026-12.pdf` | A4: cabeçalho Pulso + período, comparativo, gráficos (imagem), maiores gastos, métricas, categorias; rodapé com data de geração e paginação |
-| Excel | `pulso-relatorio-2026-12.xlsx` | Aba **Resumo** (KPIs + imagens dos gráficos) e abas **Transações**, **Receitas x Despesas**, **Gastos por recurso**, **Evolução do saldo**, **Maiores gastos**, **Categorias** |
+| Excel | `pulso-relatorio-2026-12.xlsx` | Aba **Resumo** (logo, KPIs, tabelas e gráficos nativos do Excel, interativos) e abas **Transações**, **Receitas x Despesas**, **Gastos por recurso**, **Evolução do saldo**, **Maiores gastos**, **Categorias** |
 | CSV | `pulso-transacoes-2026-12.csv` | Transações do período: data, descrição, tipo, categoria, recurso, valor, tags |
 
 Para intervalos, o sufixo vira o intervalo (ex.: `2026-07_a_2026-12`, `2026`).
