@@ -44,4 +44,4 @@ Corrigir os achados abaixo, registrados no relatório `Documentacao/03-Auditoria
 - PULSO-TASK-214 — BUG-19: Não derrubar as telas de viagem quando a cotação falha
 - PULSO-TASK-215 — PRD-11: Corrigir o sentido da conversão das pretensões (RN-070/RF-040)
 - PULSO-TASK-216 — BUG-15d: Garantir o limite de 8 moedas favoritas sob concorrência
-- PULSO-TASK-234 — PRD-11: Digitar as pretensões da viagem do grupo na moeda local (aguarda coluna `despesas_viagem_grupo.moeda_valor`)
+- PULSO-TASK-234 — PRD-11: Digitar as pretensões da viagem do grupo na moeda local (concluída)

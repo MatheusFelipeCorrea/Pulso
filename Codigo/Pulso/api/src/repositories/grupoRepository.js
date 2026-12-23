@@ -275,7 +275,14 @@ const buscarViagemDoGrupo = async (grupoId) =>
         select: { id: true },
     });
 
-const criarDespesaViagem = async ({ viagemGrupoId, adicionadoPorId, categoria, descricao, valorEstimado }) =>
+const criarDespesaViagem = async ({
+    viagemGrupoId,
+    adicionadoPorId,
+    categoria,
+    descricao,
+    valorEstimado,
+    moedaValor,
+}) =>
     prisma.despesaViagemGrupo.create({
         data: {
             viagemGrupoId,
@@ -283,6 +290,8 @@ const criarDespesaViagem = async ({ viagemGrupoId, adicionadoPorId, categoria, d
             categoria,
             descricao,
             valorEstimado,
+            // PULSO-TASK-234 (PRD-11): sem moeda informada vale o default do banco ('BRL').
+            ...(moedaValor ? { moedaValor } : {}),
         },
     });
 

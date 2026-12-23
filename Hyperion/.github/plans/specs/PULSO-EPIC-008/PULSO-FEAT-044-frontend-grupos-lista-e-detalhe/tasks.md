@@ -19,6 +19,7 @@
 | Scenario 7 | `Codigo/Pulso/web/e2e/groups.spec.js`, `Codigo/Pulso/web/tests/unit/components/groupDetailAdminControls.test.jsx` | ⚠️ parcial |
 | Scenario 8 | `Codigo/Pulso/web/e2e/groups.spec.js` | ✅ coberto |
 | Scenario 9 | `Codigo/Pulso/web/tests/unit/components/groupTripEdit.test.jsx` | ✅ coberto (componentes; chamadas da página sem teste) |
+| Scenario 10 | `Codigo/Pulso/web/tests/unit/components/groupTripCurrency.test.jsx` | ✅ coberto (card; a chamada de cotação da página sem teste) |
 
 ## Divergências entre card e código
 - ~~Não há UI para editar nem desvincular a viagem do grupo: `editarViagemGrupo` e `desvincularViagemGrupo` existem em `Codigo/Pulso/web/src/services/grupoService.js`, mas nenhum componente os chama.~~ ✅ Corrigido em PULSO-TASK-182.
@@ -35,3 +36,4 @@ Achados desta spec com correção registrada no relatório `Documentacao/03-Audi
 - PULSO-TASK-178 (SEC-11) — Restringir ao admin a gestão de viagem, divisão e metas do grupo (RN-114) — ✅ corrigido: `GroupDetailTripCard` e `GroupDetailGoalCard` recebem `isAdmin`; membro comum não vê vincular viagem nem criar meta e o seletor de divisão fica desabilitado.
 - PULSO-TASK-182 (PRD-13a) — Criar a UI para editar e desvincular a viagem do grupo — ✅ corrigido: botão "Editar viagem" (só admin) no card abre o `TripFormModal` em modo de edição do grupo; "Desvincular" pede confirmação (`UnlinkGroupTripModal`) avisando que as pretensões serão apagadas.
 - PULSO-TASK-229 (TST-04) — Remover arquivos vazios legados do web — ✅ corrigido: removidos `pages/Groups.jsx`, `pages/GroupDetail.jsx` e as subpastas vazias de `components/features/groups/` (nada os importava; build verde); `tests/unit/legacyEmptyFiles.test.js` impede que voltem.
+- PULSO-TASK-234 (PRD-11) — Digitar as pretensões da viagem do grupo na moeda local — ✅ corrigido: o `TripExpenseFormModal` do detalhe do grupo recebe `valueCurrency` (moeda da viagem) e a cotação (falha vira `null`, sem quebrar a tela); o `GroupDetailTripCard` mostra pretensões e "TOTAL DO GRUPO" na moeda local com "≈ R$" (via `formatExpenseValues`/`formatGroupTripTotal`), e os saldos do RF-095 seguem em R$, exibidos como "—" quando a cotação está indisponível.

@@ -3,37 +3,10 @@ import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { TRIP_EXPENSE_CATEGORY_MAP } from '@/utils/tripExpenseCategories.js'
-import {
-  formatTripMoney,
-  getExpenseCurrency,
-  getExpenseValueBrl,
-} from '@/utils/tripDetailUtils.js'
+// PULSO-TASK-234: `formatExpenseValues` (PULSO-TASK-215) foi para `tripDetailUtils` para ser
+// reaproveitado pela viagem do grupo.
+import { formatExpenseValues, formatTripMoney } from '@/utils/tripDetailUtils.js'
 import { TripDetailCategoryBadge } from './TripDetailCategoryBadge.jsx'
-
-/**
- * PULSO-TASK-215 (PRD-11): valor na moeda da viagem (principal) + conversão em R$.
- * Pretensões legadas (gravadas em BRL) usam `valorMoeda` da API para a moeda local.
- */
-function formatExpenseValues(despesa, moeda) {
-  const moedaRegistro = getExpenseCurrency(despesa)
-  const local =
-    moedaRegistro === moeda
-      ? despesa.valorEstimado
-      : despesa.valorMoeda ?? null
-  const brl = getExpenseValueBrl(despesa)
-
-  if (moeda === 'BRL') return { principal: formatCurrency(brl ?? despesa.valorEstimado), secundario: null }
-  if (local === null) {
-    return {
-      principal: formatTripMoney(despesa.valorEstimado, moedaRegistro),
-      secundario: 'Cotação indisponível',
-    }
-  }
-  return {
-    principal: formatTripMoney(local, moeda),
-    secundario: brl === null ? 'Cotação indisponível' : `≈ ${formatCurrency(brl)}`,
-  }
-}
 
 export function TripDetailExpensesSection({
   despesas = [],

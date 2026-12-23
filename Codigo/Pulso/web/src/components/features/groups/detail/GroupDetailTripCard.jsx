@@ -6,10 +6,12 @@ import { EmptyState } from '@/design-system/components/feedback/EmptyState/Empty
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import {
   formatGroupTripDate,
+  formatGroupTripTotal,
   getExpenseCategoryLabel,
   mergeTripMemberColumns,
   calcularSaldosViagem,
 } from '@/utils/groupDetailUtils.js'
+import { formatExpenseValues } from '@/utils/tripDetailUtils.js'
 import {
   getTripExpenseCategoryColor,
   getTripExpenseCategoryIcon,
@@ -37,6 +39,11 @@ export function GroupDetailTripCard({
   const colunas = viagem ? mergeTripMemberColumns(membros, viagem.membros) : []
   const saldos = viagem ? calcularSaldosViagem(colunas, viagem.totalGrupo, modoDivisao) : []
   const temPretencoes = colunas.some((membro) => membro.despesas.length > 0)
+  // PULSO-TASK-234 (PRD-11): valores na moeda da viagem com a conversão em R$; os saldos do
+  // RF-095 seguem em R$ e não são exibidos com total parcial (cotação indisponível).
+  const moedaViagem = String(viagem?.moeda || 'BRL').toUpperCase()
+  const totalGrupo = viagem ? formatGroupTripTotal(viagem) : null
+  const saldosIndisponiveis = Boolean(viagem?.cotacaoIndisponivel)
   const memberCount = colunas.length
   const manyMembers = memberCount > 3
   const balanceScroll = memberCount > 3
@@ -48,6 +55,7 @@ export function GroupDetailTripCard({
   const renderExpenseCard = (despesa, canEdit) => {
     const Icon = getTripExpenseCategoryIcon(despesa.categoria)
     const color = getTripExpenseCategoryColor(despesa.categoria)
+    const valores = formatExpenseValues(despesa, moedaViagem)
 
     const content = (
       <>
@@ -61,8 +69,12 @@ export function GroupDetailTripCard({
         <div className="group-detail-trip__expense-body">
           <div className="group-detail-trip__expense-head">
             <strong>{getExpenseCategoryLabel(despesa.categoria)}</strong>
-            <em>{formatCurrency(despesa.valorEstimado)}</em>
+            {/* <em>{formatCurrency(despesa.valorEstimado)}</em> — PULSO-TASK-234 */}
+            <em>{valores.principal}</em>
           </div>
+          {valores.secundario ? (
+            <span className="group-detail-trip__expense-brl">{valores.secundario}</span>
+          ) : null}
           {despesa.descricao ? (
             <span className="group-detail-trip__expense-desc">{despesa.descricao}</span>
           ) : null}
@@ -206,8 +218,12 @@ export function GroupDetailTripCard({
                 <div>
                   <span className="group-detail-trip__total-label">TOTAL DO GRUPO</span>
                   <strong className="group-detail-trip__total-value">
-                    {formatCurrency(viagem.totalGrupo)}
+                    {/* {formatCurrency(viagem.totalGrupo)} — PULSO-TASK-234 */}
+                    {totalGrupo.principal}
                   </strong>
+                  {totalGrupo.secundario ? (
+                    <span className="group-detail-trip__total-brl">{totalGrupo.secundario}</span>
+                  ) : null}
                 </div>
               </div>
 
@@ -258,8 +274,9 @@ export function GroupDetailTripCard({
                           {' '}
                           <strong
                             className={`group-detail-trip__balance-value${membro.tipoSaldo === 'credito' ? ' group-detail-trip__balance-value--credit' : ''}`}
+                            title={saldosIndisponiveis ? 'Cotação indisponível' : undefined}
                           >
-                            {formatCurrency(valorExibir)}
+                            {formatCurrency(saldosIndisponiveis ? null : valorExibir)}
                           </strong>
                         </span>
                       </span>

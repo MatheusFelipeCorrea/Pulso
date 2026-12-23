@@ -6,7 +6,25 @@ const { attachCoverImage } = require('./tripDestinationImageService');
 const tripFlightPriceService = require('./tripFlightPriceService');
 const grupoNotificationService = require('./grupoNotificationService');
 const { emitToGroup, removeUserFromGroup, clearGroupRoom } = require('../realtime/emitters');
-const { mapGrupoResumo, mapGrupoDetalhe, mapGrupoPreview } = require('../utils/grupoMapper');
+// const { mapGrupoResumo, mapGrupoDetalhe, mapGrupoPreview } = require('../utils/grupoMapper');
+const {
+    mapGrupoResumo,
+    mapGrupoDetalhe: mapGrupoDetalheBase,
+    mapGrupoPreview,
+} = require('../utils/grupoMapper');
+const { codigosCotacaoViagem, obterCotacoesConversao } = require('./viagemService');
+
+/**
+ * PULSO-TASK-234 (PRD-11): detalhe do grupo com as pretensões da viagem convertidas
+ * (moeda local ↔ BRL). Só consulta cotação quando há pretensões e moeda estrangeira; a falha
+ * vira `cotacaoIndisponivel` e não derruba a resposta (PULSO-TASK-214).
+ */
+const mapGrupoDetalhe = async (grupo, usuarioId) => {
+    const codigos = codigosCotacaoViagem(grupo?.viagens?.[0]);
+    if (!codigos.length) return mapGrupoDetalheBase(grupo, usuarioId);
+    const rates = await obterCotacoesConversao(codigos);
+    return mapGrupoDetalheBase(grupo, usuarioId, { rates });
+};
 
 const CODIGO_REGEX = /^PULSO-[A-Z0-9]{4}$/;
 const CODIGO_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -444,10 +462,12 @@ const criarDespesaViagemGrupo = async (usuarioId, grupoId, dados) => {
     const viagem = await buscarViagemGrupoDoMembro(grupoId, usuarioId);
     const despesa = validarDespesaViagemGrupo(dados);
 
+    // PULSO-TASK-234 (PRD-11): o valor é digitado na moeda da viagem do grupo (RN-070/RF-040).
     await grupoRepository.criarDespesaViagem({
         viagemGrupoId: viagem.id,
         adicionadoPorId: usuarioId,
         ...despesa,
+        moedaValor: String(viagem.moeda ?? 'BRL').toUpperCase(),
     });
 
     const grupo = await buscarGrupoDoUsuario(grupoId, usuarioId);
@@ -486,6 +506,15 @@ const editarDespesaViagemGrupo = async (usuarioId, grupoId, despesaId, dados) =>
             throw new AppError('Informe um valor estimado maior que zero', 400);
         }
         payload.valorEstimado = valor;
+
+        // PULSO-TASK-234 (PRD-11): editar o valor grava na moeda da viagem; reenviar o mesmo
+        // número (cliente antigo editando só a descrição) mantém a moeda do registro.
+        const moedaViagem = String(viagem.moeda ?? 'BRL').toUpperCase();
+        const moedaRegistro = String(existente.moedaValor ?? 'BRL').toUpperCase();
+        const valorAnterior = Math.round(Number(existente.valorEstimado ?? 0) * 100);
+        if (moedaRegistro !== moedaViagem && Math.round(valor * 100) !== valorAnterior) {
+            payload.moedaValor = moedaViagem;
+        }
     }
 
     if (Object.keys(payload).length === 0) {

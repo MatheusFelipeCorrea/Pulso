@@ -69,6 +69,16 @@ Given um usuário com papel `MEMBRO`
 Then o botão "Editar viagem" não aparece
 - **Evidência:** `Codigo/Pulso/web/tests/unit/components/groupTripEdit.test.jsx`
 
+### Scenario 10: Pretensões da viagem do grupo na moeda local (PULSO-TASK-234)
+Given um grupo com viagem em `USD`, uma pretensão antiga em BRL (R$ 500) e uma nova em USD (US$ 100), cotação R$ 5,00
+When o membro abre o detalhe do grupo
+Then cada pretensão aparece em `US$ 100,00` com "≈ R$ 500,00" abaixo, e o "TOTAL DO GRUPO" mostra `US$ 200,00` com "≈ R$ 1.000,00"
+And "Adicionar minha pretensão" abre o modal com "Valor estimado (USD)" e o preview no total em USD
+When a cotação está indisponível
+Then o card não quebra: os valores na moeda local aparecem, o total e os saldos em R$ mostram "—" e "Cotação indisponível"
+And numa viagem em BRL tudo continua em R$, sem "≈"
+- **Evidência:** `Codigo/Pulso/web/tests/unit/components/groupTripCurrency.test.jsx`
+
 ### Scenario 8: Visitante não autenticado
 Given um visitante sem sessão
 When ele acessa `/groups`

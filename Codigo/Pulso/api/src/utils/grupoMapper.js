@@ -1,3 +1,5 @@
+const { converterDespesa, calcTotaisViagem } = require('./viagemMapper');
+
 const mapMembro = (membro, usuarioAtualId) => ({
     id: membro.usuario.id,
     nome: membro.usuario.nome,
@@ -21,23 +23,36 @@ const resolveGrupoImagemExibicao = (grupo) => {
     return extractCoverImageUrl(viagem?.destinoMeta);
 };
 
-const mapDespesaViagem = (despesa) => ({
-    id: despesa.id,
-    categoria: despesa.categoria,
-    descricao: despesa.descricao,
-    valorEstimado: toMoneyString(despesa.valorEstimado),
-});
+const toMoneyOrNull = (value) => (value === null ? null : toMoneyString(Math.round(value * 100) / 100));
 
-const mapViagemGrupo = (viagem) => {
+// PULSO-TASK-234 (PRD-11): mesma conversão da viagem individual (PULSO-TASK-215).
+// `valorEstimado` está na `moedaValor` do registro (legado = BRL).
+const mapDespesaViagem = (despesa, moedaViagem = 'BRL', rates = null) => {
+    const { moedaValor, valorBrl, valorMoeda } = converterDespesa(despesa, moedaViagem, rates);
+    return {
+        id: despesa.id,
+        categoria: despesa.categoria,
+        descricao: despesa.descricao,
+        valorEstimado: toMoneyString(despesa.valorEstimado),
+        moedaValor,
+        valorBrl: toMoneyOrNull(valorBrl),
+        valorMoeda: toMoneyOrNull(valorMoeda),
+    };
+};
+
+/**
+ * `totalGrupo` e `membros[].total` seguem em BRL (base do RF-095); `totalGrupoMoeda` e
+ * `membros[].totalMoeda` ficam na moeda da viagem (`null` sem cotação).
+ */
+const mapViagemGrupo = (viagem, { rates = null } = {}) => {
     if (!viagem) return null;
 
+    const moedaViagem = String(viagem.moeda ?? 'BRL').toUpperCase();
     const porMembro = new Map();
-    let totalGrupo = 0;
+    // let totalGrupo = 0; — PULSO-TASK-234: totais agora somam conforme a `moedaValor` de cada item.
 
     for (const despesa of viagem.despesas ?? []) {
         const usuario = despesa.adicionadoPor;
-        const valor = Number(despesa.valorEstimado ?? 0);
-        totalGrupo += valor;
 
         if (!porMembro.has(usuario.id)) {
             porMembro.set(usuario.id, {
@@ -45,14 +60,13 @@ const mapViagemGrupo = (viagem) => {
                 nome: usuario.nome,
                 urlAvatar: usuario.urlAvatar,
                 despesas: [],
-                total: 0,
             });
         }
 
-        const entry = porMembro.get(usuario.id);
-        entry.despesas.push(mapDespesaViagem(despesa));
-        entry.total += valor;
+        porMembro.get(usuario.id).despesas.push(despesa);
     }
+
+    const totais = calcTotaisViagem(viagem.despesas ?? [], moedaViagem, rates);
 
     return {
         id: viagem.id,
@@ -60,11 +74,18 @@ const mapViagemGrupo = (viagem) => {
         destinoMeta: viagem.destinoMeta ?? null,
         moeda: viagem.moeda,
         dataPrevista: viagem.dataPrevista?.toISOString?.() ?? viagem.dataPrevista,
-        totalGrupo: toMoneyString(totalGrupo),
-        membros: Array.from(porMembro.values()).map((entry) => ({
-            ...entry,
-            total: toMoneyString(entry.total),
-        })),
+        totalGrupo: toMoneyString(totais.totalBrl),
+        totalGrupoMoeda: toMoneyOrNull(totais.totalMoeda),
+        cotacaoIndisponivel: totais.cotacaoIndisponivel,
+        membros: Array.from(porMembro.values()).map((entry) => {
+            const totaisMembro = calcTotaisViagem(entry.despesas, moedaViagem, rates);
+            return {
+                ...entry,
+                despesas: entry.despesas.map((despesa) => mapDespesaViagem(despesa, moedaViagem, rates)),
+                total: toMoneyString(totaisMembro.totalBrl),
+                totalMoeda: toMoneyOrNull(totaisMembro.totalMoeda),
+            };
+        }),
     };
 };
 
@@ -195,11 +216,11 @@ const mapGrupoResumo = (grupo, usuarioAtualId) => {
     };
 };
 
-const mapGrupoDetalhe = (grupo, usuarioAtualId) => ({
+const mapGrupoDetalhe = (grupo, usuarioAtualId, { rates = null } = {}) => ({
     ...mapGrupoResumo(grupo, usuarioAtualId),
     modoDivisao: grupo.modoDivisao ?? 'PRETENSAO',
     membros: (grupo.membros ?? []).map((m) => mapMembro(m, usuarioAtualId)),
-    viagem: mapViagemGrupo(grupo.viagens?.[0] ?? null),
+    viagem: mapViagemGrupo(grupo.viagens?.[0] ?? null, { rates }),
     metasLista: (grupo.metas ?? []).map((m) => mapMetaGrupo(m)),
     meta: mapMetasGrupoAgregado(grupo.metas ?? []),
     mensagens: (grupo.mensagens ?? []).map(mapMensagemGrupo),
@@ -230,4 +251,5 @@ module.exports = {
     mapGrupoResumo,
     mapGrupoDetalhe,
     mapGrupoPreview,
+    mapViagemGrupo,
 };

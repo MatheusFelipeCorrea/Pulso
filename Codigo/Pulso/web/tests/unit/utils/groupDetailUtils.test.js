@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   calcularSaldosViagem,
+  formatGroupTripTotal,
+  getGroupTripTotalInCurrency,
   mergeTripMemberColumns,
   mesclarMensagensChat,
 } from '@/utils/groupDetailUtils.js'
@@ -55,5 +57,40 @@ describe('groupDetailUtils — divisão de viagem', () => {
 
     expect(saldos[0].tipoSaldo).toBe('credito')
     expect(saldos[1].tipoSaldo).toBe('deve')
+  })
+})
+
+describe('groupDetailUtils — total da viagem do grupo na moeda local (PULSO-TASK-234)', () => {
+  it('formata o total na moeda da viagem com a conversão em R$', () => {
+    const total = formatGroupTripTotal({ moeda: 'USD', totalGrupo: '1000.00', totalGrupoMoeda: '200.00' })
+
+    expect(total.principal).toMatch(/US\$\s?200,00/)
+    expect(total.secundario).toMatch(/≈ R\$\s?1\.000,00/)
+  })
+
+  it('viagem em BRL ou resposta antiga mantém o total em R$', () => {
+    expect(formatGroupTripTotal({ moeda: 'BRL', totalGrupo: '500.00' })).toEqual({
+      principal: expect.stringMatching(/R\$\s?500,00/),
+      secundario: null,
+    })
+    expect(formatGroupTripTotal({ moeda: 'USD', totalGrupo: '500.00' }).principal).toMatch(/R\$\s?500,00/)
+  })
+
+  it('cotação indisponível não exibe total parcial em R$', () => {
+    const total = formatGroupTripTotal({
+      moeda: 'USD',
+      totalGrupo: '500.00',
+      totalGrupoMoeda: null,
+      cotacaoIndisponivel: true,
+    })
+
+    expect(total).toEqual({ principal: '—', secundario: 'Cotação indisponível' })
+  })
+
+  it('total para o preview do modal fica na moeda da viagem', () => {
+    expect(getGroupTripTotalInCurrency({ moeda: 'USD', totalGrupo: '1000.00', totalGrupoMoeda: '200.00' })).toBe(200)
+    expect(getGroupTripTotalInCurrency({ moeda: 'USD', totalGrupo: '500.00', totalGrupoMoeda: null })).toBeNull()
+    expect(getGroupTripTotalInCurrency({ moeda: 'BRL', totalGrupo: '500.00' })).toBe(500)
+    expect(getGroupTripTotalInCurrency(null)).toBe(0)
   })
 })

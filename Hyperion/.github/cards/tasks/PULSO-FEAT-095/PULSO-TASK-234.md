@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-234"
 title: "Digitar as pretensões da viagem do grupo na moeda local (PRD-11)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -46,10 +46,9 @@ A PULSO-TASK-215 aplicou a decisão do dono (RN-070/RF-040) às viagens individu
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- **Bloqueada por schema.** A viagem do grupo já tem moeda de destino (`ViagemGrupo.moeda`, definida ao vincular/editar a viagem em `grupoService`), mas a pretensão do grupo (`DespesaViagemGrupo`) **não tem** a coluna `moedaValor` — a PULSO-TASK-215 só a criou em `DespesaViagem`. Sem a coluna, o Prisma rejeita o campo na gravação e não há como distinguir pretensões em BRL das digitadas na moeda local sem mudar a semântica dos dados já gravados.
-- **Schema necessário (a fazer centralmente):** `DespesaViagemGrupo.moedaValor String @default("BRL") @map("moeda_valor") @db.VarChar(3)` e migration idempotente `ALTER TABLE "despesas_viagem_grupo" ADD COLUMN IF NOT EXISTS "moeda_valor" VARCHAR(3) NOT NULL DEFAULT 'BRL';` (registros existentes ficam `'BRL'`).
-- **Plano após o schema:**
-  - API: `grupoRepository.criarDespesaViagem` aceitar `moedaValor`; `criarDespesaViagemGrupo` gravar `moedaValor` = `viagem.moeda`; `editarDespesaViagemGrupo` trocar para a moeda da viagem só quando o valor mudar (mesma regra da TASK-215); `grupoMapper.mapViagemGrupo` usar `converterDespesa`/`calcTotaisViagem` do `viagemMapper` para expor `moedaValor`, `valorBrl`, `valorMoeda`, `totalGrupoMoeda`, totais por membro e `cotacaoIndisponivel`, mantendo `totalGrupo` em BRL; cotação via `awesomeApiProvider` com timeout e falha virando `{}` (só consultada quando houver pretensão em moeda estrangeira).
-  - Web: `GroupDetailPage` passar `valueCurrency={viagem.moeda}`/`rateBid` ao `TripExpenseFormModal`; `GroupDetailTripCard`/`groupDetailUtils` (colunas, totais e saldos RF-095) usarem `getExpenseValueBrl`/`formatTripMoney`, com valor local + "≈ R$".
-  - Testes: `api/tests/unit/services/grupoService.test.js`, novo `api/tests/unit/utils/grupoMapper.test.js`, `web/tests/unit/utils/groupDetailUtils.test.js` e `web/tests/unit/components/groupTripEdit.test.jsx`.
+### ✅ Entregue
+- **Schema/migration** (commit separado, feito centralmente): `DespesaViagemGrupo.moedaValor` (`moeda_valor VARCHAR(3) NOT NULL DEFAULT 'BRL'`), migration idempotente `20260805160000_pretensao_grupo_moeda_valor`; registros existentes ficam `'BRL'`.
+- **API:** `grupoService.criarDespesaViagemGrupo` grava `moedaValor` = moeda da viagem do grupo; `editarDespesaViagemGrupo` só troca para a moeda da viagem quando o valor muda (mesma regra da PULSO-TASK-215). `grupoRepository.criarDespesaViagem` aceita `moedaValor` (sem ele vale o default do banco). `grupoMapper.mapViagemGrupo` usa `converterDespesa`/`calcTotaisViagem` do `viagemMapper`: cada pretensão traz `moedaValor`, `valorBrl` e `valorMoeda`; a viagem traz `totalGrupo` (BRL, como antes), `totalGrupoMoeda` e `cotacaoIndisponivel`; cada membro traz `total` (BRL) e `totalMoeda`. O detalhe do grupo consulta a cotação (reaproveitando `codigosCotacaoViagem`/`obterCotacoesConversao` do `viagemService`, timeout de 4 s) só quando há pretensões e moeda estrangeira; falha vira `cotacaoIndisponivel` sem derrubar a resposta.
+- **Web:** `GroupDetailPage` passa ao `TripExpenseFormModal` `valueCurrency` (moeda da viagem do grupo), a cotação (buscada com `moedaService.listarCotacoes`; falha vira `null`) e o total na moeda local para o preview. `GroupDetailTripCard` mostra cada pretensão e o "TOTAL DO GRUPO" na moeda local com "≈ R$" (`formatExpenseValues`, movido do `TripDetailExpensesSection` para `tripDetailUtils`, e `formatGroupTripTotal`/`getGroupTripTotalInCurrency` em `groupDetailUtils`). Os saldos do RF-095 seguem em R$ e aparecem como "—" quando a cotação está indisponível. Viagem em BRL e respostas sem os campos novos continuam exibidas em R$ como antes.
+- **Testes:** novos `api/tests/unit/services/grupoService.pretensoesMoeda.test.js`, `api/tests/unit/utils/grupoMapper.test.js` e `web/tests/unit/components/groupTripCurrency.test.jsx`; casos novos em `web/tests/unit/utils/groupDetailUtils.test.js`.
+- **Specs:** PULSO-FEAT-041 (Scenario 1b, divergência e correção registradas) e PULSO-FEAT-044 (Scenario 10 e correção registrada).

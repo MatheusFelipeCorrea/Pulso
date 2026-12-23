@@ -24,7 +24,7 @@ import * as moedaService from '@/services/moedaService.js'
 import * as viagemService from '@/services/viagemService.js'
 import { getSocket } from '@/services/socketClient.js'
 import { useGroupChatRoom, useSocketConnected, useSocketEvent } from '@/hooks/useRealtime.js'
-import { mesclarMensagensChat } from '@/utils/groupDetailUtils.js'
+import { getGroupTripTotalInCurrency, mesclarMensagensChat } from '@/utils/groupDetailUtils.js'
 
 const TYPING_TTL_MS = 4000
 
@@ -73,6 +73,7 @@ export default function GroupDetailPage() {
   const [chatPaginas, setChatPaginas] = useState(1)
   const [loadingOlderChat, setLoadingOlderChat] = useState(false)
   const [digitando, setDigitando] = useState([])
+  const [tripRate, setTripRate] = useState({ moeda: null, bid: null })
 
   const carregar = useCallback(async (signal) => {
     setLoading(true)
@@ -94,6 +95,32 @@ export default function GroupDetailPage() {
     carregar(controller.signal)
     return () => controller.abort()
   }, [carregar])
+
+  // PULSO-TASK-234 (PRD-11): cotação da moeda da viagem do grupo para a conversão aproximada
+  // no modal de pretensão; falha não quebra a tela (PULSO-TASK-214).
+  const moedaViagemGrupo = String(grupo?.viagem?.moeda || 'BRL').toUpperCase()
+  const temViagemGrupo = Boolean(grupo?.viagem)
+  useEffect(() => {
+    if (!temViagemGrupo || moedaViagemGrupo === 'BRL') return undefined
+    let ativo = true
+    const buscarCotacao = async () => {
+      let bid = null
+      try {
+        const rates = await moedaService.listarCotacoes([moedaViagemGrupo])
+        const valor = Number(rates?.cotacoes?.[0]?.bid)
+        bid = Number.isFinite(valor) && valor > 0 ? valor : null
+      } catch {
+        bid = null
+      }
+      if (ativo) setTripRate({ moeda: moedaViagemGrupo, bid })
+    }
+    buscarCotacao()
+    return () => {
+      ativo = false
+    }
+  }, [temViagemGrupo, moedaViagemGrupo])
+  const tripRateBid =
+    moedaViagemGrupo === 'BRL' ? 1 : tripRate.moeda === moedaViagemGrupo ? tripRate.bid : null
 
   const realtimeConectado = useSocketConnected()
 
@@ -636,7 +663,11 @@ export default function GroupDetailPage() {
         }}
         viagem={grupo.viagem}
         despesa={expenseTarget}
-        totalAtual={grupo.viagem?.totalGrupo ?? 0}
+        /* PULSO-TASK-234 (PRD-11): valor digitado na moeda da viagem do grupo; preview no total
+           local (antes: totalAtual={grupo.viagem?.totalGrupo ?? 0}). */
+        valueCurrency={moedaViagemGrupo}
+        rateBid={tripRateBid}
+        totalAtual={getGroupTripTotalInCurrency(grupo.viagem)}
         previewTotalLabel="Total do grupo com esta pretensão:"
         onSubmit={handleExpenseSubmit}
         onDelete={expenseTarget ? () => openDeleteExpense(expenseTarget) : undefined}

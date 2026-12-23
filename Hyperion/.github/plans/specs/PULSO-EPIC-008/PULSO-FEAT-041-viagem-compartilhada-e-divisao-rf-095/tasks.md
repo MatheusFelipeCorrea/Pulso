@@ -9,6 +9,7 @@
 | Cenário | Teste | Situação |
 |---------|-------|----------|
 | Scenario 1 | — | ⚠️ lacuna |
+| Scenario 1b | `Codigo/Pulso/api/tests/unit/services/grupoService.pretensoesMoeda.test.js`, `Codigo/Pulso/api/tests/unit/utils/grupoMapper.test.js`, `Codigo/Pulso/web/tests/unit/components/groupTripCurrency.test.jsx`, `Codigo/Pulso/web/tests/unit/utils/groupDetailUtils.test.js` | ✅ coberto |
 | Scenario 2 | `Codigo/Pulso/api/tests/unit/services/grupoService.test.js`, `Codigo/Pulso/web/tests/unit/services/grupoService.test.js` | ✅ coberto |
 | Scenario 3 | `Codigo/Pulso/web/tests/unit/utils/groupDetailUtils.test.js` | ✅ coberto |
 | Scenario 4 | — | ⚠️ lacuna |
@@ -23,11 +24,11 @@
 - ~~RN-114 diz que o admin gerencia a viagem, mas vincular viagem (`POST /viagem`) e trocar `modoDivisao` não exigem admin: qualquer membro pode fazer isso. Só editar e desvincular exigem admin.~~ ✅ Corrigido em PULSO-TASK-178.
 - Embora a RN-117 seja atendida na API (as pretensões permanecem e entram no `totalGrupo`), o front (`mergeTripMemberColumns`) monta as colunas só com os membros atuais. Assim, as pretensões de quem saiu somem das colunas, mas continuam no total e no cálculo da parte igual.
 - Desvincular a viagem apaga as pretensões em cascata.
-- As pretensões do grupo são digitadas, somadas e exibidas em BRL, embora a viagem tenha `moeda`; a viagem individual passou a usar a moeda local na PULSO-TASK-215 (PRD-11). Pendente em PULSO-TASK-234 (depende da coluna `despesas_viagem_grupo.moeda_valor`).
+- ~~As pretensões do grupo são digitadas, somadas e exibidas em BRL, embora a viagem tenha `moeda`; a viagem individual passou a usar a moeda local na PULSO-TASK-215 (PRD-11).~~ ✅ Corrigido em PULSO-TASK-234.
 
 ## Correções registradas (PULSO-EPIC-016)
 
 Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
 
 - PULSO-TASK-178 (SEC-11) — Restringir ao admin a gestão de viagem, divisão e metas do grupo (RN-114) — ✅ corrigido: `POST /viagem` e `PATCH /modo-divisao` passam a exigir admin (403 para membro comum, 404 para não membro); no front o botão de vincular some e o seletor de divisão fica só leitura para membro comum.
-- PULSO-TASK-234 (PRD-11) — Digitar as pretensões da viagem do grupo na moeda local — ⏳ pendente: `DespesaViagemGrupo` não tem `moedaValor`; aguarda a coluna `despesas_viagem_grupo.moeda_valor` (VARCHAR(3) NOT NULL DEFAULT 'BRL') para aplicar a mesma regra da PULSO-TASK-215.
+- PULSO-TASK-234 (PRD-11) — Digitar as pretensões da viagem do grupo na moeda local — ✅ corrigido: `DespesaViagemGrupo.moedaValor` (default `'BRL'`) grava a moeda da viagem do grupo; a API converte cada pretensão (BRL↔local, mesma regra da PULSO-TASK-215) e expõe `valorBrl`/`valorMoeda`/`totalGrupoMoeda`/`totalMoeda`/`cotacaoIndisponivel` mantendo `totalGrupo` em BRL; o web digita e exibe na moeda local com "≈ R$" e não quebra sem cotação.

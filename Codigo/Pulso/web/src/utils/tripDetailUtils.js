@@ -1,5 +1,6 @@
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { TRIP_EXPENSE_CATEGORY_MAP } from '@/utils/tripExpenseCategories.js'
 
 export function formatTripDetailDate(iso) {
@@ -51,6 +52,35 @@ export function getExpenseValueBrl(despesa) {
     return despesa.valorBrl === null ? null : Number(despesa.valorBrl) || 0
   }
   return getExpenseCurrency(despesa) === 'BRL' ? Number(despesa?.valorEstimado) || 0 : null
+}
+
+/**
+ * PULSO-TASK-215 (PRD-11): valor na moeda da viagem (principal) + conversão em R$.
+ * Pretensões legadas (gravadas em BRL) usam `valorMoeda` da API para a moeda local.
+ * PULSO-TASK-234: compartilhado entre a viagem individual e a viagem do grupo.
+ */
+export function formatExpenseValues(despesa, moeda = 'BRL') {
+  const moedaViagem = String(moeda || 'BRL').toUpperCase()
+  const moedaRegistro = getExpenseCurrency(despesa)
+  const local =
+    moedaRegistro === moedaViagem
+      ? despesa.valorEstimado
+      : despesa.valorMoeda ?? null
+  const brl = getExpenseValueBrl(despesa)
+
+  if (moedaViagem === 'BRL') {
+    return { principal: formatCurrency(brl ?? despesa.valorEstimado), secundario: null }
+  }
+  if (local === null) {
+    return {
+      principal: formatTripMoney(despesa.valorEstimado, moedaRegistro),
+      secundario: 'Cotação indisponível',
+    }
+  }
+  return {
+    principal: formatTripMoney(local, moedaViagem),
+    secundario: brl === null ? 'Cotação indisponível' : `≈ ${formatCurrency(brl)}`,
+  }
 }
 
 /** Cotação válida (> 0) ou `null`. */

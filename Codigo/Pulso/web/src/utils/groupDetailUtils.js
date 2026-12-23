@@ -1,6 +1,44 @@
 import { format, isToday, isYesterday, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { TRIP_EXPENSE_CATEGORY_MAP } from '@/utils/tripExpenseCategories.js'
+import { formatTripMoney } from '@/utils/tripDetailUtils.js'
+
+const tripCurrency = (viagem) => String(viagem?.moeda || 'BRL').toUpperCase()
+
+/**
+ * PULSO-TASK-234 (PRD-11): total do grupo na moeda da viagem + conversão em R$.
+ * Viagem em BRL ou resposta sem `totalGrupoMoeda` (API antiga) mantém o total em R$.
+ */
+export function formatGroupTripTotal(viagem) {
+  const moeda = tripCurrency(viagem)
+  const indisponivel = Boolean(viagem?.cotacaoIndisponivel)
+
+  if (moeda === 'BRL' || viagem?.totalGrupoMoeda === undefined) {
+    return {
+      principal: formatCurrency(indisponivel ? null : viagem?.totalGrupo),
+      secundario: indisponivel ? 'Cotação indisponível' : null,
+    }
+  }
+
+  return {
+    principal: formatTripMoney(viagem.totalGrupoMoeda, moeda),
+    secundario: indisponivel ? 'Cotação indisponível' : `≈ ${formatCurrency(viagem.totalGrupo)}`,
+  }
+}
+
+/**
+ * PULSO-TASK-234: total do grupo na moeda em que a pretensão é digitada (preview do modal).
+ * `null` quando não há total confiável (cotação indisponível).
+ */
+export function getGroupTripTotalInCurrency(viagem) {
+  if (!viagem) return 0
+  if (tripCurrency(viagem) === 'BRL') {
+    return viagem.cotacaoIndisponivel ? null : Number(viagem.totalGrupo ?? 0)
+  }
+  if (viagem.totalGrupoMoeda === undefined || viagem.totalGrupoMoeda === null) return null
+  return Number(viagem.totalGrupoMoeda)
+}
 
 export function formatGroupTripDate(iso) {
   if (!iso) return 'Data a definir'

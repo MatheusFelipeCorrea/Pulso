@@ -1985,6 +1985,15 @@
   word-break: break-word;
 }
 
+.group-detail-trip__expense-brl {
+  display: block;
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: right;
+  color: var(--ds-color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
 .group-detail-trip__expense-card--editable {
   width: 100%;
   margin: 0;
@@ -2083,6 +2092,15 @@
   font-weight: 700;
   line-height: 1.1;
   color: #c4b5fd;
+  font-variant-numeric: tabular-nums;
+}
+
+.group-detail-trip__total-brl {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ds-color-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 

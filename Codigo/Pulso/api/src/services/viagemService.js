@@ -575,5 +575,8 @@ module.exports = {
     editarObservacao,
     excluirObservacao,
     obterCotacaoMoeda,
+    // PULSO-TASK-234: reaproveitados pela viagem do grupo (grupoService).
+    codigosCotacaoViagem,
+    obterCotacoesConversao,
     CATEGORIAS_DESPESA,
 };
