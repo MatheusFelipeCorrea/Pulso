@@ -2,7 +2,13 @@ const prisma = require('../config/database');
 const AppError = require('../utils/appError');
 const { mapTransacao } = require('../utils/transactionMapper');
 const { mapLembrete } = require('../utils/reminderMapper');
-const { mesReferenciaFromQuery, intervaloDoMes, mesAnterior, mesReferenciaToQuery } = require('../utils/monthUtils');
+const {
+    mesReferenciaFromQuery,
+    // intervaloDoMes, // PULSO-TASK-235 (BUG-21): limites do resumo no fuso do servidor
+    intervaloDoMesNoFuso,
+    mesAnterior,
+    mesReferenciaToQuery,
+} = require('../utils/monthUtils');
 const reminderRepository = require('../repositories/reminderRepository');
 const { startOfDay, endOfDay, diasAteVencimento } = require('./reminderService');
 const {
@@ -130,9 +136,12 @@ const obterVisaoMes = async (usuarioId, query) => {
     // PULSO-TASK-193 (BUG-21): mês padrão e dias do calendário no fuso do app.
     // const mesReferencia = mesReferenciaFromQuery(query.mes);
     const mesReferencia = mesReferenciaFromQuery(query.mes || todayInTimezone().slice(0, 7));
-    const { inicio, fim } = intervaloDoMes(mesReferencia);
+    // PULSO-TASK-235 (BUG-21): resumo do mês e do mês anterior também no fuso do app.
+    // const { inicio, fim } = intervaloDoMes(mesReferencia);
+    const { inicio, fim } = intervaloDoMesNoFuso(mesReferencia);
     const mesAnteriorRef = mesAnterior(mesReferencia);
-    const { inicio: inicioAnterior, fim: fimAnterior } = intervaloDoMes(mesAnteriorRef);
+    // const { inicio: inicioAnterior, fim: fimAnterior } = intervaloDoMes(mesAnteriorRef);
+    const { inicio: inicioAnterior, fim: fimAnterior } = intervaloDoMesNoFuso(mesAnteriorRef);
     const intervaloDias = monthRangeInTimezone(
         mesReferencia.getFullYear(),
         mesReferencia.getMonth() + 1

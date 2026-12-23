@@ -1,5 +1,9 @@
 const prisma = require('../config/database');
-const { startOfDayInTimezone, endOfDayInTimezone } = require('../utils/dateTimezone');
+const {
+    startOfDayInTimezone,
+    endOfDayInTimezone,
+    monthRangeInTimezone,
+} = require('../utils/dateTimezone');
 const { AJUSTE_SALDO_IMPORTACAO_DESCRICAO } = require('../utils/importBeneficioUtils');
 
 const whereExcluiAjusteSaldoImportacao = {
@@ -29,8 +33,10 @@ const buildWhere = (usuarioId, filtros = {}) => {
         }
     } else if (filtros.periodo) {
         const [year, month] = filtros.periodo.split('-').map(Number);
-        const inicio = new Date(year, month - 1, 1);
-        const fim = new Date(year, month, 0, 23, 59, 59, 999);
+        // PULSO-TASK-235 (BUG-21): mês no fuso do app (resumo do Dashboard usa este filtro).
+        // const inicio = new Date(year, month - 1, 1);
+        // const fim = new Date(year, month, 0, 23, 59, 59, 999);
+        const { inicio, fim } = monthRangeInTimezone(year, month);
         where.data = { gte: inicio, lte: fim };
     }
 

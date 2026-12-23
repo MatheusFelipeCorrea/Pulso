@@ -1,5 +1,5 @@
 const prisma = require('../config/database');
-const { intervaloDoMes } = require('../utils/monthUtils');
+const { intervaloDoMesNoFuso } = require('../utils/monthUtils');
 const { calcularValorRollover } = require('../utils/budgetRolloverUtils');
 
 const includeCategoria = { categoria: true };
@@ -70,7 +70,9 @@ const buscarUsuariosComOrcamentoNoMes = async (mesReferencia) => {
 };
 
 const calcularGastosPorCategoria = async (usuarioId, mesReferencia) => {
-    const { inicio, fim } = intervaloDoMes(mesReferencia);
+    // PULSO-TASK-235 (BUG-21): gasto do mês no fuso do app; `mesReferencia` gravado não muda.
+    // const { inicio, fim } = intervaloDoMes(mesReferencia);
+    const { inicio, fim } = intervaloDoMesNoFuso(mesReferencia);
 
     const agregados = await prisma.transacao.groupBy({
         by: ['categoriaId'],

@@ -206,6 +206,28 @@ describe('calendarService', () => {
 
             expect(result.mes).toBe('2026-01');
         });
+
+        it('resumo do mês e do mês anterior usam os limites do mês no fuso do app (PULSO-TASK-235)', async () => {
+            // 31/03 23:30 em SP = 01/04 02:30 UTC → ainda é março
+            jest.useFakeTimers().setSystemTime(new Date('2026-04-01T02:30:00.000Z'));
+            prisma.transacao.findMany.mockResolvedValue([]);
+            reminderRepository.listarPorUsuario.mockResolvedValue([]);
+
+            const result = await calendarService.obterVisaoMes('u1', {});
+
+            expect(result.mes).toBe('2026-03');
+            const intervalos = prisma.transacao.groupBy.mock.calls.map(([args]) => args.where.AND[0].data);
+            expect(intervalos).toEqual([
+                {
+                    gte: new Date('2026-03-01T03:00:00.000Z'),
+                    lte: new Date('2026-04-01T02:59:59.999Z'),
+                },
+                {
+                    gte: new Date('2026-02-01T03:00:00.000Z'),
+                    lte: new Date('2026-03-01T02:59:59.999Z'),
+                },
+            ]);
+        });
     });
 
     describe('só lembretes futuros por padrão (RN-100, PRD-10)', () => {

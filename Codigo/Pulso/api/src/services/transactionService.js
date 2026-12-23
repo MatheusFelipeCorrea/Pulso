@@ -16,8 +16,9 @@ const logger = require('../utils/logger');
 const {
     mesAtualString,
     mesReferenciaFromQuery,
-    mesReferenciaToQuery,
+    // mesReferenciaToQuery, // PULSO-TASK-235: substituído por formatDateOnly
 } = require('../utils/monthUtils');
+const { formatDateOnly } = require('../utils/dateTimezone');
 const { validarRecursoCategoria } = require('../utils/recursoCategoriaRules');
 const { mapTransacao } = require('../utils/transactionMapper');
 const { calcularSaldosPorRecurso } = require('../utils/resourceBalanceUtils');
@@ -282,7 +283,9 @@ const calcularResumo = async (usuarioId, filtros) => {
 const verificarOrcamentoAposDespesa = async (usuarioId, transacao) => {
     if (!transacao || transacao.tipo !== 'DESPESA' || !transacao.categoriaId) return;
 
-    const mesTransacao = mesReferenciaToQuery(new Date(transacao.data));
+    // PULSO-TASK-235 (BUG-21): mês da transação no mesmo fuso do mês corrente (mesAtualString).
+    // const mesTransacao = mesReferenciaToQuery(new Date(transacao.data));
+    const mesTransacao = formatDateOnly(transacao.data).slice(0, 7);
     if (mesTransacao !== mesAtualString()) return;
 
     try {

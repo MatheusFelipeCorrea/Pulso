@@ -75,3 +75,12 @@ Then a operação inteira roda em um único `prisma.$transaction` e é desfeita
 And a remoção das categorias fora da lista não é executada
 And a API devolve o erro sem deixar o mês salvo pela metade
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "grava upserts e remoção na mesma transação e propaga falha no meio (BUG-15b)"; `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js`
+
+### Scenario 11: Mês corrente e gasto do mês no fuso do app (BUG-21, PULSO-TASK-235)
+Given o servidor roda em UTC e agora são 23:30 de 31/03/2026 em SP (01/04 02:30 UTC)
+When o usuário consulta `GET /api/orcamentos` ou `GET /api/orcamentos/status` sem `mes`, ou o job de alertas roda
+Then o mês corrente é março (`mesAtualString` no fuso America/Sao_Paulo)
+And o gasto por categoria soma as despesas de 01/03 00:00 a 31/03 23:59:59.999 em SP
+And o `mesReferencia` gravado dos orçamentos continua no mesmo formato (dia 1 do mês, sem mudança nos dados)
+And o alerta disparado após criar uma transação compara o mês da transação e o mês corrente no mesmo fuso
+- **Evidência:** `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js` › "calcularGastosPorCategoria usa os limites de março em America/Sao_Paulo com servidor em UTC"; `Codigo/Pulso/api/tests/unit/utils/monthUtils.test.js` › "fuso do app com servidor em UTC (PULSO-TASK-235, BUG-21)"

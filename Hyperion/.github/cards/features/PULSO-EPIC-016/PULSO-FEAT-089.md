@@ -36,6 +36,7 @@ Corrigir os achados abaixo, registrados no relatório `Documentacao/03-Auditoria
 - PULSO-TASK-191
 - PULSO-TASK-192
 - PULSO-TASK-193
+- PULSO-TASK-235
 
 ## 📋 Resumo
 
@@ -45,3 +46,4 @@ Corrigir os achados abaixo, registrados no relatório `Documentacao/03-Auditoria
 - PULSO-TASK-191 — BUG-11: Mostrar o resultado real da sincronização no toast
 - PULSO-TASK-192 — PRD-10: Mostrar só lembretes futuros no calendário (RN-100)
 - PULSO-TASK-193 — BUG-21: Usar o fuso do app em datas de lembretes, calendário e metas
+- PULSO-TASK-235 — BUG-21: Concluir o fuso do app no resumo do calendário, no Dashboard e nos orçamentos

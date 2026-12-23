@@ -1,5 +1,6 @@
 jest.mock('../../../src/config/database', () => ({
     orcamento: { upsert: jest.fn(), deleteMany: jest.fn() },
+    transacao: { groupBy: jest.fn() },
 }));
 
 const prisma = require('../../../src/config/database');
@@ -36,5 +37,29 @@ describe('budgetRepository — cliente de transação (BUG-15b)', () => {
             })
         );
         expect(prisma.orcamento.deleteMany).toHaveBeenCalledWith({ where: { usuarioId: 'u1', mesReferencia } });
+    });
+});
+
+describe('budgetRepository — gasto do mês no fuso do app (PULSO-TASK-235, BUG-21)', () => {
+    const tzOriginal = process.env.TZ;
+
+    beforeEach(() => {
+        process.env.TZ = 'UTC';
+    });
+
+    afterEach(() => {
+        process.env.TZ = tzOriginal;
+    });
+
+    it('calcularGastosPorCategoria usa os limites de março em America/Sao_Paulo com servidor em UTC', async () => {
+        prisma.transacao.groupBy.mockResolvedValue([{ categoriaId: 'c1', _sum: { valor: '42.5' } }]);
+
+        const gastos = await budgetRepository.calcularGastosPorCategoria('u1', new Date(2026, 2, 1));
+
+        expect(gastos).toEqual({ c1: 42.5 });
+        expect(prisma.transacao.groupBy.mock.calls[0][0].where.data).toEqual({
+            gte: new Date('2026-03-01T03:00:00.000Z'),
+            lte: new Date('2026-04-01T02:59:59.999Z'),
+        });
     });
 });

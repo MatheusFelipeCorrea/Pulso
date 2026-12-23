@@ -57,3 +57,13 @@ Given dois usuários com dados financeiros
 When o usuário A chama `GET /api/dashboard`
 Then todas as consultas filtram por `req.user.id` (nenhum parâmetro de usuário é aceito na query)
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/dashboardService.test.js` › "obterDashboard (PULSO-TASK-227)" › "todas as consultas são filtradas pelo usuário autenticado (isolamento)" (PULSO-TASK-227)
+
+### Scenario 8: Mês corrente, limites e "hoje" no fuso do app (BUG-21, PULSO-TASK-235)
+Given o servidor roda em UTC e agora são 23:30 de 31/03/2026 em SP (01/04 02:30 UTC)
+When envia `GET /api/dashboard` sem `?mes=`
+Then `mes` é `"2026-03"` e o resumo, o orçamento e o saldo de VT do módulo de transporte consultam março
+And a série diária e os gastos por categoria filtram de 01/03 00:00 a 31/03 23:59:59.999 em SP
+And uma transação às 23:30 de 31/03 em SP entra na série no dia `2026-03-31` (não em `2026-04-01`)
+And a sugestão diária de VR divide o saldo pelos dias úteis restantes a partir de hoje em SP (só a terça 31/03)
+And sem informação do cliente o fuso padrão é America/Sao_Paulo
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/dashboardService.test.js` › "fuso do app com servidor em UTC (PULSO-TASK-235, BUG-21)"; `Codigo/Pulso/api/tests/unit/utils/resourceBalanceUtils.test.js`; `Codigo/Pulso/api/tests/unit/utils/monthUtils.test.js` › "mesAtualString: 31/03 23:30 em SP (01/04 02:30 UTC) ainda é março"; `Codigo/Pulso/api/tests/unit/repositories/transactionRepository.test.js` › "com servidor em UTC, março vai de 01/03 00:00 a 31/03 23:59:59.999 em SP"

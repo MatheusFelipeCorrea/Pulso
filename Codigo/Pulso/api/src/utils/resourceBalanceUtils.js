@@ -1,3 +1,5 @@
+const { todayInTimezone } = require('./dateTimezone');
+
 const RECURSOS_DASHBOARD = ['DINHEIRO', 'VA', 'VR', 'VT'];
 
 /**
@@ -33,11 +35,14 @@ const calcularSaldosPorRecurso = (transacoes) => {
 const saldoTotalDisponivel = (saldos) =>
     RECURSOS_DASHBOARD.reduce((acc, key) => acc + (saldos[key] ?? 0), 0);
 
-const diasUteisRestantesNoMes = (referencia) => {
-    const hoje = new Date();
+// PULSO-TASK-235 (BUG-21): o dia de "hoje" vem do fuso do app (`hoje` = YYYY-MM-DD), não do servidor.
+const diasUteisRestantesNoMes = (referencia, hoje = todayInTimezone()) => {
+    // const hoje = new Date();
+    const diaHoje = Number(hoje.slice(8, 10));
     const ultimoDia = new Date(referencia.getFullYear(), referencia.getMonth() + 1, 0);
     let dias = 0;
-    for (let d = hoje.getDate(); d <= ultimoDia.getDate(); d++) {
+    // for (let d = hoje.getDate(); d <= ultimoDia.getDate(); d++) {
+    for (let d = diaHoje; d <= ultimoDia.getDate(); d++) {
         const date = new Date(referencia.getFullYear(), referencia.getMonth(), d);
         const dow = date.getDay();
         if (dow !== 0 && dow !== 6) dias += 1;

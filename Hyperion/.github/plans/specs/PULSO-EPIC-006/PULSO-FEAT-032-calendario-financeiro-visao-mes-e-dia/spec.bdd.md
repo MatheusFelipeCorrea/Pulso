@@ -56,6 +56,14 @@ Then os marcadores cobrem o mês civil de janeiro em SP e a despesa aparece na c
 And sem `?mes=` o mês padrão é o mês corrente em SP
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/calendarService.test.js` › "detalhe do dia busca o dia civil do app, não o anterior", "marca transação da noite de 31/01 no dia 31, dentro do mês de janeiro", "sem ?mes= usa o mês corrente no fuso do app"; `Codigo/Pulso/api/tests/unit/utils/dateTimezone.test.js` › "retorna o mês civil no fuso do app independentemente do fuso do servidor"
 
+### Scenario 5c: Resumo do mês no fuso do app (BUG-21, PULSO-TASK-235)
+Given o servidor roda em UTC e agora são 23:30 de 31/03/2026 em SP (01/04 02:30 UTC)
+When chama `GET /api/calendario/mes` sem `?mes=`
+Then a visão é de `mes: "2026-03"`
+And o `resumo` soma as transações de 01/03 00:00 a 31/03 23:59:59.999 em SP
+And o resumo do mês anterior (base das variações) cobre fevereiro em SP
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/calendarService.test.js` › "resumo do mês e do mês anterior usam os limites do mês no fuso do app (PULSO-TASK-235)"
+
 ### Scenario 6: Importação do Google ao abrir o mês
 Given um usuário com o Google Agenda conectado
 When chama `GET /api/calendario/mes`

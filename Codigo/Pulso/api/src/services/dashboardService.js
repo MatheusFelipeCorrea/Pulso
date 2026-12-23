@@ -9,11 +9,14 @@ const { mapTransacao } = require('../utils/transactionMapper');
 const { mapMeta } = require('../utils/metaMapper');
 const {
     mesReferenciaFromQuery,
-    intervaloDoMes,
+    // intervaloDoMes, // PULSO-TASK-235 (BUG-21): limites no fuso do servidor
+    intervaloDoMesNoFuso,
     mesAnterior,
     mesReferenciaToQuery,
+    mesAtualString,
 } = require('../utils/monthUtils');
-const { periodoAtual } = require('../utils/periodUtils');
+// const { periodoAtual } = require('../utils/periodUtils'); // PULSO-TASK-235: mês do servidor
+const { formatDateOnly } = require('../utils/dateTimezone');
 const {
     RECURSOS_DASHBOARD,
     calcularSaldosPorRecurso,
@@ -54,7 +57,8 @@ const obterSerieReceitasDespesas = async (usuarioId, inicio, fim) => {
 
     const porDia = {};
     for (const tx of transacoes) {
-        const key = tx.data.toISOString().slice(0, 10);
+        // const key = tx.data.toISOString().slice(0, 10); // PULSO-TASK-235 (BUG-21): dia em UTC
+        const key = formatDateOnly(tx.data);
         if (!porDia[key]) porDia[key] = { dia: key, receitas: 0, despesas: 0 };
         const valor = Number(tx.valor);
         if (tx.tipo === 'RECEITA') porDia[key].receitas += valor;
@@ -120,7 +124,8 @@ const obterSaldosRecursos = async (usuarioId, mesReferencia) => {
     try {
         const config = await transportRepository.buscarConfiguracao(usuarioId);
         if (config) {
-            const vtSaldo = await transportService.obterSaldoVt(usuarioId, periodoAtual());
+            // const vtSaldo = await transportService.obterSaldoVt(usuarioId, periodoAtual());
+            const vtSaldo = await transportService.obterSaldoVt(usuarioId, mesAtualString());
             saldos.VT = Number(vtSaldo.saldoRestante);
         }
     } catch {
@@ -236,10 +241,13 @@ const calcularSaudeFinanceira = ({ resumoMes, alertasOrcamento, metasAtivas }) =
 };
 
 const obterDashboard = async (usuarioId, query = {}) => {
+    // PULSO-TASK-235 (BUG-21): mês padrão (mesAtualString) e limites do mês no fuso do app.
     const mesReferencia = mesReferenciaFromQuery(query.mes);
-    const { inicio, fim } = intervaloDoMes(mesReferencia);
+    // const { inicio, fim } = intervaloDoMes(mesReferencia);
+    const { inicio, fim } = intervaloDoMesNoFuso(mesReferencia);
     const mesAnteriorRef = mesAnterior(mesReferencia);
-    const { inicio: inicioAnterior, fim: fimAnterior } = intervaloDoMes(mesAnteriorRef);
+    // const { inicio: inicioAnterior, fim: fimAnterior } = intervaloDoMes(mesAnteriorRef);
+    const { inicio: inicioAnterior, fim: fimAnterior } = intervaloDoMesNoFuso(mesAnteriorRef);
 
     const [
         resumoMes,

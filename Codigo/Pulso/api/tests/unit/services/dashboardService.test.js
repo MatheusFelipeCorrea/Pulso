@@ -417,6 +417,66 @@ describe('obterDashboard (PULSO-TASK-227)', () => {
         ]);
     });
 
+    describe('fuso do app com servidor em UTC (PULSO-TASK-235, BUG-21)', () => {
+        const tzOriginal = process.env.TZ;
+
+        beforeEach(() => {
+            process.env.TZ = 'UTC';
+            // 31/03 23:30 em SP = 01/04 02:30 UTC → ainda é março
+            jest.useFakeTimers().setSystemTime(new Date('2026-04-01T02:30:00.000Z'));
+        });
+
+        afterEach(() => {
+            process.env.TZ = tzOriginal;
+            jest.useRealTimers();
+        });
+
+        it('sem ?mes= usa março (mês corrente em SP) em resumo, orçamento e VT', async () => {
+            transportRepository.buscarConfiguracao.mockResolvedValue({ id: 'cfg-1' });
+            transportService.obterSaldoVt.mockResolvedValue({ saldoRestante: '10.00' });
+
+            const dashboard = await obterDashboard(USUARIO, {});
+
+            expect(dashboard.mes).toBe('2026-03');
+            const periodos = transactionService.calcularResumo.mock.calls.map(([, f]) => f.periodo);
+            expect(periodos).toEqual(['2026-03', '2026-02']);
+            expect(budgetService.obterStatusOrcamento).toHaveBeenCalledWith(USUARIO, { mes: '2026-03' });
+            expect(transportService.obterSaldoVt).toHaveBeenCalledWith(USUARIO, '2026-03');
+        });
+
+        it('série e gastos por categoria usam os limites do mês em SP', async () => {
+            await obterDashboard(USUARIO, { mes: '2026-03' });
+
+            const whereSerie = prisma.transacao.findMany.mock.calls.find(([args]) => args.select.data)[0].where;
+            expect(whereSerie.AND[0].data).toEqual({
+                gte: new Date('2026-03-01T03:00:00.000Z'),
+                lte: new Date('2026-04-01T02:59:59.999Z'),
+            });
+            expect(prisma.transacao.groupBy.mock.calls[0][0].where.AND[0].data).toEqual(whereSerie.AND[0].data);
+        });
+
+        it('série agrupa a transação de 31/03 23:30 (SP) no dia 31, não em 01/04', async () => {
+            prisma.transacao.findMany.mockImplementation(async ({ select }) =>
+                select.data
+                    ? [{ data: new Date('2026-04-01T02:30:00.000Z'), tipo: 'DESPESA', valor: '50' }]
+                    : transacoesSaldo
+            );
+
+            const dashboard = await obterDashboard(USUARIO, { mes: '2026-03' });
+
+            expect(dashboard.receitasDespesas.serie).toEqual([
+                { dia: '2026-03-31', receitas: 0, despesas: 50 },
+            ]);
+        });
+
+        it('sugestão diária de VR divide pelos dias úteis restantes a partir de hoje em SP', async () => {
+            const dashboard = await obterDashboard(USUARIO, { mes: '2026-03' });
+
+            // VR do mês = 600; resta 1 dia útil (terça 31/03)
+            expect(dashboard.recursos.find((r) => r.tipo === 'VR').sugestaoDiaria).toBe('600.00');
+        });
+    });
+
     it('todas as consultas são filtradas pelo usuário autenticado (isolamento)', async () => {
         await obterDashboard(USUARIO, { mes: '2026-03' });
 
