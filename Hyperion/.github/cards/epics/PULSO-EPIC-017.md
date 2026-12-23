@@ -59,7 +59,7 @@ categories:
 | 06 | Chatbot (EPIC-015) | RF-049 a RF-053 |
 | 02 | Quick-add no Dashboard | RF-139 (depende do chatbot) |
 | 20 | Importação: aprendizado de categoria | RF-159 |
-| 09 | Relatórios e Histórico | RF-067 a RF-072 |
+| 09 | Relatórios e Histórico | RF-067 a RF-072 (detalhado em PULSO-EPIC-018, Sprint-9) |
 | 10 | Perfil e Configurações | RF-073 a RF-075, RF-077, RF-078, RF-103, RF-104, RF-145 a RF-149 |
 | 11 | Gamificação (telas) | RF-079 a RF-083, RF-105, RF-106 |
 | 19 | Onboarding | RF-151 a RF-154 |
