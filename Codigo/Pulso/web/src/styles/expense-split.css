@@ -135,17 +135,23 @@
 .expense-split-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px;
+  gap: 14px;
+  padding: 18px;
   border: 1px solid var(--ds-color-border);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--ds-color-modal-bg);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.expense-split-card:hover {
+  border-color: color-mix(in srgb, var(--ds-color-primary) 35%, var(--ds-color-border));
+  box-shadow: 0 8px 24px -16px color-mix(in srgb, var(--ds-color-primary) 60%, transparent);
 }
 
 .expense-split-card__header {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .expense-split-card__icon {
@@ -153,46 +159,108 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.expense-split-card__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
 }
 
 .expense-split-card__title {
+  display: -webkit-box;
   margin: 0;
   font-size: 15px;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--ds-color-text);
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
-.expense-split-card__meta {
+.expense-split-card__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ds-color-text-secondary);
+}
+
+.expense-split-card__total {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ds-color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.expense-split-card__payer {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ds-color-primary) 8%, transparent);
   font-size: 13px;
   color: var(--ds-color-text-secondary);
 }
 
-.expense-split-card__meta span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.expense-split-card__payer strong {
+  color: var(--ds-color-primary);
+  font-weight: 600;
 }
 
-.expense-split-card__payer {
-  margin: 0;
-  font-size: 13px;
+.expense-split-card__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.expense-split-card__progress-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ds-color-text-secondary);
+}
+
+.expense-split-card__progress-pending {
   font-weight: 600;
-  color: var(--ds-color-primary);
+  color: var(--ds-color-warning);
+}
+
+.expense-split-card__progress-done {
+  font-weight: 600;
+  color: var(--ds-color-success);
+}
+
+.expense-split-card__progress-track {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-color-border) 70%, transparent);
+}
+
+.expense-split-card__progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ds-color-primary), var(--ds-color-success));
+  transition: width 0.3s ease;
 }
 
 .expense-split-card__participants {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -202,53 +270,56 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 8px 6px 8px 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ds-color-border) 22%, transparent);
+  transition: background 0.15s ease;
 }
 
-.expense-split-card__status-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
+.expense-split-card__participant:hover {
+  background: color-mix(in srgb, var(--ds-color-border) 40%, transparent);
 }
 
-.expense-split-card__status-dot--pago {
-  color: #16a34a;
-  background: color-mix(in srgb, #22c55e 16%, transparent);
+.expense-split-card__participant--pago {
+  opacity: 0.85;
 }
 
-.expense-split-card__status-dot--pendente {
-  color: #ca8a04;
-  background: color-mix(in srgb, #eab308 16%, transparent);
+.expense-split-card__participant-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
 }
 
 .expense-split-card__participant-name {
-  flex: 1;
-  min-width: 0;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+  color: var(--ds-color-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .expense-split-card__participant-value {
-  font-size: 13px;
-  color: var(--ds-color-text);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ds-color-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .expense-split-card__participant-actions {
   display: flex;
   align-items: center;
   gap: 2px;
+  margin-right: -4px;
 }
 
 .expense-split-card__footer {
   display: flex;
   justify-content: flex-end;
-  padding-top: 4px;
+  margin-top: auto;
+  padding-top: 8px;
   border-top: 1px solid var(--ds-color-border);
 }
 

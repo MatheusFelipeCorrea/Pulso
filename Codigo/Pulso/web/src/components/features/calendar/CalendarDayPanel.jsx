@@ -1,3 +1,5 @@
+import { BellOff, Plus } from 'lucide-react'
+
 import { PulsoBadge } from '@/components/badges/PulsoBadge.jsx'
 
 import { badgeKindFromRecurso } from '@/components/badges/enumMappers'
@@ -26,6 +28,8 @@ export function CalendarDayPanel({
   onDeleteReminder,
 
   onMarkPaid,
+
+  onCreateReminder,
 
 }) {
 
@@ -196,7 +200,23 @@ export function CalendarDayPanel({
 
         {lembretes.length === 0 ? (
 
-          <p className="calendar-day-panel__empty">Nenhum lembrete neste dia.</p>
+          <div className="calendar-day-panel__empty-state">
+            <span className="calendar-day-panel__empty-icon" aria-hidden>
+              <BellOff size={20} />
+            </span>
+            <strong className="calendar-day-panel__empty-title">Dia livre de compromissos</strong>
+            <p className="calendar-day-panel__empty">Nenhum lembrete neste dia.</p>
+            {onCreateReminder ? (
+              <button
+                type="button"
+                className="calendar-day-panel__empty-action"
+                onClick={onCreateReminder}
+              >
+                <Plus size={14} aria-hidden />
+                Adicionar lembrete
+              </button>
+            ) : null}
+          </div>
 
         ) : (
 
