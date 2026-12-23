@@ -158,12 +158,22 @@ const atualizarLembrete = async (usuarioId, id, body) => {
     // PULSO-TASK-190 (BUG-10): marcar pago pelo PATCH segue a RN-099 (remove o evento
     // do Google e não re-sincroniza), igual a `POST /:id/pagar`.
     const marcandoPago = body.pago === true;
+    // PULSO-TASK-237: pagar remove o evento e zera `sincronizado`/`googleEventId` (RN-099), então a
+    // regra abaixo nunca re-sincronizava o lembrete reativado. Ao voltar para pendente sem
+    // `sincronizarGoogle` explícito, ele volta para o Google se a conta estiver conectada.
+    const reativando = body.pago === false && existente.pago === true;
+    const reativandoComSyncAutomatico = reativando && body.sincronizarGoogle === undefined;
 
+    // const wantsSync = marcandoPago
+    //     ? false
+    //     : body.sincronizarGoogle !== undefined
+    //       ? Boolean(body.sincronizarGoogle)
+    //       : Boolean(existente.sincronizado || existente.googleEventId);
     const wantsSync = marcandoPago
         ? false
         : body.sincronizarGoogle !== undefined
           ? Boolean(body.sincronizarGoogle)
-          : Boolean(existente.sincronizado || existente.googleEventId);
+          : reativandoComSyncAutomatico || Boolean(existente.sincronizado || existente.googleEventId);
 
     if (wantsSync && camposAfetamSync(body)) {
         data.sincronizado = false;
@@ -186,6 +196,10 @@ const atualizarLembrete = async (usuarioId, id, body) => {
     } catch (error) {
         if (wantsSync) {
             await reminderRepository.atualizar(id, { sincronizado: false });
+        }
+        // PULSO-TASK-237: na reativação a falha do Google não derruba a operação (como na criação).
+        if (reativando) {
+            return mapLembreteComContagem({ ...merged, sincronizado: false });
         }
         throw error;
     }

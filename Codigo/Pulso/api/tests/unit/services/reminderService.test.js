@@ -455,4 +455,97 @@ describe('reminderService', () => {
             expect(result).toEqual(expect.objectContaining({ pago: true, googleEventId: null }));
         });
     });
+
+    describe('reativar lembrete pago re-sincroniza com o Google (PULSO-TASK-237)', () => {
+        // Após pagar (RN-099) o lembrete fica sem evento e com `sincronizado: false`.
+        const pago = {
+            id: 'l11',
+            titulo: 'Conta',
+            dataVencimento: new Date('2026-01-12T12:00:00.000Z'),
+            antecedencia: 'UM_DIA',
+            categoria: 'OUTRO',
+            valor: null,
+            sincronizado: false,
+            googleEventId: null,
+            repetirMensal: false,
+            diaRecorrencia: null,
+            pago: true,
+            criadoEm: new Date('2026-01-01T12:00:00.000Z'),
+            atualizadoEm: new Date('2026-01-01T12:00:00.000Z'),
+        };
+
+        beforeEach(() => {
+            reminderRepository.buscarPorId.mockResolvedValue(pago);
+        });
+
+        it('com Google conectado, volta para pendente e cria o evento de novo', async () => {
+            reminderRepository.atualizar
+                .mockResolvedValueOnce({ ...pago, pago: false })
+                .mockResolvedValueOnce({ ...pago, pago: false, googleEventId: 'evt-novo', sincronizado: true });
+            googleCalendarSync.estaConectado.mockResolvedValue(true);
+            googleCalendarSync.sincronizarLembrete.mockResolvedValue({ googleEventId: 'evt-novo' });
+
+            const result = await reminderService.atualizarLembrete('u1', 'l11', { pago: false });
+
+            expect(reminderRepository.atualizar).toHaveBeenNthCalledWith(1, 'l11', { pago: false });
+            expect(googleCalendarSync.sincronizarLembrete).toHaveBeenCalledWith(
+                'u1',
+                expect.objectContaining({ id: 'l11', pago: false })
+            );
+            expect(reminderRepository.atualizar).toHaveBeenLastCalledWith('l11', {
+                googleEventId: 'evt-novo',
+                sincronizado: true,
+            });
+            expect(result).toEqual(
+                expect.objectContaining({ pago: false, sincronizado: true, googleEventId: 'evt-novo' })
+            );
+        });
+
+        it('sem Google conectado, reativa sem erro e sem sincronizar', async () => {
+            reminderRepository.atualizar
+                .mockResolvedValueOnce({ ...pago, pago: false })
+                .mockResolvedValueOnce({ ...pago, pago: false, sincronizado: false });
+            googleCalendarSync.estaConectado.mockResolvedValue(false);
+
+            const result = await reminderService.atualizarLembrete('u1', 'l11', { pago: false });
+
+            expect(googleCalendarSync.sincronizarLembrete).not.toHaveBeenCalled();
+            expect(result).toEqual(expect.objectContaining({ pago: false, sincronizado: false }));
+        });
+
+        it('falha do Google não derruba a reativação', async () => {
+            reminderRepository.atualizar
+                .mockResolvedValueOnce({ ...pago, pago: false })
+                .mockResolvedValueOnce({ ...pago, pago: false, sincronizado: false });
+            googleCalendarSync.estaConectado.mockResolvedValue(true);
+            googleCalendarSync.sincronizarLembrete.mockRejectedValue(new Error('google fora'));
+
+            const result = await reminderService.atualizarLembrete('u1', 'l11', { pago: false });
+
+            expect(reminderRepository.atualizar).toHaveBeenLastCalledWith('l11', { sincronizado: false });
+            expect(result).toEqual(expect.objectContaining({ pago: false, sincronizado: false }));
+        });
+
+        it('sincronizarGoogle: false explícito mantém o lembrete fora do Google', async () => {
+            reminderRepository.atualizar
+                .mockResolvedValueOnce({ ...pago, pago: false })
+                .mockResolvedValueOnce({ ...pago, pago: false });
+
+            await reminderService.atualizarLembrete('u1', 'l11', { pago: false, sincronizarGoogle: false });
+
+            expect(googleCalendarSync.estaConectado).not.toHaveBeenCalled();
+            expect(googleCalendarSync.sincronizarLembrete).not.toHaveBeenCalled();
+        });
+
+        it('pago: false em lembrete já pendente não força sincronização', async () => {
+            reminderRepository.buscarPorId.mockResolvedValue({ ...pago, pago: false });
+            reminderRepository.atualizar
+                .mockResolvedValueOnce({ ...pago, pago: false })
+                .mockResolvedValueOnce({ ...pago, pago: false });
+
+            await reminderService.atualizarLembrete('u1', 'l11', { pago: false });
+
+            expect(googleCalendarSync.sincronizarLembrete).not.toHaveBeenCalled();
+        });
+    });
 });

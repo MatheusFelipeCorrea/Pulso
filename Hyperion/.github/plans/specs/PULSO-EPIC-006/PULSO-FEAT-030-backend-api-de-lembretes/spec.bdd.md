@@ -59,6 +59,16 @@ When envia `PATCH /api/lembretes/:id` com `pago: true` (mesmo com `sincronizarGo
 Then o evento Google é removido e o lembrete fica com `googleEventId: null` e `sincronizado: false`, sem re-sincronizar
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "marca lembrete como pago removendo evento google", "remove lembrete e evento google quando vinculado", "PATCH com pago: true remove o evento do Google e não re-sincroniza (RN-099)"
 
+### Scenario 6b: Reativar lembrete pago volta a sincronizar com o Google (PULSO-TASK-237)
+Given um lembrete pago (sem `googleEventId`, `sincronizado: false`) de um usuário com o Google Agenda conectado
+When envia `PATCH /api/lembretes/:id` com `pago: false` (sem `sincronizarGoogle`)
+Then o lembrete volta a pendente e é sincronizado como na criação/edição: um novo evento é criado e a resposta `200` traz `sincronizado: true` e o novo `googleEventId`
+And com o Google desconectado a reativação responde `200` com `sincronizado: false`, sem erro
+And se o Google falhar a reativação é mantida e responde `200` com `sincronizado: false`
+And com `sincronizarGoogle: false` explícito o lembrete reativado fica fora do Google
+And `pago: false` em lembrete que já estava pendente não força sincronização
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "reativar lembrete pago re-sincroniza com o Google (PULSO-TASK-237)"
+
 ### Scenario 7: Dados inválidos
 Given um usuário autenticado
 When envia `POST /api/lembretes` com `titulo` vazio, `dataVencimento` fora do formato ISO datetime, `horaLembrete` "25:00", `antecedencia`/`categoria` fora dos enums ou `diaRecorrencia` 29

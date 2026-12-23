@@ -37,6 +37,7 @@ Corrigir os achados abaixo, registrados no relatório `Documentacao/03-Auditoria
 - PULSO-TASK-192
 - PULSO-TASK-193
 - PULSO-TASK-235
+- PULSO-TASK-237
 
 ## 📋 Resumo
 
@@ -47,3 +48,4 @@ Corrigir os achados abaixo, registrados no relatório `Documentacao/03-Auditoria
 - PULSO-TASK-192 — PRD-10: Mostrar só lembretes futuros no calendário (RN-100)
 - PULSO-TASK-193 — BUG-21: Usar o fuso do app em datas de lembretes, calendário e metas
 - PULSO-TASK-235 — BUG-21: Concluir o fuso do app no resumo do calendário, no Dashboard e nos orçamentos
+- PULSO-TASK-237 — Ressincronizar com o Google o lembrete reativado
