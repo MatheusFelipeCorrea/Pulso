@@ -4,7 +4,7 @@ const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
 const passport = require('./config/passport');
-const env = require('./config/env');
+const _env = require('./config/env');
 const errorMiddleware = require('./middlewares/errorMiddleware');
 const { corsOriginOption } = require('./config/corsOrigins');
 

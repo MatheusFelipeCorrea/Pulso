@@ -84,7 +84,7 @@ describe('validateMiddleware com Express 5 real (PULSO-TASK-231, BUG-26)', () =>
     const criarApp = (metodo, schema) => {
         const app = express();
         app[metodo]('/r/:id', validateMiddleware(schema), (req, res) => res.json({ query: req.query }));
-        app.use((err, req, res, next) => res.status(err.statusCode || 500).json({ message: err.message }));
+        app.use((err, req, res, _next) => res.status(err.statusCode || 500).json({ message: err.message }));
         return app;
     };
 

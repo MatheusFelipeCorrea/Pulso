@@ -33,7 +33,7 @@ const parseFlexibleDate = (raw) => {
     const text = String(raw).trim();
     if (!text) return null;
 
-    const br = text.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+    const br = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})/);
     if (br) {
         const day = Number(br[1]);
         const month = Number(br[2]);
@@ -43,7 +43,7 @@ const parseFlexibleDate = (raw) => {
         if (!Number.isNaN(date.getTime())) return date;
     }
 
-    const iso = text.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    const iso = text.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
     if (iso) {
         const date = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), 12, 0, 0, 0);
         if (!Number.isNaN(date.getTime())) return date;

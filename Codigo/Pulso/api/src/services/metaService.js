@@ -17,7 +17,6 @@ const {
 const {
     formatDateOnly,
     parseVencimentoDate,
-    startOfDayInTimezone,
     todayInTimezone,
     monthRangeInTimezone,
 } = require('../utils/dateTimezone');
@@ -66,7 +65,7 @@ const buscarMetaComAportes = async (metaId, usuarioId) => {
     return meta;
 };
 
-const sincronizarConclusao = async (meta) => {
+const _sincronizarConclusao = async (meta) => {
     const { valorRestante } = calcProgressoMeta(meta);
 
     if (valorRestante <= 0 && meta.status !== 'CONCLUIDA') {

@@ -322,7 +322,7 @@ const criarViagemGrupo = async (usuarioId, grupoId, dados) => {
     let destino;
     let moeda;
     let dataPrevista;
-    let destinoMeta = null;
+    let destinoMeta;
 
     if (dados.viagemId) {
         const viagem = await viagemRepository.buscarPorId(dados.viagemId, usuarioId);

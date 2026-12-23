@@ -180,7 +180,7 @@ const processarCallback = async (code, usuarioId, redirectUri) => {
     const { tokens } = await client.getToken(code);
     client.setCredentials(tokens);
 
-    let googleCalendarEmail = null;
+    let googleCalendarEmail;
     try {
         const oauth2 = new oauth2_v2.Oauth2({ auth: client });
         const { data } = await oauth2.userinfo.get();

@@ -31,7 +31,7 @@ const CATEGORIAS_DESPESA = [
     'OUTROS',
 ];
 
-const TIPOS_OBSERVACAO = ['GERAL', 'CHECKLIST', 'LINK', 'DICA', 'DOCUMENTOS'];
+const _TIPOS_OBSERVACAO = ['GERAL', 'CHECKLIST', 'LINK', 'DICA', 'DOCUMENTOS'];
 
 const parseDate = (input) => {
     if (input instanceof Date) return input;

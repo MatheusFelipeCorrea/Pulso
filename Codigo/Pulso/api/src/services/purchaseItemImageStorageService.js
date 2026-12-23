@@ -2,7 +2,7 @@ const fs = require('fs').promises;
 const path = require('path');
 const AppError = require('../utils/appError');
 const env = require('../config/env');
-const { ALLOWED_MIMES, MAX_BYTES, validateImageFile } = require('./grupoImageStorageService');
+const { ALLOWED_MIMES, validateImageFile } = require('./grupoImageStorageService');
 
 const storeWithVercelBlob = async (itemId, file) => {
     const { put } = require('@vercel/blob');

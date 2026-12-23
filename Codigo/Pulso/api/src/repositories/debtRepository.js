@@ -4,7 +4,6 @@ const {
     endOfDayInTimezone,
     todayInTimezone,
     addDays,
-    formatDateOnly,
 } = require('../utils/dateTimezone');
 
 const includePagamentos = {

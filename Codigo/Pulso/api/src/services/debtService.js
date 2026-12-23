@@ -115,7 +115,8 @@ const montarResumo = (dividas) => {
         const { valorRestante } = calcSaldoDivida(divida, divida.pagamentos);
         if (valorRestante <= 0) continue;
 
-        const restante = valorRestante.toFixed(2);
+        // PULSO-TASK-238: variável nunca usada (lint); mantida comentada.
+        // const restante = valorRestante.toFixed(2);
         if (divida.direcao === 'ME_DEVEM') {
             resumo.meDevem.total = (Number(resumo.meDevem.total) + valorRestante).toFixed(2);
             resumo.meDevem.quantidade += 1;
