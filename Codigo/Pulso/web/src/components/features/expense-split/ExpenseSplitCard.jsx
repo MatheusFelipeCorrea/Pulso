@@ -128,45 +128,49 @@ export function ExpenseSplitCard({
         })}
       </ul>
 
-      <footer className="expense-split-card__footer">
-        <div className="expense-split-card__toolbar" role="group" aria-label={`Ações de ${divisao.titulo}`}>
-          <Tooltip content="Ver detalhes">
-            <IconButton
-              variant="ghost"
-              size="sm"
-              ariaLabel={`Ver detalhes de ${divisao.titulo}`}
-              icon={<Eye size={15} />}
-              onClick={() => onView?.(divisao)}
-            />
-          </Tooltip>
+      <footer className="expense-split-card__footer" role="group" aria-label={`Ações de ${divisao.titulo}`}>
+        <button
+          type="button"
+          className="expense-split-card__details-btn"
+          aria-label={`Ver detalhes de ${divisao.titulo}`}
+          onClick={() => onView?.(divisao)}
+        >
+          <Eye size={15} aria-hidden />
+          <span>Ver detalhes</span>
+        </button>
+
+        <div className="expense-split-card__toolbar">
           {participantes.some((p) => p.status === 'PENDENTE') ? (
             <Tooltip content="Lembrar de cobrar">
-              <IconButton
-                variant="ghost"
-                size="sm"
-                ariaLabel={`Lembrar de cobrar — ${divisao.titulo}`}
-                icon={<Bell size={14} />}
+              <button
+                type="button"
+                className="expense-split-card__action expense-split-card__action--remind"
+                aria-label={`Lembrar de cobrar — ${divisao.titulo}`}
                 onClick={() => onCriarLembrete?.(divisao)}
-              />
+              >
+                <Bell size={15} aria-hidden />
+              </button>
             </Tooltip>
           ) : null}
           <Tooltip content="Editar divisão">
-            <IconButton
-              variant="ghost"
-              size="sm"
-              ariaLabel={`Editar ${divisao.titulo}`}
-              icon={<Pencil size={14} />}
+            <button
+              type="button"
+              className="expense-split-card__action expense-split-card__action--edit"
+              aria-label={`Editar ${divisao.titulo}`}
               onClick={() => onEdit?.(divisao)}
-            />
+            >
+              <Pencil size={15} aria-hidden />
+            </button>
           </Tooltip>
           <Tooltip content="Excluir divisão">
-            <IconButton
-              variant="ghost"
-              size="sm"
-              ariaLabel={`Excluir ${divisao.titulo}`}
-              icon={<Trash2 size={14} />}
+            <button
+              type="button"
+              className="expense-split-card__action expense-split-card__action--delete"
+              aria-label={`Excluir ${divisao.titulo}`}
               onClick={() => onDelete?.(divisao)}
-            />
+            >
+              <Trash2 size={15} aria-hidden />
+            </button>
           </Tooltip>
         </div>
       </footer>
