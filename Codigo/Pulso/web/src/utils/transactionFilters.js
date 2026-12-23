@@ -3,8 +3,11 @@ import {
   defaultMesAtualDateRange,
   filtrosPeriodoSaoPadrao,
   formatDateParam,
+  parseDateParam,
   periodoFromDateRange,
 } from './dateRangeFilterUtils.js'
+
+const TIPOS_FILTRO_URL = new Set(['RECEITA', 'DESPESA', 'TRANSFERENCIA'])
 
 export const DEFAULT_TRANSACTION_FILTROS = () => {
   const { start, end } = defaultMesAtualDateRange()
@@ -16,6 +19,23 @@ export const DEFAULT_TRANSACTION_FILTROS = () => {
     recurso: 'TODOS',
     busca: '',
   }
+}
+
+/**
+ * Filtros iniciais a partir da URL (`?tipo=DESPESA&inicio=YYYY-MM-DD&fim=YYYY-MM-DD`), usados pelos
+ * atalhos de outras telas. Sem parâmetros válidos, devolve o padrão (mês atual).
+ */
+export function filtrosTransacaoFromSearchParams(searchParams) {
+  const filtros = DEFAULT_TRANSACTION_FILTROS()
+  const tipo = searchParams?.get('tipo')
+  const inicio = parseDateParam(searchParams?.get('inicio'))
+  const fim = parseDateParam(searchParams?.get('fim'))
+  if (TIPOS_FILTRO_URL.has(tipo)) filtros.tipo = tipo
+  if (inicio && fim && inicio <= fim) {
+    filtros.dataInicio = inicio
+    filtros.dataFim = fim
+  }
+  return filtros
 }
 
 export function filtrosTransacaoIguais(a, b) {

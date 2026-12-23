@@ -201,7 +201,7 @@ Todas as transações do período (sem paginação, limite de 10.000) para as ex
 ---
 card_id: "PULSO-FEAT-101"
 title: "Tela de Relatórios (/reports)"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-9"
@@ -261,9 +261,12 @@ Como usuário, eu quero uma tela de relatórios com filtro de período e os bloc
 
 ### ✅ Concluído
 - Protótipo aprovado pelo PO
+- Tela `/reports` com filtro de período (abas, setas e grade), comparativo, receitas x despesas, gastos por recurso, evolução do saldo, métricas, análise por categoria e maiores gastos
+- Estados, responsivo (3/2/1 colunas), temas claro e escuro, acessibilidade e testes Vitest (381 verdes)
+- Spec BDD (19 cenários) e code review sem bloqueadores
 
 ### ⏳ Pendente
-- Implementação dos blocos, estados e testes
+- Botões de exportação (PDF, Excel e CSV) — PULSO-FEAT-102
 
 ---
 ---
@@ -592,7 +595,7 @@ Seguir padrão dos testes em `api/tests/integration/`
 ---
 card_id: "PULSO-TASK-244"
 title: "Serviço, hook e seletor de período da tela de relatórios"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -635,14 +638,19 @@ Seguir padrão de: `web/src/services/dashboardService.js`
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `reportService` (3 chamadas com `signal`), hook `useReports` (filtro na URL, cancelamento da requisição anterior, `recarregar`) e `reports.css`
+- Filtro `ReportPeriodFilter`: abas Mês/3M/6M/12M/Ano, setas de navegação e grade de meses/anos (em vez do dropdown previsto, após feedback de UX do PO)
+- Página criada como `pages/ReportsPage.jsx` (o `Reports.jsx` vazio foi removido) e registrada em `App.jsx`
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-245"
 title: "Blocos: comparativo, receitas x despesas e gastos por recurso"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -680,14 +688,18 @@ Seguir padrão de: `web/src/components/features/dashboard/DashboardIncomeExpense
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `ReportComparisonCards` (variação em % para receitas e despesas, em R$ para o saldo; "Novo" quando não há base), `MonthComparisonChart` (mês escolhido em destaque, totais no topo, tooltip com saldo) e `ReportResourceChart` (recursos ordenados, "Sem gastos" quando zerado)
+- Poupança ganhou o token `--ds-resource-poupanca` (claro e escuro)
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-246"
 title: "Blocos: evolução do saldo e maiores gastos do período"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -725,14 +737,19 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `BalanceEvolutionChart` com alternância "Do mês"/"Acumulado" sem nova requisição, linha em R$ 0 e trecho negativo em vermelho
+- `ReportTopExpenses` em lista compacta (posição, ícone, categoria, data, recurso e barra proporcional) e link "Ver todos" para `/transactions?tipo=DESPESA&inicio=&fim=`
+- `TransactionsPage` lê `tipo`, `inicio` e `fim` da URL (`filtrosTransacaoFromSearchParams`); sem parâmetros, o comportamento não muda
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-247"
 title: "Blocos: métricas rápidas e análise por categoria"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -771,14 +788,19 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `ReportQuickMetrics` (média diária, dia mais caro e categoria que mais cresceu, com texto amigável quando não há valor)
+- `ReportCategoryAnalysis`: select com ícone, cor e total; barras mensais com o período em destaque; total, média/mês e variação; busca sob demanda com cancelamento e "Tentar novamente"
+- `CategoryPieChart/` e `MonthlyReport/` removidos (pizza descartada pelo PO)
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-248"
 title: "Estados, responsividade, temas e testes da tela de relatórios"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -810,8 +832,14 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Estados por bloco (carregando, vazio, erro com "Tentar novamente"), layout responsivo (3, 2 e 1 colunas), temas claro e escuro conferidos e `prefers-reduced-motion`
+- Testes: `reportsPage.test.jsx`, `reportPeriodFilter.test.jsx`, `reportUtils.test.js`, `transactionFilters.test.js` (+3) e `legacyEmptyFiles.test.js` (hooks, service e páginas de relatórios); 381 testes verdes, lint sem erros e build ok
+- Spec BDD da feature em `plans/specs/PULSO-EPIC-018/PULSO-FEAT-101-tela-de-relatorios/` e code review em `audits/results/code-review/dev-fase-2-frontend-relatorios.md`
+
 ### ⏳ Pendente
-- Tudo
+- Os stubs `ExportCSVButton/` e `ExportPDFButton/` (0 bytes) ficam para a PULSO-FEAT-102; por isso o módulo `reports` ainda não entra na lista de pastas sem arquivos vazios
+- Polimento do review (DEV-2-04 a DEV-2-08), se o PO quiser
 
 ---
 ---

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-246"
 title: "Blocos: evolução do saldo e maiores gastos do período"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -39,5 +39,10 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `BalanceEvolutionChart` com alternância "Do mês"/"Acumulado" sem nova requisição, linha em R$ 0 e trecho negativo em vermelho
+- `ReportTopExpenses` em lista compacta (posição, ícone, categoria, data, recurso e barra proporcional) e link "Ver todos" para `/transactions?tipo=DESPESA&inicio=&fim=`
+- `TransactionsPage` lê `tipo`, `inicio` e `fim` da URL (`filtrosTransacaoFromSearchParams`); sem parâmetros, o comportamento não muda
+
 ### ⏳ Pendente
-- Tudo
+- Nada

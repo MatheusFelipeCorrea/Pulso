@@ -240,7 +240,7 @@ export function DashboardIncomeExpenseChart({ data, loading, periodo, onChangePe
               disabled={loading}
             />
 
-            <Link to="/transactions" className="dashboard-card__link">
+            <Link to={`/reports?periodo=mes&mes=${periodo}`} className="dashboard-card__link">
               Ver relatório
             </Link>
           </div>

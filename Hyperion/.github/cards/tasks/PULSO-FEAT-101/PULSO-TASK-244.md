@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-244"
 title: "Serviço, hook e seletor de período da tela de relatórios"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -44,5 +44,10 @@ Seguir padrão de: `web/src/services/dashboardService.js`
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `reportService` (3 chamadas com `signal`), hook `useReports` (filtro na URL, cancelamento da requisição anterior, `recarregar`) e `reports.css`
+- Filtro `ReportPeriodFilter`: abas Mês/3M/6M/12M/Ano, setas de navegação e grade de meses/anos (em vez do dropdown previsto, após feedback de UX do PO)
+- Página criada como `pages/ReportsPage.jsx` (o `Reports.jsx` vazio foi removido) e registrada em `App.jsx`
+
 ### ⏳ Pendente
-- Tudo
+- Nada
