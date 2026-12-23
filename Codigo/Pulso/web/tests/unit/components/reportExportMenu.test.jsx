@@ -17,6 +17,7 @@ vi.mock('@/utils/reports/downloadArquivo.js', () => ({ baixarArquivo: vi.fn() })
 vi.mock('@/utils/reports/reportChartImages.js', async (importOriginal) => ({
   ...(await importOriginal()),
   gerarImagensGraficos: vi.fn(async () => ({ fluxo: null, saldoMes: null, saldoAcumulado: null })),
+  carregarLogoPulso: vi.fn(async () => null),
 }))
 vi.mock('@/utils/reports/reportPdfDocument.jsx', () => ({ ReportPdfDocument: () => null }))
 vi.mock('@react-pdf/renderer', () => ({
@@ -90,6 +91,32 @@ describe('ReportExportMenu', () => {
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
     expect(gatilho).toHaveFocus()
+  })
+
+  it('as setas do teclado abrem o menu a partir do botão fechado', async () => {
+    const user = userEvent.setup()
+    renderMenu()
+    screen.getByRole('button', { name: /exportar/i }).focus()
+
+    await user.keyboard('{ArrowDown}')
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+    expect(screen.getAllByRole('menuitem')[0]).toHaveFocus()
+  })
+
+  it('enquanto exporta, o botão fica ocupado e não aceita outra exportação', async () => {
+    let liberar
+    listarTransacoesExportacao.mockReturnValue(new Promise((resolve) => (liberar = resolve)))
+    const user = userEvent.setup()
+    renderMenu()
+    await escolher(user, /transações em csv/i)
+
+    const gatilho = await screen.findByRole('button', { name: /exportando/i })
+    expect(gatilho).toBeDisabled()
+    expect(listarTransacoesExportacao).toHaveBeenCalledTimes(1)
+
+    liberar({ total: 1, transacoes: [TRANSACAO] })
+    await waitFor(() => expect(baixarArquivo).toHaveBeenCalledTimes(1))
+    expect(screen.getByRole('button', { name: /exportar/i })).toBeEnabled()
   })
 
   it('fica desabilitado sem dados do relatório', () => {

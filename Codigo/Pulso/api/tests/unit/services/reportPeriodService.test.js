@@ -13,6 +13,13 @@ describe('reportPeriodService', () => {
         expect(somarMeses('2026-03', -14)).toBe('2025-01');
     });
 
+    it('somarMeses nunca gera mês malformado, mesmo em anos muito antigos', () => {
+        // Resto negativo do `%` gerava meses como "-1--2"; o mês precisa ficar sempre entre 01 e 12.
+        ['0001-03', '0000-03', '0000-01'].forEach((mes) => {
+            [-1, -5, -14, -30].forEach((n) => expect(somarMeses(mes, n)).toMatch(/-(0[1-9]|1[0-2])$/));
+        });
+    });
+
     it('sem query usa o mês atual em São Paulo (não o UTC do servidor)', () => {
         jest.useFakeTimers().setSystemTime(new Date('2027-01-01T02:30:00Z'));
         const periodo = resolverPeriodo();

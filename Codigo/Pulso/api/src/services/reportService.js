@@ -301,7 +301,8 @@ const listarTransacoesExportacao = async (usuarioId, query = {}) => {
     const transacoes = await prisma.transacao.findMany({
         where,
         include: { categoria: true, tags: { include: { tag: true } } },
-        orderBy: [{ data: 'asc' }, { criadoEm: 'asc' }],
+        // `id` desempata transações importadas com o mesmo timestamp (ordem estável).
+        orderBy: [{ data: 'asc' }, { criadoEm: 'asc' }, { id: 'asc' }],
     });
 
     return {

@@ -10,14 +10,34 @@ const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
 const ERRO_PADRAO = 'Não foi possível exportar. Tente novamente.'
 
 const OPCOES = [
-  { id: 'pdf', rotulo: 'Relatório em PDF', descricao: 'Resumo, gráficos e tabelas', Icone: FileText },
-  { id: 'xlsx', rotulo: 'Planilha Excel', descricao: 'Abas com todos os dados', Icone: FileSpreadsheet },
-  { id: 'csv', rotulo: 'Transações em CSV', descricao: 'Para importar em outra ferramenta', Icone: Sheet },
+  {
+    id: 'pdf',
+    rotulo: 'Relatório em PDF',
+    descricao: 'Resumo, gráficos e tabelas',
+    Icone: FileText,
+  },
+  {
+    id: 'xlsx',
+    rotulo: 'Planilha Excel',
+    descricao: 'Abas com todos os dados',
+    Icone: FileSpreadsheet,
+  },
+  {
+    id: 'csv',
+    rotulo: 'Transações em CSV',
+    descricao: 'Para importar em outra ferramenta',
+    Icone: Sheet,
+  },
 ]
 
 async function carregarImagens(resumo) {
   const { gerarImagensGraficos } = await import('@/utils/reports/reportChartImages.js')
   return gerarImagensGraficos(resumo)
+}
+
+async function carregarLogo() {
+  const { carregarLogoPulso } = await import('@/utils/reports/reportChartImages.js')
+  return carregarLogoPulso()
 }
 
 async function buscarTransacoes(params) {
@@ -37,23 +57,33 @@ const exportadores = {
   },
 
   async xlsx({ resumo, filtro, params, usuario }) {
-    const [modulo, { montarWorkbookRelatorio }, graficos, transacoes] = await Promise.all([
+    const [modulo, { montarWorkbookRelatorio, gerarBufferRelatorio }, logo, transacoes] = await Promise.all([
       import('exceljs'),
       import('@/utils/reports/reportXlsxWorkbook.js'),
-      carregarImagens(resumo),
+      carregarLogo(),
       buscarTransacoes(params),
     ])
     const ExcelJS = modulo.default ?? modulo
-    const workbook = montarWorkbookRelatorio(ExcelJS, { resumo, transacoes, usuario, graficos })
-    const buffer = await workbook.xlsx.writeBuffer()
-    return { blob: new Blob([buffer], { type: MIME_XLSX }), nome: nomeArquivo('pulso-relatorio', filtro, 'xlsx') }
+    const workbook = montarWorkbookRelatorio(ExcelJS, {
+      resumo,
+      transacoes,
+      usuario,
+      logo,
+    })
+    const buffer = await gerarBufferRelatorio(workbook)
+    return {
+      blob: new Blob([buffer], { type: MIME_XLSX }),
+      nome: nomeArquivo('pulso-relatorio', filtro, 'xlsx'),
+    }
   },
 
   async csv({ filtro, params }) {
     const transacoes = await buscarTransacoes(params)
     if (!transacoes.length) return null
     const { gerarCsvTransacoes } = await import('@/utils/reports/reportCsv.js')
-    const blob = new Blob([gerarCsvTransacoes(transacoes)], { type: 'text/csv;charset=utf-8' })
+    const blob = new Blob([gerarCsvTransacoes(transacoes)], {
+      type: 'text/csv;charset=utf-8',
+    })
     return { blob, nome: nomeArquivo('pulso-transacoes', filtro, 'csv') }
   },
 }
@@ -65,6 +95,7 @@ export function ReportExportMenu({ filtro, params, resumo, disabled = false }) {
   const raizRef = useRef(null)
   const gatilhoRef = useRef(null)
   const itensRef = useRef([])
+  const emExecucaoRef = useRef(false)
   const toast = useToast()
   const usuario = useAppSelector((state) => state.auth.user)?.nome ?? ''
 
@@ -104,10 +135,19 @@ export function ReportExportMenu({ filtro, params, resumo, disabled = false }) {
   }
 
   const exportar = async (formato) => {
+    // Trava síncrona: o estado `exportando` só vale no próximo render, e um duplo clique
+    // no mesmo instante dispararia duas exportações.
+    if (emExecucaoRef.current) return
+    emExecucaoRef.current = true
     fechar(true)
     setExportando(formato)
     try {
-      const arquivo = await exportadores[formato]({ resumo, filtro, params, usuario })
+      const arquivo = await exportadores[formato]({
+        resumo,
+        filtro,
+        params,
+        usuario,
+      })
       if (!arquivo) {
         toast.info('Nada para exportar neste período')
         return
@@ -117,8 +157,16 @@ export function ReportExportMenu({ filtro, params, resumo, disabled = false }) {
     } catch (err) {
       toast.error(err?.response?.data?.message ?? ERRO_PADRAO, 'Falha na exportação')
     } finally {
+      emExecucaoRef.current = false
       setExportando(null)
     }
+  }
+
+  /** Com o menu fechado, as setas abrem a lista (padrão de botão de menu). */
+  const abrirComSetas = (e) => {
+    if (aberto || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return
+    e.preventDefault()
+    setAberto(true)
   }
 
   const ocupado = exportando !== null
@@ -134,8 +182,13 @@ export function ReportExportMenu({ filtro, params, resumo, disabled = false }) {
         aria-controls={aberto ? 'reports-export-menu' : undefined}
         disabled={disabled || ocupado}
         onClick={() => setAberto((v) => !v)}
+        onKeyDown={abrirComSetas}
       >
-        {ocupado ? <Loader2 size={16} className="reports-export__spin" aria-hidden /> : <Download size={16} aria-hidden />}
+        {ocupado ? (
+          <Loader2 size={16} className="reports-export__spin" aria-hidden />
+        ) : (
+          <Download size={16} aria-hidden />
+        )}
         <span>{ocupado ? 'Exportando…' : 'Exportar'}</span>
         <ChevronDown size={14} className="reports-export__chevron" aria-hidden />
       </button>
@@ -144,7 +197,13 @@ export function ReportExportMenu({ filtro, params, resumo, disabled = false }) {
       </span>
 
       {aberto && (
-        <ul id="reports-export-menu" className="reports-export__menu" role="menu" aria-label="Formatos de exportação" onKeyDown={navegar}>
+        <ul
+          id="reports-export-menu"
+          className="reports-export__menu"
+          role="menu"
+          aria-label="Formatos de exportação"
+          onKeyDown={navegar}
+        >
           {OPCOES.map(({ id, rotulo, descricao, Icone }, i) => (
             <li key={id} role="none">
               <button

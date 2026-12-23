@@ -60,6 +60,27 @@ describe('Rotas de relatórios (PULSO-FEAT-100)', () => {
         expect(reportService.obterAnaliseCategoria).toHaveBeenCalledWith(USUARIO.id, 'cat-1', {});
     });
 
+    it('exportação usa o usuário do token e repassa o período', async () => {
+        const res = await request(app).get('/api/reports/transacoes?periodo=6m&mes=2026-12').set('Authorization', bearer);
+
+        expect(res.status).toBe(200);
+        expect(reportService.listarTransacoesExportacao).toHaveBeenCalledWith(
+            USUARIO.id,
+            expect.objectContaining({ periodo: '6m', mes: '2026-12' })
+        );
+    });
+
+    it.each(['mes=0050-03', 'periodo=ano&ano=0099', 'periodo=ano&ano=2101'])(
+        'ano fora de 1970-2100 (%s) responde 400 sem chamar o serviço',
+        async (query) => {
+            const res = await request(app).get(`/api/reports/resumo?${query}`).set('Authorization', bearer);
+
+            expect(res.status).toBe(400);
+            expect(JSON.stringify(res.body)).toContain('Ano fora do intervalo');
+            expect(reportService.obterResumo).not.toHaveBeenCalled();
+        }
+    );
+
     it('exportação propaga o 422 de período grande demais', async () => {
         reportService.listarTransacoesExportacao.mockRejectedValue(
             new AppError('Período grande demais para exportar. Escolha um intervalo menor.', 422)

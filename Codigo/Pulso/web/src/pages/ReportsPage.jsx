@@ -44,7 +44,12 @@ export default function ReportsPage() {
         </div>
         <div className="reports-page__actions">
           <ReportPeriodFilter filtro={filtro} onChange={setFiltro} loading={loading} />
-          <ReportExportMenu filtro={filtro} params={params} resumo={data} disabled={!data || loading} />
+          <ReportExportMenu
+            filtro={filtro}
+            params={params}
+            resumo={data}
+            disabled={!data || loading || Boolean(error)}
+          />
         </div>
       </header>
 

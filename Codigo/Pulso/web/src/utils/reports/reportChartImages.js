@@ -31,7 +31,8 @@ export function escalaY(valores, divisoes = 4) {
   let min = Math.min(0, ...valores)
   let max = Math.max(0, ...valores)
   if (min === max) max = min + 100
-  const passo = passoBonito((max - min) / divisoes)
+  // Passo mínimo de R$ 1: o eixo mostra reais inteiros e passos fracionados repetiriam rótulos.
+  const passo = Math.max(1, passoBonito((max - min) / divisoes))
   min = Math.floor(min / passo) * passo
   max = Math.ceil(max / passo) * passo
   const ticks = []
@@ -142,18 +143,41 @@ export function svgParaPng(svg, { largura, altura } = TAMANHO_GRAFICO, escala = 
   return new Promise((resolve, reject) => {
     const imagem = new Image()
     imagem.onload = () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = largura * escala
-      canvas.height = altura * escala
-      const ctx = canvas.getContext('2d')
-      ctx.fillStyle = '#FFFFFF'
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
-      ctx.drawImage(imagem, 0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/png'))
+      // Exceção dentro do callback não chega ao `reject`: sem o try/catch a Promise travaria.
+      try {
+        const canvas = document.createElement('canvas')
+        canvas.width = largura * escala
+        canvas.height = altura * escala
+        const ctx = canvas.getContext('2d')
+        if (!ctx) throw new Error('Canvas 2D indisponível.')
+        ctx.fillStyle = '#FFFFFF'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        ctx.drawImage(imagem, 0, 0, canvas.width, canvas.height)
+        resolve(canvas.toDataURL('image/png'))
+      } catch (erro) {
+        reject(erro)
+      }
     }
     imagem.onerror = () => reject(new Error('Não foi possível gerar a imagem do gráfico.'))
     imagem.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
   })
+}
+
+/** Logo do Pulso (versão para fundo claro) como data URL; `null` se não carregar. */
+export async function carregarLogoPulso(url = `${import.meta.env.BASE_URL}brand/LogoMClaro.png`) {
+  try {
+    const resposta = await fetch(url)
+    if (!resposta.ok) return null
+    const blob = await resposta.blob()
+    return await new Promise((resolve, reject) => {
+      const leitor = new FileReader()
+      leitor.onload = () => resolve(leitor.result)
+      leitor.onerror = reject
+      leitor.readAsDataURL(blob)
+    })
+  } catch {
+    return null
+  }
 }
 
 /** PNGs dos gráficos do relatório; um gráfico que falhar vira `null` e o arquivo sai sem ele. */

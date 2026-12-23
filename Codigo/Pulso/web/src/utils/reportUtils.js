@@ -52,7 +52,8 @@ export function filtroParaParams({ periodo, mes, ano }) {
 export function somarMeses(mes, n) {
   const [ano, m] = mes.split('-').map(Number)
   const total = ano * 12 + (m - 1) + n
-  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`
+  const indiceMes = ((total % 12) + 12) % 12
+  return `${Math.floor(total / 12)}-${String(indiceMes + 1).padStart(2, '0')}`
 }
 
 /** Rótulo do período escolhido, calculado no cliente (aparece antes da resposta da API). */
