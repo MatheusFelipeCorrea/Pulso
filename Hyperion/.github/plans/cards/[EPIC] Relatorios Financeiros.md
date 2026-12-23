@@ -15,10 +15,10 @@
 
 ---
 
----
+﻿---
 card_id: "PULSO-EPIC-018"
 title: "Relatórios Financeiros"
-status: "In Progress"
+status: "Done"
 type: "Epic"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -99,9 +99,7 @@ O usuário escolhe um período e enxerga, numa única tela:
 - Escopo e decisões do PO definidos; protótipo aprovado
 - API de relatórios (FEAT-100), tela `/reports` (FEAT-101) e exportação em PDF, Excel e CSV (FEAT-102)
 - Requisitos atualizados (TASK-253): RF-067..072 e RF-205..208 entregues; spec BDD do épico em `plans/specs/PULSO-EPIC-018/spec.bdd.md`
-
-### ⏳ Pendente
-- Code review da exportação (FEAT-102) e eventuais correções
+- Code review da exportação (FEAT-102): 13 achados, todos tratados nas PRs #655 e #656 (3 altos, 6 médios e 4 baixos; DEV-1-03, DEV-2-03 e DEV-2-07 parciais)
 
 ---
 ---
@@ -270,7 +268,7 @@ Como usuário, eu quero uma tela de relatórios com filtro de período e os bloc
 - Botão "Exportar" (PDF, Excel e CSV) entregue na PULSO-FEAT-102
 
 ---
----
+﻿---
 card_id: "PULSO-FEAT-102"
 title: "Exportação de relatórios (PDF, Excel e CSV)"
 status: "Done"
@@ -300,7 +298,7 @@ Como usuário, eu quero baixar meu relatório em PDF e meus dados em Excel e CSV
 | Formato | Nome | Conteúdo |
 |---------|------|----------|
 | PDF | `pulso-relatorio-2026-12.pdf` | A4: cabeçalho Pulso + período, comparativo, gráficos (imagem), maiores gastos, métricas, categorias; rodapé com data de geração e paginação |
-| Excel | `pulso-relatorio-2026-12.xlsx` | Aba **Resumo** (KPIs + imagens dos gráficos) e abas **Transações**, **Receitas x Despesas**, **Gastos por recurso**, **Evolução do saldo**, **Maiores gastos**, **Categorias** |
+| Excel | `pulso-relatorio-2026-12.xlsx` | Aba **Resumo** (logo, KPIs, tabelas e gráficos nativos do Excel, interativos) e abas **Transações**, **Receitas x Despesas**, **Gastos por recurso**, **Evolução do saldo**, **Maiores gastos**, **Categorias** |
 | CSV | `pulso-transacoes-2026-12.csv` | Transações do período: data, descrição, tipo, categoria, recurso, valor, tags |
 
 Para intervalos, o sufixo vira o intervalo (ex.: `2026-07_a_2026-12`, `2026`).
