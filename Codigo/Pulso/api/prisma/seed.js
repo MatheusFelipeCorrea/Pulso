@@ -1,4 +1,4 @@
-﻿// prisma/seed.js
+// prisma/seed.js
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const { DEFAULT_CATEGORIES } = require('../src/constants/defaultCategories');
@@ -8,7 +8,10 @@ const gamificationService = require('../src/services/gamificationService');
 const prisma = new PrismaClient();
 
 const SEED_SENHA = 'Pulso@123';
-const MATHEUS_EMAIL = 'matheusfelipecorreasilva@hotmail.com';
+// Usuário principal (recebe o seed completo). Sobrescreva com SEED_EMAIL_PRINCIPAL/SEED_NOME_PRINCIPAL
+// para criar uma conta de teste sem tocar na conta real.
+const MATHEUS_EMAIL = process.env.SEED_EMAIL_PRINCIPAL || 'matheusfelipecorreasilva@hotmail.com';
+const NOME_PRINCIPAL = process.env.SEED_NOME_PRINCIPAL || 'Matheus Felipe (Estagiário)';
 
 /** Versão do mega-seed de transações — incrementar para forçar re-população em dev */
 const SEED_TX_MEGA_VERSION = 2;
@@ -20,7 +23,7 @@ const TX_BATCH_SIZE = 400;
 const SEED_USUARIOS = [
     {
         email: MATHEUS_EMAIL,
-        nome: 'Matheus Felipe (Estagiário)',
+        nome: NOME_PRINCIPAL,
         modoUso: 'ESTAGIARIO',
         config: {
             valorSalario: 1800,
@@ -1060,10 +1063,12 @@ async function seedViagensPessoaisCompletas(usuarioId, metaBonitoId) {
             dataPrevista: dataNoMes(1, 8),
             despesas: {
                 create: [
-                    { categoria: 'TRANSPORTE', descricao: 'Passagem aérea internacional', valorEstimado: 4200 },
-                    { categoria: 'HOSPEDAGEM', descricao: 'Hostel 6 noites', valorEstimado: 1500 },
-                    { categoria: 'DOCUMENTACAO', descricao: 'Seguro viagem', valorEstimado: 250 },
-                    { categoria: 'PASSEIOS', descricao: 'Museus e passeios', valorEstimado: 500 },
+                    // Pretensões digitadas na moeda local (PRD-11); a primeira fica em BRL como dado legado.
+                    { categoria: 'TRANSPORTE', descricao: 'Passagem aérea internacional', valorEstimado: 4200, moedaValor: 'BRL' },
+                    { categoria: 'HOSPEDAGEM', descricao: 'Hostel 6 noites', valorEstimado: 270, moedaValor: 'EUR' },
+                    { categoria: 'DOCUMENTACAO', descricao: 'Seguro viagem', valorEstimado: 45, moedaValor: 'EUR' },
+                    { categoria: 'PASSEIOS', descricao: 'Museus e passeios', valorEstimado: 90, moedaValor: 'EUR' },
+                    { categoria: 'ALIMENTACAO', descricao: 'Cafés e boulangeries', valorEstimado: 180, moedaValor: 'EUR' },
                 ],
             },
             observacoes: {
@@ -1104,10 +1109,17 @@ async function seedLembretesCompletos(usuarioId) {
             { usuarioId, titulo: 'IPVA', categoria: 'IPVA', valor: 450, dataVencimento: emDias(20), antecedencia: 'CINCO_DIAS', pago: false },
             { usuarioId, titulo: 'Aniversário da mãe', categoria: 'ANIVERSARIO', dataVencimento: emDias(10), antecedencia: 'UMA_SEMANA', pago: false },
             { usuarioId, titulo: 'Plano de saúde', categoria: 'PLANO_SAUDE', valor: 210, dataVencimento: emDias(-3), antecedencia: 'TRES_DIAS', pago: false },
+            { usuarioId, titulo: 'Conta de luz', categoria: 'LUZ', valor: 142.37, dataVencimento: emDias(-12), antecedencia: 'TRES_DIAS', pago: true },
+            { usuarioId, titulo: 'Reunião com o gerente do banco', categoria: 'REUNIAO', dataVencimento: emDias(2), horaLembrete: '15:30', antecedencia: 'NO_DIA', pago: false },
+            { usuarioId, titulo: 'Vacina do Thor', categoria: 'VACINA_PET', valor: 120, dataVencimento: emDias(15), antecedencia: 'TRES_DIAS', pago: false },
+            { usuarioId, titulo: 'Remédio contínuo', categoria: 'MEDICAMENTO', valor: 64.9, dataVencimento: emDias(7), antecedencia: 'UM_DIA', pago: false, repetirCadaDias: 30 },
+            { usuarioId, titulo: 'Condomínio', categoria: 'CONDOMINIO', valor: 380, dataVencimento: emDias(35), antecedencia: 'CINCO_DIAS', pago: false, repetirMensal: true, diaRecorrencia: emDias(35).getDate() },
+            { usuarioId, titulo: 'Revisão do carro', categoria: 'REVISAO_VEICULO', valor: 650, dataVencimento: emDias(60), antecedencia: 'UMA_SEMANA', pago: false },
+            { usuarioId, titulo: 'Declaração do IR', categoria: 'DECLARACAO_IR', dataVencimento: emDias(100), antecedencia: 'UMA_SEMANA', pago: false },
         ],
     });
 
-    console.log('   ✅ 7 lembretes (pagos, pendentes, recorrentes e 1 atrasado)');
+    console.log('   ✅ 14 lembretes (pagos, pendentes, recorrentes mensais e a cada N dias, atrasados e futuros)');
     return true;
 }
 
@@ -1144,6 +1156,12 @@ async function seedOrcamentoCompleto(usuarioId, byName) {
     }
 
     await prisma.orcamento.createMany({ data: registros, skipDuplicates: true });
+
+    // Rollover (saldo que sobrou do mês anterior) ativo em Alimentação no mês atual
+    await prisma.orcamento.updateMany({
+        where: { usuarioId, categoriaId: byName('Alimentação', 'DESPESA').id, mesReferencia: dataNoMes(1, 0) },
+        data: { rolloverAtivo: true, valorRollover: 45 },
+    });
 
     console.log(`   ✅ Orçamento em ${limites.length} categorias × ${MESES_HISTORICO_TX} meses (${registros.length} registros)`);
     return true;
@@ -1207,6 +1225,78 @@ async function seedDividasCompletas(usuarioId) {
     });
 
     console.log('   ✅ 4 dívidas (2 a receber — 1 vencendo, 1 atrasada; 2 a pagar — 1 quitada, 1 parcial)');
+    return true;
+}
+
+/** RF-115 a RF-120 — divisão de despesas (igual, personalizada e quitada) */
+async function seedDivisoesCompletas(usuarioId) {
+    const count = await prisma.divisao.count({ where: { usuarioId } });
+    if (count > 0) return false;
+
+    const pago = (dias) => ({ status: 'PAGO', dataPagamento: emDias(dias) });
+
+    await prisma.divisao.create({
+        data: {
+            usuarioId,
+            titulo: 'Pizza de sexta',
+            valorTotal: 240,
+            tipo: 'IGUAL',
+            data: emDias(-3),
+            icone: 'Pizza',
+            cor: '#F97316',
+            participantes: {
+                create: [
+                    { nome: 'Ana', valor: 60 },
+                    { nome: 'Bruno', valor: 60, ...pago(-1) },
+                    { nome: 'Carla', valor: 60 },
+                    { nome: 'Você', valor: 60, ehOrganizador: true, pagouAConta: true, ...pago(-3) },
+                ],
+            },
+        },
+    });
+
+    await prisma.divisao.create({
+        data: {
+            usuarioId,
+            titulo: 'Airbnb Ubatuba',
+            valorTotal: 1200,
+            tipo: 'PERSONALIZADA',
+            data: emDias(-10),
+            icone: 'House',
+            cor: '#0EA5E9',
+            observacao: 'Lucas pagou a reserva; Marina ficou com a suíte',
+            participantes: {
+                create: [
+                    { nome: 'Lucas', valor: 400, pagouAConta: true, ...pago(-10) },
+                    { nome: 'Marina', valor: 500 },
+                    { nome: 'Você', valor: 300, ehOrganizador: true },
+                ],
+            },
+        },
+    });
+
+    await prisma.divisao.create({
+        data: {
+            usuarioId,
+            titulo: 'Churrasco de aniversário',
+            valorTotal: 360,
+            tipo: 'IGUAL',
+            status: 'QUITADA',
+            data: emDias(-25),
+            quitadaEm: emDias(-18),
+            icone: 'Beef',
+            cor: '#EF4444',
+            participantes: {
+                create: [
+                    { nome: 'Diego', valor: 120, ...pago(-20) },
+                    { nome: 'Fernanda', valor: 120, ...pago(-18) },
+                    { nome: 'Você', valor: 120, ehOrganizador: true, pagouAConta: true, ...pago(-25) },
+                ],
+            },
+        },
+    });
+
+    console.log('   ✅ 3 divisões de despesas (igual pendente, personalizada paga por outro, quitada)');
     return true;
 }
 
@@ -1295,6 +1385,7 @@ async function seedDadosCompletos(usuario, categoriasIniciais) {
     await seedLembretesCompletos(usuario.id);
     await seedOrcamentoCompleto(usuario.id, byName);
     await seedDividasCompletas(usuario.id);
+    await seedDivisoesCompletas(usuario.id);
     await seedNotificacoesCompletas(usuario.id, categorias);
     await seedGamificacaoCompleta(usuario.id);
 }
@@ -1319,7 +1410,7 @@ const MACAE_DESTINO_META = {
 };
 
 async function seedGruposDemo(usuariosPorEmail) {
-    const matheus = usuariosPorEmail['matheusfelipecorreasilva@hotmail.com'];
+    const matheus = usuariosPorEmail[MATHEUS_EMAIL];
     const maria = usuariosPorEmail['demo.clt@pulso.app'];
     const pedro = usuariosPorEmail['demo.pf@pulso.app'];
     const paulo = usuariosPorEmail['demo.pj.vt@pulso.app'];
@@ -1337,7 +1428,7 @@ async function seedGruposDemo(usuariosPorEmail) {
             descricao: 'Planejamento da viagem em grupo para Macaé — demo completa',
             destino: 'Macaé - RJ',
             destinoMeta: MACAE_DESTINO_META,
-            dataViagem: new Date(2026, 7, 15, 12, 0, 0),
+            dataViagem: emDias(60),
             membros: [
                 { usuarioId: matheus.id, papel: 'ADMIN' },
                 { usuarioId: maria.id, papel: 'MEMBRO' },
@@ -1355,28 +1446,28 @@ async function seedGruposDemo(usuariosPorEmail) {
                 nome: 'Juntar R$ 1.650 pra viagem',
                 valorAlvo: 1650,
                 valorAtual: 1020,
-                prazo: new Date(2026, 7, 1, 12, 0, 0),
+                prazo: emDias(45),
                 aportes: [
-                    { usuarioId: matheus.id, valor: 300, data: new Date(2026, 5, 10, 10, 0, 0) },
-                    { usuarioId: maria.id, valor: 320, data: new Date(2026, 5, 12, 14, 30, 0) },
-                    { usuarioId: pedro.id, valor: 400, data: new Date(2026, 5, 15, 9, 15, 0) },
+                    { usuarioId: matheus.id, valor: 300, data: emDias(-40) },
+                    { usuarioId: maria.id, valor: 320, data: emDias(-38) },
+                    { usuarioId: pedro.id, valor: 400, data: emDias(-35) },
                 ],
             },
             mensagens: [
                 {
                     usuarioId: maria.id,
                     conteudo: 'Já reservei o airbnb, dividimos em 3!',
-                    criadoEm: new Date(2026, 5, 8, 9, 42, 0),
+                    criadoEm: emDias(-42),
                 },
                 {
                     usuarioId: pedro.id,
                     conteudo: 'Show! Eu cuido dos passeios.',
-                    criadoEm: new Date(2026, 5, 8, 12, 0, 0),
+                    criadoEm: emDias(-41),
                 },
                 {
                     usuarioId: matheus.id,
                     conteudo: 'Fechado, coloquei o carro de transporte na planilha.',
-                    criadoEm: new Date(2026, 5, 8, 21, 27, 0),
+                    criadoEm: emDias(-40),
                 },
             ],
         },
@@ -1398,7 +1489,7 @@ async function seedGruposDemo(usuariosPorEmail) {
                 moedaSugerida: 'BRL',
                 domestic: true,
             },
-            dataViagem: new Date(2026, 11, 20, 12, 0, 0),
+            dataViagem: emDias(150),
             membros: [
                 { usuarioId: matheus.id, papel: 'ADMIN' },
                 { usuarioId: maria.id, papel: 'MEMBRO' },
@@ -1422,29 +1513,75 @@ async function seedGruposDemo(usuariosPorEmail) {
                 nome: 'Caixinha da viagem',
                 valorAlvo: 8000,
                 valorAtual: 2450,
-                prazo: new Date(2026, 11, 1, 12, 0, 0),
+                prazo: emDias(130),
                 aportes: [
-                    { usuarioId: matheus.id, valor: 500, data: new Date(2026, 4, 5, 11, 0, 0) },
-                    { usuarioId: maria.id, valor: 450, data: new Date(2026, 4, 8, 16, 0, 0) },
-                    { usuarioId: pedro.id, valor: 600, data: new Date(2026, 4, 10, 9, 0, 0) },
-                    { usuarioId: paulo.id, valor: 400, data: new Date(2026, 4, 12, 13, 0, 0) },
-                    { usuarioId: patricia.id, valor: 500, data: new Date(2026, 4, 14, 18, 0, 0) },
+                    { usuarioId: matheus.id, valor: 500, data: emDias(-60) },
+                    { usuarioId: maria.id, valor: 450, data: emDias(-57) },
+                    { usuarioId: pedro.id, valor: 600, data: emDias(-55) },
+                    { usuarioId: paulo.id, valor: 400, data: emDias(-53) },
+                    { usuarioId: patricia.id, valor: 500, data: emDias(-51) },
                 ],
             },
             mensagens: [
                 {
                     usuarioId: paulo.id,
                     conteudo: 'Alguém já olhou passagem pra dezembro?',
-                    criadoEm: new Date(2026, 4, 20, 8, 15, 0),
+                    criadoEm: emDias(-20),
                 },
                 {
                     usuarioId: matheus.id,
                     conteudo: 'Bora fechar hotel essa semana!',
-                    criadoEm: new Date(2026, 4, 20, 10, 30, 0),
+                    criadoEm: emDias(-19),
                 },
             ],
         });
     }
+
+    // Viagem do grupo em moeda estrangeira: pretensões digitadas em ARS (PULSO-TASK-234) e uma legada em BRL
+    demos.push({
+        codigo: 'PULSO-BA27',
+        nome: 'Buenos Aires 2027',
+        descricao: 'Viagem do grupo em peso argentino — pretensões na moeda local',
+        destino: 'Buenos Aires - Argentina',
+        destinoMeta: {
+            catalogId: 'AR-EZE-buenos-aires',
+            iata: 'EZE',
+            label: 'Buenos Aires',
+            region: 'Buenos Aires',
+            countryCode: 'AR',
+            countryName: 'Argentina',
+            moedaSugerida: 'ARS',
+            domestic: false,
+        },
+        moeda: 'ARS',
+        dataViagem: emDias(200),
+        membros: [
+            { usuarioId: matheus.id, papel: 'ADMIN' },
+            { usuarioId: maria.id, papel: 'MEMBRO' },
+            { usuarioId: pedro.id, papel: 'MEMBRO' },
+        ],
+        despesas: [
+            { usuarioId: matheus.id, categoria: 'TRANSPORTE', descricao: 'Passagem aérea (já paga em reais)', valorEstimado: 1450, moedaValor: 'BRL' },
+            { usuarioId: matheus.id, categoria: 'HOSPEDAGEM', descricao: 'Apartamento em Palermo', valorEstimado: 450000, moedaValor: 'ARS' },
+            { usuarioId: maria.id, categoria: 'ALIMENTACAO', descricao: 'Parrillas e cafés', valorEstimado: 180000, moedaValor: 'ARS' },
+            { usuarioId: pedro.id, categoria: 'PASSEIOS', descricao: 'Tango show + Tigre', valorEstimado: 95000, moedaValor: 'ARS' },
+        ],
+        meta: {
+            nome: 'Caixinha Buenos Aires',
+            valorAlvo: 6000,
+            valorAtual: 900,
+            prazo: emDias(180),
+            aportes: [
+                { usuarioId: matheus.id, valor: 300, data: emDias(-14) },
+                { usuarioId: maria.id, valor: 300, data: emDias(-12) },
+                { usuarioId: pedro.id, valor: 300, data: emDias(-10) },
+            ],
+        },
+        mensagens: [
+            { usuarioId: maria.id, conteudo: 'Coloquei as pretensões em pesos, o app converte pra real!', criadoEm: emDias(-9) },
+            { usuarioId: matheus.id, conteudo: 'Perfeito, a passagem eu deixei em reais porque já paguei.', criadoEm: emDias(-8) },
+        ],
+    });
 
     console.log('\n👥 Grupos demo');
 
@@ -1471,7 +1608,7 @@ async function seedGruposDemo(usuariosPorEmail) {
                     create: {
                         destino: demo.destino,
                         destinoMeta: demo.destinoMeta,
-                        moeda: 'BRL',
+                        moeda: demo.moeda ?? 'BRL',
                         dataPrevista: demo.dataViagem,
                         despesas: {
                             create: demo.despesas.map((item) => ({
@@ -1479,6 +1616,7 @@ async function seedGruposDemo(usuariosPorEmail) {
                                 categoria: item.categoria,
                                 descricao: item.descricao,
                                 valorEstimado: item.valorEstimado,
+                                moedaValor: item.moedaValor ?? 'BRL',
                             })),
                         },
                     },
@@ -1557,9 +1695,10 @@ async function main() {
         console.log(`    ${p.modoUso} | VT ${vtStatusLabel(p.modoUso, p.config.vtHabilitado)} — ${p.descricao}`);
     }
     console.log('');
-    console.log('Grupos demo (login como matheusfelipecorreasilva@hotmail.com):');
+    console.log(`Grupos demo (login como ${MATHEUS_EMAIL}):`);
     console.log('  • Viagem Macaé 2026 — código PULSO-MC26');
     console.log('  • Férias Nordeste 2026 — código PULSO-NE26 (5 membros)');
+    console.log('  • Buenos Aires 2027 — código PULSO-BA27 (pretensões em ARS)');
 }
 
 main()
