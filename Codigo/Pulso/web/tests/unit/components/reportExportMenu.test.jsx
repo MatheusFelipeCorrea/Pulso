@@ -17,6 +17,7 @@ vi.mock('@/utils/reports/downloadArquivo.js', () => ({ baixarArquivo: vi.fn() })
 vi.mock('@/utils/reports/reportChartImages.js', async (importOriginal) => ({
   ...(await importOriginal()),
   gerarImagensGraficos: vi.fn(async () => ({ fluxo: null, saldoMes: null, saldoAcumulado: null })),
+  carregarLogoPulso: vi.fn(async () => null),
 }))
 vi.mock('@/utils/reports/reportPdfDocument.jsx', () => ({ ReportPdfDocument: () => null }))
 vi.mock('@react-pdf/renderer', () => ({

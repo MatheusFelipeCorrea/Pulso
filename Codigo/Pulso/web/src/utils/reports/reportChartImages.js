@@ -156,6 +156,23 @@ export function svgParaPng(svg, { largura, altura } = TAMANHO_GRAFICO, escala = 
   })
 }
 
+/** Logo do Pulso (versão para fundo claro) como data URL; `null` se não carregar. */
+export async function carregarLogoPulso(url = `${import.meta.env.BASE_URL}brand/LogoMClaro.png`) {
+  try {
+    const resposta = await fetch(url)
+    if (!resposta.ok) return null
+    const blob = await resposta.blob()
+    return await new Promise((resolve, reject) => {
+      const leitor = new FileReader()
+      leitor.onload = () => resolve(leitor.result)
+      leitor.onerror = reject
+      leitor.readAsDataURL(blob)
+    })
+  } catch {
+    return null
+  }
+}
+
 /** PNGs dos gráficos do relatório; um gráfico que falhar vira `null` e o arquivo sai sem ele. */
 export async function gerarImagensGraficos(resumo) {
   const serie = resumo?.serieMensal ?? []
