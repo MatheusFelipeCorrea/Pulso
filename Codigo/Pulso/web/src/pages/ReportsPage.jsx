@@ -12,6 +12,7 @@ import {
 import { ReportTopExpenses, ReportTopExpensesLink } from '@/components/features/reports/ReportTopExpenses.jsx'
 import { ReportQuickMetrics } from '@/components/features/reports/ReportQuickMetrics.jsx'
 import { ReportCategoryAnalysis } from '@/components/features/reports/ReportCategoryAnalysis.jsx'
+import { ReportExportMenu } from '@/components/features/reports/ReportExportMenu.jsx'
 import { linkTransacoesDoPeriodo } from '@/utils/reportUtils.js'
 
 const temValor = (lista, campos) => lista.some((item) => campos.some((campo) => Number(item[campo]) !== 0))
@@ -41,7 +42,10 @@ export default function ReportsPage() {
           <h1>Relatórios</h1>
           <p>Analise sua evolução financeira</p>
         </div>
-        <ReportPeriodFilter filtro={filtro} onChange={setFiltro} loading={loading} />
+        <div className="reports-page__actions">
+          <ReportPeriodFilter filtro={filtro} onChange={setFiltro} loading={loading} />
+          <ReportExportMenu filtro={filtro} params={params} resumo={data} disabled={!data || loading} />
+        </div>
       </header>
 
       <div className={`reports-layout${loading && data ? ' reports-layout--refreshing' : ''}`}>

@@ -65,5 +65,4 @@ Como usuário, eu quero uma tela de relatórios com filtro de período e os bloc
 - Estados, responsivo (3/2/1 colunas), temas claro e escuro, acessibilidade e testes Vitest (381 verdes)
 - Spec BDD (19 cenários) e code review sem bloqueadores
 
-### ⏳ Pendente
-- Botões de exportação (PDF, Excel e CSV) — PULSO-FEAT-102
+- Botão "Exportar" (PDF, Excel e CSV) entregue na PULSO-FEAT-102

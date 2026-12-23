@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-102"
 title: "Exportação de relatórios (PDF, Excel e CSV)"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-9"
@@ -53,6 +53,12 @@ Para intervalos, o sufixo vira o intervalo (ex.: `2026-07_a_2026-12`, `2026`).
 
 ### ✅ Concluído
 - Formatos e template definidos com o PO
+- Botão "Exportar" no cabeçalho de `/reports` com menu PDF, Excel e CSV (teclado e leitor de tela)
+- PDF A4 (3 páginas típicas), Excel com 7 abas e CSV pt-BR, conferidos no navegador com dados reais
+- `exceljs` e `@react-pdf/renderer` em chunks separados, carregados só no clique
+- Spec BDD (13 cenários) e testes Vitest (402 verdes)
 
-### ⏳ Pendente
-- Implementação dos três exportadores e testes
+### ⚠️ Desvios
+- O PDF traz a tabela de gastos por categoria em vez da análise da categoria selecionada na tela
+- CSV com serializador próprio (sem `papaparse`) e proteção contra *CSV injection*
+- `exceljs` adiciona avisos do `npm audit` em dependências transitivas (`unzipper`, `uuid`); correção só com `--force` e versão antiga

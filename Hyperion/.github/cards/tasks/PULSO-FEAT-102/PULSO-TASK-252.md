@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-252"
 title: "Testes das exportações de relatório"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -35,5 +35,7 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Tudo
+### ✅ Concluído
+- `reportExports.test.js` (13): nomes de arquivo, CSV, escala e SVG dos gráficos, planilha (abas, formatos, ida e volta do buffer) e PDF real com e sem dados
+- `reportExportMenu.test.jsx` (7): menu e teclado, desabilitado, CSV, CSV vazio, Excel, PDF e erro 422
+- Suíte completa: 87 arquivos / 402 testes verdes

@@ -265,14 +265,13 @@ Como usuário, eu quero uma tela de relatórios com filtro de período e os bloc
 - Estados, responsivo (3/2/1 colunas), temas claro e escuro, acessibilidade e testes Vitest (381 verdes)
 - Spec BDD (19 cenários) e code review sem bloqueadores
 
-### ⏳ Pendente
-- Botões de exportação (PDF, Excel e CSV) — PULSO-FEAT-102
+- Botão "Exportar" (PDF, Excel e CSV) entregue na PULSO-FEAT-102
 
 ---
 ---
 card_id: "PULSO-FEAT-102"
 title: "Exportação de relatórios (PDF, Excel e CSV)"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-9"
@@ -324,9 +323,15 @@ Para intervalos, o sufixo vira o intervalo (ex.: `2026-07_a_2026-12`, `2026`).
 
 ### ✅ Concluído
 - Formatos e template definidos com o PO
+- Botão "Exportar" no cabeçalho de `/reports` com menu PDF, Excel e CSV (teclado e leitor de tela)
+- PDF A4 (3 páginas típicas), Excel com 7 abas e CSV pt-BR, conferidos no navegador com dados reais
+- `exceljs` e `@react-pdf/renderer` em chunks separados, carregados só no clique
+- Spec BDD (13 cenários) e testes Vitest (402 verdes)
 
-### ⏳ Pendente
-- Implementação dos três exportadores e testes
+### ⚠️ Desvios
+- O PDF traz a tabela de gastos por categoria em vez da análise da categoria selecionada na tela
+- CSV com serializador próprio (sem `papaparse`) e proteção contra *CSV injection*
+- `exceljs` adiciona avisos do `npm audit` em dependências transitivas (`unzipper`, `uuid`); correção só com `--force` e versão antiga
 
 ---
 ---
@@ -845,7 +850,7 @@ categories:
 ---
 card_id: "PULSO-TASK-249"
 title: "Exportação em PDF com template do Pulso"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -865,15 +870,19 @@ categories:
 
 ## 🛠️ Implementação
 
-### `web/src/components/features/reports/ExportPDFButton/ExportPDFButton.jsx` (EXISTENTE, vazio — MODIFICAR)
-- Botão "Exportar PDF"; `import('@react-pdf/renderer')` só no clique; estado "Gerando…" e toast de sucesso/erro
+### `web/src/components/features/reports/ReportExportMenu.jsx` (NOVO — CRIADO)
+- Item "Relatório em PDF"; `import('@react-pdf/renderer')` só no clique; estado "Exportando…" e toast de sucesso/erro
+- Substitui o stub vazio `ExportPDFButton/` (removido)
 
-### `web/src/utils/reports/reportPdfDocument.jsx` (NOVO — CRIAR)
-- Capa: logo/nome Pulso, "Relatório financeiro", período, nome do usuário e data de geração
-- Página 1: comparativo (3 cards) + métricas rápidas
-- Página 2: gráficos receitas x despesas e evolução do saldo como imagem (SVG do Recharts → PNG via canvas)
-- Página 3: gastos por recurso + maiores gastos + análise da categoria selecionada
+### `web/src/utils/reports/reportPdfDocument.jsx` (NOVO — CRIADO)
+- Capa: nome Pulso, "Relatório financeiro", período, nome do usuário e data de geração
+- Comparativo (3 cards) + métricas rápidas + gráfico receitas x despesas
+- Saldo do mês e saldo acumulado como imagem + gastos por recurso
+- Maiores gastos + gastos por categoria
 - Rodapé com número da página; paleta roxa do Pulso em fundo claro (impressão)
+
+### `web/src/utils/reports/reportChartImages.js` (NOVO — CRIADO)
+- Gráficos desenhados em SVG com paleta clara fixa → PNG via canvas (2×); compartilhado com o Excel
 
 ## ✅ Critérios de Aceite
 
@@ -883,14 +892,19 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Tudo
+### ✅ Concluído
+- PDF A4 gerado no navegador, conferido com dados reais (3 páginas, gráficos nítidos, paginação)
+- Chunk `react-pdf.browser` separado do bundle inicial
+
+### ⚠️ Desvios
+- Em vez da análise da categoria selecionada, o PDF traz a tabela de gastos por categoria
+- Sinal de menos tipográfico (−) trocado por hífen no PDF (a fonte Helvetica padrão não tem o caractere)
 
 ---
 ---
 card_id: "PULSO-TASK-250"
 title: "Exportação em Excel com aba de resumo e abas de tabelas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -929,14 +943,19 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Tudo
+### ✅ Concluído
+- `exceljs` ^4.4.0 adicionado; chunk `exceljs.min` separado, carregado só no clique
+- Planilha com 7 abas conferida com dados reais (523 transações, 2 imagens no Resumo); relida pelo próprio ExcelJS nos testes
+- Menu "Exportar" no cabeçalho de `/reports` (PDF, Excel, CSV) com navegação por teclado; ocupa a largura toda no celular
+
+### ⚠️ Desvios
+- `npm audit` acusa `unzipper` (só leitura de xlsx, não usado) e `uuid` como dependências transitivas do `exceljs`; correção só com `--force`
 
 ---
 ---
 card_id: "PULSO-TASK-251"
 title: "Exportação das transações em CSV"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -955,8 +974,9 @@ categories:
 
 ## 🛠️ Implementação
 
-### `web/src/components/features/reports/ExportCSVButton/ExportCSVButton.jsx` (EXISTENTE, vazio — MODIFICAR)
-- Usa `papaparse` (já instalado) para gerar o arquivo a partir de `GET /api/reports/transacoes`
+### `web/src/utils/reports/reportCsv.js` (NOVO — CRIADO)
+- Serializador próprio a partir de `GET /api/reports/transacoes`; item "Transações em CSV" do `ReportExportMenu`
+- Substitui o stub vazio `ExportCSVButton/` (removido)
 
 ## 📐 Regras de Negócio
 
@@ -971,14 +991,18 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Tudo
+### ✅ Concluído
+- CSV com BOM, `;`, vírgula decimal e as 7 colunas; transferência como "Origem → Destino"
+- Proteção contra *CSV injection* (texto iniciado por `=`, `+`, `-`, `@` ganha `'`)
+
+### ⚠️ Desvios
+- Sem `papaparse`: a versão instalada tem aviso de segurança no `npm audit` e o formato é simples o bastante para um serializador próprio
 
 ---
 ---
 card_id: "PULSO-TASK-252"
 title: "Testes das exportações de relatório"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -1012,8 +1036,10 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Tudo
+### ✅ Concluído
+- `reportExports.test.js` (13): nomes de arquivo, CSV, escala e SVG dos gráficos, planilha (abas, formatos, ida e volta do buffer) e PDF real com e sem dados
+- `reportExportMenu.test.jsx` (7): menu e teclado, desabilitado, CSV, CSV vazio, Excel, PDF e erro 422
+- Suíte completa: 87 arquivos / 402 testes verdes
 
 ---
 ---
