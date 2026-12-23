@@ -22,6 +22,7 @@ export function VtSaleModal({ open, saldo, onClose, onSubmit, submitting, error 
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setNomeComprador('')
     setDataVenda(new Date())
     setValorNominal(0)

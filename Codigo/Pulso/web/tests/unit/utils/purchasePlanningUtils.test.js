@@ -29,9 +29,11 @@ describe('purchasePlanningUtils', () => {
     expect(result.parcela).toBe(1200)
   })
 
-  it('mostra o alerta de impacto apenas acima de 20%', () => {
+  it('mostra o alerta de impacto apenas acima de 30% do comprometimento total (RN-091)', () => {
     expect(shouldShowImpactAlert(20)).toBe(false)
-    expect(shouldShowImpactAlert(20.1)).toBe(true)
+    expect(shouldShowImpactAlert(25)).toBe(false)
+    expect(shouldShowImpactAlert(30)).toBe(false)
+    expect(shouldShowImpactAlert(30.1)).toBe(true)
   })
 
   it('classifica o nível de comprometimento pelos mesmos limiares do backend', () => {

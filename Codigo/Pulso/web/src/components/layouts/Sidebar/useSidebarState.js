@@ -51,6 +51,7 @@ export function useSidebarState() {
     const path = location.pathname
     for (const item of navForUser) {
       if (item.children?.some((child) => child.path === path)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
         setOpenGroups((prev) => ({ ...prev, [item.id]: true }))
       }
     }

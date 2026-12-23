@@ -1,8 +1,9 @@
 import { AlertTriangle } from 'lucide-react'
 import { formatComprometimentoPercentual } from '@/utils/purchasePlanningUtils.js'
 
-export function PurchasePlanningAlert({ mediaImpactoRenda }) {
-  const percentual = Math.min(100, Math.max(0, Number(mediaImpactoRenda ?? 0)))
+export function PurchasePlanningAlert({ totalImpactoRenda, mediaImpactoRenda }) {
+  const rawImpacto = totalImpactoRenda ?? mediaImpactoRenda ?? 0
+  const percentual = Math.min(100, Math.max(0, Number(rawImpacto)))
   const ringRadius = 26
   const circumference = 2 * Math.PI * ringRadius
   const dash = (percentual / 100) * circumference

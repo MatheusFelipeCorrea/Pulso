@@ -118,6 +118,14 @@ const montarResumo = async (usuarioId, itens, contexto) => {
                       10
               ) / 10
             : 0;
+    // PULSO-TASK-206 (PRD-02 / RN-091): comprometimento total somado das parcelas simuladas na renda
+    const totalParcelas = roundMoney(
+        comprometimentos.reduce((acc, item) => acc + item.parcela, 0)
+    );
+    const totalImpacto =
+        contexto.rendaMensal > 0
+            ? Math.round((totalParcelas / contexto.rendaMensal) * 1000) / 10
+            : 0;
 
     const categoriasRaw = await purchasePlanningRepository.contarPorCategoria(usuarioId);
     const categorias = {};
@@ -133,6 +141,7 @@ const montarResumo = async (usuarioId, itens, contexto) => {
         totalValor: roundMoney(totalValor).toFixed(2),
         totalItens: itens.length,
         mediaImpactoRenda: mediaImpacto,
+        totalImpactoRenda: totalImpacto,
         rendaMensal: contexto.rendaMensal.toFixed(2),
         sobraMensal: contexto.sobraMensal.toFixed(2),
         categorias,
@@ -200,14 +209,18 @@ const obterImagemUrl = async (nome, dados = {}, itemAtual = null) => {
 
     if (dados.imagemUrl === null) return null;
 
-    const { imagemUrl } = await resolvePurchaseItemImage({
-        nome,
-        imagemUrl: imagemInformada,
-        linkProduto,
-        buscarNaInternet,
-    });
+    const resolved =
+        (await resolvePurchaseItemImage({
+            nome,
+            imagemUrl: imagemInformada,
+            linkProduto,
+            buscarNaInternet,
+        })) || {};
 
-    return imagemUrl || imagemInformada || null;
+    // PULSO-TASK-174 (SEC-03): não persistir imagemInformada caso tenha sido bloqueada por SSRF
+    if (resolved.blocked) return null;
+
+    return resolved.imagemUrl || imagemInformada || null;
 };
 
 const criarItem = async (usuarioId, dados) => {
@@ -285,15 +298,16 @@ const vincularMeta = async (usuarioId, id, dados) => {
         throw new AppError('Item já foi comprado', 400);
     }
 
-    let metaId = dados.metaId;
-    if (!metaId && dados.criarMeta) {
-        metaId = await resolverMeta(usuarioId, {
-            ...dados,
-            nome: item.nome,
-            valorEstimado: Number(item.valorEstimado),
-            vincularMeta: true,
-        });
-    }
+    // PULSO-TASK-173 (SEC-02): validar dono e status da meta também quando metaId é informado diretamente
+    // let metaId = dados.metaId;
+    // if (!metaId && dados.criarMeta) {
+    const metaId = await resolverMeta(usuarioId, {
+        ...dados,
+        nome: item.nome,
+        valorEstimado: Number(item.valorEstimado),
+        vincularMeta: true,
+    });
+    // }
 
     if (!metaId) throw new AppError('Informe uma meta para vincular', 400);
 
@@ -328,54 +342,86 @@ const marcarComprado = async (usuarioId, id, dados = {}) => {
         throw new AppError('Item já foi marcado como comprado', 400);
     }
 
-    const categoria =
-        dados.categoriaId != null
-            ? await categoryRepository.buscarPorId(dados.categoriaId, usuarioId)
-            : await buscarCategoriaCompras(usuarioId);
+    // PULSO-TASK-207 (PRD-14 / RN-092): opção de não registrar despesa mantendo true como padrão
+    const registrarTransacao = dados.registrarTransacao !== false;
 
-    if (!categoria || categoria.tipo !== 'DESPESA') {
-        throw new AppError('Categoria inválida para despesa', 400);
-    }
+    let categoria = null;
+    if (registrarTransacao) {
+        categoria =
+            dados.categoriaId != null
+                ? await categoryRepository.buscarPorId(dados.categoriaId, usuarioId)
+                : await buscarCategoriaCompras(usuarioId);
 
-    const transacao = await transactionRepository.criar({
-        usuarioId,
-        categoriaId: categoria.id,
-        tipo: 'DESPESA',
-        recurso: dados.recurso ?? 'DINHEIRO',
-        valor: Number(item.valorEstimado),
-        descricao: `Compra: ${item.nome}`,
-        data: todayInTimezone(),
-        recorrente: false,
-        regraRecorrencia: null,
-    });
-
-    const atualizado = await purchasePlanningRepository.atualizar(id, {
-        status: 'COMPRADO',
-        compradoEm: new Date(),
-        transacaoId: transacao.id,
-    });
-
-    if (item.metaId) {
-        const meta = await metaRepository.buscarPorId(item.metaId, usuarioId);
-        if (meta && meta.status !== 'CONCLUIDA' && meta.status !== 'CANCELADA') {
-            await metaRepository.atualizar(item.metaId, usuarioId, {
-                status: 'CONCLUIDA',
-                concluidaEm: new Date(),
-            });
+        if (!categoria || categoria.tipo !== 'DESPESA') {
+            throw new AppError('Categoria inválida para despesa', 400);
         }
     }
+
+    const meta = item.metaId
+        ? await metaRepository.buscarPorId(item.metaId, usuarioId)
+        : null;
+    const deveConcluirMeta =
+        Boolean(meta) && meta.status !== 'CONCLUIDA' && meta.status !== 'CANCELADA';
+
+    // PULSO-TASK-207: gravar despesa (opcional), conclusão da meta e item comprado em transação atômica
+    const atualizado = await prisma.$transaction(async (tx) => {
+        let transacao = null;
+        if (registrarTransacao) {
+            transacao = await transactionRepository.criar(
+                {
+                    usuarioId,
+                    categoriaId: categoria.id,
+                    tipo: 'DESPESA',
+                    recurso: dados.recurso ?? 'DINHEIRO',
+                    valor: Number(item.valorEstimado),
+                    descricao: `Compra: ${item.nome}`,
+                    data: todayInTimezone(),
+                    recorrente: false,
+                    regraRecorrencia: null,
+                },
+                tx
+            );
+        }
+
+        if (deveConcluirMeta) {
+            await metaRepository.atualizar(
+                item.metaId,
+                usuarioId,
+                {
+                    status: 'CONCLUIDA',
+                    concluidaEm: new Date(),
+                },
+                tx
+            );
+        }
+
+        return purchasePlanningRepository.atualizar(
+            id,
+            {
+                status: 'COMPRADO',
+                compradoEm: new Date(),
+                transacaoId: transacao ? transacao.id : null,
+            },
+            tx
+        );
+    });
 
     const contexto = await montarContexto(usuarioId);
     return mapItem(atualizado, contexto);
 };
 
-const resolverImagemPreview = async (dados) =>
-    resolvePurchaseItemImage({
+const resolverImagemPreview = async (dados) => {
+    const resultado = await resolvePurchaseItemImage({
         nome: dados.nome,
         imagemUrl: dados.imagemUrl,
         linkProduto: dados.linkProduto,
         buscarNaInternet: dados.buscarNaInternet !== false,
     });
+    return {
+        imagemUrl: resultado?.imagemUrl ?? null,
+        fonte: resultado?.fonte ?? null,
+    };
+};
 
 const enviarImagemItem = async (usuarioId, id, file) => {
     const item = await buscarItem(id, usuarioId);

@@ -1,5 +1,5 @@
-const fs = require('fs').promises;
-const path = require('path');
+const _fs = require('fs').promises;
+const _path = require('path');
 const { validateImageFile, storeGrupoImage } = require('../../../src/services/grupoImageStorageService');
 const AppError = require('../../../src/utils/appError');
 

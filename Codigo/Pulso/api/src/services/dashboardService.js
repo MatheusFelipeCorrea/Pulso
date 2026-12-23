@@ -9,11 +9,14 @@ const { mapTransacao } = require('../utils/transactionMapper');
 const { mapMeta } = require('../utils/metaMapper');
 const {
     mesReferenciaFromQuery,
-    intervaloDoMes,
+    // intervaloDoMes, // PULSO-TASK-235 (BUG-21): limites no fuso do servidor
+    intervaloDoMesNoFuso,
     mesAnterior,
     mesReferenciaToQuery,
+    mesAtualString,
 } = require('../utils/monthUtils');
-const { periodoAtual } = require('../utils/periodUtils');
+// const { periodoAtual } = require('../utils/periodUtils'); // PULSO-TASK-235: mês do servidor
+const { formatDateOnly } = require('../utils/dateTimezone');
 const {
     RECURSOS_DASHBOARD,
     calcularSaldosPorRecurso,
@@ -54,7 +57,8 @@ const obterSerieReceitasDespesas = async (usuarioId, inicio, fim) => {
 
     const porDia = {};
     for (const tx of transacoes) {
-        const key = tx.data.toISOString().slice(0, 10);
+        // const key = tx.data.toISOString().slice(0, 10); // PULSO-TASK-235 (BUG-21): dia em UTC
+        const key = formatDateOnly(tx.data);
         if (!porDia[key]) porDia[key] = { dia: key, receitas: 0, despesas: 0 };
         const valor = Number(tx.valor);
         if (tx.tipo === 'RECEITA') porDia[key].receitas += valor;
@@ -120,7 +124,8 @@ const obterSaldosRecursos = async (usuarioId, mesReferencia) => {
     try {
         const config = await transportRepository.buscarConfiguracao(usuarioId);
         if (config) {
-            const vtSaldo = await transportService.obterSaldoVt(usuarioId, periodoAtual());
+            // const vtSaldo = await transportService.obterSaldoVt(usuarioId, periodoAtual());
+            const vtSaldo = await transportService.obterSaldoVt(usuarioId, mesAtualString());
             saldos.VT = Number(vtSaldo.saldoRestante);
         }
     } catch {
@@ -137,6 +142,40 @@ const obterSaldosRecursos = async (usuarioId, mesReferencia) => {
         sugestaoDiaria: tipo === 'VR' && sugestaoVr != null ? sugestaoVr : null,
     }));
 };
+
+// PRD-08 (PULSO-TASK-219): saldo do mês consultado (RF-007) = receitas − despesas (e transferências)
+// do intervalo, por recurso. O VT vem das transações do mês para que a soma dos cards bata com o total.
+const obterSaldosDoMes = async (usuarioId, inicio, fim) => {
+    const transacoes = await prisma.transacao.findMany({
+        where: mergeWhere(
+            { usuarioId, data: { gte: inicio, lte: fim } },
+            whereExcluiAjusteSaldoImportacao
+        ),
+        select: { tipo: true, recurso: true, recursoDestino: true, valor: true },
+    });
+    return calcularSaldosPorRecurso(transacoes);
+};
+
+const montarRecursosDoMes = (saldos, mesReferencia) => {
+    const saldoVr = round2(saldos.VR ?? 0);
+    const sugestaoVr = saldoVr > 0 ? round2(saldoVr / diasUteisRestantesNoMes(mesReferencia)) : null;
+    return RECURSOS_DASHBOARD.map((tipo) => ({
+        tipo,
+        saldo: round2(saldos[tipo] ?? 0),
+        sugestaoDiaria: tipo === 'VR' && sugestaoVr != null ? sugestaoVr : null,
+    }));
+};
+
+const somarRecursos = (recursos) => round2(recursos.reduce((acc, r) => acc + r.saldo, 0));
+
+const formatarRecurso = (r) => ({
+    ...r,
+    saldo: r.saldo.toFixed(2),
+    sugestaoDiaria: r.sugestaoDiaria != null ? r.sugestaoDiaria.toFixed(2) : null,
+});
+
+// PRD-15 (PULSO-TASK-202): mesmo limite para o bônus do score e para o item "metas" do checklist.
+const PROGRESSO_MINIMO_METAS = 30;
 
 const calcularSaudeFinanceira = ({ resumoMes, alertasOrcamento, metasAtivas }) => {
     const receitas = Number(resumoMes.receitas?.total ?? 0);
@@ -155,7 +194,7 @@ const calcularSaudeFinanceira = ({ resumoMes, alertasOrcamento, metasAtivas }) =
         metasAtivas.length > 0
             ? metasAtivas.reduce((acc, m) => acc + m.progresso, 0) / metasAtivas.length
             : 0;
-    if (progressoMedio >= 30) score += 10;
+    if (progressoMedio >= PROGRESSO_MINIMO_METAS) score += 10;
 
     score = Math.max(0, Math.min(100, Math.round(score)));
 
@@ -182,7 +221,8 @@ const calcularSaudeFinanceira = ({ resumoMes, alertasOrcamento, metasAtivas }) =
         },
         {
             id: 'metas',
-            ok: metasAtivas.length === 0 || progressoMedio >= 20,
+            // ok: metasAtivas.length === 0 || progressoMedio >= 20, // PRD-15: limite antigo divergente do score
+            ok: metasAtivas.length === 0 || progressoMedio >= PROGRESSO_MINIMO_METAS,
             texto:
                 metasAtivas.length === 0
                     ? 'Crie metas para acompanhar objetivos financeiros'
@@ -201,10 +241,13 @@ const calcularSaudeFinanceira = ({ resumoMes, alertasOrcamento, metasAtivas }) =
 };
 
 const obterDashboard = async (usuarioId, query = {}) => {
+    // PULSO-TASK-235 (BUG-21): mês padrão (mesAtualString) e limites do mês no fuso do app.
     const mesReferencia = mesReferenciaFromQuery(query.mes);
-    const { inicio, fim } = intervaloDoMes(mesReferencia);
+    // const { inicio, fim } = intervaloDoMes(mesReferencia);
+    const { inicio, fim } = intervaloDoMesNoFuso(mesReferencia);
     const mesAnteriorRef = mesAnterior(mesReferencia);
-    const { inicio: inicioAnterior, fim: fimAnterior } = intervaloDoMes(mesAnteriorRef);
+    // const { inicio: inicioAnterior, fim: fimAnterior } = intervaloDoMes(mesAnteriorRef);
+    const { inicio: inicioAnterior, fim: fimAnterior } = intervaloDoMesNoFuso(mesAnteriorRef);
 
     const [
         resumoMes,
@@ -215,6 +258,8 @@ const obterDashboard = async (usuarioId, query = {}) => {
         transacoesSaldo,
         metasRaw,
         statusOrcamento,
+        saldosMes,
+        saldosMesAnterior,
     ] = await Promise.all([
         transactionService.calcularResumo(usuarioId, { periodo: mesReferenciaToQuery(mesReferencia) }),
         transactionService.calcularResumo(usuarioId, {
@@ -232,16 +277,24 @@ const obterDashboard = async (usuarioId, query = {}) => {
         }),
         metaRepository.listarPorUsuario(usuarioId, { status: 'ATIVA' }, { pagina: 1, limite: 4 }),
         budgetService.obterStatusOrcamento(usuarioId, { mes: mesReferenciaToQuery(mesReferencia) }),
+        obterSaldosDoMes(usuarioId, inicio, fim),
+        obterSaldosDoMes(usuarioId, inicioAnterior, fimAnterior),
     ]);
 
+    // PRD-08 (PULSO-TASK-219): saldo acumulado (todas as transações) segue disponível em
+    // `saldoAcumulado` / `recursosAcumulados`; o Dashboard passa a exibir o saldo do mês.
     const saldosMap = calcularSaldosPorRecurso(transacoesSaldo);
-    const saldoTotal = round2(saldoTotalDisponivel(saldosMap));
-    const saldoTotalAnterior = round2(
+    const saldoAcumulado = round2(saldoTotalDisponivel(saldosMap));
+    const saldoAcumuladoAnterior = round2(
         saldoTotalDisponivel(saldosMap) -
             (Number(resumoMes.saldo) - Number(resumoAnterior.saldo))
     );
 
-    const recursos = await obterSaldosRecursos(usuarioId, mesReferencia);
+    const recursosAcumulados = await obterSaldosRecursos(usuarioId, mesReferencia);
+
+    const recursos = montarRecursosDoMes(saldosMes, mesReferencia);
+    const saldoTotal = somarRecursos(recursos);
+    const saldoTotalAnterior = somarRecursos(montarRecursosDoMes(saldosMesAnterior, mesAnteriorRef));
 
     const metasAtivas = metasRaw.metas.map((meta) => {
         const mapped = mapMeta(meta);
@@ -277,12 +330,13 @@ const obterDashboard = async (usuarioId, query = {}) => {
             valor: saldoTotal.toFixed(2),
             variacao: buildVariacaoPercentual(saldoTotal, saldoTotalAnterior),
         },
+        saldoAcumulado: {
+            valor: saldoAcumulado.toFixed(2),
+            variacao: buildVariacaoPercentual(saldoAcumulado, saldoAcumuladoAnterior),
+        },
         resumoMes,
-        recursos: recursos.map((r) => ({
-            ...r,
-            saldo: r.saldo.toFixed(2),
-            sugestaoDiaria: r.sugestaoDiaria != null ? r.sugestaoDiaria.toFixed(2) : null,
-        })),
+        recursos: recursos.map(formatarRecurso),
+        recursosAcumulados: recursosAcumulados.map(formatarRecurso),
         receitasDespesas: {
             receitasTotal: resumoMes.receitas?.total ?? '0.00',
             despesasTotal: resumoMes.despesas?.total ?? '0.00',
@@ -298,4 +352,5 @@ const obterDashboard = async (usuarioId, query = {}) => {
 
 module.exports = {
     obterDashboard,
+    calcularSaudeFinanceira,
 };

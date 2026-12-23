@@ -1,11 +1,11 @@
 const { randomUUID } = require('crypto');
 const logger = require('../utils/logger');
 const connection = require('./amqpConnection');
-const { EXCHANGE, queueName } = require('./queues');
+const { EXCHANGE, queueName, ttlFor } = require('./queues');
 
 const PUBLISH_TIMEOUT_MS = 5000;
 
-const publish = (base, payload = {}, { messageId = randomUUID(), headers = {} } = {}) => {
+const publish = (base, payload = {}, { messageId = randomUUID(), headers = {}, expiration } = {}) => {
     const channel = connection.getPublishChannel();
     if (!connection.isReady() || !channel) {
         return Promise.reject(new Error('RabbitMQ indisponível'));
@@ -26,6 +26,7 @@ const publish = (base, payload = {}, { messageId = randomUUID(), headers = {} } 
             {
                 persistent: true,
                 contentType: 'application/json',
+                expiration: String(expiration ?? ttlFor(base)), // TTL por fila (PULSO-TASK-225)
                 messageId,
                 timestamp: Math.floor(Date.now() / 1000),
                 headers,

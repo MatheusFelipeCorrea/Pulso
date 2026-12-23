@@ -44,10 +44,14 @@ describe('services/budgetService', () => {
     api.delete.mockResolvedValueOnce({})
     const signal = new AbortController().signal
 
+    // PULSO-TASK-228 (TST-03): payload alinhado a salvarOrcamentosSchema/copiarOrcamentoSchema da API
+    // (mês YYYY-MM-01 e limiteValor), não mais `limite` e mês YYYY-MM.
+    const limites = [{ categoriaId: 'c1', limiteValor: 100, rolloverAtivo: false }]
+
     await expect(
-      salvarOrcamentos({ mesReferencia: '2026-06', limites: [{ categoriaId: 'c1', limite: 100 }] }, { signal })
+      salvarOrcamentos({ mesReferencia: '2026-06-01', limites, extra: 'ignorado' }, { signal })
     ).resolves.toEqual({ saved: true })
-    await expect(copiarOrcamento({ mesOrigem: '2026-05', mesDestino: '2026-06' })).resolves.toEqual({
+    await expect(copiarOrcamento({ mesOrigem: '2026-05-01', mesDestino: '2026-06-01' })).resolves.toEqual({
       copied: true,
     })
     await removerOrcamento('orc1', { signal })
@@ -55,13 +59,13 @@ describe('services/budgetService', () => {
     expect(api.post).toHaveBeenNthCalledWith(
       1,
       '/orcamentos',
-      { mesReferencia: '2026-06', limites: [{ categoriaId: 'c1', limite: 100 }] },
+      { mesReferencia: '2026-06-01', limites },
       { signal }
     )
     expect(api.post).toHaveBeenNthCalledWith(
       2,
       '/orcamentos/copiar',
-      { mesOrigem: '2026-05', mesDestino: '2026-06' },
+      { mesOrigem: '2026-05-01', mesDestino: '2026-06-01' },
       { signal: undefined }
     )
     expect(api.delete).toHaveBeenCalledWith('/orcamentos/orc1', { signal })

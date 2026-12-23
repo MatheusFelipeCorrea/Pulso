@@ -22,4 +22,46 @@ const emitToRoom = (room, event, payload) => {
 const emitToUser = (usuarioId, event, payload) => emitToRoom(userRoom(usuarioId), event, payload);
 const emitToGroup = (grupoId, event, payload) => emitToRoom(groupRoom(grupoId), event, payload);
 
-module.exports = { setIO, emitToUser, emitToGroup };
+const disconnectUserSockets = (usuarioId) => {
+    if (!io || !usuarioId) return false;
+    try {
+        io.in(userRoom(usuarioId)).disconnectSockets(true);
+        return true;
+    } catch (error) {
+        logger.warn(`Falha ao desconectar sockets de ${usuarioId}: ${error.message}`);
+        return false;
+    }
+};
+
+const removeUserFromGroup = (usuarioId, grupoId) => {
+    if (!io || !usuarioId || !grupoId) return false;
+    try {
+        io.in(userRoom(usuarioId)).socketsLeave(groupRoom(grupoId));
+        return true;
+    } catch (error) {
+        logger.warn(
+            `Falha ao remover usuário ${usuarioId} da sala do grupo ${grupoId}: ${error.message}`
+        );
+        return false;
+    }
+};
+
+const clearGroupRoom = (grupoId) => {
+    if (!io || !grupoId) return false;
+    try {
+        io.in(groupRoom(grupoId)).socketsLeave(groupRoom(grupoId));
+        return true;
+    } catch (error) {
+        logger.warn(`Falha ao esvaziar sala do grupo ${grupoId}: ${error.message}`);
+        return false;
+    }
+};
+
+module.exports = {
+    setIO,
+    emitToUser,
+    emitToGroup,
+    disconnectUserSockets,
+    removeUserFromGroup,
+    clearGroupRoom,
+};

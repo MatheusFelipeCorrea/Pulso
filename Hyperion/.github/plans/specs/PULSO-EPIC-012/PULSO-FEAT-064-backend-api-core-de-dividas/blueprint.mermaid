@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant C as Cliente (web)
+    participant R as debtRoutes (/api/dividas)
+    participant A as authMiddleware
+    participant V as validateMiddleware (Zod)
+    participant S as debtService
+    participant DB as debtRepository (Prisma)
+
+    C->>R: POST/PATCH/DELETE/GET
+    R->>A: valida JWT
+    A-->>C: 401 se token ausente/inválido
+    R->>V: valida body/params/query
+    V-->>C: 400 com primeira mensagem do Zod
+    R->>S: controller chama service (req.user.id)
+    S->>DB: buscarPorId(id, usuarioId)
+    DB-->>S: null
+    S-->>C: 404 "Dívida não encontrada"
+    S->>S: valida datas, observação, quitada, valor ≥ pago
+    S-->>C: 400 em regra violada
+    S->>DB: criar / atualizar / excluir / listarPorUsuario
+    DB-->>S: entidade(s) com pagamentos
+    S-->>C: 201/200 (mapDivida) ou 204

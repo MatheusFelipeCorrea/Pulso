@@ -1,0 +1,15 @@
+flowchart TD
+    A[POST /api/lembretes] --> B[authMiddleware]
+    B -->|sem token| X401[401]
+    B --> C[validateMiddleware criarLembreteSchema]
+    C -->|inválido| X400[400 mensagem Zod]
+    C --> D[reminderService.criarLembrete]
+    D --> E[reminderRepository.criar sincronizado=false]
+    E --> F{sincronizarGoogle?}
+    F -->|não| R201[201 lembrete]
+    F -->|sim| G{Google conectado?}
+    G -->|não| R201P[201 sincronizado=false]
+    G -->|sim| H[googleCalendarSync.sincronizarLembrete]
+    H -->|erro| R201P
+    H -->|ok| I[atualizar googleEventId, sincronizado=true]
+    I --> R201S[201 sincronizado=true]

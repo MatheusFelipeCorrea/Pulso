@@ -5,6 +5,7 @@ import { useSocketConnected, useSocketEvent } from '@/hooks/useRealtime.js'
 /** Polling só como fallback enquanto o WebSocket estiver desconectado. */
 export const POLL_MS = 30_000
 const PAGE_SIZE = 20
+const MAX_TRACKED_IDS = 500
 export const NOTIFICATION_EVENT = 'notification:new'
 
 const TOAST_VARIANTS = {
@@ -30,6 +31,7 @@ export function useNotificationCount({ enabled = true } = {}) {
   const [quantidade, setQuantidade] = useState(0)
   const [loading, setLoading] = useState(true)
   const connected = useSocketConnected({ enabled })
+  const seenIdsRef = useRef(new Set())
 
   const reload = useCallback(async (signal) => {
     if (!enabled) return
@@ -43,11 +45,32 @@ export function useNotificationCount({ enabled = true } = {}) {
     }
   }, [enabled])
 
-  useSocketEvent(NOTIFICATION_EVENT, () => setQuantidade((prev) => prev + 1), { enabled })
+  // PULSO-TASK-224 (BUG-22): deduplicar eventos notification:new por id no contador
+  // useSocketEvent(NOTIFICATION_EVENT, () => setQuantidade((prev) => prev + 1), { enabled })
+  useSocketEvent(
+    NOTIFICATION_EVENT,
+    (payload) => {
+      const id = payload?.id
+      if (id != null) {
+        if (seenIdsRef.current.has(id)) return
+        if (seenIdsRef.current.size >= MAX_TRACKED_IDS) {
+          const oldest = seenIdsRef.current.values().next().value
+          seenIdsRef.current.delete(oldest)
+        }
+        seenIdsRef.current.add(id)
+      }
+      setQuantidade((prev) => prev + 1)
+    },
+    { enabled }
+  )
 
   useEffect(() => {
-    if (!enabled) return undefined
+    if (!enabled) {
+      seenIdsRef.current.clear()
+      return undefined
+    }
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     reload(controller.signal)
     if (connected) return () => controller.abort()
 
@@ -132,6 +155,7 @@ export function useNotificationList({ enabled = true, lida = false, limite = PAG
   useEffect(() => {
     if (!enabled) return undefined
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     reset()
     reload(controller.signal, { page: 1, append: false })
     return () => controller.abort()

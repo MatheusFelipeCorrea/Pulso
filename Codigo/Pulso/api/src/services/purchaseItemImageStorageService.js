@@ -2,7 +2,7 @@ const fs = require('fs').promises;
 const path = require('path');
 const AppError = require('../utils/appError');
 const env = require('../config/env');
-const { ALLOWED_MIMES, MAX_BYTES, validateImageFile } = require('./grupoImageStorageService');
+const { ALLOWED_MIMES, validateImageFile } = require('./grupoImageStorageService');
 
 const storeWithVercelBlob = async (itemId, file) => {
     const { put } = require('@vercel/blob');
@@ -11,9 +11,17 @@ const storeWithVercelBlob = async (itemId, file) => {
         access: 'public',
         contentType: file.mimetype,
         addRandomSuffix: true,
+        token: env.BLOB_READ_WRITE_TOKEN,
     });
     return blob.url;
 };
+
+const isHostedEphemeralRuntime = () =>
+    Boolean(
+        process.env.RENDER ||
+            process.env.RENDER_SERVICE_ID ||
+            env.NODE_ENV === 'production'
+    );
 
 const storeLocally = async (itemId, file) => {
     const uploadsDir = path.join(__dirname, '../../uploads/compras');
@@ -37,6 +45,14 @@ const storePurchaseItemImage = async (itemId, file) => {
     if (process.env.VERCEL) {
         throw new AppError(
             'Upload de imagem indisponível: configure BLOB_READ_WRITE_TOKEN na Vercel',
+            503
+        );
+    }
+
+    // PULSO-TASK-209 (BUG-25): Render (prod e dev) tem disco efêmero — recusar upload sem storage persistente
+    if (isHostedEphemeralRuntime()) {
+        throw new AppError(
+            'Upload de imagem indisponível: configure BLOB_READ_WRITE_TOKEN para armazenamento persistente',
             503
         );
     }

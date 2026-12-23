@@ -1,0 +1,12 @@
+flowchart TD
+    A["POST /api/orcamentos"] --> B{"authMiddleware"}
+    B -- sem token --> X1["401"]
+    B --> C{"salvarOrcamentosSchema"}
+    C -- inválido --> X2["400 mensagem do Zod"]
+    C --> D{"limites vazio?"}
+    D -- sim --> E["deletarForaDaLista do mês inteiro"] --> R1["200 com orcamentos vazio"]
+    D -- não --> F{"categorias DESPESA do usuário?"}
+    F -- não --> X3["403"]
+    F --> G["upsert por categoria, com rollover se categoria nova"]
+    G --> H["deletarForaDaLista das categorias fora do lote"]
+    H --> R2["200 com mesReferencia e orcamentos"]

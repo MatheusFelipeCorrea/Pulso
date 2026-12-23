@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant W as Web (api.js)
+    participant A as API /api/auth
+    participant DB as TokenRenovacao
+
+    W->>A: GET /recurso protegido
+    A-->>W: 401 (access expirado)
+    W->>A: POST /refresh (mutex: uma chamada por vez)
+    A->>DB: findRefreshToken
+    alt inexistente / expirado
+        A-->>W: 401 "Sessão expirada. Faça login novamente."
+        W->>W: redirect /login (exceto rotas públicas)
+    else revogado (replay)
+        A->>DB: revokeAllRefreshTokensForUser
+        A-->>W: 401
+    else válido
+        A->>DB: revoga atual + cria novo (mesma expiraEm)
+        A-->>W: 200 { ok: true } + cookies novos
+        W->>A: repete request original
+    end

@@ -5,6 +5,7 @@ const {
     mesReferenciaFromBody,
     mesReferenciaToQuery,
     intervaloDoMes,
+    intervaloDoMesNoFuso,
     mesAnterior,
     mesReferenciaIso,
 } = require('../../../src/utils/monthUtils');
@@ -61,6 +62,36 @@ describe('monthUtils', () => {
 
         expect(inicio).toEqual(new Date(2026, 1, 1));
         expect(fim).toEqual(new Date(2026, 1, 28, 23, 59, 59, 999));
+    });
+
+    describe('fuso do app com servidor em UTC (PULSO-TASK-235, BUG-21)', () => {
+        const tzOriginal = process.env.TZ;
+
+        beforeEach(() => {
+            process.env.TZ = 'UTC';
+        });
+
+        afterEach(() => {
+            process.env.TZ = tzOriginal;
+        });
+
+        it('mesAtualString: 31/03 23:30 em SP (01/04 02:30 UTC) ainda é março', () => {
+            jest.useFakeTimers().setSystemTime(new Date('2026-04-01T02:30:00.000Z'));
+
+            expect(mesAtualString()).toBe('2026-03');
+            expect(mesReferenciaToQuery(mesReferenciaFromQuery())).toBe('2026-03');
+        });
+
+        it('intervaloDoMesNoFuso cobre o mês civil em America/Sao_Paulo', () => {
+            const { inicio, fim } = intervaloDoMesNoFuso(mesReferenciaFromQuery('2026-03'));
+
+            expect(inicio).toEqual(new Date('2026-03-01T03:00:00.000Z'));
+            expect(fim).toEqual(new Date('2026-04-01T02:59:59.999Z'));
+        });
+
+        it('mesReferenciaFromQuery mantém o formato gravado (meia-noite local do dia 1)', () => {
+            expect(mesReferenciaFromQuery('2026-03')).toEqual(new Date(2026, 2, 1));
+        });
     });
 
     it('mesAnterior retorna primeiro dia do mês anterior', () => {

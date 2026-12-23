@@ -115,7 +115,8 @@ const montarResumo = (dividas) => {
         const { valorRestante } = calcSaldoDivida(divida, divida.pagamentos);
         if (valorRestante <= 0) continue;
 
-        const restante = valorRestante.toFixed(2);
+        // PULSO-TASK-238: variável nunca usada (lint); mantida comentada.
+        // const restante = valorRestante.toFixed(2);
         if (divida.direcao === 'ME_DEVEM') {
             resumo.meDevem.total = (Number(resumo.meDevem.total) + valorRestante).toFixed(2);
             resumo.meDevem.quantidade += 1;
@@ -125,12 +126,20 @@ const montarResumo = (dividas) => {
         }
     }
 
+    // PULSO-TASK-212 (PRD-03, RN-080): saldo líquido = me devem − eu devo (negativo = a pagar).
+    resumo.saldoLiquido = roundMoney(Number(resumo.meDevem.total) - Number(resumo.euDevo.total)).toFixed(2);
+
     return resumo;
 };
 
 const listarDividas = async (usuarioId, filtros) => {
     const pagina = Number(filtros.pagina) || 1;
     const limite = Number(filtros.limite) || 10;
+
+    // PULSO-TASK-210 (BUG-16b): alinha a coluna `quitada` com o saldo ANTES de paginar, para que
+    // o filtro do banco e o `total` (X-Total-Count) batam com a página retornada.
+    const comPagamentos = await debtRepository.listarComPagamentos(usuarioId);
+    await Promise.all((comPagamentos ?? []).map(sincronizarQuitacao));
 
     const { dividas, total } = await debtRepository.listarPorUsuario(usuarioId, filtros, {
         pagina,
@@ -145,7 +154,9 @@ const listarDividas = async (usuarioId, filtros) => {
         if (filtros.quitada === true) return quitada;
         if (filtros.quitada === false) {
             if (quitada) return false;
-            if (filtros.direcao && divida.direcao !== filtros.direcao) return false;
+            // PULSO-TASK-210: 'TODOS' (default do schema) não é uma direção; o banco já filtra a direção.
+            // if (filtros.direcao && divida.direcao !== filtros.direcao) return false;
+            if (filtros.direcao && filtros.direcao !== 'TODOS' && divida.direcao !== filtros.direcao) return false;
         }
         return true;
     });
@@ -228,6 +239,9 @@ const editarDivida = async (usuarioId, dividaId, dados) => {
 
     if (dados.prazoDevolucao !== undefined) {
         payload.prazoDevolucao = validarPrazoDevolucao(dados.prazoDevolucao, dataEmprestimo);
+    } else if (dados.dataEmprestimo !== undefined && divida.prazoDevolucao) {
+        // PULSO-TASK-211 (BUG-17): a nova data do empréstimo não pode passar do prazo já salvo.
+        validarPrazoDevolucao(divida.prazoDevolucao, dataEmprestimo);
     }
 
     const atualizada = await debtRepository.atualizar(dividaId, usuarioId, payload);

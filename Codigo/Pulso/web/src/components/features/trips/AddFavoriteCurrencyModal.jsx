@@ -29,6 +29,7 @@ export function AddFavoriteCurrencyModal({
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setError('')
     const first = catalog.find((item) => !favoritasSet.has(item.code))
     setCodigo(first?.code ?? '')

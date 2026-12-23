@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor U as Usuário
+    participant R as POST /:id/comprar
+    participant S as purchasePlanningService.marcarComprado
+    participant C as categoryRepository
+    participant T as transactionRepository
+    participant P as purchasePlanningRepository
+    participant M as metaRepository
+
+    U->>R: Comprei! { categoriaId?, recurso? }
+    R->>S: authMiddleware + comprarItemSchema
+    S->>P: buscarPorId(id, usuarioId)
+    alt item inexistente ou de outro usuário
+        S-->>U: 404 Item não encontrado
+    else item COMPRADO
+        S-->>U: 400 Item já foi marcado como comprado
+    end
+    alt categoriaId informado
+        S->>C: buscarPorId(categoriaId, usuarioId)
+    else
+        S->>C: listarPorUsuario(usuarioId, DESPESA) → "Compras"
+    end
+    S->>T: criar DESPESA "Compra: {nome}" (recurso default DINHEIRO)
+    S->>P: atualizar status COMPRADO, compradoEm, transacaoId
+    opt item.metaId e meta não CONCLUIDA/CANCELADA
+        S->>M: atualizar status CONCLUIDA, concluidaEm (RN-093)
+    end
+    S-->>U: 200 item mapeado

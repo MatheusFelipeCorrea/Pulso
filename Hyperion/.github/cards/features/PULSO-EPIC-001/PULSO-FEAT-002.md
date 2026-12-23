@@ -33,7 +33,7 @@ Login deve validar credenciais e exigir email verificado; emitir access JWT (15m
 
 ### Cenário 1 — Login bem-sucedido
 **Quando** credenciais corretas e conta verificada,  
-**Então** cookies httpOnly setados + payload `{ user }`; redirect para `/transactions`.
+**Então** cookies httpOnly setados + payload `{ user }`; redirect para `DEFAULT_AUTHENTICATED_ROUTE` (`/dashboard`).
 
 ### Cenário 2 — Email não verificado
 **Quando** login com `verificado=false`,  

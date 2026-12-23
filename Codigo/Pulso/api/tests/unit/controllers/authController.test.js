@@ -2,6 +2,7 @@ jest.mock('../../../src/services/authService');
 jest.mock('../../../src/utils/authCookies', () => ({
     setAuthCookies: jest.fn(),
     clearAuthCookies: jest.fn(),
+    getAccessTokenFromRequest: jest.fn(),
     getRefreshTokenFromRequest: jest.fn(),
 }));
 

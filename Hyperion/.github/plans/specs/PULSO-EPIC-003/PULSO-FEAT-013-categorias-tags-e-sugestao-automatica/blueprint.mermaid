@@ -1,0 +1,13 @@
+flowchart TD
+    A[Usuário digita descrição no modal de criação] --> B{Tipo é transferência<br/>ou categoria escolhida manualmente?}
+    B -- Sim --> Z[Não sugere]
+    B -- Não --> C{Descrição com 3+ caracteres?}
+    C -- Não --> Z
+    C -- Sim --> D[Aguarda 400 ms de debounce]
+    D --> E[GET /api/transacoes/sugestao-categoria]
+    E --> F[listarDescricoesPorTipo: até 300 do usuário, mesmo tipo]
+    F --> G[Dice sobre bigramas por item; ignora score abaixo de 0,35]
+    G --> H[Soma score por categoriaId e escolhe o maior]
+    H --> I{categoriaId?}
+    I -- null --> Z
+    I -- id --> J[Seleciona categoria e mostra 'Categoria sugerida automaticamente']

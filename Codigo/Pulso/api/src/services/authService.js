@@ -4,7 +4,9 @@ const jwt = require('jsonwebtoken');
 const AppError = require('../utils/appError');
 const authRepository = require('../repositories/authRepository');
 const { emitEvent, EVENT_QUEUES } = require('../messaging/events');
+const { disconnectUserSockets } = require('../realtime/emitters');
 const categoryService = require('./categoryService');
+const codigoUsoUnicoService = require('./codigoUsoUnicoService');
 const logger = require('../utils/logger');
 const env = require('../config/env');
 const { isPrismaUniqueViolation, mapPrismaUniqueViolation } = require('../utils/prismaErrors');
@@ -24,6 +26,20 @@ const SALT_ROUNDS = 12;
 const TOKEN_VERIFICACAO_TTL_MS = 24 * 60 * 60 * 1000;
 const TOKEN_RESET_TTL_MS = 60 * 60 * 1000;
 const OAUTH_EXCHANGE_TTL = '60s';
+const OAUTH_EXCHANGE_TTL_MS = 60 * 1000;
+
+// PULSO-TASK-169 (SEC-08): registro em memória de códigos OAuth já consumidos com TTL (single-instance Render)
+// PULSO-TASK-232: substituído pelo registro no banco (`codigoUsoUnicoService`), válido entre instâncias;
+// o controle em memória continua lá como fallback quando o banco falha.
+// const consumedOAuthExchanges = new Map();
+//
+// const purgeExpiredOAuthExchanges = (now = Date.now()) => {
+//     for (const [key, expiresAt] of consumedOAuthExchanges.entries()) {
+//         if (expiresAt <= now) {
+//             consumedOAuthExchanges.delete(key);
+//         }
+//     }
+// };
 
 const maskEmail = (email) => {
     const [local, domain] = email.split('@');
@@ -254,17 +270,25 @@ const loginUser = async ({ email, senha, lembrarMe = false }) => {
         throw new AppError('Email ou senha incorretos.', 401);
     }
 
-    if (!usuario.verificado) {
-        throw new AppError(
-            'Você precisa verificar seu email antes de fazer login. Verifique sua caixa de entrada.',
-            403
-        );
-    }
+    // PULSO-TASK-167 (SEC-06): checar senha antes de revelar status de verificação (evita enumeração)
+    // if (!usuario.verificado) {
+    //     throw new AppError(
+    //         'Você precisa verificar seu email antes de fazer login. Verifique sua caixa de entrada.',
+    //         403
+    //     );
+    // }
 
     const senhaValida = await bcrypt.compare(senha, usuario.senhaHash);
 
     if (!senhaValida) {
         throw new AppError('Email ou senha incorretos.', 401);
+    }
+
+    if (!usuario.verificado) {
+        throw new AppError(
+            'Você precisa verificar seu email antes de fazer login. Verifique sua caixa de entrada.',
+            403
+        );
     }
 
     const { accessToken, refreshToken, refreshExpiresAt } = await issueAuthTokens(usuario, lembrarMe);
@@ -318,8 +342,19 @@ const refreshAccessToken = async (refreshToken) => {
     };
 };
 
-const logoutUser = async (refreshToken) => {
-    await authRepository.revokeRefreshToken(refreshToken);
+const logoutUser = async (refreshToken, usuarioId = null) => {
+    // PULSO-TASK-170 (SEC-05): revogar refresh token e encerrar conexões ativas no Socket.IO
+    let resolvedUserId = usuarioId;
+    if (refreshToken) {
+        const revoked = await authRepository.revokeRefreshToken(refreshToken);
+        if (!resolvedUserId && revoked?.usuarioId) {
+            resolvedUserId = revoked.usuarioId;
+        }
+    }
+
+    if (resolvedUserId) {
+        disconnectUserSockets(resolvedUserId);
+    }
 
     return {
         message: 'Logout realizado com sucesso.',
@@ -364,10 +399,11 @@ const requestPasswordReset = async (email) => {
             `Falha ao enviar email de recuperação para ${normalizedEmail}: ${error.message}`
         );
 
-        throw new AppError(
-            'Não foi possível enviar o email de recuperação. Tente novamente em instantes.',
-            503
-        );
+        // PULSO-TASK-167 (SEC-06): manter resposta genérica para não revelar existência da conta quando o SMTP falha
+        // throw new AppError(
+        //     'Não foi possível enviar o email de recuperação. Tente novamente em instantes.',
+        //     503
+        // );
     }
 
     return response;
@@ -382,7 +418,9 @@ const validateResetToken = async (token) => {
 
     return {
         valid: true,
-        email: usuario.email,
+        // PULSO-TASK-168 (SEC-07): mascarar email ao validar token de reset
+        // email: usuario.email,
+        email: maskEmail(usuario.email),
     };
 };
 
@@ -408,6 +446,7 @@ const resetPassword = async (token, { senha, confirmarSenha }) => {
     });
 
     await authRepository.revokeAllRefreshTokensForUser(usuario.id);
+    disconnectUserSockets(usuario.id);
 
     return {
         message: 'Senha alterada com sucesso.',
@@ -472,7 +511,9 @@ const authenticateGoogle = async (profile) => {
 
 const buildGoogleCallbackRedirect = async (usuario) => {
     const exchangeToken = jwt.sign(
-        { type: 'oauth_exchange', sub: usuario.id },
+        // PULSO-TASK-169 (SEC-08): incluir jti para garantir uso único no exchange
+        // { type: 'oauth_exchange', sub: usuario.id },
+        { type: 'oauth_exchange', sub: usuario.id, jti: crypto.randomUUID() },
         env.JWT_SECRET,
         { expiresIn: OAUTH_EXCHANGE_TTL }
     );
@@ -495,6 +536,27 @@ const exchangeOAuthSession = async (exchangeToken) => {
 
     if (decoded.type !== 'oauth_exchange' || !decoded.sub) {
         throw new AppError('Sessão OAuth inválida.', 400);
+    }
+
+    const now = Date.now();
+    // purgeExpiredOAuthExchanges(now); // PULSO-TASK-232
+    const exchangeKey =
+        decoded.jti || crypto.createHash('sha256').update(String(exchangeToken)).digest('hex');
+
+    // PULSO-TASK-232: uso único persistido no banco (vale entre instâncias e após restart)
+    // if (consumedOAuthExchanges.has(exchangeKey)) {
+    //     throw new AppError('Sessão OAuth expirada. Tente entrar com Google novamente.', 401);
+    // }
+
+    const expiresAt = decoded.exp ? decoded.exp * 1000 + 5000 : now + OAUTH_EXCHANGE_TTL_MS + 5000;
+    // consumedOAuthExchanges.set(exchangeKey, expiresAt);
+    const primeiroUso = await codigoUsoUnicoService.consumir(
+        codigoUsoUnicoService.TIPOS.OAUTH_EXCHANGE,
+        exchangeKey,
+        expiresAt
+    );
+    if (!primeiroUso) {
+        throw new AppError('Sessão OAuth expirada. Tente entrar com Google novamente.', 401);
     }
 
     const usuario = await authRepository.findById(decoded.sub);

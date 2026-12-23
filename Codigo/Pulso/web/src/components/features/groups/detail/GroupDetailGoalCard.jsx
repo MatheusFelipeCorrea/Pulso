@@ -96,15 +96,17 @@ export function GroupDetailGoalCard({
   onCreateGoal,
   onContribute,
   canAddMeta = true,
+  isAdmin = true,
 }) {
   const lista = metasLista.length ? metasLista : meta ? [meta] : []
   const temAtiva = lista.some((m) => m.status === 'ATIVA')
+  const podeCriarMeta = isAdmin && canAddMeta
 
   return (
     <section className="group-detail-card group-detail-card--goal">
       <header className="group-detail-card__header">
         <GroupDetailSectionTitle icon={Target}>Meta do grupo</GroupDetailSectionTitle>
-        {canAddMeta && lista.length > 0 ? (
+        {podeCriarMeta && lista.length > 0 ? (
           <Button
             type="button"
             variant="ghost"
@@ -124,13 +126,21 @@ export function GroupDetailGoalCard({
           bordered
           icon={<Target size={20} strokeWidth={1.75} />}
           title="Nenhuma meta compartilhada"
-          description="Crie metas financeiras para o grupo arrecadar em conjunto."
-          action={{
-            label: 'Criar meta do grupo',
-            variant: 'secondary',
-            onClick: onCreateGoal,
-            leftIcon: <Plus size={14} aria-hidden />,
-          }}
+          description={
+            isAdmin
+              ? 'Crie metas financeiras para o grupo arrecadar em conjunto.'
+              : 'Um administrador do grupo pode criar metas para arrecadarem em conjunto.'
+          }
+          action={
+            isAdmin
+              ? {
+                  label: 'Criar meta do grupo',
+                  variant: 'secondary',
+                  onClick: onCreateGoal,
+                  leftIcon: <Plus size={14} aria-hidden />,
+                }
+              : undefined
+          }
         />
       ) : (
         <div className="group-detail-goal__list">

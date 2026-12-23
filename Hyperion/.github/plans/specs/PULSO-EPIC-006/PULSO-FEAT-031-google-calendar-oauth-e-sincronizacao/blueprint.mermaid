@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant W as Web (/calendar)
+    participant A as API /api/calendario/google
+    participant G as Google OAuth / Calendar
+    participant DB as ConfiguracaoUsuario / Lembrete
+
+    W->>A: GET /url (auth)
+    A->>DB: ensureConfig(usuarioId)
+    A-->>W: { url, redirectUri } (state = usuarioId)
+    W->>G: redireciona para consentimento
+    G->>A: GET /callback?code&state (público)
+    A->>G: getToken(code) + userinfo.get
+    A->>DB: upsert googleCalendarAtivo=true, tokensGoogle=encrypt(tokens), email
+    A->>G: garantirCalendarioPulso (list/insert + calendarList.patch)
+    A->>DB: googleCalendarId
+    A-->>W: 302 FRONTEND_URL/calendar?google=connected
+    W->>A: GET /status, GET /sync/pendentes
+    W->>A: POST /sync { escopo }
+    A->>G: events.insert/update por lembrete
+    A->>DB: googleEventId, sincronizado=true
+    A->>G: events.list (importarAlteracoesDoGoogle)
+    A->>DB: titulo/dataVencimento alterados
+    A-->>W: { sincronizados, total, escopo, erros? }

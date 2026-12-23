@@ -5,12 +5,14 @@ import {
   CheckCircle2,
   Clock,
   MessageSquare,
+  Undo2,
   Users,
   Wallet,
   X,
 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { getPagador } from '@/utils/expenseSplitUtils.js'
@@ -31,7 +33,7 @@ function formatShortDate(iso) {
   return format(parseISO(iso), 'dd/MM/yyyy', { locale: ptBR })
 }
 
-export function ExpenseSplitDetailsModal({ open, onClose, divisao }) {
+export function ExpenseSplitDetailsModal({ open, onClose, divisao, onDesfazerPagamento }) {
   if (!divisao) return null
 
   const participantes = divisao.participantes ?? []
@@ -154,6 +156,18 @@ export function ExpenseSplitDetailsModal({ open, onClose, divisao }) {
                           ? ` em ${formatShortDate(participante.dataPagamento)}`
                           : ''}
                       </p>
+                      {/* PULSO-TASK-197 (PRD-04): quem pagou a conta não pode voltar a pendente. */}
+                      {onDesfazerPagamento && pago && !participante.pagouAConta ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          leftIcon={<Undo2 size={14} />}
+                          aria-label={`Desfazer pagamento de ${participante.nome}`}
+                          onClick={() => onDesfazerPagamento(divisao, participante)}
+                        >
+                          Desfazer pagamento
+                        </Button>
+                      ) : null}
                     </div>
                   </li>
                 )

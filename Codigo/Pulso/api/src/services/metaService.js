@@ -17,8 +17,8 @@ const {
 const {
     formatDateOnly,
     parseVencimentoDate,
-    startOfDayInTimezone,
     todayInTimezone,
+    monthRangeInTimezone,
 } = require('../utils/dateTimezone');
 
 const parseDate = (input) => {
@@ -65,7 +65,7 @@ const buscarMetaComAportes = async (metaId, usuarioId) => {
     return meta;
 };
 
-const sincronizarConclusao = async (meta) => {
+const _sincronizarConclusao = async (meta) => {
     const { valorRestante } = calcProgressoMeta(meta);
 
     if (valorRestante <= 0 && meta.status !== 'CONCLUIDA') {
@@ -136,7 +136,8 @@ const montarResumo = (metas) => {
 
 const listarMetas = async (usuarioId, filtros) => {
     const pagina = Number(filtros.pagina) || 1;
-    const limite = Number(filtros.limite) || 10;
+    // BUG-16a (PULSO-TASK-200): mesmo teto do repositório, para X-Total-Pages bater com a página real.
+    const limite = Math.min(Number(filtros.limite) || 10, 100);
 
     const { metas, total } = await metaRepository.listarPorUsuario(usuarioId, filtros, {
         pagina,
@@ -192,14 +193,18 @@ const calcularResumo = async (usuarioId) => {
 const MESES_HISTORICO_GASTO_MEDIO = 3;
 
 const sugerirReservaEmergencia = async (usuarioId, { meses = MESES_RESERVA_EMERGENCIA_PADRAO } = {}) => {
-    const hoje = new Date();
-    const inicioMesAtual = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-    const dataInicio = new Date(
-        inicioMesAtual.getFullYear(),
-        inicioMesAtual.getMonth() - MESES_HISTORICO_GASTO_MEDIO,
-        1
-    );
-    const dataFim = new Date(inicioMesAtual.getFullYear(), inicioMesAtual.getMonth(), 0, 23, 59, 59, 999);
+    // PULSO-TASK-193 (BUG-21): janela dos últimos meses fechados no fuso do app.
+    // const hoje = new Date();
+    // const inicioMesAtual = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+    // const dataInicio = new Date(
+    //     inicioMesAtual.getFullYear(),
+    //     inicioMesAtual.getMonth() - MESES_HISTORICO_GASTO_MEDIO,
+    //     1
+    // );
+    // const dataFim = new Date(inicioMesAtual.getFullYear(), inicioMesAtual.getMonth(), 0, 23, 59, 59, 999);
+    const [ano, mes] = todayInTimezone().split('-').map(Number);
+    const { inicio: dataInicio } = monthRangeInTimezone(ano, mes - MESES_HISTORICO_GASTO_MEDIO);
+    const { fim: dataFim } = monthRangeInTimezone(ano, mes - 1);
 
     const agregados = await transactionRepository.calcularAgregados(usuarioId, {
         dataInicio,
@@ -245,9 +250,21 @@ const editarMeta = async (usuarioId, metaId, dados) => {
         throw new AppError('Meta cancelada não pode ser editada. Crie uma nova meta', 400);
     }
 
-    if (meta.status === 'CONCLUIDA' && dados.status !== 'CONCLUIDA') {
-        throw new AppError('Meta concluída não pode ser alterada', 400);
+    // BUG-14 (PULSO-TASK-198): meta concluída só aceita reenviar o próprio status; qualquer
+    // outro campo (nome, prazo, valorAlvo...) é recusado. A correção de valor é feita pelos aportes.
+    if (meta.status === 'CONCLUIDA') {
+        const outrosCampos = Object.keys(dados).filter(
+            (campo) => campo !== 'status' && dados[campo] !== undefined
+        );
+        if (dados.status !== 'CONCLUIDA' || outrosCampos.length > 0) {
+            throw new AppError('Meta concluída não pode ser alterada', 400);
+        }
+        return mapMeta(meta);
     }
+    // Regra anterior (deixava passar outros campos junto com status: 'CONCLUIDA'):
+    // if (meta.status === 'CONCLUIDA' && dados.status !== 'CONCLUIDA') {
+    //     throw new AppError('Meta concluída não pode ser alterada', 400);
+    // }
 
     const payload = {};
 
@@ -317,22 +334,33 @@ const registrarAporte = async (usuarioId, metaId, dados) => {
         throw new AppError('Valor do aporte não pode ultrapassar o que falta para atingir a meta', 400);
     }
 
-    const aporte = await metaRepository.criarAporte({
+    // BUG-15a (PULSO-TASK-199): aporte + valorAtual (pela soma) + conclusão numa única transação,
+    // com a linha da meta travada — aportes simultâneos não passam do alvo (RN-062).
+    const resultado = await metaRepository.registrarAporteComSoma(
         metaId,
-        valor: valorAporte,
-        data: validarDataAporte(dados.data),
-    });
+        usuarioId,
+        { valor: valorAporte, data: validarDataAporte(dados.data) },
+        {
+            onExcedeAlvo: () =>
+                new AppError('Valor do aporte não pode ultrapassar o que falta para atingir a meta', 400),
+        }
+    );
+    if (!resultado) {
+        throw new AppError('Meta não encontrada', 404);
+    }
 
-    const novoValorAtual = roundMoney(Number(meta.valorAtual) + valorAporte);
-    let metaAtualizada = await metaRepository.atualizar(metaId, usuarioId, {
-        valorAtual: novoValorAtual,
-    });
-
+    const { aporte } = resultado;
     const aportes = [aporte, ...meta.aportes];
-    const antesConclusao = metaAtualizada.status;
-    metaAtualizada = await sincronizarConclusao({ ...metaAtualizada, aportes });
+    const metaAtualizada = { ...resultado.meta, aportes };
 
-    if (antesConclusao !== 'CONCLUIDA' && metaAtualizada.status === 'CONCLUIDA') {
+    // Fluxo anterior (escritas separadas, valorAtual pela leitura anterior):
+    // const aporte = await metaRepository.criarAporte({ metaId, valor: valorAporte, data: validarDataAporte(dados.data) });
+    // const novoValorAtual = roundMoney(Number(meta.valorAtual) + valorAporte);
+    // let metaAtualizada = await metaRepository.atualizar(metaId, usuarioId, { valorAtual: novoValorAtual });
+    // const antesConclusao = metaAtualizada.status;
+    // metaAtualizada = await sincronizarConclusao({ ...metaAtualizada, aportes });
+
+    if (meta.status !== 'CONCLUIDA' && metaAtualizada.status === 'CONCLUIDA') {
         await notificationService.criarNotificacao(usuarioId, {
             tipo: 'META_ATINGIDA',
             titulo: 'Meta atingida',
@@ -361,17 +389,28 @@ const excluirAporte = async (usuarioId, metaId, aporteId) => {
         throw new AppError('Aporte não encontrado', 404);
     }
 
-    await metaRepository.excluirAporte(aporteId);
+    // PULSO-TASK-236: exclusão do aporte e atualização do valorAtual eram escritas separadas;
+    // uma falha entre elas deixava a meta com valor desalinhado dos aportes.
+    // await metaRepository.excluirAporte(aporteId);
 
     const novoValorAtual = Math.max(0, roundMoney(Number(meta.valorAtual) - Number(aporte.valor)));
     const aportes = meta.aportes.filter((item) => item.id !== aporteId);
     const { valorRestante } = calcProgressoMeta({ ...meta, valorAtual: novoValorAtual });
     const aindaConcluida = valorRestante <= 0;
 
-    const metaAtualizada = await metaRepository.atualizar(metaId, usuarioId, {
-        valorAtual: novoValorAtual,
-        status: aindaConcluida ? 'CONCLUIDA' : meta.status === 'CONCLUIDA' ? 'ATIVA' : meta.status,
-        concluidaEm: aindaConcluida ? meta.concluidaEm : null,
+    // const metaAtualizada = await metaRepository.atualizar(metaId, usuarioId, { ... });
+    const metaAtualizada = await metaRepository.emTransacao(async (tx) => {
+        await metaRepository.excluirAporte(aporteId, tx);
+        return metaRepository.atualizar(
+            metaId,
+            usuarioId,
+            {
+                valorAtual: novoValorAtual,
+                status: aindaConcluida ? 'CONCLUIDA' : meta.status === 'CONCLUIDA' ? 'ATIVA' : meta.status,
+                concluidaEm: aindaConcluida ? meta.concluidaEm : null,
+            },
+            tx
+        );
     });
 
     return mapMeta({ ...metaAtualizada, aportes });

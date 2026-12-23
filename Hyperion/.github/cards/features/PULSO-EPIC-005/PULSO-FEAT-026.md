@@ -31,7 +31,7 @@ Implementar pipeline de destino (GeoNames + catálogo + aeroportos), capa Wikipe
 | `tripDestinationResolver` | Normaliza place GeoNames → `destino` + `destinoMeta` |
 | `tripDestinationsCatalog` | Fallback BR/internacional quando GeoNames indisponível |
 | `attachCoverImage` | Resolve `coverImageUrl` no criar/editar |
-| `GET /viagens/:id/media-passagem?origemId=` | Avião (Duffel/Amadeus/fallback), ônibus, trem + ajuste sazonal |
+| `GET /viagens/:id/media-passagem?origem=` | Avião (Duffel/Amadeus/fallback), ônibus, trem + ajuste sazonal |
 
 **Nota:** Listagem GET não hidrata capa (evitar timeout serverless)
 

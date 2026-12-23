@@ -247,6 +247,13 @@ const editarDivisao = async (usuarioId, divisaoId, dados) => {
             valorOrganizador: dados.valorOrganizador,
         });
 
+        // PULSO-TASK-194 (BUG-12): recriar as linhas derruba o vínculo N:N; sem isso o lembrete
+        // de cobrança ficava órfão no calendário (mesmo cuidado de excluirDivisao).
+        const lembretes = await expenseSplitRepository.listarLembretesDaDivisao(divisaoId);
+        for (const lembrete of lembretes) {
+            await reminderService.removerLembrete(usuarioId, lembrete.id);
+        }
+
         await expenseSplitRepository.atualizar(divisaoId, usuarioId, payload);
         await expenseSplitRepository.substituirParticipantes(divisaoId, linhas);
     } else {
@@ -284,6 +291,21 @@ const cancelarLembretesQuitados = async (usuarioId, participanteId) => {
     }
 };
 
+/**
+ * PULSO-TASK-195 (BUG-13): ao desfazer um pagamento, o lembrete de cobrança que tinha sido cancelado
+ * automaticamente volta a ficar pendente, para seguir cobrando quem passou a dever de novo.
+ */
+const reativarLembretesCancelados = async (usuarioId, participanteId) => {
+    const ativos = await expenseSplitRepository.listarLembretesAtivosDeParticipantes([participanteId]);
+    if (ativos.length > 0) return;
+
+    // Só o mais recente: reativar vários geraria cobranças duplicadas para o mesmo participante.
+    const [maisRecente] = await expenseSplitRepository.listarLembretesPagosDeParticipantes([participanteId]);
+    if (maisRecente) {
+        await reminderService.atualizarLembrete(usuarioId, maisRecente.id, { pago: false });
+    }
+};
+
 const marcarParticipantePago = async (usuarioId, divisaoId, participanteId) => {
     const divisao = await buscarDivisaoOuFalhar(divisaoId, usuarioId);
     const participante = buscarParticipanteOuFalhar(divisao, participanteId);
@@ -295,15 +317,27 @@ const marcarParticipantePago = async (usuarioId, divisaoId, participanteId) => {
         throw new AppError('Participante já está marcado como pago', 400);
     }
 
-    await expenseSplitRepository.atualizarParticipante(participanteId, {
-        status: 'PAGO',
-        dataPagamento: new Date(),
-    });
+    // PULSO-TASK-196 (BUG-15e): participante + quitação gravados numa só transação.
+    // await expenseSplitRepository.atualizarParticipante(participanteId, {
+    //     status: 'PAGO',
+    //     dataPagamento: new Date(),
+    // });
+    const atualizada = await expenseSplitRepository.registrarStatusParticipante(
+        divisaoId,
+        usuarioId,
+        participanteId,
+        { status: 'PAGO', dataPagamento: new Date() }
+    );
+    if (!atualizada) {
+        throw new AppError('Divisão não encontrada', 404);
+    }
 
+    // Efeito externo (lembrete/Google Agenda) fica fora da transação do banco.
     await cancelarLembretesQuitados(usuarioId, participanteId);
 
-    const atualizada = await buscarDivisaoOuFalhar(divisaoId, usuarioId);
-    return sincronizarStatusDivisao(atualizada);
+    // const atualizada = await buscarDivisaoOuFalhar(divisaoId, usuarioId);
+    // return sincronizarStatusDivisao(atualizada);
+    return mapDivisao(atualizada);
 };
 
 const desmarcarParticipantePago = async (usuarioId, divisaoId, participanteId) => {
@@ -317,13 +351,26 @@ const desmarcarParticipantePago = async (usuarioId, divisaoId, participanteId) =
         throw new AppError('Participante já está pendente', 400);
     }
 
-    await expenseSplitRepository.atualizarParticipante(participanteId, {
-        status: 'PENDENTE',
-        dataPagamento: null,
-    });
+    // PULSO-TASK-196 (BUG-15e): participante + reabertura gravados numa só transação.
+    // await expenseSplitRepository.atualizarParticipante(participanteId, {
+    //     status: 'PENDENTE',
+    //     dataPagamento: null,
+    // });
+    const atualizada = await expenseSplitRepository.registrarStatusParticipante(
+        divisaoId,
+        usuarioId,
+        participanteId,
+        { status: 'PENDENTE', dataPagamento: null }
+    );
+    if (!atualizada) {
+        throw new AppError('Divisão não encontrada', 404);
+    }
 
-    const atualizada = await buscarDivisaoOuFalhar(divisaoId, usuarioId);
-    return sincronizarStatusDivisao(atualizada);
+    await reativarLembretesCancelados(usuarioId, participanteId);
+
+    // const atualizada = await buscarDivisaoOuFalhar(divisaoId, usuarioId);
+    // return sincronizarStatusDivisao(atualizada);
+    return mapDivisao(atualizada);
 };
 
 const excluirDivisao = async (usuarioId, divisaoId) => {
@@ -386,14 +433,20 @@ const criarLembreteCobranca = async (usuarioId, divisaoId, participanteIds, dado
     const nomesTexto = formatarListaNomes(participantes.map((p) => formatPersonName(p.nome)));
     const dataVencimentoPadrao = addDays(new Date(), 2);
 
-    const lembrete = await reminderService.criarLembrete(usuarioId, {
-        ...dadosLembrete,
-        titulo: dadosLembrete.titulo?.trim() || `Cobrar ${nomesTexto} — ${divisao.titulo}`,
-        valor: dadosLembrete.valor ?? valorSelecionado,
-        dataVencimento: dadosLembrete.dataVencimento ?? dataVencimentoPadrao,
-    });
+    // PULSO-TASK-196 (BUG-15e): o vínculo N:N vai na mesma escrita (aninhada, atômica) que cria o lembrete;
+    // antes, uma falha no vínculo deixava um lembrete sem participantes.
+    const lembrete = await reminderService.criarLembrete(
+        usuarioId,
+        {
+            ...dadosLembrete,
+            titulo: dadosLembrete.titulo?.trim() || `Cobrar ${nomesTexto} — ${divisao.titulo}`,
+            valor: dadosLembrete.valor ?? valorSelecionado,
+            dataVencimento: dadosLembrete.dataVencimento ?? dataVencimentoPadrao,
+        },
+        { divisaoParticipanteIds: participanteIds }
+    );
 
-    await expenseSplitRepository.vincularLembreteAParticipantes(lembrete.id, participanteIds);
+    // await expenseSplitRepository.vincularLembreteAParticipantes(lembrete.id, participanteIds);
 
     return lembrete;
 };

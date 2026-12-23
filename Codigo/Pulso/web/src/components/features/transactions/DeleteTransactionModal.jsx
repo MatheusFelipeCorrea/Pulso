@@ -23,7 +23,9 @@ export function DeleteTransactionModal({
       <ConfirmModal
         isOpen={open}
         onClose={onClose}
-        message={deleteRecurringTransactionMessage(label)}
+        message={deleteRecurringTransactionMessage(label, {
+          isMae: Boolean(transacao?.recorrente && !transacao?.paiId),
+        })}
         loading={loading}
         actions={[
           {

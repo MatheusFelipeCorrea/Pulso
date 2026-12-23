@@ -38,6 +38,7 @@ import {
   Zap,
 } from 'lucide-react'
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export const REMINDER_CATEGORY_GROUPS = [
   {
     id: 'moradia',
@@ -110,6 +111,7 @@ export const REMINDER_CATEGORY_GROUPS = [
   },
 ]
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export const REMINDER_CATEGORY_LABELS = {
   ALUGUEL: 'Aluguel',
   CONDOMINIO: 'Condomínio',
@@ -284,12 +286,14 @@ const LEGACY_CATEGORY_MAP = {
   MENSALIDADE: 'MENSALIDADE_FACULDADE',
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export function normalizeReminderCategory(value) {
   if (!value) return 'OUTRO'
   const mapped = LEGACY_CATEGORY_MAP[value] ?? value
   return REMINDER_CATEGORY_LABELS[mapped] ? mapped : 'OUTRO'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export function getReminderCategoryMeta(categoria = 'OUTRO') {
   const normalized = normalizeReminderCategory(categoria)
   return {
@@ -311,6 +315,7 @@ export function ReminderCategoryIcon({
   return <Icon size={size} strokeWidth={strokeWidth} className={className} />
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export function buildReminderCategorySelectOptions() {
   return REMINDER_CATEGORY_GROUPS.flatMap((group) => [
     { value: `__group_${group.id}`, label: group.label, disabled: true },

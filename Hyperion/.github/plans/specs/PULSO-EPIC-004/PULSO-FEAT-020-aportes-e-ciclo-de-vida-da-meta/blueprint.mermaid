@@ -1,0 +1,22 @@
+stateDiagram-v2
+    [*] --> ATIVA: POST /metas (prazo futuro)
+
+    ATIVA --> ATIVA: POST /aportes (valor menor que o restante)
+    ATIVA --> CONCLUIDA: POST /aportes atinge o alvo (concluidaEm + META_ATINGIDA)
+    ATIVA --> PAUSADA: PATCH status=PAUSADA
+    PAUSADA --> ATIVA: PATCH status=ATIVA
+    ATIVA --> CONCLUIDA: PATCH status=CONCLUIDA (só com restante 0)
+
+    CONCLUIDA --> ATIVA: DELETE /aportes/:aporteId (restante maior que 0)
+
+    note right of PAUSADA
+        Aporte bloqueado (400)
+    end note
+    note right of CONCLUIDA
+        Aporte bloqueado (400)
+        PATCH sem status=CONCLUIDA bloqueado (400)
+    end note
+
+    ATIVA --> [*]: DELETE /metas/:id (204)
+    PAUSADA --> [*]: DELETE /metas/:id (204)
+    CONCLUIDA --> [*]: DELETE /metas/:id (204)

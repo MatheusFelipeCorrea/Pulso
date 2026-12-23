@@ -64,6 +64,31 @@ test("implement without spec marks pending; review blocks; spec clears", () => {
   assert.equal(runGuard({ check: "review", card: "PROJ-S1", root }), 0);
 });
 
+test("spec nested under parent card folder is found", () => {
+  const root = temp("hyperion-pg-nested-");
+  initGit(root);
+  mkdirSync(join(root, ".github", "cards", "stories"), { recursive: true });
+  writeFileSync(join(root, ".github", "cards", "stories", "PROJ-S1.md"), "---\ncard_id: PROJ-S1\n---\n", "utf8");
+
+  const specDir = join(root, ".github", "plans", "specs", "PROJ-E1", "PROJ-S1-login");
+  mkdirSync(specDir, { recursive: true });
+  writeFileSync(join(specDir, "spec.bdd.md"), "### Scenario 1: login\nGiven a user\nWhen they sign in\nThen ok\n", "utf8");
+
+  const info = inspectProcess(root, "PROJ-S1");
+  assert.equal(info.hasSpec, true);
+  assert.equal(runGuard({ check: "review", card: "PROJ-S1", root }), 0);
+});
+
+test("nested lookup does not match a different card with the same prefix", () => {
+  const root = temp("hyperion-pg-prefix-");
+  initGit(root);
+  const specDir = join(root, ".github", "plans", "specs", "PROJ-E1", "PROJ-S10-other");
+  mkdirSync(specDir, { recursive: true });
+  writeFileSync(join(specDir, "spec.bdd.md"), "### Scenario 1: x\nGiven a\nWhen b\nThen c\n", "utf8");
+
+  assert.equal(inspectProcess(root, "PROJ-S1").hasSpec, false);
+});
+
 test("smoke blocked while pending; --clear unlocks", () => {
   const root = temp("hyperion-pg-clear-");
   initGit(root);

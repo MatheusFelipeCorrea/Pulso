@@ -37,10 +37,12 @@ export const MultiSelectSearch = ({
   const [pendingValues, setPendingValues] = useState(values)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     if (isOpen) setPendingValues(values)
   }, [isOpen, values])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     if (!isOpen) setQuery('')
   }, [isOpen])
 

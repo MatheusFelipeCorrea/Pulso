@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowRight, Star } from 'lucide-react'
+import { ArrowDown, ArrowRight } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { LandingDashboardPreview } from './LandingDashboardPreview.jsx'
 
-const AVATARS = ['AM', 'BC', 'CD', 'EF']
+// PULSO-TASK-222 (PRD-07): prova social fictícia removida ("+5.000 usuários" com avatares e estrelas).
+// const AVATARS = ['AM', 'BC', 'CD', 'EF']
 
 function scrollToSection(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -21,9 +22,15 @@ export function LandingHero() {
             <span className="landing-hero__gradient">vida financeira.</span>
           </h1>
 
+          {/* PULSO-TASK-222 (PRD-07): insights de IA ainda não estão disponíveis no app.
           <p className="landing-hero__subtitle">
             Controle gastos, planeje viagens, acompanhe benefícios e receba insights de IA —
             tudo pensado para quem está começando a organizar a vida financeira.
+          </p>
+          */}
+          <p className="landing-hero__subtitle">
+            Controle gastos, planeje viagens, acompanhe benefícios e defina metas — tudo pensado
+            para quem está começando a organizar a vida financeira.
           </p>
 
           <div className="landing-hero__actions">
@@ -42,6 +49,7 @@ export function LandingHero() {
             </button>
           </div>
 
+          {/* PULSO-TASK-222 (PRD-07): número de usuários e avaliações fictícios.
           <div className="landing-hero__social">
             <div className="landing-hero__avatars" aria-hidden>
               {AVATARS.map((initials, i) => (
@@ -59,6 +67,7 @@ export function LandingHero() {
               <p className="landing-hero__social-text">+5.000 usuários já confiam no Pulso</p>
             </div>
           </div>
+          */}
         </div>
 
         <div className="landing-hero__visual">

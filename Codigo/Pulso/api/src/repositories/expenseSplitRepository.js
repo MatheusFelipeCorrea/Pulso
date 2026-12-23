@@ -84,10 +84,13 @@ const excluir = async (divisaoId, usuarioId) =>
         where: { id: divisaoId, usuarioId },
     });
 
-const excluirQuitadasAntigas = async (diasLimite = 180) => {
+const limiteQuitadasAntigas = (diasLimite) => {
     const limite = new Date();
     limite.setDate(limite.getDate() - diasLimite);
+    return limite;
+};
 
+const excluirQuitadasAntigas = async (diasLimite = 180, limite = limiteQuitadasAntigas(diasLimite)) => {
     const resultado = await prisma.divisao.deleteMany({
         where: {
             status: 'QUITADA',
@@ -97,6 +100,17 @@ const excluirQuitadasAntigas = async (diasLimite = 180) => {
 
     return resultado.count;
 };
+
+/** Lembretes de cobrança vinculados às divisões quitadas que a limpeza de retenção vai excluir. */
+const listarLembretesDeQuitadasAntigas = async (diasLimite = 180, limite = limiteQuitadasAntigas(diasLimite)) =>
+    prisma.lembrete.findMany({
+        where: {
+            divisaoParticipantes: {
+                some: { divisao: { status: 'QUITADA', quitadaEm: { lt: limite } } },
+            },
+        },
+        select: { id: true, usuarioId: true },
+    });
 
 const buscarParticipante = async (participanteId, divisaoId, usuarioId) =>
     prisma.divisaoParticipante.findFirst({
@@ -111,6 +125,39 @@ const atualizarParticipante = async (participanteId, dados) =>
     prisma.divisaoParticipante.update({
         where: { id: participanteId },
         data: dados,
+    });
+
+/**
+ * PULSO-TASK-196 (BUG-15e): grava o status do participante e quita/reabre a divisão (RN-085) na mesma
+ * transação; uma falha no meio desfaz tudo.
+ */
+const registrarStatusParticipante = async (divisaoId, usuarioId, participanteId, dados) =>
+    prisma.$transaction(async (tx) => {
+        await tx.divisaoParticipante.update({ where: { id: participanteId }, data: dados });
+
+        const divisao = await tx.divisao.findFirst({
+            where: { id: divisaoId, usuarioId },
+            include: includeParticipantes,
+        });
+        if (!divisao) return null;
+        const participantes = divisao.participantes ?? [];
+        const todosPagos = participantes.length > 0 && participantes.every((p) => p.status === 'PAGO');
+
+        if (todosPagos && divisao.status !== 'QUITADA') {
+            return tx.divisao.update({
+                where: { id: divisaoId, usuarioId },
+                data: { status: 'QUITADA', quitadaEm: new Date() },
+                include: includeParticipantes,
+            });
+        }
+        if (!todosPagos && divisao.status === 'QUITADA') {
+            return tx.divisao.update({
+                where: { id: divisaoId, usuarioId },
+                data: { status: 'ATIVA', quitadaEm: null },
+                include: includeParticipantes,
+            });
+        }
+        return divisao;
     });
 
 const vincularLembreteAParticipantes = async (lembreteId, participanteIds) =>
@@ -133,6 +180,17 @@ const listarLembretesAtivosDeParticipantes = async (participanteIds) =>
         include: { divisaoParticipantes: true },
     });
 
+/** Lembretes de cobrança já cancelados (marcados como pagos) vinculados aos participantes, mais recente primeiro. */
+const listarLembretesPagosDeParticipantes = async (participanteIds) =>
+    prisma.lembrete.findMany({
+        where: {
+            pago: true,
+            divisaoParticipantes: { some: { id: { in: participanteIds } } },
+        },
+        select: { id: true },
+        orderBy: { criadoEm: 'desc' },
+    });
+
 /** Todos os lembretes de cobrança (pagos ou não) vinculados a qualquer participante da divisão. */
 const listarLembretesDaDivisao = async (divisaoId) =>
     prisma.lembrete.findMany({
@@ -152,10 +210,14 @@ module.exports = {
     quitar,
     reabrir,
     excluir,
+    limiteQuitadasAntigas,
     excluirQuitadasAntigas,
+    listarLembretesDeQuitadasAntigas,
     buscarParticipante,
     atualizarParticipante,
+    registrarStatusParticipante,
     vincularLembreteAParticipantes,
     listarLembretesAtivosDeParticipantes,
+    listarLembretesPagosDeParticipantes,
     listarLembretesDaDivisao,
 };

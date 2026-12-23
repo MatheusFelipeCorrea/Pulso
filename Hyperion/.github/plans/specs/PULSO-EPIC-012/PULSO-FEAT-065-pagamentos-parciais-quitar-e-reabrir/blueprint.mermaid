@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Aberta: POST /dividas
+    Aberta --> Aberta: POST /pagamentos (valor < restante)
+    Aberta --> Quitada: POST /pagamentos (zera saldo) / sincronizarQuitacao
+    Aberta --> Quitada: PATCH /quitar (pagamento do restante + dataQuitacao)
+    Quitada --> Aberta: DELETE /pagamentos/:pagamentoId (saldo volta > 0)
+    Quitada --> Aberta: PATCH /reabrir (só sem pagamentos cobrindo o total)
+    Quitada --> Quitada: PATCH /reabrir com pagamentos cobrindo o total → 400
+    Quitada --> [*]: debtCleanupJob (dataQuitacao > 180 dias)
+    Aberta --> [*]: DELETE /dividas/:id

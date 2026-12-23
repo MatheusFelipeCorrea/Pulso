@@ -1,0 +1,20 @@
+flowchart TD
+    C[GET /api/cron/daily] --> M{cronAuthMiddleware}
+    M -->|sem CRON_SECRET| E503[503]
+    M -->|Bearer incorreto| E401[401]
+    M -->|ok| D1[dispatchJob REMINDER_ALERT]
+    D1 --> A1[lembretes pago=false]
+    A1 --> A2{hoje == vencimento - antecedência?}
+    A2 -->|não| A5[ignora]
+    A2 -->|sim| A3{notificação duplicada?}
+    A3 -->|sim| A5
+    A3 -->|não| A4[cria LEMBRETE_VENCIMENTO link /calendar]
+    M -->|ok| D2[dispatchJob REMINDER_RECURRENCE]
+    D2 --> R1[gerarInstanciasMensais: templates repetirMensal, pago=false]
+    R1 --> R2{instância no dia alvo do mês?}
+    R2 -->|não| R3[cria instância com lembreteTemplateId]
+    R2 -->|sim| R4[pula]
+    D2 --> P1[avancarRepeticaoPorDias: repetirCadaDias, vencido, não pago]
+    P1 --> P2{repetirCadaDias > 0 e iterações < 10000?}
+    P2 -->|sim| P3[atualiza dataVencimento]
+    P2 -->|não| P4[ignora com log]

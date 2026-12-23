@@ -1,5 +1,9 @@
 const prisma = require('../config/database');
-const { startOfDayInTimezone, endOfDayInTimezone } = require('../utils/dateTimezone');
+const {
+    startOfDayInTimezone,
+    endOfDayInTimezone,
+    monthRangeInTimezone,
+} = require('../utils/dateTimezone');
 const { AJUSTE_SALDO_IMPORTACAO_DESCRICAO } = require('../utils/importBeneficioUtils');
 
 const whereExcluiAjusteSaldoImportacao = {
@@ -29,8 +33,10 @@ const buildWhere = (usuarioId, filtros = {}) => {
         }
     } else if (filtros.periodo) {
         const [year, month] = filtros.periodo.split('-').map(Number);
-        const inicio = new Date(year, month - 1, 1);
-        const fim = new Date(year, month, 0, 23, 59, 59, 999);
+        // PULSO-TASK-235 (BUG-21): mês no fuso do app (resumo do Dashboard usa este filtro).
+        // const inicio = new Date(year, month - 1, 1);
+        // const fim = new Date(year, month, 0, 23, 59, 59, 999);
+        const { inicio, fim } = monthRangeInTimezone(year, month);
         where.data = { gte: inicio, lte: fim };
     }
 
@@ -111,8 +117,8 @@ const listarRecursosDistintos = async (usuarioId, filtros) => {
     return rows.map((row) => row.recurso);
 };
 
-const criar = async (dados) =>
-    prisma.transacao.create({
+const criar = async (dados, db = prisma) =>
+    db.transacao.create({
         data: dados,
         include: includeRelacionamentos,
     });
@@ -143,6 +149,21 @@ const atualizar = async (transacaoId, dados) =>
         include: includeRelacionamentos,
     });
 
+/** Atualiza os campos e substitui as tags numa única transação de banco (sem atualização parcial). */
+const atualizarComTags = async (transacaoId, dados, tagIds = []) =>
+    prisma.$transaction(async (tx) => {
+        if (Object.keys(dados).length) {
+            await tx.transacao.update({ where: { id: transacaoId }, data: dados });
+        }
+        await tx.transacaoTag.deleteMany({ where: { transacaoId } });
+        if (tagIds.length) {
+            await tx.transacaoTag.createMany({
+                data: tagIds.map((tagId) => ({ transacaoId, tagId })),
+                skipDuplicates: true,
+            });
+        }
+    });
+
 const excluir = async (transacaoId) => {
     await prisma.transacao.delete({ where: { id: transacaoId } });
 };
@@ -157,6 +178,41 @@ const excluirRecorrentesFilhasAPartirDe = async (paiId, dataCorte) => {
             data: { gte: cutoff },
         },
     });
+};
+
+/** "Esta e futuras" na mãe: remove as filhas a partir do corte e a própria mãe, atomicamente. */
+const excluirMaeEFilhasAPartirDe = async (maeId, dataCorte) => {
+    const cutoff = new Date(dataCorte);
+    cutoff.setHours(0, 0, 0, 0);
+
+    await prisma.$transaction([
+        prisma.transacao.deleteMany({ where: { paiId: maeId, data: { gte: cutoff } } }),
+        prisma.transacao.delete({ where: { id: maeId } }),
+    ]);
+};
+
+const buscarPrimeiraFilha = async (paiId) =>
+    prisma.transacao.findFirst({
+        where: { paiId },
+        orderBy: [{ data: 'asc' }, { criadoEm: 'asc' }],
+    });
+
+/**
+ * "Só esta" na mãe: a próxima ocorrência vira a nova mãe da série. As demais filhas são
+ * reapontadas antes de apagar a mãe antiga (o `onDelete: SetNull` as deixaria órfãs).
+ */
+const promoverFilhaAMae = async (maeId, filhaId, regraRecorrencia) => {
+    await prisma.$transaction([
+        prisma.transacao.updateMany({
+            where: { paiId: maeId, id: { not: filhaId } },
+            data: { paiId: filhaId },
+        }),
+        prisma.transacao.update({
+            where: { id: filhaId },
+            data: { recorrente: true, regraRecorrencia, paiId: null },
+        }),
+        prisma.transacao.delete({ where: { id: maeId } }),
+    ]);
 };
 
 const encerrarRecorrencia = async (transacaoId, regraRecorrencia) =>
@@ -235,8 +291,12 @@ module.exports = {
     desvincularTags,
     buscarPorId,
     atualizar,
+    atualizarComTags,
     excluir,
     excluirRecorrentesFilhasAPartirDe,
+    excluirMaeEFilhasAPartirDe,
+    buscarPrimeiraFilha,
+    promoverFilhaAMae,
     encerrarRecorrencia,
     listarRecorrentesMae,
     listarDescricoesPorTipo,

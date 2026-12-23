@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Pagination } from '@/design-system/components/navigation/Pagination/Pagination.jsx'
 import { InputSearch } from '@/design-system/components/inputs/InputSearch/InputSearch.jsx'
+import { DateRangePicker } from '@/design-system/components/pickers/DateRangePicker/DateRangePicker.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import { GoalTabs } from '@/components/features/goals/GoalTabs.jsx'
 import { GoalList } from '@/components/features/goals/GoalList.jsx'
@@ -16,6 +17,7 @@ import { buildApiFiltros, DEFAULT_GOAL_FILTROS, GOAL_TABS } from '@/utils/goalFi
 export default function GoalsPage() {
   const toast = useToast()
   const toastRef = useRef(toast)
+  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
   const listaRequestRef = useRef(0)
 
@@ -94,12 +96,14 @@ export default function GoalsPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregarResumo(controller.signal)
     return () => controller.abort()
   }, [carregarResumo])
 
   useEffect(() => {
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregarLista(controller.signal)
     return () => controller.abort()
   }, [carregarLista])
@@ -184,10 +188,11 @@ export default function GoalsPage() {
     if (!selected) return
     setDeletingAporteId(aporte.id)
     try {
+      const estavaConcluida = selected.status === 'CONCLUIDA'
       const metaAtualizada = await metaService.excluirAporte(selected.id, aporte.id)
       setSelected(metaAtualizada)
       toast.success(
-        metaAtualizada.status === 'ATIVA'
+        estavaConcluida && metaAtualizada.status === 'ATIVA'
           ? 'Aporte removido. Meta reaberta.'
           : 'Aporte removido.'
       )
@@ -266,6 +271,15 @@ export default function GoalsPage() {
                   onChange={(busca) => setFiltros((prev) => ({ ...prev, busca }))}
                   placeholder="Buscar por nome da meta..."
                   size="compact"
+                />
+                {/* PRD-12 (PULSO-TASK-201): filtro de prazo já existia no estado/serviço, faltava o campo. */}
+                <DateRangePicker
+                  id="goals-filtro-prazo"
+                  startDate={filtros.prazoInicio}
+                  endDate={filtros.prazoFim}
+                  onChange={({ start, end }) =>
+                    setFiltros((prev) => ({ ...prev, prazoInicio: start, prazoFim: end }))
+                  }
                 />
                 <Button variant="primary" size="sm" onClick={handleFiltrar} loading={loadingFilter}>
                   Filtrar

@@ -35,7 +35,7 @@ async function request(method, path, body, token) {
         redirect: 'manual',
     });
 
-    let data = null;
+    let data;
     const text = await res.text();
     try {
         data = text ? JSON.parse(text) : null;
@@ -91,6 +91,7 @@ async function main() {
     if (refreshToken) {
         const refreshed = await request('POST', '/auth/refresh', { refreshToken });
         if (refreshed.status === 200 && refreshed.data?.accessToken) {
+            // eslint-disable-next-line no-useless-assignment -- mantém o token renovado para futuras etapas do roteiro
             accessToken = refreshed.data.accessToken;
             pass('Refresh token');
         } else {
@@ -167,7 +168,7 @@ async function main() {
     // 10. Reset password
     try {
         const user = await prisma.usuario.findUnique({ where: { email: TEST_EMAIL } });
-        resetToken = user?.tokenResetSenha;
+        const resetToken = user?.tokenResetSenha;
 
         if (resetToken) {
             const validate = await request('GET', `/auth/reset-password/${resetToken}`);

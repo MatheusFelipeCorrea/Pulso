@@ -37,6 +37,15 @@ export const CATEGORIA_LABELS = {
   OUTROS: 'Outros',
 }
 
+export const CATEGORIA_OPTIONS = [
+  { value: 'ELETRONICOS', label: CATEGORIA_LABELS.ELETRONICOS },
+  { value: 'CASA_ELETRODOMESTICOS', label: CATEGORIA_LABELS.CASA_ELETRODOMESTICOS },
+  { value: 'VESTUARIO', label: CATEGORIA_LABELS.VESTUARIO },
+  { value: 'VEICULO', label: CATEGORIA_LABELS.VEICULO },
+  { value: 'ACESSORIOS', label: CATEGORIA_LABELS.ACESSORIOS },
+  { value: 'OUTROS', label: CATEGORIA_LABELS.OUTROS },
+]
+
 export const CATEGORIA_SEGMENTS = [
   { key: 'ELETRONICOS', color: '#3B82F6', label: CATEGORIA_LABELS.ELETRONICOS },
   { key: 'CASA_ELETRODOMESTICOS', color: '#7C3AED', label: CATEGORIA_LABELS.CASA_ELETRODOMESTICOS },
@@ -79,8 +88,10 @@ export function getComprometimentoNivel(percentual) {
   return COMPROMETIMENTO_NIVEL.SAUDAVEL
 }
 
-export function shouldShowImpactAlert(mediaImpactoRenda) {
-  return Number(mediaImpactoRenda ?? 0) > 20
+export function shouldShowImpactAlert(impactoRenda) {
+  // PULSO-TASK-206 (PRD-02 / RN-091): alerta global apenas acima de 30% do comprometimento total
+  // return Number(mediaImpactoRenda ?? 0) > 20
+  return Number(impactoRenda ?? 0) > 30
 }
 
 /** Mesma fórmula usada no backend (api/src/utils/purchasePlanningUtils.js#calcComprometimento). */

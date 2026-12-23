@@ -41,6 +41,7 @@ export function InviteGroupModal({ open, grupo, onClose, onCopyCode, isAdmin, on
     }
   }, [inviteLink])
 
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- memoização manual mantida; o React Compiler apenas pula a otimização
   const copyCode = useCallback(() => {
     if (!grupo?.codigoConvite) return
     onCopyCode?.(grupo.codigoConvite)

@@ -33,7 +33,7 @@ Implementar repository com includes de membros, viagem, metas, mensagens; mapper
 | `repositories/grupoRepository.js` | CRUD, membros, codigoConviteExiste, listarPorUsuario |
 | `utils/grupoMapper.js` | `mapGrupoResumo`, `mapGrupoDetalhe`, `mapGrupoPreview`, `imagemExibicao` |
 
-**imagemExibicao:** urlImagem → capa viagem → gradiente fallback
+**imagemExibicao:** urlImagem → capa viagem → `null` (o gradiente de fallback fica no front)
 
 ## 📋 Resumo
 

@@ -33,7 +33,7 @@ Criar models Prisma e migrations para núcleo de grupos.
 | `Grupo` | nome, descricao, codigoConvite `@unique`, urlImagem, modoDivisao, criadorId |
 | `MembroGrupo` | grupoId, usuarioId, papel; `@@unique([grupoId, usuarioId])` |
 
-**Enums:** `PapelGrupo` (ADMIN, MEMBRO), `ModoDivisaoGrupo` (PRETENSAO, DIVISAO_IGUAL)
+**Enums:** `PapelGrupo` (ADMIN, MEMBRO), `ModoDivisaoGrupo` (PRETENSAO, IGUAL)
 
 **Migration:** `20260617140000_grupos`, `20260714134549_add_modo_divisao_grupo`
 

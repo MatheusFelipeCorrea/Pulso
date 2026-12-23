@@ -34,7 +34,7 @@ vi.mock('@/utils/apiBaseUrl.js', () => ({
   getApiBaseUrl: vi.fn(() => '/api'),
 }))
 
-import axios from 'axios'
+import _axios from 'axios'
 import api from '@/services/api.js'
 
 describe('services/api', () => {

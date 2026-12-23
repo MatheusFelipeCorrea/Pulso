@@ -71,9 +71,12 @@ export function TransactionFormModal({
   const ateQuandoOptions = toSelectOptions(opcoes?.formulario?.ateQuando)
 
   const isTransferencia = form.tipo === 'TRANSFERENCIA'
+  const isEdit = mode === 'edit'
+  const isRecorrenteExistente = Boolean(transacao?.recorrente || transacao?.paiId)
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setFieldErrors({})
     setCategoriaAutoSugerida(false)
 
@@ -239,8 +242,8 @@ export function TransactionFormModal({
       tagNames: form.tagLabels.filter(
         (nome) => !form.tagIds.some((id) => tagsCatalog.find((t) => t.id === id)?.nome === nome)
       ),
-      recorrente: form.recorrente,
-      regraRecorrencia: form.recorrente
+      recorrente: isEdit ? undefined : form.recorrente,
+      regraRecorrencia: !isEdit && form.recorrente
         ? buildRecurrenceRule({
             frequencia: form.frequencia,
             ateQuando: form.ateQuando,
@@ -415,17 +418,29 @@ export function TransactionFormModal({
             placeholder="faculdade, almoço..."
           />
 
-          <Checkbox
-            checked={form.recorrente}
-            onChange={(checked) => updateForm({ recorrente: checked })}
-            label={
-              <FormFieldLabel icon={RefreshCw} tone="purple" className="tx-form__recurring-label">
-                Repetir automaticamente
-              </FormFieldLabel>
-            }
-          />
+          {/* BUG-07 (PULSO-TASK-187): a API não altera recorrência no PATCH; na edição o
+              checkbox não aparece e só informamos quando a transação é de uma série. */}
+          {isEdit ? (
+            isRecorrenteExistente ? (
+              <p className="tx-form__suggestion-hint" data-testid="tx-form-recurring-hint">
+                <RefreshCw size={12} style={{ display: 'inline', marginRight: 4 }} />
+                Esta transação faz parte de uma série recorrente. A recorrência não pode ser alterada
+                na edição.
+              </p>
+            ) : null
+          ) : (
+            <Checkbox
+              checked={form.recorrente}
+              onChange={(checked) => updateForm({ recorrente: checked })}
+              label={
+                <FormFieldLabel icon={RefreshCw} tone="purple" className="tx-form__recurring-label">
+                  Repetir automaticamente
+                </FormFieldLabel>
+              }
+            />
+          )}
 
-          {form.recorrente ? (
+          {!isEdit && form.recorrente ? (
             <div className="tx-form__grid tx-form__recurring">
               <Select
                 label={

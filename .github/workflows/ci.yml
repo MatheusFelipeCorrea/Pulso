@@ -129,9 +129,9 @@ jobs:
       - run: npx prisma validate
       # Confere se o histórico de migrations sobe sozinho num banco vazio —
       # é exatamente o que a Vercel/Render precisa fazer em cada deploy.
-      # Non-blocking por ora: há drift conhecido numa migration antiga
-      # (20260529120000_badge_tags_modo_uso_meta_prioridade) que já falha
-      # nesse cenário contra um banco novo — precisa de correção manual
-      # antes de tornar este passo obrigatório.
+      # Bloqueante desde PULSO-TASK-183 (BUG-02): o histórico foi corrigido
+      # (init_ptbr recriada + migrations idempotentes) e agora reproduz o schema.
       - run: npx prisma migrate deploy
-        continue-on-error: true
+      # Garante que o banco montado pelas migrations é idêntico ao schema.prisma
+      # (qualquer mudança de schema sem migration quebra este passo).
+      - run: npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code

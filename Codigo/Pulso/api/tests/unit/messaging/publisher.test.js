@@ -36,6 +36,7 @@ describe('messaging/publishOrRun', () => {
         expect(routingKey).toBe('dev.debt-cleanup');
         expect(JSON.parse(body.toString())).toEqual({ a: 1 });
         expect(options).toMatchObject({ persistent: true, messageId: 'm-1', contentType: 'application/json' });
+        expect(options.expiration).toBe(String(60 * 60 * 1000)); // TTL da fila de jobs (PULSO-TASK-225)
     });
 
     it('cai no fallback local quando o broker rejeita a publicação', async () => {

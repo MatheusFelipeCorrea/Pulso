@@ -124,7 +124,9 @@ export const Tooltip = ({
     return children
   }
 
+  // eslint-disable-next-line react-hooks/refs -- repassa a ref do filho ao clonar o elemento; não lê .current no render
   const childWithHandlers = cloneElement(children, {
+    // eslint-disable-next-line react-hooks/refs -- repassa a ref do filho ao clonar o elemento; não lê .current no render
     ref: mergeRefs(triggerRef, children.ref),
     onMouseEnter: (e) => {
       showTooltip()

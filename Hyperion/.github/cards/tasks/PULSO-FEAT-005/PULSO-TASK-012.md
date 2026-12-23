@@ -44,7 +44,7 @@ Garantir regressão segura nos services, controllers, middlewares e camada web d
 | `unit/controllers/authController.test.js` | Controller + cookies |
 | `unit/middlewares/authMiddleware.test.js` | JWT middleware |
 | `unit/middlewares/authRateLimit.test.js` | Rate limit config |
-| `unit/utils/googleOAuth.test.js` | OAuth client |
+| `unit/utils/googleOAuth.test.js` | `OAuth2Client` do Google Calendar (não cobre o login, que usa Passport) |
 | `helpers/authMocks.js` | Mocks compartilhados |
 
 ### Web — criar em `Codigo/Pulso/web/tests/` (NOVO — CRIAR)
@@ -53,7 +53,7 @@ Garantir regressão segura nos services, controllers, middlewares e camada web d
 |---------|--------|
 | `unit/services/authService.test.js` | Chamadas API auth |
 | `unit/schemas/authSchemas.test.js` | Validação Zod front |
-| `unit/store/authSlice.test.js` | Redux auth |
+| `unit/store/slices/authSlice.test.js` | Redux auth |
 
 ### Script manual (NOVO — CRIAR)
 

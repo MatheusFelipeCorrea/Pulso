@@ -24,6 +24,7 @@ export function DebtPaymentModal({ open, onClose, onSubmit, submitting = false, 
 
   useEffect(() => {
     if (!open || !divida) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setError('')
     setDataPagamento(new Date())
     setObservacao('')
@@ -131,6 +132,7 @@ export function DebtPaymentModal({ open, onClose, onSubmit, submitting = false, 
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export function formatPagamentoData(iso) {
   if (!iso) return '—'
   return format(new Date(iso), 'dd/MM/yyyy', { locale: ptBR })

@@ -1,0 +1,14 @@
+flowchart TD
+    A["Botão Importar extrato"] --> B{"Escolher tipo CONTA/VT/VA/VR"}
+    B -->|"Importar PDF"| C["POST /importacoes/analisar"]
+    B -->|"Informar saldo"| M["Passo manual: saldo atual"]
+    C -->|"não PDF, acima de 8 MB ou origem inválida"| E1["400"]
+    C -->|"precisaMapeamento"| D["Passo mapping: data/valor/descrição"]
+    D --> C
+    C -->|"linhas + duplicatas"| P["Preview: categorias, seleção, saldo do extrato"]
+    P --> F["POST /importacoes/confirmar"]
+    M --> F
+    F -->|"todas duplicatas sem ajuste"| E2["409"]
+    F -->|"categoria inválida"| E3["400"]
+    F -->|"ok"| G["prisma.$transaction: linhas + ajuste de saldo"]
+    G --> H["Toast + onImported recarrega dashboard"]

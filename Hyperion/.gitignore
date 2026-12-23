@@ -7,8 +7,9 @@
 # Plans — generated per session
 .github/plans/implementations/*
 !.github/plans/implementations/.gitkeep
-.github/plans/specs/*
-!.github/plans/specs/.gitkeep
+# Pulso versiona as specs BDD (Fase 6, dez/2026): fonte da verdade do comportamento entregue.
+# .github/plans/specs/*
+# !.github/plans/specs/.gitkeep
 .github/plans/reviews/*
 !.github/plans/reviews/.gitkeep
 .github/plans/migrations/*

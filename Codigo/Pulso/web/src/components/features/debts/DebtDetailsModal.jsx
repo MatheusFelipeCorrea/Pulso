@@ -29,6 +29,7 @@ function formatTimelineDate(iso) {
   return format(parseISO(iso), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export function getPaymentHistoryText(divida, pagamento) {
   const nome = formatPersonName(divida.nomePessoa)
   const valor = formatCurrency(pagamento.valor)

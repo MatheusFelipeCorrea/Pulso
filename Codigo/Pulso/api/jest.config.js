@@ -17,7 +17,8 @@ module.exports = {
         '!src/services/grupoService.js',
         '!src/services/purchasePlanningService.js',
         '!src/services/tripDestinationImageService.js',
-        '!src/services/dashboardService.js',
+        // PULSO-TASK-227 (TST-02): dashboardService voltou à cobertura (tests/unit/services/dashboardService.test.js)
+        // '!src/services/dashboardService.js',
         '!src/services/googleCalendarSyncService.js',
         '!src/services/googleCalendarService.js',
         'src/utils/**/*.js',

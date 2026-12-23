@@ -1,0 +1,13 @@
+flowchart TD
+    A[/forgot-password/] -->|POST /api/auth/forgot-password| B{Conta EMAIL com senha?}
+    B -->|Não| C[200 resposta genérica, sem email]
+    B -->|Sim| D[Grava token reset 1h e envia email]
+    D -->|Falha SMTP| E[503]
+    D -->|OK| C
+    C --> F[/forgot-password/email-sent/]
+    F -.->|Link do email| G[/reset-password/:token/]
+    G -->|GET /api/auth/reset-password/:token| H{Token válido e menor que 1h?}
+    H -->|Não| I[400 Token inválido ou expirado]
+    H -->|Sim| J[Formulário nova senha]
+    J -->|POST /api/auth/reset-password/:token| K[Grava senha, limpa token, revoga todas as sessões, limpa cookies]
+    K --> L[/reset-password/success/]

@@ -217,6 +217,7 @@ export function CalendarMonthGrid({ monthDate, selectedDate, dias = {}, onSelect
 
 
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export function formatDayTitle(date) {
 
   return format(date, "d 'de' MMMM 'de' yyyy", { locale: ptBR })
@@ -225,6 +226,7 @@ export function formatDayTitle(date) {
 
 
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export function dateToApiKey(date) {
 
   return format(date, 'yyyy-MM-dd')

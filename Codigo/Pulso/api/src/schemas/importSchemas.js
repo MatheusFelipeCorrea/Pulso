@@ -21,10 +21,26 @@ const confirmarImportacaoSchema = z.object({
     }),
 });
 
+const isMapeamentoObjetoValido = (raw) => {
+    if (raw === undefined || raw === '') return true;
+    try {
+        const parsed = JSON.parse(raw);
+        return Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed));
+    } catch {
+        return false;
+    }
+};
+
 const analisarImportacaoSchema = z.object({
     body: z.object({
         origem: origemSchema,
-        mapeamento: z.string().optional(),
+        // PULSO-TASK-218 (BUG-18): validar que mapeamento é JSON de objeto válido
+        mapeamento: z
+            .string()
+            .optional()
+            .refine(isMapeamentoObjetoValido, {
+                message: 'Mapeamento de colunas inválido',
+            }),
     }),
 });
 

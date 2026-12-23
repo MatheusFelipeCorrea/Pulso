@@ -15,6 +15,7 @@ export function TripDetailCategoryBadge({ categoria, label }) {
       style={{ '--trip-category-color': color }}
     >
       <span className="trip-detail-page__category-icon" aria-hidden>
+        {/* eslint-disable-next-line react-hooks/static-components -- ícone vem de mapa estático, não é um componente novo a cada render */}
         <Icon size={14} />
       </span>
       {label ?? meta?.tableLabel ?? categoria}

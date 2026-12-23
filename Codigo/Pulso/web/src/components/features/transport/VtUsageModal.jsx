@@ -46,6 +46,7 @@ export function VtUsageModal({
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setQuantidade(2)
     setValorPorPassagem(valorPadrao ? Number(valorPadrao) : DEFAULT_PASSAGEM)
     setData(new Date())

@@ -8,12 +8,21 @@ const startOfDay = (date) => {
     return d;
 };
 
+const ultimoDiaDoMes = (date) => new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+
+/** Dia da ocorrência no mês de `referencia`: o dia da base, limitado ao último dia do mês. */
+const diaAlvoNoMes = (base, referencia) => Math.min(base.getDate(), ultimoDiaDoMes(referencia));
+
 /** Verifica se hoje é um dia de ocorrência simples baseado na RRULE básica */
 const isOccurrenceToday = (regra, dataBase) => {
     if (!regra) return false;
 
     const hoje = startOfDay(new Date());
     const base = startOfDay(dataBase);
+
+    // A mãe já é o lançamento da sua própria data: a primeira filha só nasce no período
+    // seguinte, senão o valor conta duas vezes (BUG-05, PULSO-TASK-185).
+    if (hoje <= base) return false;
 
     if (regra.includes('UNTIL=')) {
         const untilMatch = regra.match(/UNTIL=(\d{8})/);
@@ -33,14 +42,15 @@ const isOccurrenceToday = (regra, dataBase) => {
         return diffWeeks >= 0 && diffWeeks % interval === 0 && hoje.getDay() === base.getDay();
     }
 
+    // BUG-08 (PULSO-TASK-188): séries nos dias 29–31 caem no último dia dos meses mais curtos.
     if (regra.includes('FREQ=MONTHLY')) {
-        return hoje.getDate() === base.getDate() && hoje >= base;
+        return hoje.getDate() === diaAlvoNoMes(base, hoje) && hoje >= base;
     }
 
     if (regra.includes('FREQ=YEARLY')) {
         return (
-            hoje.getDate() === base.getDate() &&
             hoje.getMonth() === base.getMonth() &&
+            hoje.getDate() === diaAlvoNoMes(base, hoje) &&
             hoje >= base
         );
     }
@@ -72,6 +82,7 @@ const runRecurringTransactions = async () => {
             categoriaId: mae.categoriaId,
             tipo: mae.tipo,
             recurso: mae.recurso,
+            recursoDestino: mae.recursoDestino ?? null,
             valor: mae.valor,
             descricao: mae.descricao,
             data: startOfDay(new Date()),

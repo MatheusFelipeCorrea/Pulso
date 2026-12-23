@@ -1,0 +1,17 @@
+flowchart TD
+    T1["node-cron a cada 20 min"] --> J["runBudgetAlertJob"]
+    T2["/api/cron tick ou daily"] --> J
+    J --> L["verificarLimitesENotificar: usuários com orçamento no mês atual"]
+    S["Web useUserSync: POST /api/sync"] --> U
+    L --> U["verificarLimitesUsuarioENotificar"]
+    U --> Z{"Usuário tem orçamento no mês?"}
+    Z -- não --> K["skipped"]
+    Z -- sim --> P["obterStatusOrcamento"]
+    P --> Q{"percentualUsado da categoria"}
+    Q -- "maior ou igual a 100" --> E["ORCAMENTO_ESTOURADO"]
+    Q -- "entre 80 e 100" --> A["ALERTA_ORCAMENTO"]
+    Q -- "abaixo de 80" --> N["nada"]
+    E --> D{"Duplicada no mês?"}
+    A --> D
+    D -- sim --> N
+    D -- não --> C["criarNotificacao com linkAcao /budget"]

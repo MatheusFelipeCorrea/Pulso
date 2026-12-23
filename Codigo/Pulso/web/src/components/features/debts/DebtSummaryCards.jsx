@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Scale } from 'lucide-react'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
 import { DEBT_TABS } from '@/utils/debtFilters.js'
@@ -16,6 +16,12 @@ export function DebtSummaryCards({ resumo, loading, onSelectTab }) {
       </section>
     )
   }
+
+  // PULSO-TASK-212 (PRD-03, RN-080): API antiga sem `saldoLiquido` → calcula pelos totais.
+  const saldoLiquido = Number(
+    resumo?.saldoLiquido ??
+      (Number(resumo?.meDevem?.total ?? 0) - Number(resumo?.euDevo?.total ?? 0)).toFixed(2)
+  )
 
   const cards = [
     {
@@ -70,6 +76,26 @@ export function DebtSummaryCards({ resumo, loading, onSelectTab }) {
           </div>
         </article>
       ))}
+      <article
+        className="debts-summary__card debts-summary__card--saldo"
+        aria-label="Saldo líquido das dívidas"
+      >
+        <div className="debts-summary__header">
+          <div className="debts-summary__content">
+            <p className="debts-summary__title">Saldo líquido</p>
+            <p className="debts-summary__value">
+              {saldoLiquido > 0 ? '+' : ''}
+              {formatCurrency(saldoLiquido)}
+            </p>
+            <p className="debts-summary__meta">
+              {saldoLiquido > 0 ? 'A receber' : saldoLiquido < 0 ? 'A pagar' : 'Tudo equilibrado'} · Me devem − eu devo
+            </p>
+          </div>
+          <span className="debts-summary__icon" aria-hidden>
+            <Scale size={20} strokeWidth={2.25} />
+          </span>
+        </div>
+      </article>
     </section>
   )
 }

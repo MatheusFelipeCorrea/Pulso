@@ -136,8 +136,30 @@ describe('debtService', () => {
         expect(result).toEqual({
             meDevem: { total: '100.00', quantidade: 1 },
             euDevo: { total: '30.00', quantidade: 1 },
+            saldoLiquido: '70.00',
             contadores: { meDevem: 1, euDevo: 1, quitadas: 3 },
         });
+    });
+
+    it('saldo líquido fica negativo quando devo mais do que me devem (RN-080, PULSO-TASK-212)', async () => {
+        debtRepository.listarAtivasComPagamentos.mockResolvedValue([
+            dividaBase({ direcao: 'ME_DEVEM', valor: 10.1 }),
+            dividaBase({ id: 'div-2', direcao: 'EU_DEVO', valor: 25.3 }),
+        ]);
+        debtRepository.contarPorAba.mockResolvedValue({ meDevem: 1, euDevo: 1, quitadas: 0 });
+
+        const result = await debtService.calcularResumo('usr-1');
+
+        expect(result.saldoLiquido).toBe('-15.20');
+    });
+
+    it('saldo líquido é zero sem dívidas em aberto (PULSO-TASK-212)', async () => {
+        debtRepository.listarAtivasComPagamentos.mockResolvedValue([]);
+        debtRepository.contarPorAba.mockResolvedValue({ meDevem: 0, euDevo: 0, quitadas: 0 });
+
+        const result = await debtService.calcularResumo('usr-1');
+
+        expect(result.saldoLiquido).toBe('0.00');
     });
 
     it('lista dívidas com paginação e mapeamento', async () => {
@@ -156,6 +178,70 @@ describe('debtService', () => {
         expect(result.total).toBe(1);
         expect(result.dividas[0].valor).toBe('50.00');
         expect(result.dividas[0].valorRestante).toBe('50.00');
+    });
+
+    describe('paginação coerente com o filtro (PULSO-TASK-210)', () => {
+        const pagamento = (valor) => ({
+            id: `pg-${valor}`,
+            valor,
+            dataPagamento: new Date('2026-01-09T12:00:00.000Z'),
+            observacao: null,
+            criadoEm: new Date('2026-01-09T12:00:00.000Z'),
+        });
+
+        it('quita no banco as dívidas já pagas ANTES de paginar', async () => {
+            const paga = dividaBase({ id: 'd-paga', valor: 50, quitada: false, pagamentos: [pagamento(50)] });
+            debtRepository.listarComPagamentos.mockResolvedValue([paga]);
+            debtRepository.quitar.mockResolvedValue({ ...paga, quitada: true });
+            debtRepository.listarPorUsuario.mockResolvedValue({ dividas: [dividaBase()], total: 1 });
+
+            const result = await debtService.listarDividas('usr-1', {
+                quitada: false,
+                direcao: 'ME_DEVEM',
+                pagina: 1,
+                limite: 10,
+            });
+
+            expect(debtRepository.quitar).toHaveBeenCalledWith('d-paga', 'usr-1');
+            expect(debtRepository.quitar.mock.invocationCallOrder[0]).toBeLessThan(
+                debtRepository.listarPorUsuario.mock.invocationCallOrder[0]
+            );
+            expect(result.total).toBe(1);
+            expect(result.dividas).toHaveLength(1);
+        });
+
+        it('não regrava dívidas cuja coluna já bate com o saldo', async () => {
+            debtRepository.listarComPagamentos.mockResolvedValue([
+                dividaBase({ id: 'd-parcial', valor: 100, pagamentos: [pagamento(30)] }),
+            ]);
+            debtRepository.listarPorUsuario.mockResolvedValue({ dividas: [], total: 0 });
+
+            await debtService.listarDividas('usr-1', { pagina: 1, limite: 10 });
+
+            expect(debtRepository.quitar).not.toHaveBeenCalled();
+            expect(debtRepository.reabrir).not.toHaveBeenCalled();
+        });
+
+        it('direção TODOS (default) com quitada=false não esvazia a página', async () => {
+            debtRepository.listarComPagamentos.mockResolvedValue([]);
+            debtRepository.listarPorUsuario.mockResolvedValue({
+                dividas: [
+                    dividaBase({ id: 'd-1', direcao: 'ME_DEVEM' }),
+                    dividaBase({ id: 'd-2', direcao: 'EU_DEVO' }),
+                ],
+                total: 2,
+            });
+
+            const result = await debtService.listarDividas('usr-1', {
+                quitada: false,
+                direcao: 'TODOS',
+                pagina: 1,
+                limite: 10,
+            });
+
+            expect(result.dividas.map((d) => d.id)).toEqual(['d-1', 'd-2']);
+            expect(result.total).toBe(2);
+        });
     });
 
     it('edita dívida com campos opcionais', async () => {
@@ -188,6 +274,49 @@ describe('debtService', () => {
             })
         );
         expect(result.nomePessoa).toBe('Novo Nome');
+    });
+
+    describe('editar só a data do empréstimo (PULSO-TASK-211)', () => {
+        const dividaComPrazo = () =>
+            dividaBase({
+                dataEmprestimo: new Date('2026-01-01T12:00:00.000Z'),
+                prazoDevolucao: new Date('2026-01-05T12:00:00.000Z'),
+            });
+
+        it('rejeita nova data do empréstimo igual ou posterior ao prazo já salvo', async () => {
+            debtRepository.buscarPorId.mockResolvedValue(dividaComPrazo());
+
+            await expect(
+                debtService.editarDivida('usr-1', 'div-1', { dataEmprestimo: '2026-01-08' })
+            ).rejects.toMatchObject({
+                statusCode: 400,
+                message: 'Prazo de devolução deve ser posterior à data do empréstimo',
+            });
+            await expect(
+                debtService.editarDivida('usr-1', 'div-1', { dataEmprestimo: '2026-01-05' })
+            ).rejects.toMatchObject({ statusCode: 400 });
+            expect(debtRepository.atualizar).not.toHaveBeenCalled();
+        });
+
+        it('aceita nova data do empréstimo anterior ao prazo salvo, sem alterar o prazo', async () => {
+            debtRepository.buscarPorId.mockResolvedValue(dividaComPrazo());
+            debtRepository.atualizar.mockResolvedValue(dividaComPrazo());
+
+            await debtService.editarDivida('usr-1', 'div-1', { dataEmprestimo: '2026-01-03' });
+
+            const payload = debtRepository.atualizar.mock.calls[0][2];
+            expect(payload.dataEmprestimo).toEqual(expect.any(Date));
+            expect(payload).not.toHaveProperty('prazoDevolucao');
+        });
+
+        it('aceita qualquer data do empréstimo quando não há prazo', async () => {
+            debtRepository.buscarPorId.mockResolvedValue(dividaBase({ prazoDevolucao: null }));
+            debtRepository.atualizar.mockResolvedValue(dividaBase({ prazoDevolucao: null }));
+
+            await debtService.editarDivida('usr-1', 'div-1', { dataEmprestimo: '2026-01-10' });
+
+            expect(debtRepository.atualizar).toHaveBeenCalled();
+        });
     });
 
     it('bloqueia quitação de dívida já quitada', async () => {

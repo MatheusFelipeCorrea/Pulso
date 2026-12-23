@@ -59,9 +59,21 @@ categories:
 | Notificações | `INSIGHT_IA` com `geradoPor: 'gemini'` + link `/insights` |
 | Cron | Job mensal (+ opcional score diário RN-127) |
 
+## 🧭 Plano da Fase 4 (atualização de dez/2026)
+
+Decisões tomadas depois da escrita original deste épico. Onde houver conflito com os objetivos acima, **vale esta seção**:
+
+- **Provider via `aiProviderRouter`** (D-009, RNF-020), compartilhado com o Chatbot (PULSO-EPIC-015): pool de chaves Gemini com rodízio (`GEMINI_API_KEYS`) e fallback automático para OpenRouter (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL=openrouter/free`) em `429`, timeout ou `5xx`. Isso **substitui** o provider isolado com `GEMINI_API_KEY_INSIGHTS` e `GEMINI_INSIGHTS_MODEL` da PULSO-FEAT-070. As variáveis de Insights podem continuar como override opcional do modelo.
+- **A chave do PDF continua separada** (`GEMINI_API_KEY_PDF`) e não entra no pool.
+- **Ordem:** roteador primeiro, depois este épico, depois o Chatbot.
+- **Geração mensal** passa pela fila `ai-insights`, cujo consumidor já existe como stub (PULSO-FEAT-079, Sprint-8). Sem broker, roda local pelo mesmo fallback `publishOrRun`.
+- **Tela `/insights`:** hoje renderiza `InDevelopmentPage`. Já existem os **arquivos vazios** (0 bytes) `pages/Insights.jsx`, `hooks/useInsights.js`, `services/insightService.js`, `store/slices/insightSlice.js` e as pastas de componentes em `components/features/insights/` (`MonthlySummary`, `CategoryComparison`, `HealthScoreCard`, `PredictiveAlerts`, `SuggestionsList`). Usar esses nomes como ponto de partida e trocar a rota no `App.jsx`.
+- **Notificação em tempo real:** o `INSIGHT_IA` entra pelo `criarNotificacao`, que já publica o evento e entrega pelo Socket.IO (Sprint-8).
+- **Pendência da PULSO-FEAT-070:** reescrever os critérios de aceite para o roteador antes de implementar.
+
 ## 🚫 Fora de escopo
 
-- **Chatbot** (RF-049–053, RN-121–124/129–130) — épico separado
+- **Chatbot** (RF-049–053, RN-121–124/129–130) — épico separado: **PULSO-EPIC-015**
 - Revisão semanal guiada (RF-144) — evolução futura
 
 ## 🔗 Sub-issues

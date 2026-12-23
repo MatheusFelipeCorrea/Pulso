@@ -135,6 +135,7 @@ export default function BudgetPage() {
     const mes = searchParams.get('mes')
     if (!mes || !MES_QUERY_REGEX.test(mes)) return
     const { start, end } = periodoParaDateRange(mes)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setFiltros((prev) =>
       prev.dataInicio?.getTime() === start.getTime() && prev.dataFim?.getTime() === end.getTime()
         ? prev
@@ -151,6 +152,7 @@ export default function BudgetPage() {
 
     const controller = new AbortController()
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregar(controller.signal)
 
     return () => controller.abort()

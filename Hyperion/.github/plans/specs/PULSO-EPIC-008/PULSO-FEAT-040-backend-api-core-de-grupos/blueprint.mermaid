@@ -1,0 +1,13 @@
+flowchart TD
+    A[POST /grupos/entrar] --> B[authMiddleware]
+    B --> C[grupoInviteCodeRateLimit 20/min por usuário]
+    C -->|excedeu| C1[429 Muitas tentativas...]
+    C --> D[validateMiddleware entrarGrupoSchema]
+    D --> E[normalizarCodigoConvite]
+    E --> F{Regex PULSO-XXXX e grupo existe?}
+    F -->|não| F1[404 Código inválido ou grupo não encontrado]
+    F -->|sim| G{Já é membro?}
+    G -->|sim| H[200 detalhe do grupo]
+    G -->|não| I[adicionarMembro papel MEMBRO]
+    I --> J[notificarGrupoAtividade: entrou no grupo]
+    J --> H

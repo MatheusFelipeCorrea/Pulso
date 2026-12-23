@@ -58,7 +58,7 @@ Criar em: `Codigo/Pulso/api/src/middlewares/authRateLimit.js`
 Criar em: `Codigo/Pulso/api/src/jobs/unverifiedAccountCleanupJob.js`
 
 - `authRepository.deleteUnverifiedEmailAccountsOlderThan`
-- Invocar via `cronController.daily` e `server.js` (cron local)
+- Invocar via `cronController.daily` (`GET /api/cron/daily`); no `jobs/registry.js` o `unverified-cleanup` tem `schedule: null`, então não há cron local no `server.js`
 
 ### Registro (NOVO — CRIAR)
 

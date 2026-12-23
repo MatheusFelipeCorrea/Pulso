@@ -46,7 +46,7 @@ categories:
 
 ### Cenário 4 — Guest guard
 **Quando** usuário autenticado acessa `/login` ou `/register`,  
-**Então** `GuestRoute` redireciona `/transactions`.
+**Então** `GuestRoute` redireciona para `DEFAULT_AUTHENTICATED_ROUTE` (`/dashboard`).
 
 ### Cenário 5 — Cleanup cron
 **Quando** job diário executa,  

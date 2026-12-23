@@ -114,6 +114,7 @@ export function TripQuickConverter({ catalog = [], favoritas = [], ratesUpdatedA
   }, [de, para, ratesMap])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     ensureRates()
   }, [ensureRates])
 

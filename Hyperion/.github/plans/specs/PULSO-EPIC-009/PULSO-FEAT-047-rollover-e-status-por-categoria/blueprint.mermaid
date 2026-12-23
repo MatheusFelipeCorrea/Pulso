@@ -1,0 +1,11 @@
+flowchart TD
+    A["Item do lote: categoriaId, limiteValor, rolloverAtivo"] --> B{"Categoria já existe no mês?"}
+    B -- sim --> U["upsert atualiza limiteValor e rolloverAtivo, valorRollover preservado"]
+    B -- não --> C{"rolloverAtivo no item?"}
+    C -- não --> N["cria com valorRollover = 0"]
+    C -- sim --> D["Busca orçamento e gastos do mês anterior"]
+    D --> E{"Mês anterior tinha rolloverAtivo?"}
+    E -- não --> N
+    E -- sim --> F{"sobra = limite - gasto maior que 0?"}
+    F -- não --> N
+    F -- sim --> G["cria com limiteValor + sobra e valorRollover = sobra"]

@@ -32,7 +32,7 @@ Implementar CRUD de viagem do grupo, pretensões compartilhadas e persistência 
 |------|---------------|
 | POST/PATCH/DELETE | `/grupos/:id/viagem` — vincular/editar/desvincular |
 | POST/PATCH/DELETE | `/grupos/:id/viagem/despesas[/:despesaId]` — pretensões por autor |
-| PATCH | `/grupos/:id/modo-divisao` — `PRETENSAO` \| `DIVISAO_IGUAL` |
+| PATCH | `/grupos/:id/modo-divisao` — `PRETENSAO` \| `IGUAL` |
 | GET | `/grupos/:id/viagem/media-passagem` — estimativas transporte |
 
 **RF-095:** `calcularSaldosViagem` — pretensão vs parte igual
