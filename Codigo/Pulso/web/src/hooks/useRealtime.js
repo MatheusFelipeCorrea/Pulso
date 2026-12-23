@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { connectSocket, getSocket } from '@/services/socketClient.js'
 
 const subscribeConnection = (onChange) => {
@@ -39,4 +39,28 @@ export function useSocketEvent(event, handler, { enabled = true } = {}) {
       socket.off(event, listener)
     }
   }, [event, enabled])
+}
+
+/**
+ * Entra na sala do grupo (`chat:join`) enquanto houver conexão.
+ * Só retorna `true` depois do ack `{ ok: true }`; ack negado ou ausente mantém o polling do chamador.
+ */
+export function useGroupChatRoom(grupoId, connected) {
+  const [sala, setSala] = useState({ grupoId: null, ok: false })
+
+  useEffect(() => {
+    if (!grupoId || !connected) return undefined
+    const socket = getSocket()
+    let ativo = true
+    socket.emit('chat:join', { grupoId }, (resposta) => {
+      if (ativo) setSala({ grupoId, ok: resposta?.ok === true })
+    })
+    return () => {
+      ativo = false
+      setSala({ grupoId: null, ok: false })
+      socket.emit('chat:leave', { grupoId })
+    }
+  }, [grupoId, connected])
+
+  return Boolean(connected && sala.grupoId === grupoId && sala.ok)
 }

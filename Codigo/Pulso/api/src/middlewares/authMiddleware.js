@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const AppError = require('../utils/appError');
 const env = require('../config/env');
 const { getAccessTokenFromRequest } = require('../utils/authCookies');
+const { ACCESS_TOKEN_TYPE } = require('../utils/tokenUtils');
 
 const authMiddleware = async (req, res, next) => {
     try {
@@ -13,7 +14,9 @@ const authMiddleware = async (req, res, next) => {
 
         const decoded = jwt.verify(token, env.JWT_SECRET);
 
-        if (!decoded.sub) {
+        // PULSO-TASK-170 (SEC-05): aceitar apenas access token (rejeitar oauth_exchange e outros tipos)
+        // if (!decoded.sub) {
+        if (!decoded.sub || decoded.type !== ACCESS_TOKEN_TYPE) {
             throw new AppError('Token inválido.', 401);
         }
 

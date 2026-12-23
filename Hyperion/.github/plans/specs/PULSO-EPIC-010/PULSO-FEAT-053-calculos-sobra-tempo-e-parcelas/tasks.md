@@ -19,6 +19,12 @@
 | Scenario 8 | `Codigo/Pulso/api/tests/unit/utils/purchasePlanningUtils.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
-- RN-091 fala em comprometimento **total** de parcelas > 30%; o resumo calcula `mediaImpactoRenda` como **média** dos percentuais por item (com `simularParcelas`), o que subestima o impacto somado de vários itens.
+- ~~RN-091 fala em comprometimento **total** de parcelas > 30%; o resumo calcula `mediaImpactoRenda` como **média** dos percentuais por item (com `simularParcelas`), o que subestima o impacto somado de vários itens.~~ — Corrigido em PULSO-TASK-206 (`montarResumo` calcula e retorna `totalImpactoRenda` somando as parcelas simuladas sobre a renda mensal).
 - A sobra inclui o mês atual (parcial) na média de 3 meses, o que pode reduzir a sobra no início do mês.
 - `rendaMensal` usa `rendaMensalPlanejada ?? valorSalario` e, se 0, as receitas do mês atual; o card só cita `obterRendaMensalPlanejada`.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-206 (PRD-02) — Corrigir o alerta de impacto da compra (RN-091) — ✅ corrigido: resumo inclui `totalImpactoRenda` com a soma das parcelas simuladas sobre a renda e o alerta global usa o limiar acima de 30%.

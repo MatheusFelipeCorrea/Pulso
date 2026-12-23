@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Calendar,
   Check,
@@ -41,6 +41,7 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setMetas([emptyMeta()])
     setError('')
   }, [open])

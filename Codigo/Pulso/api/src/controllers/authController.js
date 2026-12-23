@@ -2,8 +2,10 @@ const authService = require('../services/authService');
 const {
     setAuthCookies,
     clearAuthCookies,
+    getAccessTokenFromRequest,
     getRefreshTokenFromRequest,
 } = require('../utils/authCookies');
+const { getUserIdFromAccessToken } = require('../utils/tokenUtils');
 const AppError = require('../utils/appError');
 
 const respondWithAuthSession = (res, result, statusCode = 200) => {
@@ -98,8 +100,13 @@ const refresh = async (req, res, next) => {
 const logout = async (req, res, next) => {
     try {
         const refreshToken = getRefreshTokenFromRequest(req);
-        if (refreshToken) {
-            await authService.logoutUser(refreshToken);
+        const accessToken =
+            typeof getAccessTokenFromRequest === 'function'
+                ? getAccessTokenFromRequest(req)
+                : null;
+        const usuarioId = getUserIdFromAccessToken(accessToken);
+        if (refreshToken || usuarioId) {
+            await authService.logoutUser(refreshToken, usuarioId);
         }
         clearAuthCookies(res);
         res.status(200).json({ message: 'Logout realizado com sucesso.' });

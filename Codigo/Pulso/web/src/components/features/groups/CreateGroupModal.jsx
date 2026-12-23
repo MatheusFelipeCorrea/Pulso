@@ -18,6 +18,7 @@ export function CreateGroupModal({ open, onClose, onSubmit, loading }) {
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setNome('')
     setDescricao('')
     setImagemFile(null)

@@ -15,8 +15,15 @@ And com `?data=2026-06-21` (vindo de notificação `LEMBRETE_VENCIMENTO`) abre d
 Given o modal "Novo Lembrete" aberto com padrões (hora "10:00", "1 dia antes", categoria "Fatura do cartão", data = dia selecionado, sync ligado se o Google estiver conectado)
 When o usuário preenche o título e clica em "Criar Lembrete"
 Then o web envia `POST /lembretes` com `dataVencimento` em ISO, `valor` nulo quando 0 e `diaRecorrencia` só se "Repetir todo mês" estiver marcado
-And mostra o toast "Lembrete criado!" (ou "Lembrete criado e sincronizado com o Google Agenda!" se o sync foi pedido), fecha o modal e recarrega mês e dia
-- **Evidência:** `Codigo/Pulso/web/tests/unit/services/reminderService.test.js` › "cria, atualiza, exclui e marca lembrete como pago" (⚠️ Lacuna: `ReminderFormModal` sem teste)
+And mostra o toast "Lembrete criado!" (ou "Lembrete criado e sincronizado com o Google Agenda!" se o sync foi pedido e a API devolveu `sincronizado: true`), fecha o modal e recarrega mês e dia
+- **Evidência:** `Codigo/Pulso/web/tests/unit/services/reminderService.test.js` › "cria, atualiza, exclui e marca lembrete como pago"; `Codigo/Pulso/web/tests/unit/utils/reminderUtils.test.js` › "confirma sincronização só quando a API devolve sincronizado: true", "mantém a mensagem simples quando o sync não foi pedido" (⚠️ Lacuna: `ReminderFormModal` sem teste)
+
+### Scenario 2b: Sync com o Google falhou ao salvar (BUG-11)
+Given o usuário pediu sincronização com o Google ao criar ou editar um lembrete
+When a API salva o lembrete mas devolve `sincronizado: false`
+Then o web mostra um toast de aviso "Lembrete criado, mas não foi sincronizado com o Google Agenda. Verifique a conexão e tente novamente." (na edição, "Lembrete atualizado, mas não foi sincronizado com o Google Agenda. …")
+And não exibe a mensagem de sucesso da sincronização
+- **Evidência:** `Codigo/Pulso/web/tests/unit/utils/reminderUtils.test.js` › "avisa quando o sync falhou na criação", "avisa quando o sync falhou na edição", "confirma a edição quando sincronizou ou quando o sync não foi pedido"
 
 ### Scenario 3: Validação e toggle de sync no formulário
 Given o modal de lembrete aberto

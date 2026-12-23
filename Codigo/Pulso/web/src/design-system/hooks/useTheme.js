@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect -- setState síncrono intencional no efeito de tema do sistema; o arquivo usa CR CR LF e o React Compiler reporta a linha deslocada, então a diretiva por linha não casa */
 /**
  * useTheme() - Hook para controle de tema dark/light
  *

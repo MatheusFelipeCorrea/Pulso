@@ -1,6 +1,7 @@
 jest.mock('../../../src/config/database', () => ({
     configuracaoUsuario: { findUnique: jest.fn() },
     categoria: { findMany: jest.fn() },
+    $transaction: jest.fn(),
 }));
 jest.mock('../../../src/repositories/budgetRepository');
 jest.mock('../../../src/repositories/categoryRepository');
@@ -15,9 +16,12 @@ const categoryRepository = require('../../../src/repositories/categoryRepository
 const notificationService = require('../../../src/services/notificationService');
 const budgetService = require('../../../src/services/budgetService');
 
+const tx = { orcamento: {} };
+
 describe('budgetService', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        prisma.$transaction.mockImplementation((fn) => fn(tx));
     });
 
     it('lista orçamentos mapeados', async () => {
@@ -220,12 +224,14 @@ describe('budgetService', () => {
 
         expect(result.orcamentos).toHaveLength(2);
         expect(budgetRepository.upsert).toHaveBeenCalledWith(
-            expect.objectContaining({ categoriaId: 'c1', limiteValor: 100, rolloverAtivo: false, valorRollover: 0 })
+            expect.objectContaining({ categoriaId: 'c1', limiteValor: 100, rolloverAtivo: false, valorRollover: 0 }),
+            tx
         );
         expect(budgetRepository.deletarForaDaLista).toHaveBeenCalledWith(
             'u1',
             expect.any(Date),
-            ['c1', 'c2']
+            ['c1', 'c2'],
+            tx
         );
     });
 
@@ -256,7 +262,8 @@ describe('budgetService', () => {
                 limiteValor: 300,
                 rolloverAtivo: true,
                 valorRollover: 200,
-            })
+            }),
+            tx
         );
     });
 
@@ -282,7 +289,8 @@ describe('budgetService', () => {
         });
 
         expect(budgetRepository.upsert).toHaveBeenCalledWith(
-            expect.objectContaining({ limiteValor: 100, valorRollover: 0 })
+            expect.objectContaining({ limiteValor: 100, valorRollover: 0 }),
+            tx
         );
     });
 
@@ -308,7 +316,8 @@ describe('budgetService', () => {
         });
 
         expect(budgetRepository.upsert).toHaveBeenCalledWith(
-            expect.objectContaining({ limiteValor: 100, valorRollover: 0 })
+            expect.objectContaining({ limiteValor: 100, valorRollover: 0 }),
+            tx
         );
     });
 
@@ -332,8 +341,37 @@ describe('budgetService', () => {
 
         expect(budgetRepository.calcularGastosPorCategoria).not.toHaveBeenCalled();
         expect(budgetRepository.upsert).toHaveBeenCalledWith(
-            expect.objectContaining({ limiteValor: 350, rolloverAtivo: true, valorRollover: 0 })
+            expect.objectContaining({ limiteValor: 350, rolloverAtivo: true, valorRollover: 0 }),
+            tx
         );
+    });
+
+    it('grava upserts e remoção na mesma transação e propaga falha no meio (BUG-15b)', async () => {
+        prisma.categoria.findMany.mockResolvedValue([{ id: 'c1' }, { id: 'c2' }]);
+        budgetRepository.buscarPorUsuarioEMes.mockResolvedValue([]);
+        budgetRepository.upsert
+            .mockResolvedValueOnce({
+                id: 'o1',
+                categoriaId: 'c1',
+                limiteValor: 100,
+                mesReferencia: new Date('2026-02-01T00:00:00.000Z'),
+            })
+            .mockRejectedValueOnce(new Error('falha no banco'));
+
+        await expect(
+            budgetService.salvarOrcamentos('u1', {
+                mesReferencia: '2026-02-01',
+                limites: [
+                    { categoriaId: 'c1', limiteValor: 100 },
+                    { categoriaId: 'c2', limiteValor: 200 },
+                ],
+            })
+        ).rejects.toThrow('falha no banco');
+
+        expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+        expect(budgetRepository.upsert).toHaveBeenCalledTimes(2);
+        budgetRepository.upsert.mock.calls.forEach(([, client]) => expect(client).toBe(tx));
+        expect(budgetRepository.deletarForaDaLista).not.toHaveBeenCalled();
     });
 
     it('remove orçamento existente', async () => {
@@ -379,6 +417,65 @@ describe('budgetService', () => {
         await expect(
             budgetService.copiarOrcamento('u1', { mesOrigem: '2026-01-01', mesDestino: '2026-02-01' })
         ).rejects.toMatchObject({ statusCode: 404 });
+    });
+
+    describe('fronteira dos alertas (BUG-20)', () => {
+        const prepararGasto = (gasto) => {
+            budgetRepository.contarPorUsuarioEMes.mockResolvedValue(1);
+            budgetRepository.buscarPorUsuarioEMes.mockResolvedValue([
+                {
+                    categoriaId: 'c1',
+                    limiteValor: 2500,
+                    categoria: { nome: 'Mercado', icone: 'Cart', cor: '#111' },
+                },
+            ]);
+            budgetRepository.calcularGastosPorCategoria.mockResolvedValue({ c1: gasto });
+            prisma.configuracaoUsuario.findUnique.mockResolvedValue(null);
+            categoryRepository.listarPorUsuario.mockResolvedValue([]);
+            notificationService.verificarNotificacaoDuplicada.mockResolvedValue(false);
+            notificationService.criarNotificacao.mockResolvedValue({ id: 'n1' });
+        };
+        const mes = new Date('2026-02-01T00:00:00.000Z');
+
+        it('79,96% não dispara o alerta de 80%', async () => {
+            prepararGasto(1999);
+
+            const result = await budgetService.verificarLimitesUsuarioENotificar('u1', mes);
+
+            expect(result.criadas).toBe(0);
+            expect(notificationService.criarNotificacao).not.toHaveBeenCalled();
+        });
+
+        it('80% exatos disparam o alerta de 80% com mensagem própria', async () => {
+            prepararGasto(2000);
+
+            const result = await budgetService.verificarLimitesUsuarioENotificar('u1', mes);
+
+            expect(result.criadas).toBe(1);
+            const [, payload] = notificationService.criarNotificacao.mock.calls[0];
+            expect(payload.tipo).toBe('ALERTA_ORCAMENTO');
+            expect(payload.mensagem).toContain('Restam');
+        });
+
+        it('99,98% ainda é alerta de 80%, não estouro', async () => {
+            prepararGasto(2499.5);
+
+            await budgetService.verificarLimitesUsuarioENotificar('u1', mes);
+
+            const [, payload] = notificationService.criarNotificacao.mock.calls[0];
+            expect(payload.tipo).toBe('ALERTA_ORCAMENTO');
+        });
+
+        it('estouro usa mensagem diferente da do alerta de 80%', async () => {
+            prepararGasto(2600);
+
+            await budgetService.verificarLimitesUsuarioENotificar('u1', mes);
+
+            const [, payload] = notificationService.criarNotificacao.mock.calls[0];
+            expect(payload.tipo).toBe('ORCAMENTO_ESTOURADO');
+            expect(payload.mensagem).toContain('ultrapassou');
+            expect(payload.mensagem).not.toContain('Restam');
+        });
     });
 
     it('não cria notificação duplicada ao verificar limites', async () => {

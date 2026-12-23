@@ -38,7 +38,7 @@ Implementar resolvers de destino, serviço de capa e preços de passagem com fal
 | `services/tripFlightPriceService.js` | Duffel/Amadeus + fallback + sazonal |
 | `constants/tripSeasonalPricing.js` | Ajuste por mês |
 
-**Endpoint:** `GET /viagens/:id/media-passagem?origemId=`
+**Endpoint:** `GET /viagens/:id/media-passagem?origem=` (código de até 4 caracteres)
 
 ## 📋 Resumo
 

@@ -33,6 +33,7 @@ export function GroupImagePicker({
 
   useEffect(() => {
     if (!file) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setObjectUrl(null)
       return undefined
     }
@@ -120,4 +121,5 @@ export function GroupImagePicker({
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export { validateImageFile, ACCEPT as GROUP_IMAGE_ACCEPT, MAX_BYTES as GROUP_IMAGE_MAX_BYTES }

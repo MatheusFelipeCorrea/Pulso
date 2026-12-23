@@ -18,7 +18,9 @@ When ele envia `GET /api/dividas?pagina=2&limite=1`
 Then a API responde 200 com o array de dívidas mapeadas (valores em string com 2 casas)
 And os headers `X-Total-Count`, `X-Total-Pages` e `X-Current-Page` refletem o total e a página
 And o service sincroniza a quitação de cada item antes de devolvê-lo
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "lista dívidas com paginação e mapeamento" (headers HTTP sem teste)
+And antes de paginar, as dívidas com pagamentos têm a coluna `quitada` alinhada ao saldo, para que o filtro `quitada`/`direcao` seja aplicado no banco e o `X-Total-Count` corresponda aos itens filtrados (PULSO-TASK-210)
+And o controller usa os filtros convertidos pelo schema (`quitada` booleano, `pagina`/`limite` numéricos), entregues pelo `validateMiddleware` desde a PULSO-TASK-231 (o reparse no controller ficou como salvaguarda)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "lista dívidas com paginação e mapeamento", "paginação coerente com o filtro (PULSO-TASK-210)"; `Codigo/Pulso/api/tests/unit/controllers/debtController.test.js` › "debtController.listar (PULSO-TASK-210)"; `Codigo/Pulso/api/tests/unit/middlewares/validateMiddleware.test.js` › "validateMiddleware com Express 5 real (PULSO-TASK-231, BUG-26)"
 
 ### Scenario 3: Editar dívida em aberto com campos parciais
 Given uma dívida em aberto do usuário
@@ -45,7 +47,10 @@ And nada é gravado
 Given um usuário autenticado
 When ele cria uma dívida com `dataEmprestimo: "2026-01-09"` e `prazoDevolucao: "2026-01-09"`
 Then a API responde 400 com a mensagem "Prazo de devolução deve ser posterior à data do empréstimo"
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "rejeita prazo de devolução no mesmo dia do empréstimo"
+When ele edita uma dívida com prazo salvo em 05/01/2026 enviando só `dataEmprestimo: "2026-01-08"` (ou igual ao prazo)
+Then a API responde 400 com a mesma mensagem e nada é gravado (PULSO-TASK-211)
+And se a nova data for anterior ao prazo salvo, ou se a dívida não tiver prazo, a edição é aceita sem alterar o prazo
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "rejeita prazo de devolução no mesmo dia do empréstimo", "editar só a data do empréstimo (PULSO-TASK-211)"
 
 ### Scenario 7: Bloquear edição de dívida quitada ou com valor abaixo do já pago
 Given uma dívida já quitada do usuário
@@ -59,4 +64,4 @@ Given uma dívida que pertence a outro usuário (ou um id inexistente)
 When o usuário autenticado tenta editar ou excluir essa dívida
 Then a API responde 404 com a mensagem "Dívida não encontrada" (busca filtrada por `usuarioId`)
 And uma requisição sem token em qualquer rota de `/api/dividas` responde 401 com "Token não fornecido ou inválido."
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "retorna erro ao editar dívida inexistente" (⚠️ parcial: cenário de outro usuário e 401 sem teste)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "retorna erro ao editar dívida inexistente"; `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Isolamento entre usuários (TST-01)" › "dívidas: delete de recurso de outro usuário responde 404 sem efeitos"; "Autenticação das rotas (TST-01)" › "get /api/dividas sem token responde 401", "delete /api/dividas/:id com token inválido responde 401" (PULSO-TASK-226)

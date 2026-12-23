@@ -20,7 +20,13 @@
 | Scenario 8 | `Codigo/Pulso/api/tests/unit/middlewares/cronAuthMiddleware.test.js` | ⚠️ parcial (`cronController` sem teste) |
 
 ## Divergências entre card e código
-- A PULSO-TASK-158 cita `tests/unit/messaging/publishOrRun.test.js`; o arquivo real é `Codigo/Pulso/api/tests/unit/messaging/publisher.test.js`.
+- ~~A PULSO-TASK-158 cita `tests/unit/messaging/publishOrRun.test.js`; o arquivo real é `Codigo/Pulso/api/tests/unit/messaging/publisher.test.js`.~~ ✅ Corrigido em PULSO-TASK-230.
 - "Consumidores idempotentes" vale só para a mesma mensagem (`messageId`) no mesmo processo; cada disparo do cron gera mensagem nova, então a não duplicação de notificações/dados depende das checagens internas de cada job.
 - Com broker, `/api/cron/*` passa a responder `{ queued: true, messageId }` em vez do resultado do job (mudança de contrato da resposta).
-- Os consumidores de jobs só são registrados se `AMQP_URL` existir no boot; o teste de idempotência do PULSO-TASK-158 para "excedeu retries vai para DLQ" está em `consumer.test.js`, não em teste de integração.
+- Os consumidores de jobs só são registrados se `AMQP_URL` existir no boot; o teste de idempotência do PULSO-TASK-158 para "excedeu retries vai para DLQ" está em `consumer.test.js`, não em teste de integração. (a PULSO-TASK-158 passou a registrar o local do teste em PULSO-TASK-230)
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-230 (TST-05) — Atualizar cards desatualizados — ✅ corrigido: PULSO-TASK-158 cita `publisher.test.js` e indica que o caso de DLQ está em `consumer.test.js`.

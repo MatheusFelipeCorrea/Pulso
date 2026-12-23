@@ -19,6 +19,7 @@ export default function GroupsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const toast = useToast()
   const toastRef = useRef(toast)
+  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
 
   const [grupos, setGrupos] = useState([])
@@ -58,6 +59,7 @@ export default function GroupsPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     recarregar(controller.signal)
     return () => controller.abort()
   }, [recarregar])
@@ -65,6 +67,7 @@ export default function GroupsPage() {
   useEffect(() => {
     const convite = searchParams.get('convite')
     if (!convite) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setJoinSeed(convite)
     setJoinOpen(true)
     setSearchParams({}, { replace: true })

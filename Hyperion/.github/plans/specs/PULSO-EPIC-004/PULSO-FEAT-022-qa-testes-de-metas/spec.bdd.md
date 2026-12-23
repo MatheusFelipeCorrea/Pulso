@@ -42,10 +42,10 @@ Then a página mostra "Metas Financeiras" e o card mostra o nome da meta
 Given a matriz da TASK-048 prevê esses casos em `metaBalanceUtils.test.js`
 When a suíte roda
 Then deveria verificar `calcProgressoMeta` (limite de 100%), `calcValorMensalSugerido` (RN-067), `inferirTipoMeta` e `metaEstaVencida` (RN-068)
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/unit/utils/metaBalanceUtils.test.js` › "metaBalanceUtils — progresso, sugestão mensal e vencimento (PULSO-TASK-227)" › "calcProgressoMeta", "diffMesesAte e inferirTipoMeta", "calcValorMensalSugerido (RN-067)", "metaEstaVencida (RN-068)"
 
 ### Scenario 8: Transições de status, notificação e isolamento por usuário
 Given os fluxos de `editarMeta`, `listarMetas`, `calcularResumo`, `excluirMeta` e a notificação `META_ATINGIDA`
 When a suíte roda
 Then deveria verificar pausar/retomar/concluir, bloqueios de CANCELADA e de meta concluída, `404` para meta de outro usuário e o envio da notificação
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "transições de status na edição (PULSO-TASK-227)", "isolamento por usuário (PULSO-TASK-227)", "editar meta concluída (BUG-14)", "conclui meta quando aporte atinge valor alvo" (notificação `META_ATINGIDA`); `Codigo/Pulso/api/tests/integration/authIsolation.test.js` (rotas). ⚠️ `calcularResumo` segue sem teste.

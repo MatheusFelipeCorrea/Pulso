@@ -1,14 +1,19 @@
 import { Banknote, Bus, CreditCard, Utensils } from 'lucide-react'
 
-const PDF_ACCEPT = '.pdf,application/pdf'
+// PULSO-TASK-217 (PRD-01 / RF-155, RF-156, RF-160): habilitar PDF, OFX, CSV e XLSX
+// const PDF_ACCEPT = '.pdf,application/pdf'
+export const IMPORT_STATEMENT_ACCEPT =
+  '.pdf,.ofx,.csv,.xlsx,.xls,application/pdf,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel'
 
-/** Tipos de importação de extrato em PDF (RF-155/156). */
+const ALLOWED_IMPORT_EXTENSIONS = ['pdf', 'ofx', 'csv', 'xlsx', 'xls']
+
+/** Tipos de importação de extrato (RF-155/156/160). */
 export const IMPORT_STATEMENT_TYPES = [
   {
     id: 'CONTA',
     label: 'Extrato da conta',
     description: 'Bancos e contas digitais',
-    accept: PDF_ACCEPT,
+    accept: IMPORT_STATEMENT_ACCEPT,
     icon: CreditCard,
     recurso: 'DINHEIRO',
   },
@@ -16,7 +21,7 @@ export const IMPORT_STATEMENT_TYPES = [
     id: 'VT',
     label: 'Vale-Transporte',
     description: 'Qualquer operadora de VT',
-    accept: PDF_ACCEPT,
+    accept: IMPORT_STATEMENT_ACCEPT,
     icon: Bus,
     recurso: 'VT',
   },
@@ -24,7 +29,7 @@ export const IMPORT_STATEMENT_TYPES = [
     id: 'VA',
     label: 'Vale-Alimentação',
     description: 'Pluxee, Swile e demais operadoras',
-    accept: PDF_ACCEPT,
+    accept: IMPORT_STATEMENT_ACCEPT,
     icon: Banknote,
     recurso: 'VA',
   },
@@ -32,17 +37,17 @@ export const IMPORT_STATEMENT_TYPES = [
     id: 'VR',
     label: 'Vale-Refeição',
     description: 'Pluxee, Alelo e demais operadoras',
-    accept: PDF_ACCEPT,
+    accept: IMPORT_STATEMENT_ACCEPT,
     icon: Utensils,
     recurso: 'VR',
   },
 ]
 
 const EXTENSIONS_BY_TYPE = {
-  CONTA: ['pdf'],
-  VT: ['pdf'],
-  VA: ['pdf'],
-  VR: ['pdf'],
+  CONTA: ALLOWED_IMPORT_EXTENSIONS,
+  VT: ALLOWED_IMPORT_EXTENSIONS,
+  VA: ALLOWED_IMPORT_EXTENSIONS,
+  VR: ALLOWED_IMPORT_EXTENSIONS,
 }
 
 export function getImportStatementType(id) {
@@ -56,5 +61,5 @@ export function isImportFileAllowed(file, typeId) {
 }
 
 export function formatImportFormats() {
-  return 'PDF'
+  return 'PDF, OFX, CSV ou XLSX'
 }

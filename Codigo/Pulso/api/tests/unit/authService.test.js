@@ -1,5 +1,11 @@
+jest.mock('../../src/config/database', () => ({
+    codigoUsoUnico: { create: jest.fn(), deleteMany: jest.fn() },
+}));
+
 const bcrypt = require('bcryptjs');
+const prisma = require('../../src/config/database');
 const AppError = require('../../src/utils/appError');
+const logger = require('../../src/utils/logger');
 const authService = require('../../src/services/authService');
 const { authRepositoryMock, emailProviderMock } = require('../helpers/authMocks');
 
@@ -17,6 +23,16 @@ const usuarioBase = {
 describe('authService', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        // PULSO-TASK-232: simula a PK de `codigos_uso_unico` (segunda gravação => P2002)
+        const chavesUsadas = new Set();
+        prisma.codigoUsoUnico.create.mockImplementation(async ({ data }) => {
+            if (chavesUsadas.has(data.chave)) {
+                throw Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
+            }
+            chavesUsadas.add(data.chave);
+            return data;
+        });
+        prisma.codigoUsoUnico.deleteMany.mockResolvedValue({ count: 0 });
     });
 
     describe('registerUser', () => {
@@ -142,7 +158,7 @@ describe('authService', () => {
     });
 
     describe('loginUser', () => {
-        it('bloqueia login de email não verificado', async () => {
+        it('bloqueia login de email não verificado quando a senha está correta', async () => {
             const hash = await bcrypt.hash(validPassword, 10);
             authRepositoryMock.findByEmailOrNome.mockResolvedValue({
                 ...usuarioBase,
@@ -153,6 +169,19 @@ describe('authService', () => {
             await expect(
                 authService.loginUser({ email: usuarioBase.email, senha: validPassword })
             ).rejects.toMatchObject({ statusCode: 403 });
+        });
+
+        it('rejeita com 401 antes de revelar email não verificado quando a senha está incorreta', async () => {
+            const hash = await bcrypt.hash(validPassword, 10);
+            authRepositoryMock.findByEmailOrNome.mockResolvedValue({
+                ...usuarioBase,
+                senhaHash: hash,
+                verificado: false,
+            });
+
+            await expect(
+                authService.loginUser({ email: usuarioBase.email, senha: 'Errada@123' })
+            ).rejects.toMatchObject({ statusCode: 401, message: 'Email ou senha incorretos.' });
         });
 
         it('rejeita credenciais inválidas', async () => {
@@ -337,6 +366,53 @@ describe('authService', () => {
             expect(emailProviderMock.sendPasswordResetEmail).toHaveBeenCalledTimes(1);
             expect(result.email).toMatch(/^t\*\*\*@/);
         });
+
+        it('mantém resposta genérica e registra log quando o envio do email falha', async () => {
+            const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => {});
+            authRepositoryMock.findByEmail.mockResolvedValue({
+                ...usuarioBase,
+                senhaHash: 'hash',
+            });
+            emailProviderMock.sendPasswordResetEmail.mockRejectedValue(new Error('SMTP indisponível'));
+
+            const result = await authService.requestPasswordReset(usuarioBase.email);
+
+            expect(result).toEqual({
+                message: 'Email de recuperação enviado.',
+                email: 't***@pulso.dev',
+            });
+            expect(warnSpy).toHaveBeenCalledWith(
+                expect.stringContaining('Falha ao enviar email de recuperação')
+            );
+            warnSpy.mockRestore();
+        });
+    });
+
+    describe('validateResetToken', () => {
+        it('retorna email mascarado quando o token é válido', async () => {
+            authRepositoryMock.findByResetToken.mockResolvedValue({
+                id: 'usr-1',
+                email: 'matheus@gmail.com',
+                tokenResetExpira: new Date(Date.now() + 60_000),
+            });
+
+            const result = await authService.validateResetToken('token-valido');
+
+            expect(result).toEqual({
+                valid: true,
+                email: 'm***@gmail.com',
+            });
+            expect(result.email).not.toContain('matheus');
+        });
+
+        it('rejeita token inexistente ou expirado', async () => {
+            authRepositoryMock.findByResetToken.mockResolvedValue(null);
+
+            await expect(authService.validateResetToken('invalido')).rejects.toMatchObject({
+                statusCode: 400,
+                message: 'Token inválido ou expirado.',
+            });
+        });
     });
 
     describe('resetPassword', () => {
@@ -476,6 +552,81 @@ describe('authService', () => {
             const url = authService.buildGoogleErrorRedirect(new AppError('Conta inválida', 400));
             expect(url).toContain('google_auth_failed');
             expect(url).toContain('message=Conta');
+        });
+    });
+
+    describe('exchangeOAuthSession', () => {
+        it('permite trocar o código OAuth uma única vez e rejeita reuso com 401', async () => {
+            authRepositoryMock.findById.mockResolvedValue(usuarioBase);
+            authRepositoryMock.createRefreshToken.mockResolvedValue({ id: 'rt-oauth-1' });
+
+            const redirectUrl = await authService.buildGoogleCallbackRedirect(usuarioBase);
+            const exchange = new URL(redirectUrl).searchParams.get('exchange');
+
+            const firstResult = await authService.exchangeOAuthSession(exchange);
+            expect(firstResult.accessToken).toBeTruthy();
+            expect(firstResult.user.id).toBe(usuarioBase.id);
+
+            await expect(authService.exchangeOAuthSession(exchange)).rejects.toMatchObject({
+                statusCode: 401,
+            });
+            expect(authRepositoryMock.createRefreshToken).toHaveBeenCalledTimes(1);
+        });
+
+        it('rejeita segunda tentativa concorrente com o mesmo código OAuth', async () => {
+            authRepositoryMock.findById.mockResolvedValue(usuarioBase);
+            authRepositoryMock.createRefreshToken.mockResolvedValue({ id: 'rt-oauth-2' });
+
+            const redirectUrl = await authService.buildGoogleCallbackRedirect(usuarioBase);
+            const exchange = new URL(redirectUrl).searchParams.get('exchange');
+
+            const results = await Promise.allSettled([
+                authService.exchangeOAuthSession(exchange),
+                authService.exchangeOAuthSession(exchange),
+            ]);
+
+            const fulfilled = results.filter((r) => r.status === 'fulfilled');
+            const rejected = results.filter((r) => r.status === 'rejected');
+
+            expect(fulfilled).toHaveLength(1);
+            expect(rejected).toHaveLength(1);
+            expect(rejected[0].reason).toMatchObject({ statusCode: 401 });
+        });
+
+        it('rejeita com 401 o código já trocado em outra instância (P2002 no banco) sem emitir sessão', async () => {
+            authRepositoryMock.findById.mockResolvedValue(usuarioBase);
+            const redirectUrl = await authService.buildGoogleCallbackRedirect(usuarioBase);
+            const exchange = new URL(redirectUrl).searchParams.get('exchange');
+            prisma.codigoUsoUnico.create.mockRejectedValueOnce(
+                Object.assign(new Error('Unique constraint failed'), { code: 'P2002' })
+            );
+
+            await expect(authService.exchangeOAuthSession(exchange)).rejects.toMatchObject({
+                statusCode: 401,
+            });
+            expect(authRepositoryMock.createRefreshToken).not.toHaveBeenCalled();
+
+            const { data } = prisma.codigoUsoUnico.create.mock.calls[0][0];
+            expect(data.tipo).toBe('oauth_exchange');
+            expect(data.chave).toMatch(/^[a-f0-9]{64}$/);
+            expect(JSON.stringify(data)).not.toContain(exchange);
+        });
+
+        it('mantém o login funcionando com o banco de uso único fora do ar (fallback em memória)', async () => {
+            authRepositoryMock.findById.mockResolvedValue(usuarioBase);
+            authRepositoryMock.createRefreshToken.mockResolvedValue({ id: 'rt-oauth-3' });
+            prisma.codigoUsoUnico.create.mockRejectedValue(new Error('Connection terminated'));
+
+            const redirectUrl = await authService.buildGoogleCallbackRedirect(usuarioBase);
+            const exchange = new URL(redirectUrl).searchParams.get('exchange');
+
+            const result = await authService.exchangeOAuthSession(exchange);
+            expect(result.accessToken).toBeTruthy();
+            expect(logger.warn).toHaveBeenCalled();
+
+            await expect(authService.exchangeOAuthSession(exchange)).rejects.toMatchObject({
+                statusCode: 401,
+            });
         });
     });
 

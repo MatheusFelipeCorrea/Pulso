@@ -12,7 +12,7 @@ Como usuário autenticado, quero uma tela de Divisão de Despesas com meu saldo,
 - [x] `ExpenseSplitSummaryCards` exibe "Me devem", "Eu devo" e "Saldo".
 - [x] Lista de ativas com empty state + histórico colapsável e paginado.
 - [x] Modal de formulário (criar/editar, igual/personalizado, quem pagou).
-- [ ] Modal de detalhes com pagar/despagar: o modal é somente leitura; "marcar como pago" fica no card da divisão e "despagar" não existe na UI.
+- [x] Modal de detalhes com pagar/despagar: "marcar como pago" fica no card da divisão e "Desfazer pagamento" (com confirmação) fica no modal de detalhes (PULSO-TASK-197).
 - [x] Modal de lembrete (seleção de pendentes → RF-120) e modal de exclusão.
 - [x] Client `expenseSplitService.js` e folha `expense-split.css`.
 

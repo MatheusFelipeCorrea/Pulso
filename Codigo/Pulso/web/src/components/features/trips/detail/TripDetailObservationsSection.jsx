@@ -2,11 +2,14 @@ import { ExternalLink, Link2, ListChecks, Pencil, Plus, Trash2 } from 'lucide-re
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { getObservationBadgeLabel } from '@/utils/tripObservationTypes.js'
+import { getSafeHttpUrl } from '@/utils/safeExternalUrl.js'
 
 function ObservationMeta({ observacao }) {
   const checklist = observacao.checklist ?? []
   const done = checklist.filter((item) => item.concluido).length
   const badgeLabel = getObservationBadgeLabel(observacao)
+  // PULSO-TASK-176 (SEC-13): links gravados com outro esquema (ex.: javascript:) não viram <a>.
+  const safeLinkUrl = getSafeHttpUrl(observacao.linkUrl)
 
   return (
     <div className="trip-detail-page__observation-meta">
@@ -19,9 +22,9 @@ function ObservationMeta({ observacao }) {
           {done}/{checklist.length} itens
         </span>
       ) : null}
-      {observacao.linkUrl ? (
+      {safeLinkUrl ? (
         <a
-          href={observacao.linkUrl}
+          href={safeLinkUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="trip-detail-page__observation-link"

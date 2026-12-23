@@ -22,7 +22,10 @@ And `limite` acima de 50 é rejeitado com `400` pelo schema Zod
 Given uma divisão `ATIVA` do usuário
 When envia `PATCH /api/divisoes/:id` só com `{ titulo: "Novo título" }`
 Then a API responde `200` com a divisão atualizada, sem recriar participantes
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` › "excluirDivisao / editarDivisao" › "permite editar campos simples (sem participantes/valorTotal) livremente"
+And isso vale mesmo com pagamento manual já registrado, e ícone/cor não enviados são preservados
+When reenvia `participantes` (participantes recriados)
+Then os lembretes de cobrança vinculados à divisão são removidos antes de recriar as linhas, sem sobrar lembrete órfão (PULSO-TASK-194)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` › "excluirDivisao / editarDivisao" › "permite editar campos simples (sem participantes/valorTotal) livremente", "edita só o título de divisão com pagamento manual sem mexer em participantes (PULSO-TASK-194)", "remove os lembretes de cobrança ao recriar os participantes (PULSO-TASK-194)"
 
 ### Scenario 4: Edição bloqueada por regra de consistência
 Given uma divisão do usuário
@@ -56,10 +59,10 @@ Given uma divisão que pertence a outro usuário
 When o usuário autenticado chama `PATCH` ou `DELETE /api/divisoes/:id` com esse id
 Then a API responde `404` "Divisão não encontrada" (a busca filtra por `usuarioId`)
 And as listagens nunca retornam divisões de outros usuários
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Isolamento entre usuários (TST-01)" › "divisões: delete de recurso de outro usuário responde 404 sem efeitos" (PULSO-TASK-226; `PATCH` e listagens sem teste de rota)
 
 ### Scenario 8: Requisição sem autenticação (segurança)
 Given nenhum cookie/token de acesso válido
 When chama qualquer rota de `/api/divisoes`
 Then o `authMiddleware` responde `401` (ex.: "Token não fornecido ou inválido.")
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado de rotas de divisões
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Autenticação das rotas (TST-01)" › "get /api/divisoes/ativas sem token responde 401", "delete /api/divisoes/:id com token inválido responde 401" (PULSO-TASK-226)

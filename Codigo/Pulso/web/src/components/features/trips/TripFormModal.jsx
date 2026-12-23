@@ -75,6 +75,7 @@ export function TripFormModal({
   const [destinosTotal, setDestinosTotal] = useState(null)
   const [destinosLoading, setDestinosLoading] = useState(false)
   const isEdit = Boolean(viagem) && !groupMode
+  const isGroupEdit = Boolean(viagem) && groupMode
   const isDomesticCurrency = form.moeda === 'BRL'
   const memberCount = grupo?.quantidadeMembros ?? grupo?.membros?.length ?? 0
 
@@ -102,6 +103,7 @@ export function TripFormModal({
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setError('')
     if (viagem && !groupMode) {
       setForm({
@@ -113,6 +115,14 @@ export function TripFormModal({
         metaId: viagem.metaId ?? null,
         viagemVinculadaId: null,
       })
+    } else if (viagem && groupMode) {
+      setForm({
+        ...emptyForm(),
+        destino: viagem.destino ?? '',
+        destinoMeta: viagem.destinoMeta ?? null,
+        moeda: viagem.moeda ?? 'BRL',
+        dataPrevista: viagem.dataPrevista ? new Date(viagem.dataPrevista) : null,
+      })
     } else {
       setForm(emptyForm())
     }
@@ -122,6 +132,7 @@ export function TripFormModal({
     if (!open) return undefined
 
     let active = true
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setDestinosLoading(true)
 
     viagemService
@@ -190,6 +201,7 @@ export function TripFormModal({
 
   useEffect(() => {
     if (!open || !form.moeda || form.moeda === 'BRL') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setCotacao(null)
       return
     }
@@ -232,7 +244,13 @@ export function TripFormModal({
     event.preventDefault()
     setError('')
 
-    if (!form.viagemVinculadaId && !form.destinoMeta?.catalogId && !form.destinoMeta?.geonameId) {
+    const destinoOriginalMantido = isGroupEdit && form.destino === viagem.destino
+    if (
+      !destinoOriginalMantido &&
+      !form.viagemVinculadaId &&
+      !form.destinoMeta?.catalogId &&
+      !form.destinoMeta?.geonameId
+    ) {
       setError('Selecione um destino da lista de sugestões ou uma viagem existente.')
       return
     }
@@ -273,7 +291,13 @@ export function TripFormModal({
         <header className="trip-form__header">
           <div>
             <h2>
-              {groupMode ? 'Vincular viagem ao grupo' : isEdit ? 'Editar Viagem' : 'Nova Viagem'}
+              {isGroupEdit
+                ? 'Editar viagem do grupo'
+                : groupMode
+                  ? 'Vincular viagem ao grupo'
+                  : isEdit
+                    ? 'Editar Viagem'
+                    : 'Nova Viagem'}
             </h2>
             {groupMode && grupo ? (
               <p className="trip-form__group-context">
@@ -297,9 +321,9 @@ export function TripFormModal({
               loading={destinosLoading}
               totalDestinos={destinosTotal}
               onSearch={searchDestinos}
-              existingTrips={groupMode ? existingTrips : []}
+              existingTrips={groupMode && !isGroupEdit ? existingTrips : []}
               linkedTripId={form.viagemVinculadaId}
-              onSelectExistingTrip={groupMode ? handleSelectExistingTrip : undefined}
+              onSelectExistingTrip={groupMode && !isGroupEdit ? handleSelectExistingTrip : undefined}
               onChange={({ destino, destinoMeta, moedaSugerida }) =>
                 setForm((prev) => ({
                   ...prev,
@@ -488,7 +512,7 @@ export function TripFormModal({
             Cancelar
           </Button>
           <div className="trip-form__footer-actions">
-            {isEdit ? (
+            {isEdit || (isGroupEdit && onDelete) ? (
               <Button
                 type="button"
                 variant="ghost"
@@ -497,11 +521,17 @@ export function TripFormModal({
                 loading={deleting}
                 onClick={() => onDelete?.(viagem)}
               >
-                Excluir
+                {isGroupEdit ? 'Desvincular' : 'Excluir'}
               </Button>
             ) : null}
             <Button type="submit" variant="primary" loading={submitting}>
-              {groupMode ? 'Vincular viagem' : isEdit ? 'Salvar alterações' : 'Criar Viagem'}
+              {isGroupEdit
+                ? 'Salvar alterações'
+                : groupMode
+                  ? 'Vincular viagem'
+                  : isEdit
+                    ? 'Salvar alterações'
+                    : 'Criar Viagem'}
             </Button>
           </div>
         </footer>

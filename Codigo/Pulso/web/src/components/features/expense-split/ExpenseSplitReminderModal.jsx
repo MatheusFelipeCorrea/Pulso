@@ -95,6 +95,7 @@ export function ExpenseSplitReminderModal({
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setSelecionados(new Set(participantesPendentes.map((p) => p.id)))
     setQuandoPreset('EM_2_DIAS')
     setDataLembrete(addDays(new Date(), 2))

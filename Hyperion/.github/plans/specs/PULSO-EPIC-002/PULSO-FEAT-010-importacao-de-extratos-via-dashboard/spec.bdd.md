@@ -2,13 +2,14 @@
 
 ## Feature: Upload, preview e confirmação de extratos
 
-### Scenario 1: Análise de extrato PDF
+### Scenario 1: Análise de extrato (PDF, OFX, CSV e XLSX) e mapeamento de colunas CSV
 Given um usuário autenticado no dashboard
-When clica em "Importar extrato", escolhe "Extrato da conta" › "Importar PDF" e envia um PDF de até 8 MB
+When clica em "Importar extrato", escolhe "Extrato da conta" › "Importar arquivo" e envia um arquivo PDF, OFX, CSV ou XLSX de até 8 MB
 Then o web envia `POST /api/importacoes/analisar` (multipart `arquivo` + `origem=CONTA`)
+And se o CSV/XLSX não tiver cabeçalhos reconhecidos automaticamente, a API responde `{ precisaMapeamento: true, colunasDisponiveis }` e o modal exibe o passo de mapeamento de colunas (`Data`, `Valor`, `Descrição`) antes de reenviar `mapeamento`
 And a API responde `200` com `origem`, `recurso: 'DINHEIRO'`, `parser`, `saldoExtrato`, `totalDetectadas`, `duplicatas` e `linhas[]` com `categoriaId` sugerida (regras → histórico → ajuste de saldo)
 And o modal abre o passo de preview
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/importService.test.js` › "analisarArquivo" › "marca duplicatas e sugere categorias"; `Codigo/Pulso/api/tests/unit/parsers/contaPdfParser.test.js` › "parseia transações com descrição correta"; `Codigo/Pulso/api/tests/unit/parsers/multibeneficiosPdfParser.test.js` › "classifica créditos como RECEITA e compras como DESPESA"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/importService.test.js` › "analisarArquivo" › "marca duplicatas e sugere categorias"; `Codigo/Pulso/api/tests/unit/middlewares/statementImportUploadMiddleware.test.js`; `Codigo/Pulso/api/tests/unit/parsers/index.test.js`; `Codigo/Pulso/web/tests/unit/components/importStatementModal.test.jsx`
 
 ### Scenario 2: Benefícios VA/VR/VT com categoria compatível
 Given um extrato de VR com uma compra cuja categoria sugerida é incompatível com VR
@@ -35,17 +36,17 @@ And o web mostra toast de sucesso, chama `onImported()` (recarrega o dashboard) 
 ### Scenario 5: PDF via Gemini
 Given um PDF que os parsers locais não reconhecem
 When a análise roda
-Then o texto (ou o binário) é enviado ao Gemini com o modelo `GEMINI_PDF_MODEL`
+Then o texto (ou o binário) é enviado ao Gemini com o modelo `GEMINI_PDF_MODEL` autenticando via header `x-goog-api-key` (sem expor a chave na URL nem em mensagens de erro/logs)
 And sem `GEMINI_API_KEY_PDF` a API responde `503` "Importação de PDF requer GEMINI_API_KEY_PDF configurada no servidor"
 And cota esgotada vira `429`; PDF sem transações reconhecidas vira `422`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/parsers/extractPdfText.test.js` (só conversão de buffer) (⚠️ Lacuna: `pdfParser.js`/Gemini sem teste)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/parsers/extractPdfText.test.js`; `Codigo/Pulso/api/tests/unit/parsers/pdfParser.test.js` › "pdfParser — autenticação Gemini via header (SEC-09 / PULSO-TASK-175)"
 
 ### Scenario 6: Arquivo e payload inválidos
 Given um usuário autenticado
-When envia um arquivo que não é PDF, um PDF acima de 8 MB, nenhum arquivo, ou origem fora de CONTA/VT/VA/VR
-Then a API responde `400` com "Formato inválido. Envie um arquivo PDF.", "Arquivo deve ter no máximo 8 MB", "Arquivo é obrigatório" ou "Origem de importação inválida"
-And o web já bloqueia extensões não PDF com o toast "Use um arquivo PDF para {tipo}."
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/importService.test.js` › "rejeita origem inválida"; `Codigo/Pulso/api/tests/unit/schemas/importSchemas.test.js` › "aceita origem VR quando enviada em req.body" (⚠️ parcial: middleware de upload sem teste)
+When envia um arquivo fora de PDF/OFX/CSV/XLSX, um arquivo acima de 8 MB, nenhum arquivo, origem fora de CONTA/VT/VA/VR, ou `mapeamento` com JSON inválido / não-objeto
+Then a API responde `400` com "Formato inválido. Envie um arquivo PDF, OFX, CSV ou XLSX.", "Arquivo deve ter no máximo 8 MB", "Arquivo é obrigatório", "Origem de importação inválida" ou "Mapeamento de colunas inválido"
+And o web já bloqueia extensões não suportadas com o toast "Use um arquivo PDF, OFX, CSV ou XLSX para {tipo}."
+- **Evidência:** `Codigo/Pulso/api/tests/unit/middlewares/statementImportUploadMiddleware.test.js`; `Codigo/Pulso/api/tests/unit/controllers/importController.test.js`; `Codigo/Pulso/api/tests/unit/services/importService.test.js` › "rejeita origem inválida"; `Codigo/Pulso/api/tests/unit/schemas/importSchemas.test.js`; `Codigo/Pulso/web/tests/unit/components/importStatementModal.test.jsx`
 
 ### Scenario 7: Erros na confirmação
 Given um payload de confirmação

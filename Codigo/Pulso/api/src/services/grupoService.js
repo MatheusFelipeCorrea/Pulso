@@ -5,8 +5,26 @@ const viagemRepository = require('../repositories/viagemRepository');
 const { attachCoverImage } = require('./tripDestinationImageService');
 const tripFlightPriceService = require('./tripFlightPriceService');
 const grupoNotificationService = require('./grupoNotificationService');
-const { emitToGroup } = require('../realtime/emitters');
-const { mapGrupoResumo, mapGrupoDetalhe, mapGrupoPreview } = require('../utils/grupoMapper');
+const { emitToGroup, removeUserFromGroup, clearGroupRoom } = require('../realtime/emitters');
+// const { mapGrupoResumo, mapGrupoDetalhe, mapGrupoPreview } = require('../utils/grupoMapper');
+const {
+    mapGrupoResumo,
+    mapGrupoDetalhe: mapGrupoDetalheBase,
+    mapGrupoPreview,
+} = require('../utils/grupoMapper');
+const { codigosCotacaoViagem, obterCotacoesConversao } = require('./viagemService');
+
+/**
+ * PULSO-TASK-234 (PRD-11): detalhe do grupo com as pretensões da viagem convertidas
+ * (moeda local ↔ BRL). Só consulta cotação quando há pretensões e moeda estrangeira; a falha
+ * vira `cotacaoIndisponivel` e não derruba a resposta (PULSO-TASK-214).
+ */
+const mapGrupoDetalhe = async (grupo, usuarioId) => {
+    const codigos = codigosCotacaoViagem(grupo?.viagens?.[0]);
+    if (!codigos.length) return mapGrupoDetalheBase(grupo, usuarioId);
+    const rates = await obterCotacoesConversao(codigos);
+    return mapGrupoDetalheBase(grupo, usuarioId, { rates });
+};
 
 const CODIGO_REGEX = /^PULSO-[A-Z0-9]{4}$/;
 const CODIGO_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -96,12 +114,24 @@ const buscarGrupoDoUsuario = async (grupoId, usuarioId) => {
 const buscarMembroAdmin = async (grupoId, usuarioId) => {
     const membro = await grupoRepository.buscarMembro(grupoId, usuarioId);
     if (!membro) {
-        throw new AppError('Você não participa deste grupo', 403);
+        // PULSO-TASK-179 (SEC-12): 403 revelava que o grupo existe; não membro recebe o mesmo 404 do GET.
+        // throw new AppError('Você não participa deste grupo', 403);
+        throw new AppError('Grupo não encontrado', 404);
     }
     if (membro.papel !== 'ADMIN') {
         throw new AppError('Apenas administradores podem realizar esta ação', 403);
     }
     return membro;
+};
+
+// RN-114 (PULSO-TASK-178): quem não é membro recebe 404; membro comum recebe 403.
+const buscarGrupoComoAdmin = async (grupoId, usuarioId) => {
+    const grupo = await buscarGrupoDoUsuario(grupoId, usuarioId);
+    const membro = grupo.membros?.find((m) => m.usuarioId === usuarioId);
+    if (membro?.papel !== 'ADMIN') {
+        throw new AppError('Apenas administradores podem realizar esta ação', 403);
+    }
+    return grupo;
 };
 
 const listarGrupos = async (usuarioId) => {
@@ -153,7 +183,9 @@ const editarGrupo = async (usuarioId, grupoId, dados) => {
 };
 
 const atualizarModoDivisao = async (usuarioId, grupoId, modoDivisao) => {
-    await buscarGrupoDoUsuario(grupoId, usuarioId);
+    // PULSO-TASK-178 (SEC-11): antes qualquer membro trocava o modo de divisão.
+    // await buscarGrupoDoUsuario(grupoId, usuarioId);
+    await buscarGrupoComoAdmin(grupoId, usuarioId);
     await grupoRepository.atualizar(grupoId, { modoDivisao });
     const grupo = await buscarGrupoDoUsuario(grupoId, usuarioId);
     return mapGrupoDetalhe(grupo, usuarioId);
@@ -171,6 +203,7 @@ const excluirGrupo = async (usuarioId, grupoId) => {
     await buscarMembroAdmin(grupoId, usuarioId);
     const grupo = await buscarGrupoDoUsuario(grupoId, usuarioId);
     await grupoRepository.excluir(grupoId);
+    clearGroupRoom(grupoId);
     await grupoNotificationService.notificarExclusaoGrupo(grupo, usuarioId);
 };
 
@@ -178,7 +211,9 @@ const sairDoGrupo = async (usuarioId, grupoId) => {
     const grupo = await buscarGrupoDoUsuario(grupoId, usuarioId);
     const membro = grupo.membros.find((m) => m.usuarioId === usuarioId);
     if (!membro) {
-        throw new AppError('Você não participa deste grupo', 403);
+        // PULSO-TASK-179 (SEC-12): mesma resposta do GET para não membro.
+        // throw new AppError('Você não participa deste grupo', 403);
+        throw new AppError('Grupo não encontrado', 404);
     }
 
     const admins = grupo.membros.filter((m) => m.papel === 'ADMIN');
@@ -193,10 +228,13 @@ const sairDoGrupo = async (usuarioId, grupoId) => {
 
     if (grupo.membros.length === 1) {
         await grupoRepository.excluir(grupoId);
+        removeUserFromGroup(usuarioId, grupoId);
         return;
     }
 
     await grupoRepository.removerMembro(grupoId, usuarioId);
+    // PULSO-TASK-177 (SEC-04): retirar sockets do ex-membro da sala antes de emitir group:updated
+    removeUserFromGroup(usuarioId, grupoId);
     await grupoNotificationService.notificarGrupoAtividade(
         grupo,
         usuarioId,
@@ -219,6 +257,8 @@ const removerMembroGrupo = async (adminId, grupoId, membroId) => {
 
     const nome = grupoNotificationService.nomeUsuarioNoGrupo(grupo, membroId);
     await grupoRepository.removerMembro(grupoId, membroId);
+    // PULSO-TASK-177 (SEC-04): retirar sockets do membro removido da sala antes de emitir group:updated
+    removeUserFromGroup(membroId, grupoId);
 
     await grupoNotificationService.notificarGrupoAtividade(
         grupo,
@@ -270,7 +310,9 @@ const renovarCodigoConvite = async (usuarioId, grupoId) => {
 };
 
 const criarViagemGrupo = async (usuarioId, grupoId, dados) => {
-    await buscarGrupoDoUsuario(grupoId, usuarioId);
+    // PULSO-TASK-178 (SEC-11): antes qualquer membro vinculava a viagem.
+    // await buscarGrupoDoUsuario(grupoId, usuarioId);
+    await buscarGrupoComoAdmin(grupoId, usuarioId);
 
     const existentes = await grupoRepository.contarViagens(grupoId);
     if (existentes > 0) {
@@ -280,7 +322,7 @@ const criarViagemGrupo = async (usuarioId, grupoId, dados) => {
     let destino;
     let moeda;
     let dataPrevista;
-    let destinoMeta = null;
+    let destinoMeta;
 
     if (dados.viagemId) {
         const viagem = await viagemRepository.buscarPorId(dados.viagemId, usuarioId);
@@ -326,7 +368,9 @@ const criarViagemGrupo = async (usuarioId, grupoId, dados) => {
 };
 
 const criarMetasGrupo = async (usuarioId, grupoId, metasInput) => {
-    await buscarGrupoDoUsuario(grupoId, usuarioId);
+    // PULSO-TASK-178 (SEC-11): antes qualquer membro criava metas; aportes seguem liberados a membros.
+    // await buscarGrupoDoUsuario(grupoId, usuarioId);
+    await buscarGrupoComoAdmin(grupoId, usuarioId);
 
     const ativas = await grupoRepository.contarMetasAtivas(grupoId);
     if (ativas >= 5) {
@@ -418,10 +462,12 @@ const criarDespesaViagemGrupo = async (usuarioId, grupoId, dados) => {
     const viagem = await buscarViagemGrupoDoMembro(grupoId, usuarioId);
     const despesa = validarDespesaViagemGrupo(dados);
 
+    // PULSO-TASK-234 (PRD-11): o valor é digitado na moeda da viagem do grupo (RN-070/RF-040).
     await grupoRepository.criarDespesaViagem({
         viagemGrupoId: viagem.id,
         adicionadoPorId: usuarioId,
         ...despesa,
+        moedaValor: String(viagem.moeda ?? 'BRL').toUpperCase(),
     });
 
     const grupo = await buscarGrupoDoUsuario(grupoId, usuarioId);
@@ -460,6 +506,15 @@ const editarDespesaViagemGrupo = async (usuarioId, grupoId, despesaId, dados) =>
             throw new AppError('Informe um valor estimado maior que zero', 400);
         }
         payload.valorEstimado = valor;
+
+        // PULSO-TASK-234 (PRD-11): editar o valor grava na moeda da viagem; reenviar o mesmo
+        // número (cliente antigo editando só a descrição) mantém a moeda do registro.
+        const moedaViagem = String(viagem.moeda ?? 'BRL').toUpperCase();
+        const moedaRegistro = String(existente.moedaValor ?? 'BRL').toUpperCase();
+        const valorAnterior = Math.round(Number(existente.valorEstimado ?? 0) * 100);
+        if (moedaRegistro !== moedaViagem && Math.round(valor * 100) !== valorAnterior) {
+            payload.moedaValor = moedaViagem;
+        }
     }
 
     if (Object.keys(payload).length === 0) {

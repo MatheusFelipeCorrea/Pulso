@@ -16,7 +16,7 @@ Then ela garante 3 notificações com "Saldo restante:" no texto, o skip da dív
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtAlertService.test.js` › "debtAlertService"; `Codigo/Pulso/api/tests/unit/services/notificationService.test.js` › "notificationService" › "verifica duplicidade de dívida apenas com metadados completos"
 
 ### Scenario 3: Mapeamento e saldo do DTO
-Given entidades de dívida com e sem pagamentos e campos opcionais ausentes
+Given entidades de dívida com e sem pagamentos e campos opcionais ausentes, nas direções reais `ME_DEVEM` e `EU_DEVO`
 When `mapDivida` é aplicado
 Then a suíte garante valores com 2 casas, campos nulos, nome capitalizado, saldo parcial (`valorPago`/`valorRestante`) e `quantidadePagamentos`
 - **Evidência:** `Codigo/Pulso/api/tests/unit/utils/debtMapper.test.js` › "debtMapper"

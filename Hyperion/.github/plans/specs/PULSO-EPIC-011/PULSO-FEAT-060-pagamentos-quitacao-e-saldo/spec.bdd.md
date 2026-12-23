@@ -21,8 +21,9 @@ Given uma divisão `QUITADA` em que "João" está `PAGO`
 When o usuário envia `PATCH /api/divisoes/d1/participantes/p1/despagar`
 Then "João" volta a `PENDENTE` com `dataPagamento: null`
 And a divisão volta a `ATIVA` com `quitadaEm: null`
+And o lembrete de cobrança mais recente de "João" que tinha sido cancelado volta a ficar pendente (`pago: false`), a menos que ele já tenha um lembrete ativo (PULSO-TASK-195)
 And a API responde `200`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` › "marcarParticipantePago / desmarcarParticipantePago" › "desmarcar pagamento reabre a divisão quitada (RN-085, via inversa)"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` › "marcarParticipantePago / desmarcarParticipantePago" › "desmarcar pagamento reabre a divisão quitada (RN-085, via inversa)", "desmarcar pagamento reativa o lembrete de cobrança cancelado mais recente (PULSO-TASK-195)", "desmarcar pagamento não reativa lembrete se o participante já tem um ativo"
 
 ### Scenario 4: Bloqueios ao marcar como pago
 Given uma divisão do usuário
@@ -61,3 +62,11 @@ When chama `.../pagar` ou `.../despagar`
 Then a API responde `404` "Participante não encontrado" ou "Divisão não encontrada"
 And sem autenticação as rotas respondem `401` pelo `authMiddleware`
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
+
+### Scenario 9: Pagar/despagar é atômico (PULSO-TASK-196)
+Given uma divisão `ATIVA` em que só "João" está `PENDENTE`
+When o usuário marca "João" como pago e a gravação da quitação falha no meio
+Then nada é gravado: "João" continua `PENDENTE` e a divisão continua `ATIVA` (`prisma.$transaction` desfaz a operação)
+And a API responde erro, sem estado parcial
+And o mesmo vale ao desmarcar (participante volta a `PENDENTE` e a divisão reabre juntos, ou nenhum dos dois)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/repositories/expenseSplitRepository.test.js` › "expenseSplitRepository.registrarStatusParticipante (PULSO-TASK-196)" › "grava participante e quitação dentro da mesma transação", "reabre a divisão quitada quando um participante volta a pendente", "propaga a falha no meio da transação (rollback) sem gravar fora dela"

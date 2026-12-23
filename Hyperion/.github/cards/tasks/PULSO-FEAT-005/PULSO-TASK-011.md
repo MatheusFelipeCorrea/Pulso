@@ -36,7 +36,7 @@ Garantir que rotas financeiras exijam sessão válida e rotas de login/cadastro 
 ### Cenário 2 — Guest
 **Dado** usuário autenticado,  
 **Quando** acessa `/login` ou `/register`,  
-**Então** redirect `/transactions`.
+**Então** redirect para `DEFAULT_AUTHENTICATED_ROUTE` (`/dashboard`).
 
 ### Cenário 3 — Loading
 **Dado** `sessionChecked=false`,  

@@ -3,7 +3,7 @@
 ## Feature: WebSocket autenticado por JWT com salas por usuário e por grupo
 
 ### Scenario 1: Conexão autenticada por cookie ou token do handshake
-Given um access JWT válido assinado com `JWT_SECRET` e com `sub`
+Given um access JWT válido assinado com `JWT_SECRET`, com `type: "access"` e `sub`
 When o cliente conecta em `/api/socket.io` enviando o cookie `pulso_access` ou `auth.token`
 Then a conexão é aceita, `socket.data.user` recebe `{ id, email, nome }` e o socket entra em `user:{id}`
 And o status do servidor de socket é `up`
@@ -15,11 +15,12 @@ When tenta conectar
 Then recebe `connect_error` com mensagem `unauthorized`
 - **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "rejeita handshake sem JWT"
 
-### Scenario 3: JWT inválido é rejeitado (segurança)
-Given um token assinado com outro segredo, expirado ou sem `sub`
+### Scenario 3: JWT inválido, expirado ou de outro tipo é rejeitado e sessão ativa é encerrada ao expirar ou no logout (segurança)
+Given um token assinado com outro segredo, expirado, sem `sub` ou com `type` diferente de `"access"` (ex.: `oauth_exchange`)
 When o cliente tenta conectar
 Then recebe `connect_error` com mensagem `unauthorized`
-- **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "rejeita JWT assinado com outro segredo" (⚠️ Lacuna: token expirado e sem `sub` sem teste)
+And para um socket já conectado, quando o access token expira ou o usuário realiza logout, o servidor desconecta o socket (`io server disconnect`)
+- **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "rejeita JWT assinado com outro segredo", "rejeita token de outro tipo (ex.: oauth_exchange ou sem type) e token já expirado no handshake", "desconecta o socket automaticamente quando o access token expira", "desconecta os sockets do usuário ao fazer logout"
 
 ### Scenario 4: Isolamento da sala do usuário (segurança)
 Given dois usuários conectados, `u1` e `u2`
@@ -27,12 +28,13 @@ When um evento é emitido para `user:u1`
 Then só o socket de `u1` recebe; `u2` não recebe nada
 - **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "entrega notification:new apenas na sala do usuário"
 
-### Scenario 5: Entrada na sala do grupo exige associação (permissão)
+### Scenario 5: Entrada na sala do grupo exige associação e saída/remoção retira da sala (permissão)
 Given um usuário conectado
 When emite `chat:join` com `{ grupoId }`
 Then, se for membro, entra em `group:{grupoId}` e recebe ack `{ ok: true }`
 And, se não for membro (ou `grupoId` inválido), recebe ack `{ ok: false, error: 'FORBIDDEN' }`; erro inesperado retorna `{ ok: false, error: 'INTERNAL' }`
-- **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "não deixa quem não é membro entrar na sala do grupo", "membros recebem mensagens e o aviso de digitação do grupo"
+And quando o usuário sai do grupo (`sairDoGrupo`) ou é removido (`removerMembroGrupo`), todos os seus sockets são retirados imediatamente de `group:{grupoId}` e deixam de receber `group:updated` e `chat:message`
+- **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "não deixa quem não é membro entrar na sala do grupo", "membros recebem mensagens e o aviso de digitação do grupo", "retira da sala do grupo quem sai (sairDoGrupo) e quem é removido (removerMembroGrupo)"
 
 ### Scenario 6: CORS alinhado ao CORS_ORIGIN com credenciais
 Given `CORS_ORIGIN` com uma ou mais origens, inclusive padrões com `*`

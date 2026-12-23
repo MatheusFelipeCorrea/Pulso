@@ -48,3 +48,11 @@ Then o score é 45 − 10 = 35, label "Atenção"
 And o checklist mostra "Despesas superaram receitas neste mês" e "2 categoria(s) acima do limite de orçamento"
 And sem metas ativas, o item de metas fica ok com "Crie metas para acompanhar objetivos financeiros"
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
+
+### Scenario 7: Mesmo limite de metas no score e no checklist (PRD-15)
+Given metas ativas com progresso médio de 25%
+When `calcularSaudeFinanceira` roda
+Then o score não recebe o bônus de metas
+And o item "metas" do checklist não fica ok
+And com progresso médio de 30% o score recebe o bônus e o item fica ok
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/dashboardService.test.js`

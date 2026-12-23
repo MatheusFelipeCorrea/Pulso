@@ -39,7 +39,8 @@ When ele preenche valor, data, recurso e categoria (ou destino, em transferênci
 Then tags digitadas que não existem são criadas antes (`POST /tags`) e o front envia `POST /transacoes` ou `PATCH /transacoes/:id`
 And o toast exibe "Transação criada com sucesso! 💜" ou "Transação atualizada com sucesso!" e lista, resumo e opções são recarregados
 And sem valor, data, recurso ou categoria o modal marca os campos obrigatórios e não envia
-- **Evidência:** `Codigo/Pulso/web/tests/unit/services/transactionService.test.js` › "cria, atualiza e exclui transação" (⚠️ parcial: validação e fluxo do modal sem teste)
+And o checkbox "Repetir automaticamente" só aparece na criação; na edição de uma transação de série o modal mostra o aviso "A recorrência não pode ser alterada na edição" e não envia `recorrente`/`regraRecorrencia`
+- **Evidência:** `Codigo/Pulso/web/tests/unit/services/transactionService.test.js` › "cria, atualiza e exclui transação"; `Codigo/Pulso/web/tests/unit/components/transactionFormModal.test.jsx` › "mostra \"Repetir automaticamente\" na criação", "não mostra o checkbox de recorrência na edição e avisa quando é série" (PULSO-TASK-187) (⚠️ parcial: validação do modal sem teste)
 
 ### Scenario 6: Excluir pelo modal de confirmação
 Given uma transação não recorrente

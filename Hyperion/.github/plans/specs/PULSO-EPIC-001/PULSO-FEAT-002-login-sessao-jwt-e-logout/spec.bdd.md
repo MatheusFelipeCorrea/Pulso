@@ -26,11 +26,12 @@ And o web exibe o erro no campo de identificador
 - **Evidência:** `Codigo/Pulso/api/tests/unit/authService.test.js` › "loginUser" › "rejeita credenciais inválidas"
 
 ### Scenario 4: Email não verificado
-Given um usuário com `verificado=false`
+Given um usuário com `verificado=false` e senha correta
 When envia `POST /api/auth/login`
 Then a API responde `403` "Você precisa verificar seu email antes de fazer login. Verifique sua caixa de entrada."
 And o web exibe "Reenviar email de verificação"
-- **Evidência:** `Codigo/Pulso/api/tests/unit/authService.test.js` › "loginUser" › "bloqueia login de email não verificado"
+And se a senha informada estiver incorreta, a API responde `401` "Email ou senha incorretos." sem revelar o status de verificação
+- **Evidência:** `Codigo/Pulso/api/tests/unit/authService.test.js` › "loginUser" › "bloqueia login de email não verificado quando a senha está correta", "rejeita com 401 antes de revelar email não verificado quando a senha está incorreta"
 
 ### Scenario 5: Refresh rotativo
 Given um refresh token válido, não revogado e não expirado

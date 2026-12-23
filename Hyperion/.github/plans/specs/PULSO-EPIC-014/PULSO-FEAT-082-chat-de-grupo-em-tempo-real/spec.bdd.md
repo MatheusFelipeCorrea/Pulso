@@ -23,11 +23,12 @@ Then a API responde `400` ("Mensagem não pode estar vazia" para vazio; o limite
 And o campo do front já limita a digitação com `maxLength={2000}`
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
-### Scenario 4: Quem não é membro não envia nem entra na sala (permissão)
+### Scenario 4: Quem não é membro ou deixou de ser membro não envia nem recebe eventos da sala (permissão)
 Given um usuário que não participa do grupo `g1`
 When envia `POST /api/grupos/g1/mensagens` ou emite `chat:join { grupoId: 'g1' }`
 Then a API responde `404` "Grupo não encontrado" e o socket recebe ack `{ ok: false, error: 'FORBIDDEN' }`
-- **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "não deixa quem não é membro entrar na sala do grupo" (⚠️ Lacuna: `404` do REST sem teste)
+And quando um membro sai do grupo (`sairDoGrupo`) ou é removido (`removerMembroGrupo`), seus sockets saem da sala `group:g1` e não recebem mais `chat:message` nem `group:updated`
+- **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "não deixa quem não é membro entrar na sala do grupo", "retira da sala do grupo quem sai (sairDoGrupo) e quem é removido (removerMembroGrupo)" (⚠️ Lacuna: `404` do REST sem teste)
 
 ### Scenario 5: Digitação de quem não está na sala é ignorada (segurança)
 Given um usuário conectado que não entrou em `group:g2`
@@ -45,5 +46,12 @@ Then o servidor emite `group:updated { grupoId, actorId }` e a página recarrega
 Given a `GroupDetailPage` aberta
 When o socket está desconectado
 Then o chat é sincronizado a cada 3 s (apenas com a aba visível) e o grupo a cada 30 s
-And ao conectar os intervalos são removidos, o histórico recente é sincronizado uma vez e a página emite `chat:join`
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado de `GroupDetailPage.jsx`
+And ao conectar a página emite `chat:join` e, só depois do ack `{ ok: true }`, os intervalos são removidos e o histórico recente é sincronizado uma vez
+- **Evidência:** `Codigo/Pulso/web/tests/unit/hooks/useGroupChatRoom.test.js` › "só considera a sala ativa depois do ack { ok: true }", "ao desconectar volta a inativa e sai da sala" (⚠️ Lacuna: `GroupDetailPage.jsx` em si sem teste)
+
+### Scenario 8: Entrada na sala negada mantém o polling (PULSO-TASK-181)
+Given a `GroupDetailPage` aberta e o socket conectado
+When o servidor responde ao `chat:join` com ack `{ ok: false }` (ex.: `FORBIDDEN` ou `INTERNAL`) ou ainda não respondeu
+Then a sala é considerada inativa e os intervalos de 3 s (chat) e 30 s (grupo) continuam ativos
+And o front não emite `chat:typing` enquanto a sala não estiver confirmada
+- **Evidência:** `Codigo/Pulso/web/tests/unit/hooks/useGroupChatRoom.test.js` › "ack negado mantém a sala inativa (o chamador segue no polling)"

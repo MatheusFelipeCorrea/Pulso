@@ -12,6 +12,7 @@ import {
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
 import { BudgetTruncatedLabel } from '@/components/features/budget/BudgetTruncatedLabel.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { getExpenseValueBrl } from '@/utils/tripDetailUtils.js'
 import { TRIP_EXPENSE_CATEGORY_MAP, getTripExpenseCategoryIcon } from '@/utils/tripExpenseCategories.js'
 import {
   getTripDestinationImage,
@@ -40,6 +41,7 @@ export function TripCard({ viagem, catalogMap = {}, onDetails, onEdit, onDelete 
 
   useEffect(() => {
     if (viagem.destinoMeta?.coverImageUrl) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setImageSrc(repairWikiThumbUrl(viagem.destinoMeta.coverImageUrl))
       setImageLoading(false)
       setImageAttempt(0)
@@ -93,7 +95,9 @@ export function TripCard({ viagem, catalogMap = {}, onDetails, onEdit, onDelete 
 
   const grouped = viagem.despesas?.reduce((acc, item) => {
     const current = acc[item.categoria] ?? 0
-    acc[item.categoria] = current + Number(item.valorEstimado)
+    // PULSO-TASK-215 (PRD-11): soma em BRL conforme a moeda de cada pretensão.
+    // acc[item.categoria] = current + Number(item.valorEstimado)
+    acc[item.categoria] = current + (getExpenseValueBrl(item) ?? 0)
     return acc
   }, {})
 
@@ -165,7 +169,11 @@ export function TripCard({ viagem, catalogMap = {}, onDetails, onEdit, onDelete 
         <p className="trip-card__total">
           <Coins size={14} aria-hidden />
           <span>
-            Total: <strong>{formatCurrency(viagem.totalBrl)}</strong>
+            {/* PULSO-TASK-215: total em BRL parcial (sem cotação) não é exibido como completo. */}
+            Total:{' '}
+            <strong title={viagem.cotacaoIndisponivel ? 'Cotação indisponível' : undefined}>
+              {formatCurrency(viagem.cotacaoIndisponivel ? null : viagem.totalBrl)}
+            </strong>
           </span>
         </p>
 

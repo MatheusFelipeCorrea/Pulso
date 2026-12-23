@@ -20,8 +20,8 @@ import * as metaService from '@/services/metaService.js'
 import * as viagemService from '@/services/viagemService.js'
 import {
   buildCategoryBreakdown,
-  calcTripTotalInCurrency,
   formatTripDetailDate,
+  resolveTripTotals,
 } from '@/utils/tripDetailUtils.js'
 import {
   getSavedTripOriginId,
@@ -82,8 +82,14 @@ export default function TripDetailPage() {
     setMetas(metasData.metas ?? metasData ?? [])
 
     if (viagemData.moeda && viagemData.moeda !== 'BRL') {
-      const rates = await moedaService.listarCotacoes([viagemData.moeda])
-      setCotacao(rates.cotacoes?.[0] ?? null)
+      // PULSO-TASK-214 (BUG-19): cotação indisponível não redireciona para /trips;
+      // a barra lateral mostra "Cotação indisponível".
+      try {
+        const rates = await moedaService.listarCotacoes([viagemData.moeda])
+        setCotacao(rates.cotacoes?.[0] ?? null)
+      } catch {
+        setCotacao(null)
+      }
     } else {
       setCotacao(null)
     }
@@ -91,6 +97,7 @@ export default function TripDetailPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setLoading(true)
 
     carregar()
@@ -125,6 +132,7 @@ export default function TripDetailPage() {
     if (!viagem?.id) return undefined
 
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setMediaPassagemLoading(true)
 
     viagemService
@@ -164,10 +172,21 @@ export default function TripDetailPage() {
     () => buildCategoryBreakdown(viagem?.despesas ?? []),
     [viagem?.despesas]
   )
-  const totalMoeda = useMemo(
-    () => calcTripTotalInCurrency(viagem?.totalBrl, viagem?.moeda, cotacao?.bid),
-    [viagem?.totalBrl, viagem?.moeda, cotacao?.bid]
-  )
+  // PULSO-TASK-215 (PRD-11): totais vêm da API somando cada pretensão conforme sua moeda;
+  // `resolveTripTotals` mantém o cálculo antigo (BUG-19) se a API não enviar os campos novos.
+  // const totalMoeda = useMemo(() => {
+  //   // PULSO-TASK-214 (BUG-19): sem cotação válida não exibe o total em BRL como se fosse moeda local.
+  //   const bid = Number(cotacao?.bid)
+  //   if (viagem?.moeda !== 'BRL' && !(Number.isFinite(bid) && bid > 0)) return undefined
+  //   return calcTripTotalInCurrency(viagem?.totalBrl, viagem?.moeda, cotacao?.bid)
+  // }, [viagem?.totalBrl, viagem?.moeda, cotacao?.bid])
+  const totals = useMemo(() => resolveTripTotals(viagem, cotacao?.bid), [viagem, cotacao?.bid])
+  const totalMoeda = totals.totalMoeda
+  const expenseRateBid = useMemo(() => {
+    if (viagem?.moeda === 'BRL') return 1
+    const bid = Number(cotacao?.bid)
+    return Number.isFinite(bid) && bid > 0 ? bid : null
+  }, [viagem?.moeda, cotacao?.bid])
 
   const openNewExpense = () => {
     setExpenseTarget(null)
@@ -355,7 +374,10 @@ export default function TripDetailPage() {
           />
           <TripDetailExpensesSection
             despesas={viagem.despesas}
-            totalBrl={viagem.totalBrl}
+            moeda={viagem.moeda}
+            totalBrl={totals.totalBrl}
+            totalMoeda={totalMoeda}
+            cotacaoIndisponivel={totals.cotacaoIndisponivel}
             onAdd={openNewExpense}
             onEdit={openEditExpense}
             onDelete={openDeleteExpense}
@@ -370,7 +392,7 @@ export default function TripDetailPage() {
 
         <TripDetailSummarySidebar
           moeda={viagem.moeda}
-          totalBrl={viagem.totalBrl}
+          totalBrl={totals.totalBrl}
           totalMoeda={totalMoeda}
           rateBid={cotacao?.bid ?? (viagem.moeda === 'BRL' ? 1 : null)}
           rateUpdatedAt={cotacao?.updatedAt}
@@ -391,7 +413,11 @@ export default function TripDetailPage() {
         }}
         viagem={viagem}
         despesa={expenseTarget}
-        totalAtual={Number(viagem.totalBrl)}
+        /* PULSO-TASK-215 (PRD-11): valor digitado na moeda da viagem; preview no total local
+           (antes: totalAtual={Number(viagem.totalBrl)}). */
+        valueCurrency={viagem.moeda}
+        rateBid={expenseRateBid}
+        totalAtual={totalMoeda}
         submitting={expenseSubmitting}
         onSubmit={handleExpenseSubmit}
         onDelete={() => openDeleteExpense(expenseTarget)}

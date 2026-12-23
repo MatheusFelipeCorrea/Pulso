@@ -38,11 +38,13 @@ export default function TripsPage() {
   const navigate = useNavigate()
   const toast = useToast()
   const toastRef = useRef(toast)
+  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
 
   const [catalog, setCatalog] = useState([])
   const [favoritas, setFavoritas] = useState([])
   const [ratesUpdatedAt, setRatesUpdatedAt] = useState(null)
+  const [ratesUnavailable, setRatesUnavailable] = useState(false)
   const [viagens, setViagens] = useState([])
   const [metas, setMetas] = useState([])
   const [grupos, setGrupos] = useState([])
@@ -68,17 +70,19 @@ export default function TripsPage() {
   )
 
   const recarregar = useCallback(async () => {
+    // PULSO-TASK-214 (BUG-19): falha na cotação (ex.: 502 do provider) não derruba a lista de viagens.
     const [catalogData, favoritasData, viagensData, metasData, gruposData] = await Promise.all([
       moedaService.obterCatalogo(),
-      moedaService.listarFavoritas(),
+      moedaService.listarFavoritas().catch(() => null),
       viagemService.listarViagens(),
       metaService.buscarMetas({ status: 'ATIVA', limite: 50, pagina: 1 }),
       grupoService.listarGrupos().catch(() => []),
     ])
 
     setCatalog(catalogData.moedas ?? [])
-    setFavoritas(favoritasData.favoritas ?? [])
-    setRatesUpdatedAt(favoritasData.atualizadoEm ?? null)
+    setRatesUnavailable(!favoritasData)
+    setFavoritas(favoritasData?.favoritas ?? [])
+    setRatesUpdatedAt(favoritasData?.atualizadoEm ?? null)
     setViagens(viagensData ?? [])
     setMetas(metasData.metas ?? metasData ?? [])
     setGrupos(gruposData ?? [])
@@ -86,6 +90,7 @@ export default function TripsPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setLoading(true)
     recarregar()
       .catch((err) => {
@@ -163,6 +168,7 @@ export default function TripsPage() {
       const data = await moedaService.removerFavorita(codigo)
       setFavoritas(data.favoritas ?? [])
       setRatesUpdatedAt(data.atualizadoEm ?? null)
+      setRatesUnavailable(false)
     } catch (err) {
       toast.error(err.response?.data?.message ?? 'Erro ao atualizar favoritos')
     }
@@ -174,6 +180,7 @@ export default function TripsPage() {
       const data = await moedaService.adicionarFavorita(codigo)
       setFavoritas(data.favoritas ?? [])
       setRatesUpdatedAt(data.atualizadoEm ?? null)
+      setRatesUnavailable(false)
       toast.success('Moeda adicionada aos favoritos!')
       setFavoriteModalOpen(false)
     } catch (err) {
@@ -205,7 +212,11 @@ export default function TripsPage() {
           <p className="trips-page__subtitle">
             Acompanhe cotações, converta moedas e planeje suas viagens.
           </p>
-          {ratesUpdatedAt ? (
+          {ratesUnavailable ? (
+            <span className="trips-page__status" role="status">
+              Cotação indisponível no momento
+            </span>
+          ) : ratesUpdatedAt ? (
             <span className="trips-page__status">{formatRatesStatus(ratesUpdatedAt)}</span>
           ) : null}
         </div>

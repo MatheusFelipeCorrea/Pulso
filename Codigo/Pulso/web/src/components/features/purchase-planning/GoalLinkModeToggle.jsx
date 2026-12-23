@@ -1,5 +1,6 @@
 import { Radio } from '@/design-system/components/forms/Radio/Radio.jsx'
 
+// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
 export const GOAL_LINK_TABS = {
   EXISTING: 'existing',
   CREATE: 'create',

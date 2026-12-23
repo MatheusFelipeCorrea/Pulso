@@ -55,7 +55,7 @@ const listarMetasQuerySchema = z.object({
             .regex(/^\d{4}-\d{2}-\d{2}$/)
             .optional(),
         pagina: z.coerce.number().int().positive().optional(),
-        limite: z.coerce.number().int().positive().optional(),
+        limite: z.coerce.number().int().positive().max(100).optional(),
     }),
 });
 

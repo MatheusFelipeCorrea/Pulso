@@ -10,6 +10,18 @@ And `dias` traz, por chave `YYYY-MM-DD`, somas de receitas/despesas, número de 
 And `proximosVencimentos` traz até 10 lembretes não pagos ordenados por vencimento, com `diasAteVencimento`
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/calendarService.test.js` › "monta visão mensal com resumo e marcadores"
 
+### Scenario 1b: Só lembretes futuros por padrão (RN-100)
+Given hoje é 15/01/2026 no fuso do app e o usuário tem lembretes em 10/01 (vencido, não pago), 15/01 (não pago), 20/01 (pago) e 25/01 (não pago)
+When chama `GET /api/calendario/mes?mes=2026-01` sem `incluirHistorico`
+Then só os dias 15/01 e 25/01 recebem `temLembrete`
+And `proximosVencimentos` busca lembretes não pagos com vencimento a partir de 15/01 00:00 em SP
+And `GET /api/calendario/dia?data=2026-01-10` não lista o lembrete vencido
+When chama as mesmas rotas com `incluirHistorico=true` (string ou boolean)
+Then os lembretes vencidos e pagos também aparecem nos marcadores, no detalhe do dia e em `proximosVencimentos` (não pagos vencidos)
+And `incluirHistorico=false` ou ausente mantém o filtro padrão
+And na tela do calendário o toggle "Mostrar vencidos e pagos" (desligado por padrão) envia `incluirHistorico=true` nas duas chamadas
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/calendarService.test.js` › "marcadores do mês ignoram lembretes vencidos e pagos", "próximos vencimentos partem de hoje no fuso do app", "incluirHistorico=%p mostra vencidos e pagos", "incluirHistorico='false' mantém o filtro padrão", "detalhe do dia esconde lembrete vencido por padrão e mostra com o histórico"; `Codigo/Pulso/api/tests/unit/schemas/reminderSchemas.test.js` › "preserva incluirHistorico=%p na visão do mês e no dia"; `Codigo/Pulso/web/tests/unit/pages/calendarPage.test.jsx` › "carrega só lembretes futuros por padrão e o toggle inclui vencidos e pagos"; `Codigo/Pulso/web/tests/unit/services/calendarService.test.js` › "envia incluirHistorico só quando pedido (RN-100, PULSO-TASK-192)"
+
 ### Scenario 2: Variação em relação ao mês anterior
 Given resumos do mês atual e do anterior
 When a visão do mês é montada
@@ -34,6 +46,23 @@ Given um usuário com uma receita de 120 e um lembrete em 10/01/2026
 When chama `GET /api/calendario/dia?data=2026-01-10`
 Then a API responde `200` com `data: "2026-01-10"`, `transacoes` mapeadas (com categoria e tags), `lembretes` com `diasAteVencimento`, `totais: { receitas: 120, despesas: 0, saldo: 120 }` e `recebimentosFixos` do dia
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/calendarService.test.js` › "retorna detalhe do dia com totais"
+
+### Scenario 5b: Dias do calendário no fuso do app (BUG-21)
+Given o servidor roda em UTC e o app usa America/Sao_Paulo
+When chama `GET /api/calendario/dia?data=2026-01-10`
+Then transações e lembretes são buscados de 10/01 00:00 a 10/01 23:59:59.999 em SP (e não do dia anterior)
+When chama `GET /api/calendario/mes?mes=2026-01` com uma despesa às 22:00 de 31/01 em SP (01/02 01:00 UTC)
+Then os marcadores cobrem o mês civil de janeiro em SP e a despesa aparece na chave `2026-01-31`
+And sem `?mes=` o mês padrão é o mês corrente em SP
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/calendarService.test.js` › "detalhe do dia busca o dia civil do app, não o anterior", "marca transação da noite de 31/01 no dia 31, dentro do mês de janeiro", "sem ?mes= usa o mês corrente no fuso do app"; `Codigo/Pulso/api/tests/unit/utils/dateTimezone.test.js` › "retorna o mês civil no fuso do app independentemente do fuso do servidor"
+
+### Scenario 5c: Resumo do mês no fuso do app (BUG-21, PULSO-TASK-235)
+Given o servidor roda em UTC e agora são 23:30 de 31/03/2026 em SP (01/04 02:30 UTC)
+When chama `GET /api/calendario/mes` sem `?mes=`
+Then a visão é de `mes: "2026-03"`
+And o `resumo` soma as transações de 01/03 00:00 a 31/03 23:59:59.999 em SP
+And o resumo do mês anterior (base das variações) cobre fevereiro em SP
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/calendarService.test.js` › "resumo do mês e do mês anterior usam os limites do mês no fuso do app (PULSO-TASK-235)"
 
 ### Scenario 6: Importação do Google ao abrir o mês
 Given um usuário com o Google Agenda conectado

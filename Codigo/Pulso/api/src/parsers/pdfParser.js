@@ -30,9 +30,14 @@ const parsePdfWithGeminiText = async (text) => {
     }
 
     const model = env.GEMINI_PDF_MODEL;
-    const response = await fetch(`${buildGeminiUrl(model)}?key=${env.GEMINI_API_KEY_PDF}`, {
+    // PULSO-TASK-175 (SEC-09): enviar chave do Gemini via header em vez de querystring
+    // const response = await fetch(`${buildGeminiUrl(model)}?key=${env.GEMINI_API_KEY_PDF}`, {
+    const response = await fetch(buildGeminiUrl(model), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': env.GEMINI_API_KEY_PDF,
+        },
         body: JSON.stringify({
             contents: [
                 {
@@ -94,7 +99,10 @@ const parseGeminiError = (status, detail) => {
     }
 
     const code = payload?.error?.code ?? status;
-    const message = payload?.error?.message ?? detail;
+    const rawMessage = String(payload?.error?.message ?? detail ?? '');
+    const message = env.GEMINI_API_KEY_PDF
+        ? rawMessage.split(env.GEMINI_API_KEY_PDF).join('[REDACTED]')
+        : rawMessage;
 
     if (code === 429) {
         throw new AppError(
@@ -147,9 +155,14 @@ const parsePdfWithGemini = async (buffer) => {
 
     const base64 = buffer.toString('base64');
     const model = env.GEMINI_PDF_MODEL;
-    const response = await fetch(`${buildGeminiUrl(model)}?key=${env.GEMINI_API_KEY_PDF}`, {
+    // PULSO-TASK-175 (SEC-09): enviar chave do Gemini via header em vez de querystring
+    // const response = await fetch(`${buildGeminiUrl(model)}?key=${env.GEMINI_API_KEY_PDF}`, {
+    const response = await fetch(buildGeminiUrl(model), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': env.GEMINI_API_KEY_PDF,
+        },
         body: JSON.stringify({
             contents: [
                 {

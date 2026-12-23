@@ -22,4 +22,10 @@
 - Ao salvar, a herança exige rollover ativo **no mês anterior** e no item enviado; ativar o toggle só no mês novo não herda nada. A RN-170 é ambígua sobre qual mês deve estar com rollover ativo.
 - Na cópia, a sobra é calculada sobre o mês de **origem** escolhido, que não precisa ser o mês imediatamente anterior ao destino.
 - "Renda planejada" usa `rendaMensalPlanejada` e, na falta dela, `valorSalario` (`userFinanceUtils`); o card cita só `rendaMensalPlanejada`.
-- O `percentualUsado` exposto é arredondado a 1 casa, mas o `status` é calculado sobre o valor sem arredondar (ex.: 79,96% aparece como 80% com status `normal`).
+- O `percentualUsado` exposto é arredondado a 1 casa, mas o `status` é calculado sobre o valor sem arredondar (ex.: 79,96% aparece como 80% com status `normal`). Desde a PULSO-TASK-203 o alerta também usa o valor exato (não dispara mais em 79,96%); a exibição arredondada a 1 casa foi mantida.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-203 (BUG-20) — Corrigir alertas e edição de limites do orçamento — ✅ corrigido: o alerta compara o percentual exato (gasto ÷ limite) com 80/100, sem o arredondamento usado na exibição.

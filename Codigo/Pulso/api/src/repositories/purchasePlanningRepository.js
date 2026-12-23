@@ -35,8 +35,8 @@ const criar = async (data) =>
         include: includeMeta,
     });
 
-const atualizar = async (id, data) =>
-    prisma.itemPlanejamentoCompra.update({
+const atualizar = async (id, data, db = prisma) =>
+    db.itemPlanejamentoCompra.update({
         where: { id },
         data,
         include: includeMeta,

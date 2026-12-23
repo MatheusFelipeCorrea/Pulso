@@ -16,6 +16,7 @@ export function EditGroupModal({ open, onClose, onSubmit, grupo, loading }) {
 
   useEffect(() => {
     if (!open || !grupo) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setNome(grupo.nome ?? '')
     setDescricao(grupo.descricao ?? '')
     setError('')

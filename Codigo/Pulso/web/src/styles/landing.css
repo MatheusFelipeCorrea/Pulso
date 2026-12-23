@@ -169,6 +169,48 @@
   cursor: default;
 }
 
+/* PULSO-TASK-221 (PRD-06 / RF-085): menu hambúrguer abaixo de 900px */
+.landing-header__menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--landing-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--landing-text);
+  cursor: pointer;
+  transition: color 150ms, background 150ms;
+}
+
+.landing-header__menu-toggle:hover {
+  color: var(--ds-color-primary);
+  background: color-mix(in srgb, var(--ds-color-primary) 8%, transparent);
+}
+
+.landing-header__mobile-menu {
+  border-top: 1px solid var(--landing-border);
+  background: var(--landing-header-bg);
+}
+
+.landing-header__mobile-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 12px;
+}
+
+.landing-header__mobile-nav .landing-header__nav-link,
+.landing-header__mobile-nav .landing-header__login {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  font-size: 15px;
+}
+
 /* Auth pages — header usa tokens do app quando fora de .landing-page */
 .auth-page .landing-header {
   --landing-bg: var(--ds-color-background);
@@ -1870,6 +1912,11 @@
     display: inline-flex;
   }
 
+  .landing-header__menu-toggle,
+  .landing-header__mobile-menu {
+    display: none;
+  }
+
   .landing-hero__grid {
     grid-template-columns: 0.95fr 1.05fr;
   }
@@ -1955,5 +2002,19 @@
   .landing-header__actions .btn-md {
     padding-inline: 12px;
     font-size: 13px;
+  }
+
+  .landing-header__actions {
+    gap: 6px;
+  }
+
+  .landing-theme-toggle__option {
+    width: 30px;
+    height: 30px;
+  }
+
+  .landing-header__menu-toggle {
+    width: 36px;
+    height: 36px;
   }
 }

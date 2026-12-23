@@ -38,6 +38,19 @@ const endOfDayInTimezone = (date) => {
 
 const todayInTimezone = () => formatDateOnly(new Date());
 
+/**
+ * Início e fim do mês civil no fuso do app. `month` é 1–12 e aceita estouro
+ * (0 = dezembro do ano anterior, -2 = outubro etc.).
+ */
+const monthRangeInTimezone = (year, month) => {
+    const primeiroDia = new Date(Date.UTC(year, month - 1, 1, 12));
+    const ultimoDia = new Date(Date.UTC(year, month, 0, 12));
+    return {
+        inicio: startOfDayInTimezone(primeiroDia),
+        fim: endOfDayInTimezone(ultimoDia),
+    };
+};
+
 module.exports = {
     TIMEZONE,
     HORA_PADRAO_LEMBRETE,
@@ -48,4 +61,5 @@ module.exports = {
     startOfDayInTimezone,
     endOfDayInTimezone,
     todayInTimezone,
+    monthRangeInTimezone,
 };

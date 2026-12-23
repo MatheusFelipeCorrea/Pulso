@@ -10,6 +10,7 @@ const {
     parseVencimentoDate,
     startOfDayInTimezone,
     endOfDayInTimezone,
+    monthRangeInTimezone,
 } = require('../utils/dateTimezone');
 
 const startOfDay = startOfDayInTimezone;
@@ -76,15 +77,17 @@ const listarLembretes = async (usuarioId, query = {}) => {
 
     if (query.mes) {
         const [year, month] = query.mes.split('-').map(Number);
-        inicio = new Date(year, month - 1, 1);
-        fim = new Date(year, month, 0, 23, 59, 59, 999);
+        // PULSO-TASK-193 (BUG-21): limites do mês no fuso do app, não no do servidor.
+        // inicio = new Date(year, month - 1, 1);
+        // fim = new Date(year, month, 0, 23, 59, 59, 999);
+        ({ inicio, fim } = monthRangeInTimezone(year, month));
     }
 
     const items = await reminderRepository.listarPorUsuario(usuarioId, { inicio, fim });
     return items.map(mapLembreteComContagem);
 };
 
-const criarLembrete = async (usuarioId, body) => {
+const criarLembrete = async (usuarioId, body, { divisaoParticipanteIds } = {}) => {
     const dataVencimento = parseVencimentoDate(body.dataVencimento);
     const wantsSync = Boolean(body.sincronizarGoogle);
 
@@ -102,6 +105,10 @@ const criarLembrete = async (usuarioId, body) => {
         googleEventId: null,
         repetirCadaDias: body.repetirCadaDias ?? null,
         ...recorrencia,
+        // Lembrete de cobrança (RF-120): vínculo criado na mesma escrita, sem lembrete órfão.
+        ...(divisaoParticipanteIds?.length
+            ? { divisaoParticipantes: { connect: divisaoParticipanteIds.map((id) => ({ id })) } }
+            : {}),
     });
 
     if (!wantsSync) {
@@ -133,6 +140,7 @@ const atualizarLembrete = async (usuarioId, id, body) => {
     if (body.antecedencia != null) data.antecedencia = body.antecedencia;
     if (body.categoria != null) data.categoria = normalizeCategoria(body.categoria);
     if (body.pago !== undefined) data.pago = Boolean(body.pago);
+    if (body.repetirCadaDias !== undefined) data.repetirCadaDias = body.repetirCadaDias; // PULSO-TASK-190
     if (body.repetirMensal !== undefined || body.diaRecorrencia !== undefined) {
         const baseDate = body.dataVencimento != null ? parseVencimentoDate(body.dataVencimento) : existente.dataVencimento;
         Object.assign(
@@ -147,10 +155,25 @@ const atualizarLembrete = async (usuarioId, id, body) => {
         );
     }
 
-    const wantsSync =
-        body.sincronizarGoogle !== undefined
-            ? Boolean(body.sincronizarGoogle)
-            : Boolean(existente.sincronizado || existente.googleEventId);
+    // PULSO-TASK-190 (BUG-10): marcar pago pelo PATCH segue a RN-099 (remove o evento
+    // do Google e não re-sincroniza), igual a `POST /:id/pagar`.
+    const marcandoPago = body.pago === true;
+    // PULSO-TASK-237: pagar remove o evento e zera `sincronizado`/`googleEventId` (RN-099), então a
+    // regra abaixo nunca re-sincronizava o lembrete reativado. Ao voltar para pendente sem
+    // `sincronizarGoogle` explícito, ele volta para o Google se a conta estiver conectada.
+    const reativando = body.pago === false && existente.pago === true;
+    const reativandoComSyncAutomatico = reativando && body.sincronizarGoogle === undefined;
+
+    // const wantsSync = marcandoPago
+    //     ? false
+    //     : body.sincronizarGoogle !== undefined
+    //       ? Boolean(body.sincronizarGoogle)
+    //       : Boolean(existente.sincronizado || existente.googleEventId);
+    const wantsSync = marcandoPago
+        ? false
+        : body.sincronizarGoogle !== undefined
+          ? Boolean(body.sincronizarGoogle)
+          : reativandoComSyncAutomatico || Boolean(existente.sincronizado || existente.googleEventId);
 
     if (wantsSync && camposAfetamSync(body)) {
         data.sincronizado = false;
@@ -159,6 +182,13 @@ const atualizarLembrete = async (usuarioId, id, body) => {
     const parcial = await reminderRepository.atualizar(id, data);
     const merged = { ...existente, ...parcial };
 
+    // PULSO-TASK-190 (BUG-10): com o Google desconectado a edição se comporta como a
+    // criação (RN-097) — grava e responde com `sincronizado: false` em vez de `400`.
+    if (wantsSync && !(await googleCalendarSync.estaConectado(usuarioId))) {
+        const final = await reminderRepository.atualizar(id, { sincronizado: false });
+        return mapLembreteComContagem({ ...merged, ...final, sincronizado: false });
+    }
+
     try {
         const syncData = await aplicarSyncGoogle(usuarioId, merged, wantsSync);
         const final = await reminderRepository.atualizar(id, syncData);
@@ -166,6 +196,10 @@ const atualizarLembrete = async (usuarioId, id, body) => {
     } catch (error) {
         if (wantsSync) {
             await reminderRepository.atualizar(id, { sincronizado: false });
+        }
+        // PULSO-TASK-237: na reativação a falha do Google não derruba a operação (como na criação).
+        if (reativando) {
+            return mapLembreteComContagem({ ...merged, sincronizado: false });
         }
         throw error;
     }

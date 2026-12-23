@@ -22,7 +22,14 @@ When envia `GET /api/metas?status=ATIVA&busca=viagem&prazoInicio=2026-01-01&praz
 Then a API responde `200` com o array de metas do usuário, ordenado por `prazo` ascendente
 And seta `X-Total-Count`, `X-Total-Pages` (mínimo 1) e `X-Current-Page`
 And `busca` filtra por nome (contém, case-insensitive) e o intervalo de prazo usa início/fim do dia no fuso da aplicação
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** ⚠️ Lacuna: sem teste automatizado dos filtros (cabeçalhos cobertos no Scenario 3b)
+
+### Scenario 3b: Limite de página acima de 100
+Given um usuário com 250 metas
+When envia `GET /api/metas?limite=150`
+Then a validação responde `400` (o schema aceita `limite` de 1 a 100)
+And se o service receber um limite maior por outro caminho, `X-Total-Pages` é calculado com o teto efetivo de 100 (250 metas → 3 páginas), igual ao corte do repositório
+- **Evidência:** `Codigo/Pulso/api/tests/unit/schemas/metaSchemas.test.js` › "listarMetasQuerySchema (BUG-16a)"; `Codigo/Pulso/api/tests/unit/controllers/metaController.test.js` › "metaController.listar — cabeçalhos de paginação (BUG-16a)" (PULSO-TASK-200)
 
 ### Scenario 4: Resumo agregado
 Given um usuário com metas ativas, pausadas e concluídas e aportes registrados
@@ -52,10 +59,12 @@ Given uma meta que pertence a outro usuário
 When o usuário autenticado tenta `PATCH` ou `DELETE` em `/api/metas/:id`
 Then a API responde `404` "Meta não encontrada" (consultas filtradas por `usuarioId`)
 And listagem e resumo retornam apenas metas do próprio usuário
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And um `usuarioId` enviado no corpo é ignorado (vale sempre o usuário do token)
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Isolamento entre usuários (TST-01)" › "metas: delete de recurso de outro usuário responde 404 sem efeitos", "aportes de metas: …", "usa sempre o usuário do token, ignorando usuarioId enviado no corpo" (PULSO-TASK-226; listagem/resumo seguem sem teste de rota)
 
 ### Scenario 8: Requisição não autenticada
 Given uma requisição sem token de acesso
 When chama qualquer rota de `/api/metas`
 Then a API responde `401` "Token não fornecido ou inválido."
-- **Evidência:** `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` › "authMiddleware" › "rejeita quando header não existe" (middleware genérico; sem teste específico das rotas de metas)
+And token inválido, expirado, assinado com outro segredo ou de outro tipo (ex.: troca OAuth) também responde `401`
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Autenticação das rotas (TST-01)" › "get /api/metas sem token responde 401", "delete /api/metas/:id com token inválido responde 401", "rejeita token expirado", "rejeita token que não é de acesso (ex.: troca OAuth)" (PULSO-TASK-226)

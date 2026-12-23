@@ -53,10 +53,10 @@ Given um item que pertence a outro usuário
 When o usuário autenticado faz `PATCH` ou `DELETE` em `/api/planejamento-compra/:id`
 Then a resposta é 404 com a mensagem "Item não encontrado"
 And o item do outro usuário não é alterado
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Isolamento entre usuários (TST-01)" › "planejamento de compras: delete de recurso de outro usuário responde 404 sem efeitos" (PULSO-TASK-226; `PATCH` sem teste de rota)
 
 ### Scenario 8: Acesso sem autenticação
 Given uma requisição sem token JWT
 When ela chama qualquer rota de `/api/planejamento-compra`
 Then a resposta é 401 com "Token não fornecido ou inválido."
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado específico do módulo
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Autenticação das rotas (TST-01)" › "get /api/planejamento-compra sem token responde 401", "delete /api/planejamento-compra/:id com token inválido responde 401" (PULSO-TASK-226)

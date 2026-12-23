@@ -7,9 +7,9 @@ Given a divisão "Jantar no Outback" com "maria" e "pedro" pendentes (R$ 40,00 c
 When o usuário envia `POST /api/divisoes/d1/lembrete` com `{ participanteIds: ["p1", "p2"] }`
 Then `reminderService.criarLembrete` é chamado uma vez com título "Cobrar Maria e Pedro — Jantar no Outback" e `valor: 80`
 And o vencimento padrão é hoje + 2 dias (se `dataVencimento` não vier no corpo)
-And o lembrete é vinculado aos dois participantes (N:N) e a API responde `201` com o lembrete
+And o lembrete é vinculado aos dois participantes (N:N) na mesma escrita que o cria (sem lembrete órfão se o vínculo falhar) e a API responde `201` com o lembrete (PULSO-TASK-196)
 And `titulo`, `valor`, `dataVencimento`, `horaLembrete`, `antecedencia`, `categoria`, `sincronizarGoogle` e `repetirCadaDias` enviados no corpo são repassados ao módulo Lembretes
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` › "criarLembreteCobranca" › "cria um único Lembrete combinando vários participantes pendentes (RN-086)" (⚠️ parcial: vencimento padrão e repasse de campos opcionais sem teste)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/expenseSplitService.test.js` › "criarLembreteCobranca" › "cria um único Lembrete combinando vários participantes pendentes (RN-086)"; `Codigo/Pulso/api/tests/unit/services/reminderService.test.js` › "vincula participantes de divisão na mesma escrita que cria o lembrete (PULSO-TASK-196)" (⚠️ parcial: vencimento padrão e repasse de campos opcionais sem teste)
 
 ### Scenario 2: Nenhum participante selecionado
 Given uma divisão do usuário
@@ -47,8 +47,9 @@ And para uma divisão `QUITADA` a API responde `400` "Não é possível excluir 
 ### Scenario 7: Limpeza diária de quitadas antigas
 Given divisões `QUITADA` com `quitadaEm` anterior a hoje − 180 dias
 When o job `expense-split-cleanup` roda (agendado `30 2 * * *` em `America/Sao_Paulo` e também disparado por `/api/cron/daily`)
-Then essas divisões (e seus participantes, em cascata) são excluídas e o job retorna `{ removidas: N }`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/expenseSplitCleanupJob.test.js` › "expenseSplitCleanupJob" › "remove divisões quitadas antigas" (⚠️ parcial: o filtro `status`/`quitadaEm` do repository não é testado)
+Then os lembretes de cobrança vinculados a essas divisões são removidos antes via `reminderService.removerLembrete` (uma falha isolada é registrada em log e não interrompe a limpeza) (PULSO-TASK-195)
+And essas divisões (e seus participantes, em cascata) são excluídas e o job retorna `{ removidas: N, lembretesRemovidos: M }`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/jobs/expenseSplitCleanupJob.test.js` › "expenseSplitCleanupJob" › "remove divisões quitadas antigas", "remove os lembretes vinculados antes de excluir as divisões (PULSO-TASK-195)", "falha ao remover um lembrete não impede a limpeza" (⚠️ parcial: o filtro `status`/`quitadaEm` do repository não é testado)
 
 ### Scenario 8: Participante de outra divisão ou divisão de outro usuário (segurança)
 Given um `participanteId` que não pertence à divisão informada, ou uma divisão de outro usuário

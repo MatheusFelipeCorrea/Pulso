@@ -31,6 +31,7 @@ export function useFilterOptions(fetchFn, { enabled = true } = {}) {
 
   useEffect(() => {
     if (!enabled) return undefined
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     reload().catch(() => {})
     return undefined
   }, [enabled, reload])

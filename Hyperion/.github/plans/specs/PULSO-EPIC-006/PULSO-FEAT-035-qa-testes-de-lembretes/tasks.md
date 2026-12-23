@@ -20,5 +20,11 @@
 - Os testes de RN-097 ("preserva lembrete quando sync falha", "preserva lembrete quando Google não está conectado") têm o sufixo "(RF-058b)", mas RF-058b trata do import Google → Pulso. A rastreabilidade fica errada.
 - A task promete "Sync, import RF-058b" em `googleCalendarSyncService.test.js`, mas o import só é testado no caso desconectado; a atualização de título/data não tem teste.
 - Os testes de `reminderService` verificam `removerEventoLembrete` passando pelo `emitEvent` da fila `CALENDAR_SYNC`, que só executa o handler na hora quando não há broker. A asserção depende desse fallback.
-- `reminderAlertService.test.js` usa a antecedência inexistente `DOIS_DIAS` e não cobre o ramo de notificação duplicada.
+- ~~`reminderAlertService.test.js` usa a antecedência inexistente `DOIS_DIAS` e não cobre o ramo de notificação duplicada.~~ ✅ Corrigido em PULSO-TASK-228.
 - Não há testes de rota/HTTP (Zod, `401`, `404` cross-user) nem de componentes React do calendário, embora o card fale em "fluxos críticos documentados no epic".
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-228 (TST-03) — Corrigir dados fora do domínio nos testes — ✅ corrigido: `reminderAlertService.test.js` usa só antecedências do enum `AntecedenciaLembrete` e cobre o lembrete já notificado (Scenario 4).

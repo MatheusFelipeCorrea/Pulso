@@ -9,14 +9,17 @@ And o repositório conta 1 em "Me devem", 1 em "Eu devo" e 3 em "Quitadas"
 When ele envia `GET /api/dividas/resumo`
 Then a API responde 200 com `meDevem: { total: "100.00", quantidade: 1 }`
 And `euDevo: { total: "30.00", quantidade: 1 }`
+And `saldoLiquido: "70.00"` (RN-080: me devem − eu devo; negativo quando devo mais, ex.: `"-15.20"`) (PULSO-TASK-212)
 And `contadores: { meDevem: 1, euDevo: 1, quitadas: 3 }`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "calcula resumo com saldo restante e contadores"
+And a tela de Dívidas mostra o card "Saldo líquido" com sinal e legenda "A receber" / "A pagar" / "Tudo equilibrado"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "calcula resumo com saldo restante e contadores", "saldo líquido fica negativo quando devo mais do que me devem (RN-080, PULSO-TASK-212)"; `Codigo/Pulso/web/tests/unit/components/debtSummaryCards.test.jsx` › "DebtSummaryCards — saldo líquido (RN-080, PULSO-TASK-212)"
 
 ### Scenario 2: Usuário sem dívidas ativas
 Given um usuário sem dívidas em aberto
 When ele envia `GET /api/dividas/resumo`
 Then a resposta traz `meDevem` e `euDevo` com `total: "0.00"` e `quantidade: 0`
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And `saldoLiquido: "0.00"`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/debtService.test.js` › "debtService" › "saldo líquido é zero sem dívidas em aberto (PULSO-TASK-212)"
 
 ### Scenario 3: Dívida totalmente paga mas ainda não sinalizada sai do saldo
 Given uma dívida com `quitada: false` cujos pagamentos já cobrem o valor total

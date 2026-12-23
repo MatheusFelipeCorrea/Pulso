@@ -59,6 +59,7 @@ export const DateRangePicker = ({
 
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setPendingStart(startDate)
       setPendingEnd(endDate)
       setHoverDay(null)

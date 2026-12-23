@@ -1,14 +1,17 @@
 const AppError = require('./appError');
+const { monthRangeInTimezone, todayInTimezone } = require('./dateTimezone');
 
 const MES_QUERY_REGEX = /^\d{4}-\d{2}$/;
 const MES_REFERENCIA_REGEX = /^\d{4}-\d{2}-01$/;
 
-const mesAtualString = () => {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    return `${y}-${m}`;
-};
+// PULSO-TASK-235 (BUG-21): mês corrente no fuso do app (America/Sao_Paulo), não no do servidor.
+// const mesAtualString = () => {
+//     const now = new Date();
+//     const y = now.getFullYear();
+//     const m = String(now.getMonth() + 1).padStart(2, '0');
+//     return `${y}-${m}`;
+// };
+const mesAtualString = () => todayInTimezone().slice(0, 7);
 
 const mesReferenciaFromQuery = (mes) => {
     const value = mes || mesAtualString();
@@ -47,6 +50,13 @@ const intervaloDoMes = (mesReferencia) => {
     return { inicio, fim };
 };
 
+/**
+ * Limites do mês de `mesReferencia` no fuso do app (PULSO-TASK-235, BUG-21). Use para filtrar
+ * transações; `intervaloDoMes` usa o fuso do servidor (UTC no Render).
+ */
+const intervaloDoMesNoFuso = (mesReferencia) =>
+    monthRangeInTimezone(mesReferencia.getFullYear(), mesReferencia.getMonth() + 1);
+
 const mesAnterior = (mesReferencia) =>
     new Date(mesReferencia.getFullYear(), mesReferencia.getMonth() - 1, 1);
 
@@ -62,6 +72,7 @@ module.exports = {
     mesReferenciaFromBody,
     mesReferenciaToQuery,
     intervaloDoMes,
+    intervaloDoMesNoFuso,
     mesAnterior,
     mesReferenciaIso,
 };

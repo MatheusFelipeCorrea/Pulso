@@ -22,6 +22,14 @@ import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { categoriaToSelectOption } from '@/utils/filterOptions.js'
 
+const roundMoney = (valor) => Math.round(Number(valor) * 100) / 100
+
+const limiteBase = (item) =>
+  Math.max(0, roundMoney(Number(item.limiteValor || 0) - Number(item.valorRollover || 0)))
+
+const limiteTotal = (item) =>
+  roundMoney(Number(item.limiteValor || 0) + Number(item.valorRollover || 0))
+
 export function BudgetEditModal({
   open,
   onClose,
@@ -38,13 +46,16 @@ export function BudgetEditModal({
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setLimites(
       categoriasComLimite.map((item) => ({
         categoriaId: item.categoriaId,
         categoriaNome: item.categoriaNome,
         categoriaIcone: item.categoriaIcone,
         categoriaCor: item.categoriaCor,
-        limiteValor: item.limiteValor,
+        // BUG-20 (PULSO-TASK-203): o limite salvo já inclui a sobra herdada; o campo edita só a base.
+        // limiteValor: item.limiteValor,
+        limiteValor: limiteBase(item),
         rolloverAtivo: item.rolloverAtivo ?? false,
         valorRollover: item.valorRollover ?? 0,
       }))
@@ -69,10 +80,12 @@ export function BudgetEditModal({
 
   const categoriaOptions = categoriasDisponiveis.map(categoriaToSelectOption)
 
-  const orcamentoTotal = limites.reduce((sum, item) => sum + Number(item.limiteValor || 0), 0)
+  // const orcamentoTotal = limites.reduce((sum, item) => sum + Number(item.limiteValor || 0), 0)
+  const orcamentoTotal = limites.reduce((sum, item) => sum + limiteTotal(item), 0)
   const sobra = rendaMensal - orcamentoTotal
   const sobraPct = rendaMensal > 0 ? Math.round((sobra / rendaMensal) * 100) : 0
   const acimaDaRenda = rendaMensal > 0 && orcamentoTotal > rendaMensal
+  const semRenda = !(Number(rendaMensal) > 0)
 
   const handleRemover = (categoriaId) => {
     setLimites((prev) => prev.filter((item) => item.categoriaId !== categoriaId))
@@ -115,14 +128,21 @@ export function BudgetEditModal({
   }
 
   const handleSalvar = async () => {
-    await onSalvar?.({
-      mesReferencia,
-      limites: limites.map((item) => ({
-        categoriaId: item.categoriaId,
-        limiteValor: Number(item.limiteValor),
-        rolloverAtivo: Boolean(item.rolloverAtivo),
-      })),
-    })
+    // BUG-20 (PULSO-TASK-203): a página já exibe o toast de erro e relança; sem o catch a
+    // rejeição ficava sem tratamento.
+    try {
+      await onSalvar?.({
+        mesReferencia,
+        limites: limites.map((item) => ({
+          categoriaId: item.categoriaId,
+          // limiteValor: Number(item.limiteValor),
+          limiteValor: limiteTotal(item),
+          rolloverAtivo: Boolean(item.rolloverAtivo),
+        })),
+      })
+    } catch {
+      // modal continua aberto para o usuário tentar de novo
+    }
   }
 
   return (
@@ -169,8 +189,11 @@ export function BudgetEditModal({
                     <span className="budget-edit-modal__cat-name-wrap">
                       <span className="budget-edit-modal__cat-name">{item.categoriaNome}</span>
                       {item.valorRollover > 0 && (
-                        <span className="budget-edit-modal__rollover-hint">
-                          + {formatCurrency(item.valorRollover)} do mês anterior
+                        <span
+                          className="budget-edit-modal__rollover-hint"
+                          data-testid={`budget-rollover-hint-${item.categoriaId}`}
+                        >
+                          + {formatCurrency(item.valorRollover)} do mês anterior = {formatCurrency(limiteTotal(item))} no mês
                         </span>
                       )}
                     </span>
@@ -262,14 +285,25 @@ export function BudgetEditModal({
             </strong>
           </div>
 
-          <p
-            className={`budget-edit-modal__feedback${acimaDaRenda ? ' budget-edit-modal__feedback--warn' : ' budget-edit-modal__feedback--ok'}`}
-          >
-            {acimaDaRenda ? <AlertTriangle size={16} aria-hidden /> : <Check size={16} aria-hidden />}
-            {acimaDaRenda
-              ? 'Atenção: seu orçamento está acima da sua renda mensal.'
-              : 'Ótimo! Seu orçamento está dentro da sua renda.'}
-          </p>
+          {/* PRD-09 (PULSO-TASK-205): sem renda configurada o modal dizia "Ótimo!". */}
+          {semRenda ? (
+            <p
+              className="budget-edit-modal__feedback"
+              data-testid="budget-edit-modal-sem-renda"
+            >
+              <Info size={16} aria-hidden />
+              Configure sua renda mensal para comparar o orçamento com ela.
+            </p>
+          ) : (
+            <p
+              className={`budget-edit-modal__feedback${acimaDaRenda ? ' budget-edit-modal__feedback--warn' : ' budget-edit-modal__feedback--ok'}`}
+            >
+              {acimaDaRenda ? <AlertTriangle size={16} aria-hidden /> : <Check size={16} aria-hidden />}
+              {acimaDaRenda
+                ? 'Atenção: seu orçamento está acima da sua renda mensal.'
+                : 'Ótimo! Seu orçamento está dentro da sua renda.'}
+            </p>
+          )}
         </aside>
       </div>
 

@@ -1,6 +1,8 @@
 const jwt = require('jsonwebtoken');
 const {
+    ACCESS_TOKEN_TYPE,
     signAccessToken,
+    getUserIdFromAccessToken,
     createRefreshTokenValue,
     getRefreshTokenExpiry,
     REFRESH_TOKEN_TTL_MS,
@@ -15,13 +17,20 @@ describe('tokenUtils', () => {
         nome: 'Usuário Teste',
     };
 
-    it('signAccessToken gera JWT válido com payload do usuário', () => {
+    it('signAccessToken gera JWT válido com payload do usuário e type=access', () => {
         const token = signAccessToken(usuario);
         const decoded = jwt.verify(token, env.JWT_SECRET);
 
+        expect(decoded.type).toBe(ACCESS_TOKEN_TYPE);
         expect(decoded.sub).toBe(usuario.id);
         expect(decoded.email).toBe(usuario.email);
         expect(decoded.nome).toBe(usuario.nome);
+        expect(getUserIdFromAccessToken(token)).toBe(usuario.id);
+    });
+
+    it('getUserIdFromAccessToken rejeita JWT de outro tipo', () => {
+        const oauthToken = jwt.sign({ type: 'oauth_exchange', sub: usuario.id }, env.JWT_SECRET);
+        expect(getUserIdFromAccessToken(oauthToken)).toBeNull();
     });
 
     it('createRefreshTokenValue gera string hex única', () => {

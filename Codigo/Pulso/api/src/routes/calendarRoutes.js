@@ -14,6 +14,8 @@ router.get('/google/status', authMiddleware, calendarController.obterStatusGoogl
 
 router.get('/google/url', authMiddleware, calendarController.obterUrlGoogle);
 
+// Pública por ser o redirecionamento do Google; o usuário é identificado pelo `state`
+// assinado e de uso único gerado em /google/url (PULSO-TASK-171).
 router.get('/google/callback', calendarController.callbackGoogle);
 
 router.post('/google/desconectar', authMiddleware, calendarController.desconectarGoogle);

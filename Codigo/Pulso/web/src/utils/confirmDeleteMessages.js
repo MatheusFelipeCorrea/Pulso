@@ -4,7 +4,15 @@ export function deleteTransactionMessage(nome) {
   return `A transação "${nome}" será excluída permanentemente.`
 }
 
-export function deleteRecurringTransactionMessage(nome) {
+export function deleteRecurringTransactionMessage(nome, { isMae = false } = {}) {
+  if (isMae) {
+    return (
+      `A transação "${nome}" é a primeira ocorrência de uma série recorrente. ` +
+      '"Excluir só esta" mantém a série a partir da próxima ocorrência já gerada; ' +
+      'se ainda não houver nenhuma, a série será encerrada. ' +
+      '"Excluir esta e futuras" apaga a série inteira.'
+    )
+  }
   return (
     `A transação "${nome}" faz parte de uma série recorrente. ` +
     'Escolha se deseja excluir só esta ocorrência ou encerrar a série a partir desta data. ' +

@@ -1,4 +1,7 @@
-const { confirmarImportacaoSchema } = require('../../../src/schemas/importSchemas');
+const {
+    analisarImportacaoSchema,
+    confirmarImportacaoSchema,
+} = require('../../../src/schemas/importSchemas');
 
 describe('confirmarImportacaoSchema', () => {
     const linhaValida = {
@@ -29,5 +32,34 @@ describe('confirmarImportacaoSchema', () => {
         });
 
         expect(result.success).toBe(false);
+    });
+});
+
+describe('analisarImportacaoSchema (BUG-18 / PULSO-TASK-218)', () => {
+    it.each(['{json-invalido', 'null', '[1,2]', '"texto"', '123'])(
+        'rejeita mapeamento inválido (%s) com mensagem clara',
+        (mapeamento) => {
+            const result = analisarImportacaoSchema.safeParse({
+                body: { origem: 'CONTA', mapeamento },
+                params: {},
+                query: {},
+            });
+
+            expect(result.success).toBe(false);
+            expect(result.error.issues[0].message).toBe('Mapeamento de colunas inválido');
+        }
+    );
+
+    it('aceita mapeamento JSON válido de objeto', () => {
+        const result = analisarImportacaoSchema.safeParse({
+            body: {
+                origem: 'CONTA',
+                mapeamento: JSON.stringify({ data: 'Data', valor: 'Valor', descricao: 'Desc' }),
+            },
+            params: {},
+            query: {},
+        });
+
+        expect(result.success).toBe(true);
     });
 });

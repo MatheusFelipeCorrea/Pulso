@@ -38,15 +38,15 @@ And na edição, enviar `imagemUrl: null` remove a imagem; alterar nome, link, i
 ### Scenario 6: Upload de imagem do item
 Given um item DESEJADO do usuário
 When ele faz `POST /api/planejamento-compra/:id/imagem` multipart com campo `imagem` (PNG de 500 KB)
-Then a resposta é 200 com o item e `imagemUrl` do Vercel Blob (`compras/{id}…`) ou, sem token, `{API_PUBLIC_URL}/api/uploads/compras/{id}-{timestamp}.png`
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+Then a resposta é 200 com o item e `imagemUrl` do Vercel Blob (`compras/{id}…`) ou, apenas em desenvolvimento local sem token, `{API_PUBLIC_URL}/api/uploads/compras/{id}-{timestamp}.png`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchaseItemImageStorageService.test.js` › "envia para o Vercel Blob quando BLOB_READ_WRITE_TOKEN está configurado", "mantém fallback em disco apenas em ambiente local de desenvolvimento/teste"
 
-### Scenario 7: Upload inválido
+### Scenario 7: Upload inválido ou sem storage persistente em produção/Render
 Given um item DESEJADO do usuário
 When ele envia um GIF, um arquivo acima de 2 MB ou nenhum arquivo
 Then a resposta é 400 com "Formato inválido. Use JPG, PNG ou WEBP.", "Imagem deve ter no máximo 2 MB" ou "Arquivo de imagem é obrigatório", respectivamente
-And em ambiente Vercel sem `BLOB_READ_WRITE_TOKEN` a resposta é 503 com "Upload de imagem indisponível: configure BLOB_READ_WRITE_TOKEN na Vercel"
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And em ambiente Vercel, Render (`RENDER`/`RENDER_SERVICE_ID`) ou `NODE_ENV=production` sem `BLOB_READ_WRITE_TOKEN` a resposta é 503 recusando o upload com mensagem clara (em vez de gravar em disco efêmero)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchaseItemImageStorageService.test.js` › "recusa upload com 503 no Render (prod ou dev) quando BLOB_READ_WRITE_TOKEN não está configurado", "recusa upload com 503 em NODE_ENV=production sem BLOB_READ_WRITE_TOKEN"
 
 ### Scenario 8: Segurança — item alheio, item comprado e sem autenticação
 Given um item de outro usuário ou um item COMPRADO
@@ -54,3 +54,10 @@ When o usuário envia `POST /:id/imagem`
 Then a resposta é 404 com "Item não encontrado" (item alheio) ou 400 com "Itens comprados não podem ser alterados"
 And sem token JWT, `resolver-imagem` e `/:id/imagem` respondem 401
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
+
+### Scenario 9: Segurança — bloqueio de SSRF na resolução de imagem
+Given uma URL com esquema fora de `http(s)` ou apontando para loopback, rede privada, link-local/metadata (diretamente, via DNS ou em redirecionamento), ou com redirecionamentos/tamanho acima do limite
+When o usuário chama `POST /api/planejamento-compra/resolver-imagem` ou aciona o auto-resolve ao criar/editar item
+Then nenhuma requisição `fetch` é enviada ao host interno/bloqueado
+And a resolução descarta a URL insegura e retorna `{ "imagemUrl": null, "fonte": null }` quando não há outra fonte pública válida
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchaseItemImageService.test.js` › "purchaseItemImageService — proteção contra SSRF (SEC-03 / PULSO-TASK-174)"

@@ -20,7 +20,13 @@
 | Scenario 8 | — | ⚠️ lacuna |
 
 ## Divergências entre card e código
-- A PULSO-TASK-154 prevê política de TTL por fila no catálogo; as filas só têm dead-letter (sem `x-message-ttl`).
+- ~~As filas só têm dead-letter (sem TTL)~~ — ✅ corrigido (PULSO-TASK-225): TTL por fila aplicado por mensagem (`expiration`: 1 h nos jobs, 24 h nos eventos; `QUEUE_TTL_MS` em `queues.js`). Não se altera `x-message-ttl` nas filas já declaradas porque o `assertQueue` falharia (PRECONDITION_FAILED); mensagem expirada cai na DLQ.
 - A PULSO-TASK-153 diz que o prefixo padrão é `local`; o código usa `NODE_ENV` primeiro e só cai em `local` se ele também estiver vazio.
-- A idempotência é só em memória por processo: reinício da API ou mais de uma instância perde a deduplicação.
-- O retry republica imediatamente pelo canal de consumo (sem atraso entre tentativas e sem confirmação de publicação).
+- ~~A idempotência é só em memória por processo~~ — ✅ corrigido (PULSO-TASK-225): `createPersistentIdempotencyStore` grava em `mensagens_processadas` (cache em memória + banco; degrada para memória se o banco falhar) e sobrevive a reinício/várias instâncias.
+- ~~O retry republica imediatamente~~ — ✅ corrigido (PULSO-TASK-225): atraso crescente (2 s, 10 s, 30 s) com a mensagem sem ack durante a espera; se a republicação falhar, `nack` com requeue. Continua sem confirmação de publicação (publisher confirms) no canal de consumo.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-225 (BUG-24) — Tornar a idempotência e o retry da mensageria confiáveis — ✅ corrigido: idempotência persistente (tabela `mensagens_processadas`), retry com atraso crescente e TTL por fila

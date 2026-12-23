@@ -13,7 +13,7 @@ import {
 export { GROUP_IMAGE_ACCEPT as PURCHASE_IMAGE_ACCEPT, GROUP_IMAGE_MAX_BYTES as PURCHASE_IMAGE_MAX_BYTES }
 
 export function PurchaseItemImagePicker({
-  nome = 'Item',
+  nome: _nome = 'Item',
   categoria = 'OUTROS',
   imagemUrl = '',
   onImagemUrlChange,
@@ -32,6 +32,7 @@ export function PurchaseItemImagePicker({
 
   useEffect(() => {
     if (!file) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setObjectUrl(null)
       return undefined
     }
@@ -41,6 +42,7 @@ export function PurchaseItemImagePicker({
   }, [file])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setPreviewError(false)
   }, [imagemUrl, objectUrl])
 

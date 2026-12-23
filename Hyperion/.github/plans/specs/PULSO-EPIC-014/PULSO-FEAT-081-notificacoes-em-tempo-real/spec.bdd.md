@@ -9,12 +9,13 @@ Then o servidor emite `notification:new` com a notificação mapeada apenas para
 And outros usuários conectados não recebem o evento
 - **Evidência:** `Codigo/Pulso/api/tests/integration/realtime.test.js` › "entrega notification:new apenas na sala do usuário"; `Codigo/Pulso/api/tests/unit/services/notificationService.test.js` › "publica a notificação criada para a camada de tempo real sem afetar o retorno"
 
-### Scenario 2: Contador atualiza pelo evento e o polling para
+### Scenario 2: Contador atualiza pelo evento sem duplicar e o polling para
 Given o sino de notificações montado com o socket conectado
-When chega `notification:new`
+When chega `notification:new` com um `id` inédito
 Then o contador é incrementado em 1 sem nova chamada HTTP
+And se o mesmo `id` for entregue novamente, o contador ignora a duplicata
 And nenhum intervalo de polling de 30 s fica ativo enquanto conectado
-- **Evidência:** `Codigo/Pulso/web/tests/unit/hooks/useNotificationsRealtime.test.js` › "para o polling quando conecta e incrementa o contador pelo evento"
+- **Evidência:** `Codigo/Pulso/web/tests/unit/hooks/useNotificationsRealtime.test.js` › "para o polling quando conecta e incrementa o contador pelo evento", "ignora reentrega de notification:new com o mesmo id no contador"
 
 ### Scenario 3: Lista recebe a notificação no topo sem duplicar
 Given a lista de notificações não lidas carregada

@@ -3,7 +3,9 @@ const AppError = require('../utils/appError');
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
-const ALLOWED_EXTENSIONS = new Set(['pdf']);
+// PULSO-TASK-217 (PRD-01 / RF-155, RF-156, RF-160): aceitar PDF, OFX, CSV e XLSX
+// const ALLOWED_EXTENSIONS = new Set(['pdf']);
+const ALLOWED_EXTENSIONS = new Set(['pdf', 'ofx', 'csv', 'xlsx', 'xls']);
 
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -14,7 +16,8 @@ const upload = multer({
             cb(null, true);
             return;
         }
-        cb(new AppError('Formato inválido. Envie um arquivo PDF.', 400));
+        // cb(new AppError('Formato inválido. Envie um arquivo PDF.', 400));
+        cb(new AppError('Formato inválido. Envie um arquivo PDF, OFX, CSV ou XLSX.', 400));
     },
 });
 

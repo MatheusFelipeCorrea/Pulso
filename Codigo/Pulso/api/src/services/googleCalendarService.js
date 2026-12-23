@@ -1,4 +1,6 @@
+const crypto = require('crypto');
 const { oauth2_v2 } = require('@googleapis/oauth2');
+const { Prisma } = require('@prisma/client');
 const prisma = require('../config/database');
 const AppError = require('../utils/appError');
 const env = require('../config/env');
@@ -6,6 +8,7 @@ const { createOAuthClient } = require('../utils/googleOAuth');
 const { encryptTokens, decryptTokens } = require('../utils/googleTokenCrypto');
 
 const googleCalendarSync = require('./googleCalendarSyncService');
+const codigoUsoUnicoService = require('./codigoUsoUnicoService');
 
 const SCOPES = [
     'https://www.googleapis.com/auth/calendar',
@@ -25,6 +28,84 @@ const buildRedirectUri = (req) => {
 };
 
 const getOAuthClient = (redirectUri) => createOAuthClient(redirectUri);
+
+// PULSO-TASK-171 (SEC-01): `state` do OAuth assinado, curto e de uso único.
+// A chave é derivada do JWT_SECRET com rótulo próprio para que o `state` nunca
+// seja aceito como token de acesso (e vice-versa).
+const STATE_TTL_MS = 10 * 60 * 1000;
+// PULSO-TASK-232: o uso único passou para o banco (`codigoUsoUnicoService`), válido entre instâncias;
+// o controle em memória continua lá como fallback quando o banco falha.
+// const statesConsumidos = new Map();
+
+const chaveState = () =>
+    crypto.createHmac('sha256', env.JWT_SECRET).update('pulso:google-calendar:oauth-state').digest();
+
+const assinarState = (payload) =>
+    crypto.createHmac('sha256', chaveState()).update(payload).digest('base64url');
+
+// PULSO-TASK-232: limpeza feita pelo `codigoUsoUnicoService`
+// const limparStatesExpirados = (agora) => {
+//     for (const [nonce, expiraEm] of statesConsumidos) {
+//         if (expiraEm <= agora) statesConsumidos.delete(nonce);
+//     }
+// };
+
+const gerarStateOAuth = (usuarioId) => {
+    const payload = Buffer.from(
+        JSON.stringify({
+            u: usuarioId,
+            n: crypto.randomBytes(16).toString('hex'),
+            e: Date.now() + STATE_TTL_MS,
+        })
+    ).toString('base64url');
+
+    return `${payload}.${assinarState(payload)}`;
+};
+
+/**
+ * Valida o `state` recebido no callback e o marca como usado.
+ * O controle de reuso fica no banco até a expiração do `state` (PULSO-TASK-232).
+ * @returns {Promise<string>} usuarioId que iniciou o fluxo
+ */
+const consumirStateOAuth = async (state) => {
+    const invalido = () => new AppError('Autorização do Google inválida ou expirada', 400);
+
+    if (typeof state !== 'string' || state.length > 1024) throw invalido();
+
+    const [payload, assinatura, ...resto] = state.split('.');
+    if (!payload || !assinatura || resto.length > 0) throw invalido();
+
+    const esperada = Buffer.from(assinarState(payload));
+    const recebida = Buffer.from(assinatura);
+    if (esperada.length !== recebida.length || !crypto.timingSafeEqual(esperada, recebida)) {
+        throw invalido();
+    }
+
+    let dados;
+    try {
+        dados = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    } catch {
+        throw invalido();
+    }
+
+    const agora = Date.now();
+    // limparStatesExpirados(agora); // PULSO-TASK-232
+
+    if (!dados?.u || !dados?.n || typeof dados.e !== 'number' || dados.e <= agora) {
+        throw invalido();
+    }
+
+    // if (statesConsumidos.has(dados.n)) throw invalido();
+    // statesConsumidos.set(dados.n, dados.e);
+    const primeiroUso = await codigoUsoUnicoService.consumir(
+        codigoUsoUnicoService.TIPOS.GOOGLE_CALENDAR_STATE,
+        dados.n,
+        dados.e
+    );
+    if (!primeiroUso) throw invalido();
+
+    return dados.u;
+};
 
 const parseTokens = (tokensGoogle) => decryptTokens(tokensGoogle);
 
@@ -83,7 +164,8 @@ const obterUrlConexao = async (usuarioId, req) => {
         access_type: 'offline',
         prompt: 'consent',
         scope: SCOPES,
-        state: usuarioId,
+        // state: usuarioId, // PULSO-TASK-171 (SEC-01): id em claro permitia CSRF
+        state: gerarStateOAuth(usuarioId),
     });
 
     return { url, redirectUri };
@@ -98,7 +180,7 @@ const processarCallback = async (code, usuarioId, redirectUri) => {
     const { tokens } = await client.getToken(code);
     client.setCredentials(tokens);
 
-    let googleCalendarEmail = null;
+    let googleCalendarEmail;
     try {
         const oauth2 = new oauth2_v2.Oauth2({ auth: client });
         const { data } = await oauth2.userinfo.get();
@@ -154,6 +236,15 @@ const revogarTokensNoGoogle = async (tokensGoogle) => {
 const desconectar = async (usuarioId) => {
     const config = await prisma.configuracaoUsuario.findUnique({ where: { usuarioId } });
 
+    // PULSO-TASK-172 (SEC-10): desconexões antigas deixavam os tokens no banco.
+    if (!config?.googleCalendarAtivo && config?.tokensGoogle) {
+        await prisma.configuracaoUsuario.update({
+            where: { usuarioId },
+            data: { tokensGoogle: Prisma.DbNull },
+        });
+        return;
+    }
+
     if (!config?.googleCalendarAtivo) return;
 
     await googleCalendarSync.removerCalendarioPulso(usuarioId);
@@ -164,7 +255,11 @@ const desconectar = async (usuarioId) => {
     });
 
     if (config.tokensGoogle) {
-        await revogarTokensNoGoogle(config.tokensGoogle);
+        try {
+            await revogarTokensNoGoogle(config.tokensGoogle);
+        } catch {
+            // Tokens ilegíveis não podem impedir a limpeza local (PULSO-TASK-172).
+        }
     }
 
     await prisma.configuracaoUsuario.update({
@@ -173,6 +268,7 @@ const desconectar = async (usuarioId) => {
             googleCalendarAtivo: false,
             googleCalendarId: null,
             googleCalendarEmail: null,
+            tokensGoogle: Prisma.DbNull, // PULSO-TASK-172 (SEC-10)
         },
     });
 };
@@ -180,6 +276,7 @@ const desconectar = async (usuarioId) => {
 module.exports = {
     obterStatus,
     obterUrlConexao,
+    consumirStateOAuth,
     processarCallback,
     desconectar,
     buildRedirectUri,

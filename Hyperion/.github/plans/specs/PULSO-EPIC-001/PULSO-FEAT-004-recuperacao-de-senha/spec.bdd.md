@@ -20,9 +20,9 @@ And nenhum token é gerado e nenhum email é enviado
 ### Scenario 3: Validar link de reset
 Given um token de reset existente e dentro de 1h
 When a tela `/reset-password/:token` chama `GET /api/auth/reset-password/:token`
-Then a API responde `200` `{ valid: true, email }` (email completo)
+Then a API responde `200` `{ valid: true, email: "m***@dominio" }` (email mascarado)
 And o web exibe o formulário de nova senha com indicador de força
-- **Evidência:** `Codigo/Pulso/web/tests/unit/services/authService.test.js` › "forgot/reset/verify usam endpoints corretos" (⚠️ Lacuna: `validateResetToken` da API e a tela sem teste)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/authService.test.js` › "validateResetToken" › "retorna email mascarado quando o token é válido"; `Codigo/Pulso/web/tests/unit/services/authService.test.js` › "forgot/reset/verify usam endpoints corretos" (⚠️ Lacuna: tela sem teste)
 
 ### Scenario 4: Redefinir senha
 Given um token de reset válido
@@ -50,6 +50,5 @@ And o web mantém o botão desabilitado até todas as regras passarem
 Given uma conta EMAIL com senha
 And o envio do email falha
 When envia `POST /api/auth/forgot-password`
-Then a API responde `503` "Não foi possível enviar o email de recuperação. Tente novamente em instantes."
-And o web exibe a mensagem no formulário
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+Then a API registra a falha no log e responde `200` com a mesma mensagem genérica e email mascarado (evitando enumeração de contas quando o SMTP falha)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/authService.test.js` › "requestPasswordReset" › "mantém resposta genérica e registra log quando o envio do email falha"

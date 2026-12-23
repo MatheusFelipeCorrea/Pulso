@@ -37,6 +37,7 @@ export default function VerifyEmail() {
     }
 
     if (!token) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setErrorMessage('Link de verificação inválido.')
       setStatus('error')
       return

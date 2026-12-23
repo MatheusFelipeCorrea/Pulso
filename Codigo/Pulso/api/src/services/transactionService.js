@@ -10,7 +10,15 @@ const tagRepository = require('../repositories/tagRepository');
 const notificationService = require('./notificationService');
 const gamificationService = require('./gamificationService');
 const insightService = require('./insightService');
+const budgetService = require('./budgetService');
 const prisma = require('../config/database');
+const logger = require('../utils/logger');
+const {
+    mesAtualString,
+    mesReferenciaFromQuery,
+    // mesReferenciaToQuery, // PULSO-TASK-235: substituído por formatDateOnly
+} = require('../utils/monthUtils');
+const { formatDateOnly } = require('../utils/dateTimezone');
 const { validarRecursoCategoria } = require('../utils/recursoCategoriaRules');
 const { mapTransacao } = require('../utils/transactionMapper');
 const { calcularSaldosPorRecurso } = require('../utils/resourceBalanceUtils');
@@ -270,6 +278,26 @@ const calcularResumo = async (usuarioId, filtros) => {
     return { ...resumo, modo: 'fluxo' };
 };
 
+// PRD-09 (PULSO-TASK-205): antes o alerta de orçamento só saía no job ou no sync (a cada 20 min).
+// Falha aqui não pode impedir o registro da transação (RN-058).
+const verificarOrcamentoAposDespesa = async (usuarioId, transacao) => {
+    if (!transacao || transacao.tipo !== 'DESPESA' || !transacao.categoriaId) return;
+
+    // PULSO-TASK-235 (BUG-21): mês da transação no mesmo fuso do mês corrente (mesAtualString).
+    // const mesTransacao = mesReferenciaToQuery(new Date(transacao.data));
+    const mesTransacao = formatDateOnly(transacao.data).slice(0, 7);
+    if (mesTransacao !== mesAtualString()) return;
+
+    try {
+        await budgetService.verificarLimitesUsuarioENotificar(
+            usuarioId,
+            mesReferenciaFromQuery(mesTransacao)
+        );
+    } catch (error) {
+        logger.warn(`Falha ao verificar orçamento após transação: ${error.message}`);
+    }
+};
+
 const criarTransacao = async (usuarioId, dados) => {
     const isTransferencia = dados.tipo === 'TRANSFERENCIA';
     let categoria = null;
@@ -322,6 +350,7 @@ const criarTransacao = async (usuarioId, dados) => {
     await notificarTransacaoRegistrada(usuarioId, completa, categoria);
     await gamificationService.processarAposTransacao(usuarioId, streak.antes, streak.depois);
     await insightService.tentarGerarInsightAposTransacao(usuarioId);
+    await verificarOrcamentoAposDespesa(usuarioId, completa);
 
     return mapTransacao(completa);
 };
@@ -368,20 +397,31 @@ const editarTransacao = async (usuarioId, transacaoId, dados) => {
         updateData.recursoDestino = null;
     }
 
-    await transactionRepository.atualizar(transacaoId, updateData);
-
+    // BUG-07 (PULSO-TASK-187): as tags são validadas antes de qualquer escrita e, quando
+    // informadas, campos + tags são gravados na mesma transação de banco.
     if (dados.tags !== undefined) {
         const tags = await validarTags(usuarioId, dados.tags);
-        await transactionRepository.desvincularTags(transacaoId);
-        if (tags.length) {
-            await transactionRepository.vincularTags(
-                transacaoId,
-                tags.map((t) => t.id)
-            );
-        }
+        await transactionRepository.atualizarComTags(
+            transacaoId,
+            updateData,
+            tags.map((t) => t.id)
+        );
+    } else {
+        await transactionRepository.atualizar(transacaoId, updateData);
     }
 
+    // Fluxo anterior (gravava os campos antes de validar as tags — atualização parcial em 404):
+    // await transactionRepository.atualizar(transacaoId, updateData);
+    // if (dados.tags !== undefined) {
+    //     const tags = await validarTags(usuarioId, dados.tags);
+    //     await transactionRepository.desvincularTags(transacaoId);
+    //     if (tags.length) {
+    //         await transactionRepository.vincularTags(transacaoId, tags.map((t) => t.id));
+    //     }
+    // }
+
     const atualizada = await transactionRepository.buscarPorId(transacaoId, usuarioId);
+    await verificarOrcamentoAposDespesa(usuarioId, atualizada);
     return mapTransacao(atualizada);
 };
 
@@ -393,6 +433,29 @@ const excluirTransacao = async (usuarioId, transacaoId, excluirFuturas = false, 
 
     const isMaeRecorrente = existente.recorrente && !existente.paiId;
     const isFilhaRecorrente = Boolean(existente.paiId);
+
+    // BUG-06 (PULSO-TASK-186): "esta e futuras" na mãe apaga a mãe e as filhas a partir da
+    // data dela; "só esta" promove a próxima ocorrência a mãe para a série continuar.
+    if (isMaeRecorrente && excluirFuturas) {
+        await transactionRepository.excluirMaeEFilhasAPartirDe(
+            existente.id,
+            startOfDay(existente.data)
+        );
+        return;
+    }
+
+    if (isMaeRecorrente && !excluirFuturas) {
+        const proxima = await transactionRepository.buscarPrimeiraFilha(existente.id);
+        if (proxima) {
+            await transactionRepository.promoverFilhaAMae(
+                existente.id,
+                proxima.id,
+                existente.regraRecorrencia
+            );
+            return;
+        }
+        // Sem ocorrência gerada ainda: a exclusão encerra a série (a UI avisa no modal).
+    }
 
     if (!excluirFuturas || (!isMaeRecorrente && !isFilhaRecorrente)) {
         await transactionRepository.excluir(transacaoId);

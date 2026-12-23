@@ -21,8 +21,9 @@ And um `mes` fora do formato `YYYY-MM` na URL é ignorado
 Given categorias com limite e status vindos da API
 When a lista é renderizada
 Then cada linha mostra ícone, nome (truncado com tooltip), "R$ gasto / R$ limite", percentual e barra limitada a 100%
+And a barra fica amarela a partir de 80% e vermelha a partir de 100%, na mesma faixa do alerta (RN-056)
 And mostra badge "80%" em `alerta`, "Estourou!" em `estourado` e "+ R$ X" quando `valorRollover > 0`
-- **Evidência:** `Codigo/Pulso/web/tests/unit/utils/budgetUtils.test.js` › "define tom da barra baseado no percentual", "formata percentual inteiro e decimal com vírgula" (⚠️ Lacuna: componentes sem teste)
+- **Evidência:** `Codigo/Pulso/web/tests/unit/utils/budgetUtils.test.js` › "define tom da barra baseado no percentual (faixa de alerta em 80% — PRD-09)", "formata percentual inteiro e decimal com vírgula" (⚠️ Lacuna: componentes sem teste)
 
 ### Scenario 4: Filtros locais de busca, categoria e tipo
 Given o status carregado

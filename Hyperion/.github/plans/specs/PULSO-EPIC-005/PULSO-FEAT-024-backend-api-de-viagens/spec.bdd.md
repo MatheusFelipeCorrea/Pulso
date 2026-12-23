@@ -31,6 +31,13 @@ Then o `PATCH` revalida só os campos enviados e responde `200` com a viagem atu
 And o `DELETE` responde `204` e remove pretensões e observações em cascata
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
+### Scenario 4b: Editar viagem com destino do GeoNames (PULSO-TASK-213 / BUG-03)
+Given uma viagem cujo `destinoMeta` veio do GeoNames (`source: "geonames"`, `geonameId`, `catalogId: "GN-…"`)
+When envia `PATCH /api/viagens/:id` reenviando esse `destinoMeta` (edição comum ou "Vincular meta")
+Then o schema de edição preserva os mesmos campos aceitos na criação (`source`, `geonameId`, `region`, `lat`, `lng`, `hubIata`)
+And o destino é resolvido pelo ramo do GeoNames e a API não responde `400`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/schemas/viagemSchemas.test.js` › "edição preserva os mesmos campos de destino aceitos na criação", "editar viagem com destino do GeoNames (após validação) não responde 400"
+
 ### Scenario 5: Busca de destinos e origens
 Given um usuário autenticado
 When envia `GET /api/viagens/destinos?q=Gramado&limit=10` e `GET /api/viagens/origens`
@@ -56,4 +63,4 @@ Given uma viagem que pertence a outro usuário, ou uma requisição sem token
 When chama `GET/PATCH/DELETE /api/viagens/:id`
 Then a consulta filtra por `{ id, usuarioId }` e a API responde `404` "Viagem não encontrada"
 And sem autenticação o `authMiddleware` responde `401`; `:id` que não é CUID responde `400`
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/integration/authIsolation.test.js` › "Isolamento entre usuários (TST-01)" › "viagens: get de recurso de outro usuário responde 404 sem efeitos", "viagens (exclusão): delete de recurso de outro usuário responde 404 sem efeitos"; "Autenticação das rotas (TST-01)" › "get /api/viagens sem token responde 401", "get /api/viagens/:id com token inválido responde 401" (PULSO-TASK-226; `PATCH` e `:id` não CUID sem teste de rota)

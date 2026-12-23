@@ -29,4 +29,15 @@ const ALL_QUEUES = Object.freeze([...Object.values(JOB_QUEUES), ...Object.values
 
 const queueName = (base, prefix = env.AMQP_QUEUE_PREFIX) => `${prefix}.${base}`;
 
-module.exports = { EXCHANGE, JOB_QUEUES, EVENT_QUEUES, DLQ, ALL_QUEUES, queueName };
+// TTL por fila (PULSO-TASK-225 / BUG-24). Aplicado por mensagem (`expiration`) na publicação, porque
+// mudar `x-message-ttl` nos argumentos de filas já declaradas no CloudAMQP faria o assertQueue falhar
+// (PRECONDITION_FAILED). Mensagem expirada cai na DLQ (a fila já tem dead-letter configurado).
+const ONE_HOUR_MS = 60 * 60 * 1000;
+const ONE_DAY_MS = 24 * ONE_HOUR_MS;
+const QUEUE_TTL_MS = Object.freeze({
+    ...Object.fromEntries(Object.values(JOB_QUEUES).map((base) => [base, ONE_HOUR_MS])),
+    ...Object.fromEntries(Object.values(EVENT_QUEUES).map((base) => [base, ONE_DAY_MS])),
+});
+const ttlFor = (base) => QUEUE_TTL_MS[base] ?? ONE_DAY_MS;
+
+module.exports = { EXCHANGE, JOB_QUEUES, EVENT_QUEUES, DLQ, ALL_QUEUES, QUEUE_TTL_MS, queueName, ttlFor };

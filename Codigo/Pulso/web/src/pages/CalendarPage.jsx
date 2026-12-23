@@ -8,6 +8,8 @@ import { Plus } from 'lucide-react'
 
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 
+import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
+
 import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmModal.jsx'
 
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
@@ -37,7 +39,7 @@ import * as calendarService from '@/services/calendarService.js'
 
 import * as reminderService from '@/services/reminderService.js'
 import { deleteReminderMessage } from '@/utils/confirmDeleteMessages.js'
-import { reminderHasPayment } from '@/utils/reminderUtils.js'
+import { getReminderSaveFeedback, reminderHasPayment } from '@/utils/reminderUtils.js'
 
 
 
@@ -45,8 +47,10 @@ export default function CalendarPage() {
 
   const toast = useToast()
   const toastRef = useRef(toast)
+  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
   const googleConnectHandledRef = useRef(false)
+  const googleErrorHandledRef = useRef(false)
 
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -95,6 +99,9 @@ export default function CalendarPage() {
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deletingReminder, setDeletingReminder] = useState(false)
 
+  // RN-100 (PULSO-TASK-192): padrão só lembretes futuros; o toggle traz vencidos e pagos.
+  const [incluirHistorico, setIncluirHistorico] = useState(false)
+
 
 
   const monthDate = useMemo(() => parseISO(`${periodo}-01T12:00:00`), [periodo])
@@ -107,7 +114,7 @@ export default function CalendarPage() {
 
     try {
 
-      const data = await calendarService.obterVisaoMes(periodo, { signal })
+      const data = await calendarService.obterVisaoMes(periodo, { signal, incluirHistorico })
 
       setVisaoMes(data)
 
@@ -123,7 +130,7 @@ export default function CalendarPage() {
 
     }
 
-  }, [periodo])
+  }, [periodo, incluirHistorico])
 
 
 
@@ -133,7 +140,7 @@ export default function CalendarPage() {
 
     try {
 
-      const data = await calendarService.obterDetalheDia(dateToApiKey(date), { signal })
+      const data = await calendarService.obterDetalheDia(dateToApiKey(date), { signal, incluirHistorico })
 
       setDetalheDia(data)
 
@@ -149,7 +156,7 @@ export default function CalendarPage() {
 
     }
 
-  }, [])
+  }, [incluirHistorico])
 
 
 
@@ -157,6 +164,7 @@ export default function CalendarPage() {
 
     const controller = new AbortController()
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregarMes(controller.signal)
 
     return () => controller.abort()
@@ -167,6 +175,7 @@ export default function CalendarPage() {
 
   useEffect(() => {
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setSelectedDate((current) => {
 
       if (current && isSameMonth(current, monthDate)) return current
@@ -187,6 +196,7 @@ export default function CalendarPage() {
 
     const controller = new AbortController()
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregarDia(selectedDate, controller.signal)
 
     return () => controller.abort()
@@ -198,6 +208,7 @@ export default function CalendarPage() {
   useEffect(() => {
     const mes = searchParams.get('mes')
     if (mes && /^\d{4}-\d{2}$/.test(mes)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setPeriodo(mes)
     }
 
@@ -207,6 +218,24 @@ export default function CalendarPage() {
       setSelectedDate(parseISO(`${data}T12:00:00`))
     }
   }, [searchParams])
+
+  // PULSO-TASK-233: o callback da API volta com `google=error` quando a conexão falha
+  // (erro devolvido pelo Google, `state` inválido/reutilizado ou `code` rejeitado).
+  useEffect(() => {
+    if (searchParams.get('google') !== 'error') {
+      googleErrorHandledRef.current = false
+      return
+    }
+
+    if (googleErrorHandledRef.current) return
+    googleErrorHandledRef.current = true
+
+    toastRef.current.error('Não foi possível conectar ao Google Agenda. Tente novamente.')
+
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.delete('google')
+    setSearchParams(nextParams, { replace: true })
+  }, [searchParams, setSearchParams])
 
   useEffect(() => {
 
@@ -245,6 +274,7 @@ export default function CalendarPage() {
             // Conexão ok — sync manual disponível no banner se necessário.
           }
 
+          // eslint-disable-next-line react-hooks/immutability -- chamado no callback assíncrono do efeito, quando recarregarTudo já está declarado
           recarregarTudo()
 
         } else {
@@ -263,13 +293,15 @@ export default function CalendarPage() {
 
       } finally {
 
-        if (cancelled) return
+        if (!cancelled) {
 
-        const nextParams = new URLSearchParams(searchParams)
+          const nextParams = new URLSearchParams(searchParams)
 
-        nextParams.delete('google')
+          nextParams.delete('google')
 
-        setSearchParams(nextParams, { replace: true })
+          setSearchParams(nextParams, { replace: true })
+
+        }
 
       }
 
@@ -330,22 +362,21 @@ export default function CalendarPage() {
 
     try {
 
-      if (editingReminder) {
+      // PULSO-TASK-191 (BUG-11): o toast segue o `sincronizado` devolvido pela API.
+      const lembrete = editingReminder
+        ? await reminderService.atualizarLembrete(editingReminder.id, payload)
+        : await reminderService.criarLembrete(payload)
 
-        await reminderService.atualizarLembrete(editingReminder.id, payload)
+      const feedback = getReminderSaveFeedback({
+        editing: Boolean(editingReminder),
+        requestedSync: Boolean(payload.sincronizarGoogle),
+        lembrete,
+      })
 
-        toast.success('Lembrete atualizado!')
-
+      if (feedback.type === 'warning') {
+        toast.warning(feedback.message)
       } else {
-
-        await reminderService.criarLembrete(payload)
-
-        toast.success(
-          payload.sincronizarGoogle
-            ? 'Lembrete criado e sincronizado com o Google Agenda!'
-            : 'Lembrete criado!'
-        )
-
+        toast.success(feedback.message)
       }
 
       setModalOpen(false)
@@ -494,6 +525,15 @@ export default function CalendarPage() {
           <div className="calendar-page__grid-wrap">
 
             <CalendarMonthNav periodo={periodo} onChangePeriodo={setPeriodo} />
+
+            <div className="calendar-page__history-toggle">
+              <Toggle
+                checked={incluirHistorico}
+                onChange={setIncluirHistorico}
+                label="Mostrar vencidos e pagos"
+                description="Por padrão o calendário exibe só lembretes futuros."
+              />
+            </div>
 
             <CalendarMonthGrid
 

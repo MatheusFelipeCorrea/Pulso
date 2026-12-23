@@ -9,7 +9,22 @@ const analisarArquivo = async (req, res, next) => {
 
         let mapeamento = {};
         if (req.body.mapeamento) {
-            mapeamento = JSON.parse(req.body.mapeamento);
+            // PULSO-TASK-218 (BUG-18): responder 400 para JSON malformado ou formato não-objeto
+            // mapeamento = JSON.parse(req.body.mapeamento);
+            let parsedMapeamento;
+            try {
+                parsedMapeamento = JSON.parse(req.body.mapeamento);
+            } catch {
+                throw new AppError('Mapeamento de colunas inválido', 400);
+            }
+            if (
+                !parsedMapeamento ||
+                typeof parsedMapeamento !== 'object' ||
+                Array.isArray(parsedMapeamento)
+            ) {
+                throw new AppError('Mapeamento de colunas inválido', 400);
+            }
+            mapeamento = parsedMapeamento;
         }
 
         const resultado = await importService.analisarArquivo(req.user.id, {

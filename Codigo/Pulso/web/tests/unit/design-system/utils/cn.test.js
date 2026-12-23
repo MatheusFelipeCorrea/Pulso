@@ -4,6 +4,7 @@ import { cn } from '@/design-system/utils/cn.js'
 
 describe('design-system/utils/cn', () => {
   it('combina classes condicionais', () => {
+    // eslint-disable-next-line no-constant-binary-expression -- o teste simula classes condicionais com valores literais
     expect(cn('text-sm', true && 'font-bold', false && 'hidden')).toBe('text-sm font-bold')
   })
 

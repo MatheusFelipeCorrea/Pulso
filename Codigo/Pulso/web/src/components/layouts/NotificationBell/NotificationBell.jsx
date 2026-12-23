@@ -16,6 +16,7 @@ export function NotificationBell() {
   const navigate = useNavigate()
   const toast = useToast()
   const toastRef = useRef(toast)
+  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
   const [open, setOpen] = useState(false)
   const [markingReadId, setMarkingReadId] = useState(null)

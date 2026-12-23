@@ -5,9 +5,9 @@
 ### Scenario 1: Sugestão de reserva com quantidade padrão de meses
 Given um usuário autenticado com R$ 3.000,00 em despesas nos 3 meses completos anteriores ao mês corrente
 When envia `GET /api/metas/sugestao-reserva-emergencia` sem `meses`
-Then a API consulta `transactionRepository.calcularAgregados` com `tipo: 'DESPESA'` do 1º dia de 3 meses atrás até o último dia do mês anterior
+Then a API consulta `transactionRepository.calcularAgregados` com `tipo: 'DESPESA'` do 1º dia de 3 meses atrás até o último dia do mês anterior, com o mês corrente e os limites calculados no fuso do app (America/Sao_Paulo), independentemente do fuso do servidor
 And responde `200` com `{ mediaGastoMensal: "1000.00", meses: 6, valorSugerido: "6000.00", mesesHistoricoAnalisado: 3 }`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "sugere valor de reserva de emergência com base no gasto médio mensal"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "sugere valor de reserva de emergência com base no gasto médio mensal", "na virada do mês usa o mês do fuso do app, mesmo com servidor em UTC", "na virada do ano considera os meses do ano anterior"
 
 ### Scenario 2: Sugestão com quantidade de meses customizada
 Given um usuário com R$ 1.500,00 em despesas no período analisado
@@ -39,7 +39,8 @@ Given uma meta ATIVA com valor restante e prazo em N meses
 When `calcValorMensalSugerido` e `inferirTipoMeta` são aplicados
 Then o valor mensal é `valorRestante ÷ max(1, N)` (0 se nada falta) e `mesesRestantes` = `max(1, N)`
 And N ≤ 6 resulta em `CURTO_PRAZO`; N > 6 em `LONGO_PRAZO`
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And no web o equivalente semanal (RF-029) é `mensal × 12 ÷ 52`, exibido no card e na prévia do formulário
+- **Evidência:** `Codigo/Pulso/web/tests/unit/components/goalFormModal.test.jsx` › "sugestão semanal (RF-029)" (PULSO-TASK-201) (⚠️ parcial: cálculo mensal da API sem teste)
 
 ### Scenario 7: Meta vencida (RN-068)
 Given uma meta ATIVA ou PAUSADA com prazo anterior a hoje (fuso da aplicação)

@@ -14,7 +14,7 @@ Given uma meta ATIVA com `valorAlvo` 100 e `valorAtual` 80
 When o usuário registra um aporte de 20
 Then a meta passa a CONCLUIDA com `concluidaEm` preenchido e `valorRestante` "0.00"
 And é criada uma notificação `META_ATINGIDA` com título "Meta atingida", mensagem `Meta "{nome}" concluída!` e `linkAcao: '/goals'`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "conclui meta quando aporte atinge valor alvo" (⚠️ a notificação não é verificada)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "conclui meta quando aporte atinge valor alvo" (notificação verificada desde PULSO-TASK-199)
 
 ### Scenario 3: Pausar e retomar
 Given uma meta ATIVA
@@ -35,8 +35,9 @@ Given uma meta com valor restante maior que zero
 When o usuário envia `PATCH` com `{ status: 'CONCLUIDA' }`
 Then a API responde `400` "Meta só pode ser concluída quando o valor alvo for atingido"
 And `{ status: 'CANCELADA' }` responde `400` "Use a exclusão para remover metas. Metas canceladas não podem ser reativadas"
-And qualquer `PATCH` sem `status: 'CONCLUIDA'` em meta concluída responde `400` "Meta concluída não pode ser alterada"
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And qualquer `PATCH` em meta concluída que traga outro campo além de `status: 'CONCLUIDA'` (nome, prazo, `valorAlvo`, descrição...) responde `400` "Meta concluída não pode ser alterada" e nada é gravado
+And reenviar apenas `{ status: 'CONCLUIDA' }` em meta concluída responde `200` sem alterar nada (nem `concluidaEm`)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "editar meta concluída (BUG-14)" (PULSO-TASK-198) (⚠️ conclusão manual com restante > 0 e cancelamento sem teste)
 
 ### Scenario 6: Aporte acima do restante ou com data futura (RN-062)
 Given uma meta ATIVA com `valorAlvo` 200 e `valorAtual` 150
@@ -44,6 +45,21 @@ When o usuário tenta aportar 100, ou informa uma data posterior a hoje
 Then a API responde `400` "Valor do aporte não pode ultrapassar o que falta para atingir a meta"
 And para data futura responde `400` "Data do aporte não pode ser futura"; valor ≤ 0 responde `400` "Valor deve ser maior que zero"
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "metaService" › "bloqueia aporte acima do saldo restante" (⚠️ só o status 400; data futura e valor ≤ 0 sem teste)
+
+### Scenario 6b: Aportes simultâneos não passam do alvo (RN-062)
+Given uma meta ATIVA com `valorAlvo` 100 e `valorAtual` 50
+When dois aportes de 50 chegam ao mesmo tempo
+Then cada aporte é gravado numa transação de banco que trava a linha da meta, cria o aporte, recalcula `valorAtual` pela soma dos aportes e conclui a meta quando atinge o alvo
+And o segundo aporte, ao ver a soma passar de 100, responde `400` "Valor do aporte não pode ultrapassar o que falta para atingir a meta" e nada dele é gravado
+- **Evidência:** `Codigo/Pulso/api/tests/unit/repositories/metaRepository.test.js` › "metaRepository.registrarAporteComSoma (BUG-15a)"; `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "propaga 400 quando a soma dos aportes passaria do alvo (aporte concorrente, RN-062)" (PULSO-TASK-199)
+
+### Scenario 6c: Excluir aporte é tudo ou nada (PULSO-TASK-236)
+Given uma meta com um aporte de 50
+When o usuário envia `DELETE /api/metas/:id/aportes/:aporteId` e a atualização de `valorAtual`/status da meta falha depois da exclusão do aporte
+Then a exclusão do aporte e a atualização da meta rodam no mesmo `prisma.$transaction` e são desfeitas juntas
+And a API devolve o erro sem deixar `valorAtual` desalinhado dos aportes
+And se a exclusão do aporte falhar, a meta não é atualizada
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "excluir aporte em transação (PULSO-TASK-236)"; `Codigo/Pulso/api/tests/unit/repositories/metaRepository.test.js` › "metaRepository — excluir aporte em transação (PULSO-TASK-236)"
 
 ### Scenario 7: Aporte em meta que não está ativa (RN-064, RN-066)
 Given uma meta PAUSADA, CONCLUIDA ou CANCELADA

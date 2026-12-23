@@ -51,7 +51,7 @@ categories:
 | `/reset-password/:token` | Nova senha | Valida token; checklist senha forte |
 | `/reset-password/success` | Senha alterada | CTA login |
 
-**Layout:** `AuthLayout` · **Redirect autenticado:** `DEFAULT_AUTHENTICATED_ROUTE` → `/transactions`
+**Layout:** `AuthLayout` · **Redirect autenticado:** `DEFAULT_AUTHENTICATED_ROUTE` → `/dashboard`
 
 ## 🔗 Integrações
 

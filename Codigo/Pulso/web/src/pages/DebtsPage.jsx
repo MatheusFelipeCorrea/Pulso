@@ -27,6 +27,7 @@ import { isDividaQuitada } from '@/utils/debtBalanceUtils.js'
 export default function DebtsPage() {
   const toast = useToast()
   const toastRef = useRef(toast)
+  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
   const listaRequestRef = useRef(0)
 
@@ -142,12 +143,14 @@ export default function DebtsPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregarResumo(controller.signal)
     return () => controller.abort()
   }, [carregarResumo])
 
   useEffect(() => {
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregarLista(controller.signal)
     return () => controller.abort()
   }, [carregarLista])

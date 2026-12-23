@@ -3,7 +3,7 @@
 ## Feature: Camada transversal de proteção da API e do SPA
 
 ### Scenario 1: Request autenticada com token válido
-Given um access JWT válido com `sub`, `email` e `nome`
+Given um access JWT válido com `type: "access"`, `sub`, `email` e `nome`
 When a request chega a uma rota com `authMiddleware` (ex.: `GET /api/auth/me`) via cookie `pulso_access` ou header `Authorization: Bearer`
 Then `req.user` recebe `{ id: sub, email, nome }` sem consulta ao banco
 And a request segue para o controller
@@ -15,11 +15,11 @@ When chega a uma rota com `authMiddleware`
 Then a API responde `401` "Token não fornecido ou inválido."
 - **Evidência:** `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` › "rejeita quando header não existe"
 
-### Scenario 3: Token expirado, malformado ou sem subject
-Given um access JWT expirado, com assinatura inválida ou sem `sub`
+### Scenario 3: Token expirado, malformado, sem subject ou de outro tipo
+Given um JWT expirado, com assinatura inválida, sem `sub` ou com `type` diferente de `"access"` (ex.: `oauth_exchange`)
 When chega a uma rota com `authMiddleware`
-Then a API responde `401` "Token expirado." (expirado) ou "Token inválido." (malformado ou sem `sub`)
-- **Evidência:** `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` › "rejeita token expirado", "rejeita token malformado", "rejeita token sem subject"
+Then a API responde `401` "Token expirado." (expirado) ou "Token inválido." (malformado, sem `sub` ou de outro tipo)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/middlewares/authMiddleware.test.js` › "rejeita token expirado", "rejeita token malformado", "rejeita token sem subject", "rejeita token de outro tipo (ex.: oauth_exchange ou sem type)"
 
 ### Scenario 4: Rate limit por rota de auth
 Given o mesmo IP já fez 5 requests em 1 minuto em uma rota sensível (ex.: `/login`)

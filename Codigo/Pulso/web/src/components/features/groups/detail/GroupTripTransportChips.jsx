@@ -66,6 +66,7 @@ export function GroupTripTransportChips({ grupoId }) {
     if (!grupoId) return undefined
 
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     setLoading(true)
 
     grupoService

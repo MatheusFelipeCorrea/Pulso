@@ -4,15 +4,18 @@ const axiosConfig = (options = {}) => ({
   signal: options.signal,
 })
 
+/** RN-100 (PULSO-TASK-192): sem a opção a API devolve só lembretes futuros e não pagos. */
 export async function obterVisaoMes(mes, options = {}) {
   const params = new URLSearchParams()
   if (mes) params.set('mes', mes)
+  if (options.incluirHistorico) params.set('incluirHistorico', 'true')
   const { data } = await api.get(`/calendario/mes?${params.toString()}`, axiosConfig(options))
   return data
 }
 
 export async function obterDetalheDia(data, options = {}) {
   const params = new URLSearchParams({ data })
+  if (options.incluirHistorico) params.set('incluirHistorico', 'true')
   const response = await api.get(`/calendario/dia?${params.toString()}`, axiosConfig(options))
   return response.data
 }

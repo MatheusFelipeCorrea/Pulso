@@ -2,10 +2,20 @@ const prisma = require('../config/database');
 const AppError = require('../utils/appError');
 const { mapTransacao } = require('../utils/transactionMapper');
 const { mapLembrete } = require('../utils/reminderMapper');
-const { mesReferenciaFromQuery, intervaloDoMes, mesAnterior, mesReferenciaToQuery } = require('../utils/monthUtils');
+const {
+    mesReferenciaFromQuery,
+    // intervaloDoMes, // PULSO-TASK-235 (BUG-21): limites do resumo no fuso do servidor
+    intervaloDoMesNoFuso,
+    mesAnterior,
+    mesReferenciaToQuery,
+} = require('../utils/monthUtils');
 const reminderRepository = require('../repositories/reminderRepository');
 const { startOfDay, endOfDay, diasAteVencimento } = require('./reminderService');
-const { formatDateOnly } = require('../utils/dateTimezone');
+const {
+    formatDateOnly,
+    monthRangeInTimezone,
+    todayInTimezone,
+} = require('../utils/dateTimezone');
 const {
     obterRecebimentosFixosConfig,
     recebimentosFixosNoDia,
@@ -72,19 +82,35 @@ const obterResumoMes = async (usuarioId, inicio, fim) => {
     };
 };
 
-const obterMarcadoresDias = async (usuarioId, inicio, fim) => {
-    const [transacoes, lembretes] = await Promise.all([
+// PRD-10 (PULSO-TASK-192): por padrão o calendário mostra só lembretes futuros (RN-100):
+// não pagos e com vencimento >= hoje no fuso do app. `incluirHistorico` traz vencidos e pagos.
+const querIncluirHistorico = (query = {}) =>
+    query.incluirHistorico === true || query.incluirHistorico === 'true';
+
+const ehLembreteFuturo = (lembrete, hoje = todayInTimezone()) =>
+    !lembrete.pago && formatDateOnly(lembrete.dataVencimento) >= hoje;
+
+const filtrarLembretes = (lembretes, incluirHistorico) => {
+    if (incluirHistorico) return lembretes;
+    const hoje = todayInTimezone();
+    return lembretes.filter((lembrete) => ehLembreteFuturo(lembrete, hoje));
+};
+
+const obterMarcadoresDias = async (usuarioId, inicio, fim, { incluirHistorico = false } = {}) => {
+    const [transacoes, todosLembretes] = await Promise.all([
         prisma.transacao.findMany({
             where: { usuarioId, data: { gte: inicio, lte: fim } },
             select: { data: true, tipo: true, valor: true },
         }),
         reminderRepository.listarPorUsuario(usuarioId, { inicio, fim }),
     ]);
+    const lembretes = filtrarLembretes(todosLembretes, incluirHistorico);
 
     const dias = {};
 
     for (const tx of transacoes) {
-        const key = dayKey(tx.data);
+        // const key = dayKey(tx.data); // PULSO-TASK-193 (BUG-21): dia no fuso do servidor
+        const key = formatDateOnly(tx.data);
         if (!dias[key]) dias[key] = emptyDayMarker();
         const valor = Number(tx.valor);
         if (tx.tipo === 'RECEITA') {
@@ -107,16 +133,32 @@ const obterMarcadoresDias = async (usuarioId, inicio, fim) => {
 };
 
 const obterVisaoMes = async (usuarioId, query) => {
-    const mesReferencia = mesReferenciaFromQuery(query.mes);
-    const { inicio, fim } = intervaloDoMes(mesReferencia);
+    // PULSO-TASK-193 (BUG-21): mês padrão e dias do calendário no fuso do app.
+    // const mesReferencia = mesReferenciaFromQuery(query.mes);
+    const mesReferencia = mesReferenciaFromQuery(query.mes || todayInTimezone().slice(0, 7));
+    // PULSO-TASK-235 (BUG-21): resumo do mês e do mês anterior também no fuso do app.
+    // const { inicio, fim } = intervaloDoMes(mesReferencia);
+    const { inicio, fim } = intervaloDoMesNoFuso(mesReferencia);
     const mesAnteriorRef = mesAnterior(mesReferencia);
-    const { inicio: inicioAnterior, fim: fimAnterior } = intervaloDoMes(mesAnteriorRef);
+    // const { inicio: inicioAnterior, fim: fimAnterior } = intervaloDoMes(mesAnteriorRef);
+    const { inicio: inicioAnterior, fim: fimAnterior } = intervaloDoMesNoFuso(mesAnteriorRef);
+    const intervaloDias = monthRangeInTimezone(
+        mesReferencia.getFullYear(),
+        mesReferencia.getMonth() + 1
+    );
+
+    const incluirHistorico = querIncluirHistorico(query);
 
     const [resumo, resumoAnterior, dias, proximosVencimentos, config] = await Promise.all([
         obterResumoMes(usuarioId, inicio, fim),
         obterResumoMes(usuarioId, inicioAnterior, fimAnterior),
-        obterMarcadoresDias(usuarioId, inicio, fim),
-        reminderRepository.listarProximos(usuarioId, { limite: 10 }),
+        // obterMarcadoresDias(usuarioId, inicio, fim),
+        obterMarcadoresDias(usuarioId, intervaloDias.inicio, intervaloDias.fim, { incluirHistorico }),
+        // reminderRepository.listarProximos(usuarioId, { limite: 10 }), // PRD-10: incluía vencidos
+        reminderRepository.listarProximos(usuarioId, {
+            limite: 10,
+            aPartirDe: incluirHistorico ? undefined : startOfDay(todayInTimezone()),
+        }),
         prisma.configuracaoUsuario.findUnique({ where: { usuarioId } }),
     ]);
 
@@ -185,10 +227,14 @@ const parseDataQuery = (dataStr) => {
 
 const obterDetalheDia = async (usuarioId, query) => {
     const data = parseDataQuery(query.data);
-    const inicio = startOfDay(data);
-    const fim = endOfDay(data);
+    // PULSO-TASK-193 (BUG-21): `data` é meia-noite no fuso do servidor; em servidor UTC
+    // isso cai no dia anterior no fuso do app. Os limites usam a string YYYY-MM-DD.
+    // const inicio = startOfDay(data);
+    // const fim = endOfDay(data);
+    const inicio = startOfDay(query.data);
+    const fim = endOfDay(query.data);
 
-    const [transacoes, lembretes, config] = await Promise.all([
+    const [transacoes, todosLembretes, config] = await Promise.all([
         prisma.transacao.findMany({
             where: { usuarioId, data: { gte: inicio, lte: fim } },
             include: includeTransacao,
@@ -197,6 +243,7 @@ const obterDetalheDia = async (usuarioId, query) => {
         reminderRepository.listarPorUsuario(usuarioId, { inicio, fim }),
         prisma.configuracaoUsuario.findUnique({ where: { usuarioId } }),
     ]);
+    const lembretes = filtrarLembretes(todosLembretes, querIncluirHistorico(query));
 
     const recebimentosConfig = obterRecebimentosFixosConfig(config);
     const recebimentosFixos = recebimentosFixosNoDia(

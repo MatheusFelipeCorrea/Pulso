@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { isHttpUrl } = require('../utils/httpUrl');
 
 
 
@@ -17,30 +18,34 @@ const categoriaDespesaSchema = z.enum([
 
 
 
+// PULSO-TASK-213 (BUG-03): criação e edição compartilham o mesmo formato de destino
+// (catálogo ou GeoNames) para que a edição não descarte geonameId/source/region/lat/lng/hubIata.
+const destinoMetaSchema = z
+    .object({
+        source: z.enum(['geonames', 'catalog']).optional(),
+        geonameId: z.number().int().positive().nullable().optional(),
+        catalogId: z.string().trim().min(1).max(64),
+        iata: z.string().trim().min(3).max(3),
+        label: z.string().trim().min(1).max(80),
+        region: z.string().trim().max(80).nullable().optional(),
+        countryCode: z.string().trim().min(2).max(2),
+        countryName: z.string().trim().min(1).max(80),
+        moedaSugerida: z.string().trim().toUpperCase().length(3),
+        domestic: z.boolean(),
+        lat: z.number().nullable().optional(),
+        lng: z.number().nullable().optional(),
+        hubIata: z.string().trim().length(3).optional(),
+    })
+    .nullable()
+    .optional();
+
 const criarViagemSchema = z.object({
 
     body: z.object({
 
         destino: z.string().trim().min(1).max(120),
 
-        destinoMeta: z
-            .object({
-                source: z.enum(['geonames', 'catalog']).optional(),
-                geonameId: z.number().int().positive().nullable().optional(),
-                catalogId: z.string().trim().min(1).max(64),
-                iata: z.string().trim().min(3).max(3),
-                label: z.string().trim().min(1).max(80),
-                region: z.string().trim().max(80).nullable().optional(),
-                countryCode: z.string().trim().min(2).max(2),
-                countryName: z.string().trim().min(1).max(80),
-                moedaSugerida: z.string().trim().toUpperCase().length(3),
-                domestic: z.boolean(),
-                lat: z.number().nullable().optional(),
-                lng: z.number().nullable().optional(),
-                hubIata: z.string().trim().length(3).optional(),
-            })
-            .nullable()
-            .optional(),
+        destinoMeta: destinoMetaSchema,
 
         moeda: z.string().trim().toUpperCase().length(3),
 
@@ -62,18 +67,9 @@ const editarViagemSchema = z.object({
 
             destino: z.string().trim().min(1).max(120).optional(),
 
-            destinoMeta: z
-                .object({
-                    catalogId: z.string().trim().min(1).max(64),
-                    iata: z.string().trim().min(3).max(3),
-                    label: z.string().trim().min(1).max(80),
-                    countryCode: z.string().trim().min(2).max(2),
-                    countryName: z.string().trim().min(1).max(80),
-                    moedaSugerida: z.string().trim().toUpperCase().length(3),
-                    domestic: z.boolean(),
-                })
-                .nullable()
-                .optional(),
+            // PULSO-TASK-213 (BUG-03): antes aceitava só os campos de catálogo (sem geonameId/source),
+            // o que fazia a edição com destino do GeoNames responder 400.
+            destinoMeta: destinoMetaSchema,
 
             moeda: z.string().trim().toUpperCase().length(3).optional(),
 
@@ -175,6 +171,17 @@ const checklistItemSchema = z.object({
 
 
 
+// PULSO-TASK-176 (SEC-13): o link da observação só aceita http(s) (bloqueia javascript:, data: etc.).
+const linkUrlSchema = z
+    .string()
+    .trim()
+    .max(500)
+    .refine((value) => value === '' || isHttpUrl(value), {
+        message: 'Informe um link válido começando com http:// ou https://',
+    })
+    .nullable()
+    .optional();
+
 const observacaoBodySchema = z.object({
 
     body: z.object({
@@ -185,11 +192,9 @@ const observacaoBodySchema = z.object({
 
         tipo: tipoObservacaoSchema.nullable().optional(),
 
-        linkUrl: z
-
-            .union([z.string().trim().url().max(500), z.literal(''), z.null()])
-
-            .optional(),
+        // PULSO-TASK-176 (SEC-13): antes `z.union([z.string().trim().url().max(500), z.literal(''), z.null()])`,
+        // que aceitava qualquer esquema.
+        linkUrl: linkUrlSchema,
 
         checklist: z.array(checklistItemSchema).max(50).nullable().optional(),
 
@@ -211,11 +216,8 @@ const editarObservacaoSchema = z.object({
 
             tipo: tipoObservacaoSchema.nullable().optional(),
 
-            linkUrl: z
-
-                .union([z.string().trim().url().max(500), z.literal(''), z.null()])
-
-                .optional(),
+            // PULSO-TASK-176 (SEC-13): mesmo schema da criação (só http/https).
+            linkUrl: linkUrlSchema,
 
             checklist: z.array(checklistItemSchema).max(50).nullable().optional(),
 

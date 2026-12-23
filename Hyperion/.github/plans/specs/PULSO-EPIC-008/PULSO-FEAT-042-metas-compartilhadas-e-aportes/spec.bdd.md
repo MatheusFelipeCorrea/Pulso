@@ -3,7 +3,7 @@
 ## Feature: Metas do grupo e aportes individuais
 
 ### Scenario 1: Criar metas em lote
-Given um grupo com 0 metas ativas e um membro autenticado
+Given um grupo com 0 metas ativas e o admin do grupo autenticado
 When ele envia `POST /api/grupos/:id/metas` com 2 metas `{ nome, valorAlvo, prazo }`
 Then a API responde 201 com `metasLista` contendo as 2 metas `ATIVA`
 And os demais membros recebem `GRUPO_ATIVIDADE` "<nome> criou 2 metas no grupo."
@@ -21,7 +21,7 @@ Given uma meta ativa com `valorAlvo` 1000 e soma de aportes 900
 When um membro aporta 100
 Then a meta passa a `CONCLUIDA`
 And todos os membros, inclusive quem aportou, recebem `META_ATINGIDA` "Meta \"<nome>\" concluída!" com `metadados.escopo: "GRUPO"`
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado. ⚠️ Comportamento esperado, não o observado: `grupoRepository.criarAporte` envia `concluidaEm` no `metaGrupo.update`, mas o model `MetaGrupo` não tem esse campo. Pela leitura, o Prisma rejeita o update, a transação é revertida e a API responde erro (provável 500) sem gravar o aporte.
+- **Evidência:** `Codigo/Pulso/api/tests/unit/repositories/grupoRepository.criarAporte.test.js` › "conclui a meta e grava concluidaEm quando o aporte atinge o alvo", "não notifica de novo quando a meta já estava concluída". ✅ Corrigido (PULSO-TASK-180): a migration `20260805110000_meta_grupo_concluida_em` adiciona `concluida_em` a `metas_grupo` e o model `MetaGrupo` passou a ter `concluidaEm`; antes o update era rejeitado e o aporte revertido.
 
 ### Scenario 4: Limite de 5 metas ativas
 Given um grupo com 4 metas ativas
@@ -44,6 +44,15 @@ Given uma meta `CONCLUIDA` ou um `metaId` que não pertence ao grupo
 When um membro tenta aportar
 Then a API responde 404 "Meta do grupo não encontrada"
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
+
+### Scenario 8: Só o admin cria metas; membro comum segue aportando (RN-114)
+Given um membro com papel `MEMBRO` no grupo
+When ele envia `POST /api/grupos/:id/metas`
+Then a API responde 403 "Apenas administradores podem realizar esta ação" e nenhuma meta é criada
+And no front os botões "Nova meta" e "Criar meta do grupo" não aparecem para ele
+When ele envia `POST /api/grupos/:id/metas/:metaId/aportes` com um valor válido
+Then o aporte é registrado normalmente
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/grupoService.test.js` › "membro comum não cria metas (403)", "membro comum continua registrando aporte em meta do grupo"; `Codigo/Pulso/web/tests/unit/components/groupDetailAdminControls.test.jsx` (PULSO-TASK-178)
 
 ### Scenario 7: Não membro não cria metas nem aporta
 Given um usuário que não participa do grupo

@@ -1,4 +1,4 @@
-import { Coins, Globe, Link2, Plane, Plus } from 'lucide-react'
+import { Coins, Globe, Link2, Pencil, Plane, Plus } from 'lucide-react'
 import { GroupDetailSectionTitle } from './GroupDetailSectionTitle.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
@@ -6,10 +6,12 @@ import { EmptyState } from '@/design-system/components/feedback/EmptyState/Empty
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import {
   formatGroupTripDate,
+  formatGroupTripTotal,
   getExpenseCategoryLabel,
   mergeTripMemberColumns,
   calcularSaldosViagem,
 } from '@/utils/groupDetailUtils.js'
+import { formatExpenseValues } from '@/utils/tripDetailUtils.js'
 import {
   getTripExpenseCategoryColor,
   getTripExpenseCategoryIcon,
@@ -26,6 +28,8 @@ export function GroupDetailTripCard({
   onLinkTrip,
   onAddExpense,
   onEditExpense,
+  onEditTrip,
+  isAdmin = true,
 }) {
   const handleAdd = () => {
     if (!viagem) return
@@ -35,6 +39,11 @@ export function GroupDetailTripCard({
   const colunas = viagem ? mergeTripMemberColumns(membros, viagem.membros) : []
   const saldos = viagem ? calcularSaldosViagem(colunas, viagem.totalGrupo, modoDivisao) : []
   const temPretencoes = colunas.some((membro) => membro.despesas.length > 0)
+  // PULSO-TASK-234 (PRD-11): valores na moeda da viagem com a conversão em R$; os saldos do
+  // RF-095 seguem em R$ e não são exibidos com total parcial (cotação indisponível).
+  const moedaViagem = String(viagem?.moeda || 'BRL').toUpperCase()
+  const totalGrupo = viagem ? formatGroupTripTotal(viagem) : null
+  const saldosIndisponiveis = Boolean(viagem?.cotacaoIndisponivel)
   const memberCount = colunas.length
   const manyMembers = memberCount > 3
   const balanceScroll = memberCount > 3
@@ -46,6 +55,7 @@ export function GroupDetailTripCard({
   const renderExpenseCard = (despesa, canEdit) => {
     const Icon = getTripExpenseCategoryIcon(despesa.categoria)
     const color = getTripExpenseCategoryColor(despesa.categoria)
+    const valores = formatExpenseValues(despesa, moedaViagem)
 
     const content = (
       <>
@@ -59,8 +69,12 @@ export function GroupDetailTripCard({
         <div className="group-detail-trip__expense-body">
           <div className="group-detail-trip__expense-head">
             <strong>{getExpenseCategoryLabel(despesa.categoria)}</strong>
-            <em>{formatCurrency(despesa.valorEstimado)}</em>
+            {/* <em>{formatCurrency(despesa.valorEstimado)}</em> — PULSO-TASK-234 */}
+            <em>{valores.principal}</em>
           </div>
+          {valores.secundario ? (
+            <span className="group-detail-trip__expense-brl">{valores.secundario}</span>
+          ) : null}
           {despesa.descricao ? (
             <span className="group-detail-trip__expense-desc">{despesa.descricao}</span>
           ) : null}
@@ -87,6 +101,17 @@ export function GroupDetailTripCard({
     <section className="group-detail-card group-detail-card--trip">
       <header className="group-detail-card__header">
         <GroupDetailSectionTitle icon={Plane}>Viagem do grupo</GroupDetailSectionTitle>
+        {viagem && isAdmin && onEditTrip ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            leftIcon={<Pencil size={14} />}
+            onClick={onEditTrip}
+          >
+            Editar viagem
+          </Button>
+        ) : null}
       </header>
 
       {!viagem ? (
@@ -96,13 +121,21 @@ export function GroupDetailTripCard({
           bordered
           icon={<Plane size={20} strokeWidth={1.75} />}
           title="Nenhuma viagem vinculada"
-          description="Crie ou vincule uma viagem para planejar os gastos do grupo em conjunto."
-          action={{
-            label: 'Vincular viagem',
-            variant: 'secondary',
-            onClick: onLinkTrip,
-            leftIcon: <Link2 size={14} aria-hidden />,
-          }}
+          description={
+            isAdmin
+              ? 'Crie ou vincule uma viagem para planejar os gastos do grupo em conjunto.'
+              : 'Um administrador do grupo pode vincular uma viagem para planejar os gastos em conjunto.'
+          }
+          action={
+            isAdmin
+              ? {
+                  label: 'Vincular viagem',
+                  variant: 'secondary',
+                  onClick: onLinkTrip,
+                  leftIcon: <Link2 size={14} aria-hidden />,
+                }
+              : undefined
+          }
         />
       ) : (
         <div className="group-detail-trip">
@@ -185,8 +218,12 @@ export function GroupDetailTripCard({
                 <div>
                   <span className="group-detail-trip__total-label">TOTAL DO GRUPO</span>
                   <strong className="group-detail-trip__total-value">
-                    {formatCurrency(viagem.totalGrupo)}
+                    {/* {formatCurrency(viagem.totalGrupo)} — PULSO-TASK-234 */}
+                    {totalGrupo.principal}
                   </strong>
+                  {totalGrupo.secundario ? (
+                    <span className="group-detail-trip__total-brl">{totalGrupo.secundario}</span>
+                  ) : null}
                 </div>
               </div>
 
@@ -200,7 +237,8 @@ export function GroupDetailTripCard({
                       role="tab"
                       aria-selected={modoDivisao === 'PRETENSAO'}
                       className={modoDivisao === 'PRETENSAO' ? 'is-active' : ''}
-                      onClick={() => onModoDivisaoChange?.('PRETENSAO')}
+                      disabled={!isAdmin}
+                      onClick={() => isAdmin && onModoDivisaoChange?.('PRETENSAO')}
                     >
                       Por pretensão
                     </button>
@@ -209,7 +247,8 @@ export function GroupDetailTripCard({
                       role="tab"
                       aria-selected={modoDivisao === 'IGUAL'}
                       className={modoDivisao === 'IGUAL' ? 'is-active' : ''}
-                      onClick={() => onModoDivisaoChange?.('IGUAL')}
+                      disabled={!isAdmin}
+                      onClick={() => isAdmin && onModoDivisaoChange?.('IGUAL')}
                     >
                       Divisão igual
                     </button>
@@ -235,8 +274,9 @@ export function GroupDetailTripCard({
                           {' '}
                           <strong
                             className={`group-detail-trip__balance-value${membro.tipoSaldo === 'credito' ? ' group-detail-trip__balance-value--credit' : ''}`}
+                            title={saldosIndisponiveis ? 'Cotação indisponível' : undefined}
                           >
-                            {formatCurrency(valorExibir)}
+                            {formatCurrency(saldosIndisponiveis ? null : valorExibir)}
                           </strong>
                         </span>
                       </span>

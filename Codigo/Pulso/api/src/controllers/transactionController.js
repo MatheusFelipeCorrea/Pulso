@@ -67,10 +67,14 @@ const editarTransacao = async (req, res, next) => {
 
 const excluirTransacao = async (req, res, next) => {
     try {
+        // PULSO-TASK-231 (BUG-26): antes chegava a string 'false' (truthy) e "só esta" apagava a série;
+        // o schema agora entrega boolean, mas a string continua aceita.
+        const { excluirFuturas } = req.query;
         await transactionService.excluirTransacao(
             req.user.id,
             req.params.id,
-            req.query.excluirFuturas,
+            // req.query.excluirFuturas,
+            excluirFuturas === true || excluirFuturas === 'true',
             req.query.dataCorte
         );
         res.status(204).send();

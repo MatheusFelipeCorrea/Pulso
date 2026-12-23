@@ -8,7 +8,8 @@ When a seção hero é exibida
 Then aparecem o badge "100% gratuito · Sem cartão de crédito", o título "O pulso da sua vida financeira." e o subtítulo
 And o botão "Começar Grátis" é um link para `/register`
 And ao lado é exibido o `LandingDashboardPreview` (com `aria-hidden`), sem nenhuma chamada à API
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And não há prova social fictícia (o bloco "+5.000 usuários já confiam no Pulso" com avatares e estrelas foi retirado — PULSO-TASK-222 / PRD-07)
+- **Evidência:** `Codigo/Pulso/web/tests/unit/components/landing/landingContent.test.jsx` › "não exibe números de usuários nem depoimentos fictícios" (⚠️ parcial: CTA e preview sem teste)
 
 ### Scenario 2: Botão secundário rola até as funcionalidades
 Given um visitante na homepage
@@ -20,16 +21,16 @@ Then a página rola suavemente até a seção `id="funcionalidades"`
 Given um visitante na seção "Tudo que você precisa num só lugar" (`#funcionalidades`)
 When os cards de `FEATURES` são renderizados
 Then aparecem 8 módulos: Dashboard, Metas, Viagens, IA Insights, Chatbot, Gamificação, Grupos e Calendário
-And Dashboard e Chatbot exibem o badge "Em breve", IA Insights exibe "Beta" e os demais não exibem badge
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And IA Insights, Chatbot e Gamificação exibem o badge "Em breve" (não há telas `/insights`, `/chatbot` nem `/achievements` no app) e os demais, inclusive Dashboard, não exibem badge (PULSO-TASK-222 / PRD-07)
+- **Evidência:** `Codigo/Pulso/web/tests/unit/components/landing/landingContent.test.jsx` › "selos alinhados ao que existe…"
 
 ### Scenario 4: Público-alvo, diferenciais e depoimentos
 Given um visitante rolando a homepage
 When as seções intermediárias são exibidas
 Then `#para-quem` mostra 4 personas (Estagiários, CLT, PJ & Freelancers, Pessoa Física), cada uma com tag e ícone
-And `#diferenciais` mostra 8 benefícios com ícone de check
-And a seção "O que nossos usuários dizem" mostra 3 depoimentos com 5 estrelas, iniciais, nome e papel
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And `#diferenciais` mostra 6 benefícios com ícone de check, só de funcionalidades existentes (itens de IA, gamificação e relatórios comentados; "Dark mode lindo" virou "Modo claro e escuro")
+And a seção de depoimentos fictícios ("O que nossos usuários dizem") não é exibida (PULSO-TASK-222 / PRD-07)
+- **Evidência:** `Codigo/Pulso/web/tests/unit/components/landing/landingContent.test.jsx` (⚠️ parcial: personas sem teste)
 
 ### Scenario 5: Persona com ícone desconhecido
 Given um item de `AUDIENCE` com `icon` que não existe no mapa `AUDIENCE_ICONS`

@@ -21,10 +21,12 @@ describe('budgetUtils', () => {
     expect(statusToProgressVariant('ok')).toBe('primary')
   })
 
-  it('define tom da barra baseado no percentual', () => {
+  it('define tom da barra baseado no percentual (faixa de alerta em 80% — PRD-09)', () => {
     expect(barToneFromPercentual(120)).toBe('danger')
-    expect(barToneFromPercentual(70)).toBe('warning')
-    expect(barToneFromPercentual(69.9)).toBe('primary')
+    expect(barToneFromPercentual(100)).toBe('danger')
+    expect(barToneFromPercentual(80)).toBe('warning')
+    expect(barToneFromPercentual(79.9)).toBe('primary')
+    expect(barToneFromPercentual(70)).toBe('primary')
   })
 
   it('formata percentual inteiro e decimal com vírgula', () => {

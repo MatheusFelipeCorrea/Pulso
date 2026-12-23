@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const { ACCESS_COOKIE } = require('../utils/authCookies');
+const { ACCESS_TOKEN_TYPE } = require('../utils/tokenUtils');
 
 const readCookie = (header, name) => {
     if (!header) return null;
@@ -40,12 +41,15 @@ const authenticateSocket = (socket, next) => {
 
     try {
         const decoded = jwt.verify(token, env.JWT_SECRET);
-        if (!decoded.sub) return next(unauthorized());
+        // PULSO-TASK-170 (SEC-05): aceitar somente JWT do tipo access e guardar expiração para revalidação
+        // if (!decoded.sub) return next(unauthorized());
+        if (!decoded.sub || decoded.type !== ACCESS_TOKEN_TYPE) return next(unauthorized());
         socket.data.user = { id: decoded.sub, email: decoded.email, nome: decoded.nome };
+        socket.data.tokenExp = typeof decoded.exp === 'number' ? decoded.exp * 1000 : null;
         return next();
     } catch {
         return next(unauthorized());
     }
 };
 
-module.exports = { authenticateSocket, getHandshakeToken, readCookie };
+module.exports = { authenticateSocket, getHandshakeToken, readCookie, unauthorized };

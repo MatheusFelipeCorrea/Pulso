@@ -10,6 +10,7 @@ import { GroupContributionModal } from '@/components/features/groups/GroupContri
 import { InviteGroupModal } from '@/components/features/groups/InviteGroupModal.jsx'
 import { LeaveGroupModal } from '@/components/features/groups/LeaveGroupModal.jsx'
 import { ManageGroupMembersModal } from '@/components/features/groups/ManageGroupMembersModal.jsx'
+import { UnlinkGroupTripModal } from '@/components/features/groups/UnlinkGroupTripModal.jsx'
 import { TripFormModal } from '@/components/features/trips/TripFormModal.jsx'
 import { TripExpenseFormModal } from '@/components/features/trips/TripExpenseFormModal.jsx'
 import { DeleteTripExpenseModal } from '@/components/features/trips/DeleteTripExpenseModal.jsx'
@@ -22,8 +23,8 @@ import * as grupoService from '@/services/grupoService.js'
 import * as moedaService from '@/services/moedaService.js'
 import * as viagemService from '@/services/viagemService.js'
 import { getSocket } from '@/services/socketClient.js'
-import { useSocketConnected, useSocketEvent } from '@/hooks/useRealtime.js'
-import { mesclarMensagensChat } from '@/utils/groupDetailUtils.js'
+import { useGroupChatRoom, useSocketConnected, useSocketEvent } from '@/hooks/useRealtime.js'
+import { getGroupTripTotalInCurrency, mesclarMensagensChat } from '@/utils/groupDetailUtils.js'
 
 const TYPING_TTL_MS = 4000
 
@@ -32,6 +33,7 @@ export default function GroupDetailPage() {
   const navigate = useNavigate()
   const toast = useToast()
   const toastRef = useRef(toast)
+  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
 
   const [grupo, setGrupo] = useState(null)
@@ -45,6 +47,10 @@ export default function GroupDetailPage() {
   const [deleting, setDeleting] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [tripSubmitting, setTripSubmitting] = useState(false)
+  const [tripEditOpen, setTripEditOpen] = useState(false)
+  const [tripEditSubmitting, setTripEditSubmitting] = useState(false)
+  const [unlinkTripOpen, setUnlinkTripOpen] = useState(false)
+  const [unlinkingTrip, setUnlinkingTrip] = useState(false)
   const [tripCatalog, setTripCatalog] = useState([])
   const [viagensUsuario, setViagensUsuario] = useState([])
   const [goalsSubmitting, setGoalsSubmitting] = useState(false)
@@ -68,6 +74,7 @@ export default function GroupDetailPage() {
   const [chatPaginas, setChatPaginas] = useState(1)
   const [loadingOlderChat, setLoadingOlderChat] = useState(false)
   const [digitando, setDigitando] = useState([])
+  const [tripRate, setTripRate] = useState({ moeda: null, bid: null })
 
   const carregar = useCallback(async (signal) => {
     setLoading(true)
@@ -86,9 +93,36 @@ export default function GroupDetailPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
     carregar(controller.signal)
     return () => controller.abort()
   }, [carregar])
+
+  // PULSO-TASK-234 (PRD-11): cotação da moeda da viagem do grupo para a conversão aproximada
+  // no modal de pretensão; falha não quebra a tela (PULSO-TASK-214).
+  const moedaViagemGrupo = String(grupo?.viagem?.moeda || 'BRL').toUpperCase()
+  const temViagemGrupo = Boolean(grupo?.viagem)
+  useEffect(() => {
+    if (!temViagemGrupo || moedaViagemGrupo === 'BRL') return undefined
+    let ativo = true
+    const buscarCotacao = async () => {
+      let bid = null
+      try {
+        const rates = await moedaService.listarCotacoes([moedaViagemGrupo])
+        const valor = Number(rates?.cotacoes?.[0]?.bid)
+        bid = Number.isFinite(valor) && valor > 0 ? valor : null
+      } catch {
+        bid = null
+      }
+      if (ativo) setTripRate({ moeda: moedaViagemGrupo, bid })
+    }
+    buscarCotacao()
+    return () => {
+      ativo = false
+    }
+  }, [temViagemGrupo, moedaViagemGrupo])
+  const tripRateBid =
+    moedaViagemGrupo === 'BRL' ? 1 : tripRate.moeda === moedaViagemGrupo ? tripRate.bid : null
 
   const realtimeConectado = useSocketConnected()
 
@@ -101,14 +135,16 @@ export default function GroupDetailPage() {
     }
   }, [id])
 
-  useEffect(() => {
-    if (!id || !realtimeConectado) return undefined
-    const socket = getSocket()
-    socket.emit('chat:join', { grupoId: id })
-    return () => {
-      socket.emit('chat:leave', { grupoId: id })
-    }
-  }, [id, realtimeConectado])
+  // PULSO-TASK-181 (BUG-23): o ack do chat:join era ignorado; agora só sai do polling com a sala confirmada.
+  // useEffect(() => {
+  //   if (!id || !realtimeConectado) return undefined
+  //   const socket = getSocket()
+  //   socket.emit('chat:join', { grupoId: id })
+  //   return () => {
+  //     socket.emit('chat:leave', { grupoId: id })
+  //   }
+  // }, [id, realtimeConectado])
+  const salaRealtimeAtiva = useGroupChatRoom(id, realtimeConectado)
 
   useSocketEvent('group:updated', (payload) => {
     if (payload?.grupoId === id) recarregarGrupoSilencioso()
@@ -139,16 +175,16 @@ export default function GroupDetailPage() {
   }, [digitando])
 
   const handleTyping = useCallback(() => {
-    if (!realtimeConectado) return
+    if (!salaRealtimeAtiva) return
     getSocket().emit('chat:typing', { grupoId: id, digitando: true })
-  }, [id, realtimeConectado])
+  }, [id, salaRealtimeAtiva])
 
   useEffect(() => {
-    if (!id || loading || realtimeConectado) return undefined
+    if (!id || loading || salaRealtimeAtiva) return undefined
 
     const interval = setInterval(recarregarGrupoSilencioso, 30000)
     return () => clearInterval(interval)
-  }, [id, loading, realtimeConectado, recarregarGrupoSilencioso])
+  }, [id, loading, salaRealtimeAtiva, recarregarGrupoSilencioso])
 
   const applyGrupo = (data) => {
     setGrupo(data)
@@ -183,13 +219,13 @@ export default function GroupDetailPage() {
     }
 
     syncChat()
-    if (realtimeConectado) return undefined
+    if (salaRealtimeAtiva) return undefined
 
     const interval = setInterval(() => {
       if (document.visibilityState === 'visible') syncChat()
     }, 3000)
     return () => clearInterval(interval)
-  }, [id, realtimeConectado])
+  }, [id, salaRealtimeAtiva])
 
   const carregarMensagensAntigas = async () => {
     if (loadingOlderChat || chatPagina >= chatPaginas) return
@@ -281,8 +317,10 @@ export default function GroupDetailPage() {
     setContributionOpen(true)
   }
 
+  const tripModalOpen = tripOpen || tripEditOpen
+
   useEffect(() => {
-    if (!tripOpen) return undefined
+    if (!tripModalOpen) return undefined
 
     let active = true
 
@@ -302,7 +340,42 @@ export default function GroupDetailPage() {
     return () => {
       active = false
     }
-  }, [tripOpen])
+  }, [tripModalOpen])
+
+  const handleEditTrip = async (payload) => {
+    setTripEditSubmitting(true)
+    try {
+      const data = await grupoService.editarViagemGrupo(id, {
+        destino: payload.destino,
+        destinoMeta: payload.destinoMeta ?? undefined,
+        moeda: payload.moeda,
+        dataPrevista: payload.dataPrevista,
+      })
+      applyGrupo(data)
+      setTripEditOpen(false)
+      toastRef.current.success('Viagem do grupo atualizada!')
+    } catch (err) {
+      toastRef.current.error(err.response?.data?.message ?? 'Erro ao atualizar viagem')
+      throw err
+    } finally {
+      setTripEditSubmitting(false)
+    }
+  }
+
+  const confirmUnlinkTrip = async () => {
+    setUnlinkingTrip(true)
+    try {
+      const data = await grupoService.desvincularViagemGrupo(id)
+      applyGrupo(data)
+      setUnlinkTripOpen(false)
+      setTripEditOpen(false)
+      toastRef.current.success('Viagem desvinculada do grupo.')
+    } catch (err) {
+      toastRef.current.error(err.response?.data?.message ?? 'Erro ao desvincular viagem')
+    } finally {
+      setUnlinkingTrip(false)
+    }
+  }
 
   const handleLinkTrip = async (payload) => {
     setTripSubmitting(true)
@@ -518,6 +591,8 @@ export default function GroupDetailPage() {
           onLinkTrip={() => setTripOpen(true)}
           onAddExpense={openNewExpense}
           onEditExpense={openEditExpense}
+          onEditTrip={() => setTripEditOpen(true)}
+          isAdmin={isAdmin}
         />
         <GroupDetailGoalCard
           meta={grupo.meta}
@@ -526,6 +601,7 @@ export default function GroupDetailPage() {
           onCreateGoal={() => setGoalsOpen(true)}
           onContribute={openContribution}
           canAddMeta={metasAtivas.length < 5}
+          isAdmin={isAdmin}
         />
         <GroupDetailChatCard
           mensagens={chatMensagens}
@@ -559,6 +635,28 @@ export default function GroupDetailPage() {
         submitting={tripSubmitting}
       />
 
+      {isAdmin && grupo.viagem ? (
+        <TripFormModal
+          open={tripEditOpen}
+          onClose={() => setTripEditOpen(false)}
+          onSubmit={handleEditTrip}
+          onDelete={() => setUnlinkTripOpen(true)}
+          viagem={grupo.viagem}
+          grupo={grupo}
+          groupMode
+          catalog={tripCatalog}
+          submitting={tripEditSubmitting}
+        />
+      ) : null}
+
+      <UnlinkGroupTripModal
+        open={unlinkTripOpen}
+        onClose={() => setUnlinkTripOpen(false)}
+        viagem={grupo.viagem}
+        onConfirm={confirmUnlinkTrip}
+        loading={unlinkingTrip}
+      />
+
       <TripExpenseFormModal
         open={expenseOpen}
         onClose={() => {
@@ -567,7 +665,11 @@ export default function GroupDetailPage() {
         }}
         viagem={grupo.viagem}
         despesa={expenseTarget}
-        totalAtual={grupo.viagem?.totalGrupo ?? 0}
+        /* PULSO-TASK-234 (PRD-11): valor digitado na moeda da viagem do grupo; preview no total
+           local (antes: totalAtual={grupo.viagem?.totalGrupo ?? 0}). */
+        valueCurrency={moedaViagemGrupo}
+        rateBid={tripRateBid}
+        totalAtual={getGroupTripTotalInCurrency(grupo.viagem)}
         previewTotalLabel="Total do grupo com esta pretensão:"
         onSubmit={handleExpenseSubmit}
         onDelete={expenseTarget ? () => openDeleteExpense(expenseTarget) : undefined}

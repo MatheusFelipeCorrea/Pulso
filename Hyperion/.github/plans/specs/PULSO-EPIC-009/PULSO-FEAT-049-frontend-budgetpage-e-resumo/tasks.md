@@ -19,8 +19,14 @@
 | Scenario 8 | — | ⚠️ lacuna |
 
 ## Divergências entre card e código
-- A barra do item fica amarela a partir de **70%** (`barToneFromPercentual`), enquanto o status/badge de alerta começa em 80% (RN-056).
+- ~~A barra do item fica amarela a partir de **70%** (`barToneFromPercentual`), enquanto o status/badge de alerta começa em 80% (RN-056).~~ ✅ Corrigido em PULSO-TASK-205
 - "Copiar do mês anterior" só existe no empty state; com o mês já preenchido não há ação de cópia.
 - O filtro é por intervalo de datas, mas a página usa só o mês de `dataInicio`; o `?mes=` da URL é lido, porém a URL não é atualizada ao filtrar.
 - A seção "Categorias sem limite" e a dica continuam visíveis mesmo no empty state, e a dica usa a lista não filtrada.
 - O card cita "ordenar por %" na lista: a ordenação vem pronta da API, o componente não ordena.
+
+## Correções registradas (PULSO-EPIC-016)
+
+Achados desta spec com correção registrada no relatório `Documentacao/03-Auditorias/Specs Retroativas/2026-12-22-achados.md`:
+
+- PULSO-TASK-205 (PRD-09) — Disparar o alerta de orçamento após a transação e alinhar a tela — ✅ corrigido: `barToneFromPercentual` passou a usar a faixa de 80% (amarelo) e 100% (vermelho), igual ao alerta.

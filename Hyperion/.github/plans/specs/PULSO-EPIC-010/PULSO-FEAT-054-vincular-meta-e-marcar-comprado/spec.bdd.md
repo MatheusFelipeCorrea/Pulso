@@ -2,15 +2,22 @@
 
 ## Feature: Integração do planejamento de compra com metas e transações
 
-### Scenario 1: "Comprei!" registra despesa e conclui a meta vinculada
+### Scenario 1: "Comprei!" registra despesa por padrão e conclui a meta vinculada em transação
 Given um item DESEJADO "Notebook" de R$ 3.000 vinculado a uma meta ATIVA do usuário
 And o usuário possui a categoria de despesa "Compras"
-When ele faz `POST /api/planejamento-compra/:id/comprar` com corpo vazio
+When ele faz `POST /api/planejamento-compra/:id/comprar` com corpo vazio (ou `registrarTransacao: true`)
 Then a resposta é 200 com o item mapeado
-And é criada uma transação DESPESA de R$ 3.000, recurso `DINHEIRO`, descrição "Compra: Notebook", data de hoje e não recorrente
+And em uma única transação de banco (`prisma.$transaction`), é criada uma transação DESPESA de R$ 3.000, recurso `DINHEIRO`, descrição "Compra: Notebook", data de hoje e não recorrente
 And o item passa a COMPRADO com `compradoEm` e `transacaoId` preenchidos
 And a meta passa a CONCLUIDA com `concluidaEm` preenchido
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` › "purchasePlanningService" › "conclui meta vinculada ao marcar item como comprado (RN-093)" (parcial: verifica só a conclusão da meta)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` › "purchasePlanningService" › "conclui meta vinculada ao marcar item como comprado (RN-093)"; `Codigo/Pulso/web/tests/unit/pages/purchasePlanningPage.test.jsx`
+
+### Scenario 1b: "Comprei!" sem registrar despesa (RN-092)
+Given um item DESEJADO vinculado a uma meta ATIVA do usuário
+When ele faz `POST /api/planejamento-compra/:id/comprar` com `{ "registrarTransacao": false }`
+Then nenhuma transação de despesa é criada (e não exige a categoria "Compras")
+And em transação de banco, a meta passa a CONCLUIDA e o item passa a COMPRADO com `transacaoId: null`
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` › "marca item como comprado sem registrar despesa quando registrarTransacao=false (RN-092 / PULSO-TASK-207)"; `Codigo/Pulso/web/tests/unit/pages/purchasePlanningPage.test.jsx`
 
 ### Scenario 2: Comprar com categoria e recurso informados
 Given um item DESEJADO sem meta
@@ -34,12 +41,12 @@ And o item fica vinculado a ela
 And ao desvincular (`DELETE /:id/vincular-meta`) a resposta é 200 com `meta: null`
 - **Evidência:** ⚠️ Lacuna: sem teste automatizado
 
-### Scenario 5: Meta indisponível na criação do item
+### Scenario 5: Meta indisponível na criação ou vínculo do item
 Given uma meta do usuário com status CONCLUIDA ou CANCELADA
-When ele cria um item com `{ "vincularMeta": true, "metaId": "<id>" }`
+When ele cria um item com `{ "vincularMeta": true, "metaId": "<id>" }` ou chama `POST /:id/vincular-meta` com `{ "metaId": "<id>" }`
 Then a resposta é 400 com "Meta indisponível para vínculo"
 And com `metaId` inexistente a resposta é 404 com "Meta não encontrada"
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` › "vincularMeta (SEC-02 / PULSO-TASK-173)" › "recusa vínculo com meta %s respondendo 400"
 
 ### Scenario 6: Vínculo sem meta ou em item comprado
 Given um item do usuário
@@ -60,5 +67,5 @@ And se `categoriaId` for de RECEITA ou não for do usuário a resposta é 400 co
 Given um item que pertence a outro usuário
 When o usuário autenticado chama `vincular-meta` (POST/DELETE) ou `comprar` nesse item
 Then a resposta é 404 com "Item não encontrado"
-And ⚠️ comportamento real: em `POST /:id/vincular-meta` com `metaId` de **outro usuário** (sem `ajustarMetaValor`), o service não valida dono nem status e grava o vínculo; a resposta expõe nome e valores da meta alheia
-- **Evidência:** ⚠️ Lacuna: sem teste automatizado
+And quando `POST /:id/vincular-meta` recebe `metaId` de outro usuário, a resposta é 404 com "Meta não encontrada" sem gravar vínculo nem expor dados da meta alheia
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/purchasePlanningService.test.js` › "vincularMeta (SEC-02 / PULSO-TASK-173)" › "responde 404 quando a meta pertence a outro usuário ou não existe"

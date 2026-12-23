@@ -19,12 +19,16 @@ jest.mock('../../../src/services/gamificationService', () => ({
 jest.mock('../../../src/services/insightService', () => ({
     tentarGerarInsightAposTransacao: jest.fn(),
 }));
+jest.mock('../../../src/services/budgetService', () => ({
+    verificarLimitesUsuarioENotificar: jest.fn(),
+}));
 
 const transactionRepository = require('../../../src/repositories/transactionRepository');
 const categoryRepository = require('../../../src/repositories/categoryRepository');
 const tagRepository = require('../../../src/repositories/tagRepository');
 const prisma = require('../../../src/config/database');
 const notificationService = require('../../../src/services/notificationService');
+const budgetService = require('../../../src/services/budgetService');
 const transactionService = require('../../../src/services/transactionService');
 
 describe('transactionService', () => {
@@ -227,28 +231,76 @@ describe('transactionService', () => {
         });
     });
 
-    it('encerra série recorrente preservando histórico quando excluirFuturas na mãe', async () => {
+    it('exclui a mãe e as filhas futuras quando excluirFuturas na mãe (BUG-06)', async () => {
         transactionRepository.buscarPorId.mockResolvedValue({
             id: 'mae',
             recorrente: true,
             paiId: null,
             regraRecorrencia: 'FREQ=MONTHLY',
-            data: new Date('2026-01-01'),
+            data: new Date('2026-01-01T12:00:00'),
         });
-        transactionRepository.excluirRecorrentesFilhasAPartirDe.mockResolvedValue(undefined);
-        transactionRepository.encerrarRecorrencia.mockResolvedValue(undefined);
+        transactionRepository.excluirMaeEFilhasAPartirDe.mockResolvedValue(undefined);
 
-        await transactionService.excluirTransacao('u1', 'mae', true);
+        await transactionService.excluirTransacao('u1', 'mae', true, '2026-01-01T15:00:00.000Z');
 
-        expect(transactionRepository.excluirRecorrentesFilhasAPartirDe).toHaveBeenCalledWith(
+        expect(transactionRepository.excluirMaeEFilhasAPartirDe).toHaveBeenCalledWith(
             'mae',
-            expect.any(Date)
+            new Date(2026, 0, 1)
         );
-        expect(transactionRepository.encerrarRecorrencia).toHaveBeenCalledWith(
+        expect(transactionRepository.encerrarRecorrencia).not.toHaveBeenCalled();
+        expect(transactionRepository.excluirRecorrentesFilhasAPartirDe).not.toHaveBeenCalled();
+    });
+
+    it('"só esta" na mãe promove a próxima ocorrência a mãe (BUG-06)', async () => {
+        transactionRepository.buscarPorId.mockResolvedValue({
+            id: 'mae',
+            recorrente: true,
+            paiId: null,
+            regraRecorrencia: 'FREQ=MONTHLY;UNTIL=20261231',
+            data: new Date('2026-01-01T12:00:00'),
+        });
+        transactionRepository.buscarPrimeiraFilha.mockResolvedValue({ id: 'f-fev' });
+        transactionRepository.promoverFilhaAMae.mockResolvedValue(undefined);
+
+        await transactionService.excluirTransacao('u1', 'mae', false);
+
+        expect(transactionRepository.buscarPrimeiraFilha).toHaveBeenCalledWith('mae');
+        expect(transactionRepository.promoverFilhaAMae).toHaveBeenCalledWith(
             'mae',
-            expect.stringContaining('UNTIL=')
+            'f-fev',
+            'FREQ=MONTHLY;UNTIL=20261231'
         );
         expect(transactionRepository.excluir).not.toHaveBeenCalled();
+    });
+
+    it('"só esta" na mãe sem filhas geradas apenas exclui a mãe', async () => {
+        transactionRepository.buscarPorId.mockResolvedValue({
+            id: 'mae',
+            recorrente: true,
+            paiId: null,
+            regraRecorrencia: 'FREQ=MONTHLY',
+            data: new Date('2026-01-01T12:00:00'),
+        });
+        transactionRepository.buscarPrimeiraFilha.mockResolvedValue(null);
+
+        await transactionService.excluirTransacao('u1', 'mae', false);
+
+        expect(transactionRepository.promoverFilhaAMae).not.toHaveBeenCalled();
+        expect(transactionRepository.excluir).toHaveBeenCalledWith('mae');
+    });
+
+    it('"só esta" em filha exclui apenas a filha', async () => {
+        transactionRepository.buscarPorId.mockResolvedValue({
+            id: 'filha',
+            recorrente: false,
+            paiId: 'mae',
+            data: new Date('2026-02-01T12:00:00'),
+        });
+
+        await transactionService.excluirTransacao('u1', 'filha', false);
+
+        expect(transactionRepository.buscarPrimeiraFilha).not.toHaveBeenCalled();
+        expect(transactionRepository.excluir).toHaveBeenCalledWith('filha');
     });
 
     it('encerra série a partir da data da filha quando excluirFuturas', async () => {
@@ -295,19 +347,136 @@ describe('transactionService', () => {
             .mockResolvedValueOnce({ id: 'tx1' });
         categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'DESPESA' });
         tagRepository.buscarPorIds.mockResolvedValue([{ id: 'tag1' }, { id: 'tag2' }]);
-        transactionRepository.atualizar.mockResolvedValue(undefined);
-        transactionRepository.desvincularTags.mockResolvedValue(undefined);
-        transactionRepository.vincularTags.mockResolvedValue(undefined);
+        transactionRepository.atualizarComTags.mockResolvedValue(undefined);
 
         const result = await transactionService.editarTransacao('u1', 'tx1', {
             valor: 55,
             tags: ['tag1', 'tag2'],
         });
 
-        expect(transactionRepository.atualizar).toHaveBeenCalledWith('tx1', { valor: 55 });
-        expect(transactionRepository.desvincularTags).toHaveBeenCalledWith('tx1');
-        expect(transactionRepository.vincularTags).toHaveBeenCalledWith('tx1', ['tag1', 'tag2']);
+        expect(transactionRepository.atualizarComTags).toHaveBeenCalledWith(
+            'tx1',
+            { valor: 55 },
+            ['tag1', 'tag2']
+        );
+        expect(transactionRepository.atualizar).not.toHaveBeenCalled();
         expect(result).toEqual({ id: 'tx1', mapped: true });
+    });
+
+    it('não grava nada ao editar com tag inexistente (BUG-07)', async () => {
+        transactionRepository.buscarPorId.mockResolvedValueOnce({
+            id: 'tx1',
+            tipo: 'DESPESA',
+            categoriaId: 'c1',
+            recurso: 'DINHEIRO',
+            recorrente: false,
+        });
+        categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'DESPESA' });
+        tagRepository.buscarPorIds.mockResolvedValue([{ id: 'tag1' }]);
+
+        await expect(
+            transactionService.editarTransacao('u1', 'tx1', {
+                valor: 99,
+                descricao: 'novo nome',
+                tags: ['tag1', 'tag-de-outro-usuario'],
+            })
+        ).rejects.toMatchObject({ statusCode: 404 });
+
+        expect(transactionRepository.atualizar).not.toHaveBeenCalled();
+        expect(transactionRepository.atualizarComTags).not.toHaveBeenCalled();
+        expect(transactionRepository.desvincularTags).not.toHaveBeenCalled();
+        expect(transactionRepository.vincularTags).not.toHaveBeenCalled();
+    });
+
+    it('edita sem tags usando atualização simples e sem mexer nas tags', async () => {
+        transactionRepository.buscarPorId
+            .mockResolvedValueOnce({
+                id: 'tx1',
+                tipo: 'DESPESA',
+                categoriaId: 'c1',
+                recurso: 'DINHEIRO',
+                recorrente: false,
+            })
+            .mockResolvedValueOnce({ id: 'tx1' });
+        categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'DESPESA' });
+
+        await transactionService.editarTransacao('u1', 'tx1', { valor: 12 });
+
+        expect(tagRepository.buscarPorIds).not.toHaveBeenCalled();
+        expect(transactionRepository.atualizar).toHaveBeenCalledWith('tx1', { valor: 12 });
+        expect(transactionRepository.atualizarComTags).not.toHaveBeenCalled();
+    });
+
+    describe('alerta de orçamento após a despesa (PRD-09)', () => {
+        const hoje = new Date();
+        const dataHoje = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+        const despesaHoje = { id: 'tx1', tipo: 'DESPESA', categoriaId: 'c1', data: new Date(hoje) };
+
+        const prepararCriacao = (completa) => {
+            categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'DESPESA' });
+            tagRepository.buscarPorIds.mockResolvedValue([]);
+            transactionRepository.criar.mockResolvedValue({ id: 'tx1' });
+            transactionRepository.buscarPorId.mockResolvedValue(completa);
+            prisma.sequencia.findUnique.mockResolvedValue(null);
+            prisma.sequencia.update.mockResolvedValue({});
+        };
+
+        const criarDespesa = (data = dataHoje) =>
+            transactionService.criarTransacao('u1', {
+                categoriaId: 'c1',
+                tipo: 'DESPESA',
+                recurso: 'DINHEIRO',
+                valor: 50,
+                data,
+                recorrente: false,
+            });
+
+        it('criar despesa do mês atual verifica os limites na hora', async () => {
+            prepararCriacao(despesaHoje);
+
+            await criarDespesa();
+
+            expect(budgetService.verificarLimitesUsuarioENotificar).toHaveBeenCalledWith(
+                'u1',
+                new Date(hoje.getFullYear(), hoje.getMonth(), 1)
+            );
+        });
+
+        it('falha na verificação não impede a criação da despesa', async () => {
+            prepararCriacao(despesaHoje);
+            budgetService.verificarLimitesUsuarioENotificar.mockRejectedValue(new Error('fora do ar'));
+
+            await expect(criarDespesa()).resolves.toEqual(expect.objectContaining({ id: 'tx1' }));
+        });
+
+        it('não verifica para receita nem para despesa de outro mês', async () => {
+            prepararCriacao({ ...despesaHoje, tipo: 'RECEITA' });
+            categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'RECEITA' });
+            await transactionService.criarTransacao('u1', {
+                categoriaId: 'c1',
+                tipo: 'RECEITA',
+                recurso: 'DINHEIRO',
+                valor: 50,
+                data: dataHoje,
+                recorrente: false,
+            });
+
+            prepararCriacao({ ...despesaHoje, data: new Date(hoje.getFullYear() - 1, 0, 15) });
+            await criarDespesa(`${hoje.getFullYear() - 1}-01-15`);
+
+            expect(budgetService.verificarLimitesUsuarioENotificar).not.toHaveBeenCalled();
+        });
+
+        it('editar despesa do mês atual também verifica os limites', async () => {
+            transactionRepository.buscarPorId
+                .mockResolvedValueOnce({ ...despesaHoje, recurso: 'DINHEIRO', recorrente: false })
+                .mockResolvedValueOnce(despesaHoje);
+            categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'DESPESA' });
+
+            await transactionService.editarTransacao('u1', 'tx1', { valor: 900 });
+
+            expect(budgetService.verificarLimitesUsuarioENotificar).toHaveBeenCalledTimes(1);
+        });
     });
 
     it('rejeita criação com categoria incompatível', async () => {

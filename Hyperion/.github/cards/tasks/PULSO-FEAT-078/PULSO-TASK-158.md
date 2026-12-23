@@ -22,13 +22,13 @@ categories:
 
 ## 📝 Descrição
 
-Cobrir: broker ausente executa localmente; mensagem repetida não duplica efeito; excedeu retries vai para DLQ.
+Cobrir: broker ausente executa localmente; mensagem repetida não duplica efeito; excedeu retries vai para DLQ (este caso fica em `tests/unit/messaging/consumer.test.js`, não no teste de integração).
 
 ## 🛠️ Implementação
 
 ### Arquivos
 
-- `tests/unit/messaging/publishOrRun.test.js`
+- `tests/unit/messaging/publisher.test.js` (testes do `publishOrRun`)
 - `tests/unit/messaging/idempotency.test.js`
 - `tests/integration/jobs-queue.test.js` (broker mockado)
 
