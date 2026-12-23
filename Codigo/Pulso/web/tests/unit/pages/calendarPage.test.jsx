@@ -1,5 +1,6 @@
+import { StrictMode } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import CalendarPage from '@/pages/CalendarPage.jsx'
 import * as calendarService from '@/services/calendarService.js'
@@ -54,6 +55,53 @@ describe('CalendarPage — filtro de lembretes (RN-100, PULSO-TASK-192)', () => 
     )
     await waitFor(() =>
       expect(ultimaOpcao(calendarService.obterDetalheDia).incluirHistorico).toBe(true)
+    )
+  })
+})
+
+function LocationProbe() {
+  const location = useLocation()
+  return <span data-testid="location-search">{location.search}</span>
+}
+
+describe('CalendarPage — retorno do Google com falha (PULSO-TASK-233)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  const renderComUrl = (url) =>
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={[url]}>
+          <CalendarPage />
+          <LocationProbe />
+        </MemoryRouter>
+      </StrictMode>
+    )
+
+  it('mostra um único toast de erro e limpa o parâmetro google da URL', async () => {
+    renderComUrl('/calendar?google=error&mes=2026-12')
+
+    await waitFor(() =>
+      expect(toastMock.error).toHaveBeenCalledWith(
+        'Não foi possível conectar ao Google Agenda. Tente novamente.'
+      )
+    )
+    await waitFor(() =>
+      expect(screen.getByTestId('location-search').textContent).toBe('?mes=2026-12')
+    )
+    expect(
+      toastMock.error.mock.calls.filter(([msg]) => msg.includes('conectar ao Google Agenda'))
+    ).toHaveLength(1)
+    expect(toastMock.success).not.toHaveBeenCalled()
+  })
+
+  it('não mostra o aviso de falha sem o parâmetro', async () => {
+    renderComUrl('/calendar')
+
+    await waitFor(() => expect(calendarService.obterVisaoMes).toHaveBeenCalled())
+    expect(toastMock.error).not.toHaveBeenCalledWith(
+      'Não foi possível conectar ao Google Agenda. Tente novamente.'
     )
   })
 })

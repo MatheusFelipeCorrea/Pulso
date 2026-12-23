@@ -49,6 +49,7 @@ export default function CalendarPage() {
   const toastRef = useRef(toast)
   toastRef.current = toast
   const googleConnectHandledRef = useRef(false)
+  const googleErrorHandledRef = useRef(false)
 
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -212,6 +213,24 @@ export default function CalendarPage() {
       setSelectedDate(parseISO(`${data}T12:00:00`))
     }
   }, [searchParams])
+
+  // PULSO-TASK-233: o callback da API volta com `google=error` quando a conexão falha
+  // (erro devolvido pelo Google, `state` inválido/reutilizado ou `code` rejeitado).
+  useEffect(() => {
+    if (searchParams.get('google') !== 'error') {
+      googleErrorHandledRef.current = false
+      return
+    }
+
+    if (googleErrorHandledRef.current) return
+    googleErrorHandledRef.current = true
+
+    toastRef.current.error('Não foi possível conectar ao Google Agenda. Tente novamente.')
+
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.delete('google')
+    setSearchParams(nextParams, { replace: true })
+  }, [searchParams, setSearchParams])
 
   useEffect(() => {
 
