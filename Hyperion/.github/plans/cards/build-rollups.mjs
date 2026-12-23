@@ -17,7 +17,7 @@ function indexCardsById(dir = cardsRoot, map = new Map()) {
     }
     if (!entry.name.endsWith('.md') || entry.name === 'CARD.template.md') continue;
     const text = fs.readFileSync(full, 'utf8');
-    const id = text.match(/^card_id:\s*(.+)$/m)?.[1]?.trim();
+    const id = text.match(/^card_id:\s*(.+)$/m)?.[1]?.trim().replace(/^["']|["']$/g, '');
     if (id) map.set(id, full);
   }
   return map;
@@ -249,6 +249,20 @@ const EPICS = {
       ...Array.from({ length: 12 }, (_, i) => `tasks/PULSO-TASK-${String(i + 141).padStart(3, '0')}.md`),
     ],
   },
+  Relatorios: {
+    outfile: '[EPIC] Relatorios Financeiros.md',
+    title: 'Relatórios Financeiros',
+    hierarchy: `| Epic | PULSO-EPIC-018 | Relatórios Financeiros |
+| Feature | PULSO-FEAT-100 | API de relatórios (agregações por período) |
+| Feature | PULSO-FEAT-101 | Tela de Relatórios (/reports) |
+| Feature | PULSO-FEAT-102 | Exportação de relatórios (PDF, Excel e CSV) |
+| Task | PULSO-TASK-239–253 | API, tela, exportações e requisitos |`,
+    files: [
+      'epics/PULSO-EPIC-018.md',
+      ...['100', '101', '102'].map((n) => `features/PULSO-FEAT-${n}.md`),
+      ...Array.from({ length: 15 }, (_, i) => `tasks/PULSO-TASK-${String(i + 239).padStart(3, '0')}.md`),
+    ],
+  },
 };
 
 function buildEpic(config) {
@@ -279,6 +293,9 @@ ${hierarchy}
 }
 
 console.log(`[build-rollups] indexed ${byId.size} cards`);
-for (const config of Object.values(EPICS)) {
+// Uso: node build-rollups.mjs [ChaveDoEpico ...] — sem argumentos, gera todos.
+const selecionados = process.argv.slice(2);
+for (const [key, config] of Object.entries(EPICS)) {
+  if (selecionados.length && !selecionados.includes(key)) continue;
   buildEpic(config);
 }
