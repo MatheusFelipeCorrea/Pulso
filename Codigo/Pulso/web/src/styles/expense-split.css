@@ -317,15 +317,83 @@
 
 .expense-split-card__footer {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 12px;
   border-top: 1px solid var(--ds-color-border);
+}
+
+.expense-split-card__details-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--ds-color-primary) 35%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ds-color-primary) 8%, transparent);
+  color: var(--ds-color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.expense-split-card__details-btn:hover {
+  background: color-mix(in srgb, var(--ds-color-primary) 16%, transparent);
+  border-color: var(--ds-color-primary);
 }
 
 .expense-split-card__toolbar {
   display: flex;
-  gap: 2px;
+  align-items: center;
+  gap: 4px;
+}
+
+.expense-split-card__action {
+  --action-color: var(--ds-color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ds-color-text-secondary);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.expense-split-card__action--remind {
+  --action-color: var(--ds-color-warning);
+}
+
+.expense-split-card__action--delete {
+  --action-color: #ef4444;
+}
+
+.expense-split-card__action:hover {
+  color: var(--action-color);
+  background: color-mix(in srgb, var(--action-color) 12%, transparent);
+  border-color: color-mix(in srgb, var(--action-color) 30%, transparent);
+}
+
+.expense-split-card__details-btn:focus-visible,
+.expense-split-card__action:focus-visible {
+  outline: 2px solid var(--ds-color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .expense-split-card__details-btn {
+    flex: 1;
+    justify-content: center;
+  }
 }
 
 /* ── Histórico ─────────────────────────────────────────────── */
