@@ -1,5 +1,6 @@
 jest.mock('../../../src/config/database', () => ({
-    orcamento: { upsert: jest.fn(), deleteMany: jest.fn() },
+    $transaction: jest.fn(),
+    orcamento: { upsert: jest.fn(), deleteMany: jest.fn(), findMany: jest.fn() },
     transacao: { groupBy: jest.fn() },
 }));
 
@@ -37,6 +38,50 @@ describe('budgetRepository — cliente de transação (BUG-15b)', () => {
             })
         );
         expect(prisma.orcamento.deleteMany).toHaveBeenCalledWith({ where: { usuarioId: 'u1', mesReferencia } });
+    });
+});
+
+describe('budgetRepository.copiarParaMes em transação (PULSO-TASK-236)', () => {
+    const mesOrigem = new Date(2026, 0, 1);
+    const mesDestino = new Date(2026, 1, 1);
+    let tx;
+
+    beforeEach(() => {
+        tx = { orcamento: { upsert: jest.fn() } };
+        prisma.$transaction.mockImplementation(async (fn) => fn(tx));
+        prisma.orcamento.findMany.mockResolvedValue([
+            { categoriaId: 'c1', limiteValor: '100', rolloverAtivo: false, valorRollover: 0 },
+            { categoriaId: 'c2', limiteValor: '200', rolloverAtivo: true, valorRollover: 0 },
+        ]);
+        prisma.transacao.groupBy.mockResolvedValue([{ categoriaId: 'c2', _sum: { valor: '150' } }]);
+    });
+
+    it('grava todos os upserts do destino dentro de uma única transação', async () => {
+        tx.orcamento.upsert.mockImplementation(async ({ create }) => ({ id: create.categoriaId, ...create }));
+
+        const criados = await budgetRepository.copiarParaMes('u1', mesOrigem, mesDestino);
+
+        expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+        expect(tx.orcamento.upsert).toHaveBeenCalledTimes(2);
+        expect(prisma.orcamento.upsert).not.toHaveBeenCalled();
+        expect(criados.map((c) => [c.categoriaId, c.mesReferencia, c.limiteValor, c.valorRollover])).toEqual([
+            ['c1', mesDestino, 100, 0],
+            ['c2', mesDestino, 250, 50],
+        ]);
+    });
+
+    it('falha no meio propaga o erro e nenhuma escrita sai da transação', async () => {
+        tx.orcamento.upsert
+            .mockResolvedValueOnce({ id: 'c1' })
+            .mockRejectedValueOnce(new Error('falha no upsert'));
+
+        await expect(budgetRepository.copiarParaMes('u1', mesOrigem, mesDestino)).rejects.toThrow(
+            'falha no upsert'
+        );
+
+        expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+        expect(tx.orcamento.upsert).toHaveBeenCalledTimes(2);
+        expect(prisma.orcamento.upsert).not.toHaveBeenCalled();
     });
 });
 

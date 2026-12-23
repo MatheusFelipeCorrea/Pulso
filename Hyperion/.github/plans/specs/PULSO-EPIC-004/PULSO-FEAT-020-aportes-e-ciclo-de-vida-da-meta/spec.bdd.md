@@ -53,6 +53,14 @@ Then cada aporte é gravado numa transação de banco que trava a linha da meta,
 And o segundo aporte, ao ver a soma passar de 100, responde `400` "Valor do aporte não pode ultrapassar o que falta para atingir a meta" e nada dele é gravado
 - **Evidência:** `Codigo/Pulso/api/tests/unit/repositories/metaRepository.test.js` › "metaRepository.registrarAporteComSoma (BUG-15a)"; `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "propaga 400 quando a soma dos aportes passaria do alvo (aporte concorrente, RN-062)" (PULSO-TASK-199)
 
+### Scenario 6c: Excluir aporte é tudo ou nada (PULSO-TASK-236)
+Given uma meta com um aporte de 50
+When o usuário envia `DELETE /api/metas/:id/aportes/:aporteId` e a atualização de `valorAtual`/status da meta falha depois da exclusão do aporte
+Then a exclusão do aporte e a atualização da meta rodam no mesmo `prisma.$transaction` e são desfeitas juntas
+And a API devolve o erro sem deixar `valorAtual` desalinhado dos aportes
+And se a exclusão do aporte falhar, a meta não é atualizada
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/metaService.test.js` › "excluir aporte em transação (PULSO-TASK-236)"; `Codigo/Pulso/api/tests/unit/repositories/metaRepository.test.js` › "metaRepository — excluir aporte em transação (PULSO-TASK-236)"
+
 ### Scenario 7: Aporte em meta que não está ativa (RN-064, RN-066)
 Given uma meta PAUSADA, CONCLUIDA ou CANCELADA
 When o usuário tenta registrar um aporte

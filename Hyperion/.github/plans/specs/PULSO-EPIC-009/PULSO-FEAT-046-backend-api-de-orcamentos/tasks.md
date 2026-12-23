@@ -14,17 +14,19 @@
 | Scenario 1 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
 | Scenario 2 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
 | Scenario 3 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
-| Scenario 4 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ⚠️ parcial (`copiarParaMes` do repository sem teste) |
+| Scenario 4 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js`, `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js` | ✅ coberto (`copiarParaMes` testado na PULSO-TASK-236) |
 | Scenario 5 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
 | Scenario 6 | `Codigo/Pulso/api/tests/unit/middlewares/validateMiddleware.test.js` | ⚠️ parcial (schemas de orçamento sem teste) |
 | Scenario 7 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` | ✅ coberto |
 | Scenario 8 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js`, `Codigo/Pulso/api/tests/integration/authIsolation.test.js` | ✅ coberto |
 | Scenario 9 | `Codigo/Pulso/api/tests/unit/services/budgetService.test.js`, `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js` | ✅ coberto |
+| Scenario 10b | `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js` | ✅ coberto |
 | Scenario 11 | `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js`, `Codigo/Pulso/api/tests/unit/utils/monthUtils.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
 - ~~Não há migration que crie a tabela `orcamentos`~~ — ✅ corrigido (PULSO-TASK-183): `20260714140000_orcamentos_tabela` cria a tabela de forma idempotente; `prisma migrate deploy` agora sobe num Postgres vazio.
 - ~~`salvarOrcamentos` faz os upserts e a remoção fora da lista sem transação: uma falha no meio deixa o mês parcialmente salvo.~~ ✅ Corrigido em PULSO-TASK-204
+- ~~`copiarParaMes` faz os upserts do mês de destino sem transação: uma falha no meio deixa o mês parcialmente copiado.~~ ✅ Corrigido em PULSO-TASK-236
 - `categoriaId` repetida no mesmo lote cai no `403` ("não pertence ao usuário"), mensagem enganosa para o caso.
 - `DELETE /orcamentos/:id` existe, mas o web não o usa (a remoção acontece pelo `POST` com a lista sem a categoria).
 
@@ -36,3 +38,4 @@ Achados desta spec com correção registrada no relatório `Documentacao/03-Audi
 - PULSO-TASK-204 (BUG-15b) — Salvar o orçamento do mês em transação — ✅ corrigido: upserts e remoção fora da lista rodam em um único `prisma.$transaction` interativo (`budgetRepository.upsert`/`deletarForaDaLista` aceitam o cliente da transação); falha no meio desfaz tudo.
 - PULSO-TASK-226 (TST-01) — Criar testes HTTP de autenticação e isolamento entre usuários — ✅ corrigido: `tests/integration/authIsolation.test.js` (supertest + repositórios mockados) cobre `401` sem token/token inválido nas rotas do módulo e `404` sem efeitos colaterais ao acessar recurso de outro usuário.
 - PULSO-TASK-235 (BUG-21) — Concluir o BUG-21: usar o fuso do app no resumo do calendário, no Dashboard e nos orçamentos — ✅ corrigido: o mês corrente padrão (`mesAtualString`, usado em `?mes=` ausente e no job de alertas) vem de America/Sao_Paulo; `calcularGastosPorCategoria` usa `intervaloDoMesNoFuso`; o `mesReferencia` gravado não mudou.
+- PULSO-TASK-236 — Gravar em transação: copiar orçamentos para outro mês e excluir aporte de meta — ✅ corrigido: `budgetRepository.copiarParaMes` grava os upserts do destino em um único `prisma.$transaction` (cliente `tx` repassado ao `upsert`); falha no meio desfaz a cópia (Scenario 10b). A parte de metas está na spec PULSO-FEAT-020.

@@ -390,17 +390,28 @@ const excluirAporte = async (usuarioId, metaId, aporteId) => {
         throw new AppError('Aporte não encontrado', 404);
     }
 
-    await metaRepository.excluirAporte(aporteId);
+    // PULSO-TASK-236: exclusão do aporte e atualização do valorAtual eram escritas separadas;
+    // uma falha entre elas deixava a meta com valor desalinhado dos aportes.
+    // await metaRepository.excluirAporte(aporteId);
 
     const novoValorAtual = Math.max(0, roundMoney(Number(meta.valorAtual) - Number(aporte.valor)));
     const aportes = meta.aportes.filter((item) => item.id !== aporteId);
     const { valorRestante } = calcProgressoMeta({ ...meta, valorAtual: novoValorAtual });
     const aindaConcluida = valorRestante <= 0;
 
-    const metaAtualizada = await metaRepository.atualizar(metaId, usuarioId, {
-        valorAtual: novoValorAtual,
-        status: aindaConcluida ? 'CONCLUIDA' : meta.status === 'CONCLUIDA' ? 'ATIVA' : meta.status,
-        concluidaEm: aindaConcluida ? meta.concluidaEm : null,
+    // const metaAtualizada = await metaRepository.atualizar(metaId, usuarioId, { ... });
+    const metaAtualizada = await metaRepository.emTransacao(async (tx) => {
+        await metaRepository.excluirAporte(aporteId, tx);
+        return metaRepository.atualizar(
+            metaId,
+            usuarioId,
+            {
+                valorAtual: novoValorAtual,
+                status: aindaConcluida ? 'CONCLUIDA' : meta.status === 'CONCLUIDA' ? 'ATIVA' : meta.status,
+                concluidaEm: aindaConcluida ? meta.concluidaEm : null,
+            },
+            tx
+        );
     });
 
     return mapMeta({ ...metaAtualizada, aportes });

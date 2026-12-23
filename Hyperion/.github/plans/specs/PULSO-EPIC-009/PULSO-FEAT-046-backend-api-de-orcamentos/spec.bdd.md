@@ -76,6 +76,13 @@ And a remoção das categorias fora da lista não é executada
 And a API devolve o erro sem deixar o mês salvo pela metade
 - **Evidência:** `Codigo/Pulso/api/tests/unit/services/budgetService.test.js` › "grava upserts e remoção na mesma transação e propaga falha no meio (BUG-15b)"; `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js`
 
+### Scenario 10b: Copiar para outro mês é tudo ou nada (PULSO-TASK-236)
+Given o mês de origem `2026-01` tem limites para `c1` e `c2` e o destino `2026-02` está vazio
+When o usuário envia `POST /api/orcamentos/copiar` e o upsert de `c2` falha depois de `c1` ter sido gravado
+Then todos os upserts do destino rodam em um único `prisma.$transaction` e são desfeitos
+And a API devolve o erro sem deixar o mês de destino copiado pela metade
+- **Evidência:** `Codigo/Pulso/api/tests/unit/repositories/budgetRepository.test.js` › "budgetRepository.copiarParaMes em transação (PULSO-TASK-236)"
+
 ### Scenario 11: Mês corrente e gasto do mês no fuso do app (BUG-21, PULSO-TASK-235)
 Given o servidor roda em UTC e agora são 23:30 de 31/03/2026 em SP (01/04 02:30 UTC)
 When o usuário consulta `GET /api/orcamentos` ou `GET /api/orcamentos/status` sem `mes`, ou o job de alertas roda

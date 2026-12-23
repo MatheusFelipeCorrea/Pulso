@@ -92,3 +92,36 @@ describe('metaRepository.registrarAporteComSoma (BUG-15a)', () => {
         expect(tx.aporteMeta.create).not.toHaveBeenCalled();
     });
 });
+
+describe('metaRepository — excluir aporte em transação (PULSO-TASK-236)', () => {
+    it('emTransacao repassa o cliente da transação e excluirAporte/atualizar o usam', async () => {
+        const tx = {
+            aporteMeta: { delete: jest.fn().mockResolvedValue({ id: 'ap-1' }) },
+            meta: { update: jest.fn().mockResolvedValue({ id: 'meta-1', valorAtual: 0 }) },
+        };
+        prisma.$transaction.mockImplementation(async (fn) => fn(tx));
+
+        const meta = await metaRepository.emTransacao(async (cliente) => {
+            await metaRepository.excluirAporte('ap-1', cliente);
+            return metaRepository.atualizar('meta-1', 'usr-1', { valorAtual: 0 }, cliente);
+        });
+
+        expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+        expect(tx.aporteMeta.delete).toHaveBeenCalledWith({ where: { id: 'ap-1' } });
+        expect(tx.meta.update).toHaveBeenCalledWith({
+            where: { id: 'meta-1', usuarioId: 'usr-1' },
+            data: { valorAtual: 0 },
+        });
+        expect(meta).toEqual({ id: 'meta-1', valorAtual: 0 });
+    });
+
+    it('erro dentro da transação é propagado', async () => {
+        prisma.$transaction.mockImplementation(async (fn) => fn({}));
+
+        await expect(
+            metaRepository.emTransacao(async () => {
+                throw new Error('falhou');
+            })
+        ).rejects.toThrow('falhou');
+    });
+});

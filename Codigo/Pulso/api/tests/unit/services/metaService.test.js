@@ -11,6 +11,8 @@ const metaRepository = require('../../../src/repositories/metaRepository');
 const transactionRepository = require('../../../src/repositories/transactionRepository');
 const metaService = require('../../../src/services/metaService');
 
+const TX = { cliente: 'transacao' };
+
 const metaBase = (overrides = {}) => ({
     id: 'meta-1',
     usuarioId: 'usr-1',
@@ -41,6 +43,7 @@ describe('metaService', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
+        metaRepository.emTransacao.mockImplementation(async (fn) => fn(TX));
     });
 
     it('rejeita meta com prazo no passado', async () => {
@@ -276,12 +279,18 @@ describe('metaService', () => {
 
         const result = await metaService.excluirAporte('usr-1', 'meta-1', 'ap-2');
 
-        expect(metaRepository.excluirAporte).toHaveBeenCalledWith('ap-2');
-        expect(metaRepository.atualizar).toHaveBeenCalledWith('meta-1', 'usr-1', {
-            valorAtual: 80,
-            status: 'ATIVA',
-            concluidaEm: null,
-        });
+        expect(metaRepository.emTransacao).toHaveBeenCalledTimes(1);
+        expect(metaRepository.excluirAporte).toHaveBeenCalledWith('ap-2', TX);
+        expect(metaRepository.atualizar).toHaveBeenCalledWith(
+            'meta-1',
+            'usr-1',
+            {
+                valorAtual: 80,
+                status: 'ATIVA',
+                concluidaEm: null,
+            },
+            TX
+        );
         expect(result.status).toBe('ATIVA');
         expect(result.valorAtual).toBe('80.00');
         expect(result.valorRestante).toBe('20.00');
@@ -315,12 +324,49 @@ describe('metaService', () => {
 
         const result = await metaService.excluirAporte('usr-1', 'meta-1', 'ap-1');
 
-        expect(metaRepository.atualizar).toHaveBeenCalledWith('meta-1', 'usr-1', {
-            valorAtual: 0,
-            status: 'ATIVA',
-            concluidaEm: null,
-        });
+        expect(metaRepository.atualizar).toHaveBeenCalledWith(
+            'meta-1',
+            'usr-1',
+            {
+                valorAtual: 0,
+                status: 'ATIVA',
+                concluidaEm: null,
+            },
+            TX
+        );
         expect(result.status).toBe('ATIVA');
+    });
+
+    describe('excluir aporte em transação (PULSO-TASK-236)', () => {
+        beforeEach(() => {
+            metaRepository.buscarPorId.mockResolvedValue(
+                metaBase({ valorAlvo: 200, valorAtual: 50, aportes: [{ id: 'ap-1', valor: 50 }] })
+            );
+            metaRepository.buscarAporte.mockResolvedValue({ id: 'ap-1', valor: 50 });
+        });
+
+        it('falha ao atualizar a meta propaga o erro da transação (exclusão desfeita junto)', async () => {
+            metaRepository.excluirAporte.mockResolvedValue(undefined);
+            metaRepository.atualizar.mockRejectedValue(new Error('falha no update'));
+
+            await expect(metaService.excluirAporte('usr-1', 'meta-1', 'ap-1')).rejects.toThrow(
+                'falha no update'
+            );
+
+            expect(metaRepository.emTransacao).toHaveBeenCalledTimes(1);
+            expect(metaRepository.excluirAporte).toHaveBeenCalledWith('ap-1', TX);
+            expect(metaRepository.atualizar).toHaveBeenCalledWith('meta-1', 'usr-1', expect.any(Object), TX);
+        });
+
+        it('falha ao excluir o aporte não atualiza o valor da meta', async () => {
+            metaRepository.excluirAporte.mockRejectedValue(new Error('falha no delete'));
+
+            await expect(metaService.excluirAporte('usr-1', 'meta-1', 'ap-1')).rejects.toThrow(
+                'falha no delete'
+            );
+
+            expect(metaRepository.atualizar).not.toHaveBeenCalled();
+        });
     });
 
     describe('editar meta concluída (BUG-14)', () => {

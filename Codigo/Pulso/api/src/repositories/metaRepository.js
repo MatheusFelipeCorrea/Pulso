@@ -180,10 +180,14 @@ const buscarAporte = async (aporteId, metaId, usuarioId) =>
         },
     });
 
-const excluirAporte = async (aporteId) =>
-    prisma.aporteMeta.delete({
+// `db` permite rodar dentro de `emTransacao` (PULSO-TASK-236).
+const excluirAporte = async (aporteId, db = prisma) =>
+    db.aporteMeta.delete({
         where: { id: aporteId },
     });
+
+/** Executa `fn(tx)` num `prisma.$transaction` interativo: tudo ou nada (PULSO-TASK-236). */
+const emTransacao = async (fn) => prisma.$transaction(fn);
 
 module.exports = {
     listarPorUsuario,
@@ -199,4 +203,5 @@ module.exports = {
     registrarAporteComSoma,
     buscarAporte,
     excluirAporte,
+    emTransacao,
 };

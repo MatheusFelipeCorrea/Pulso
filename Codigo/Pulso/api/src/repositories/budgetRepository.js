@@ -93,22 +93,31 @@ const calcularGastosPorCategoria = async (usuarioId, mesReferencia) => {
 const copiarParaMes = async (usuarioId, mesOrigem, mesDestino) => {
     const origem = await buscarPorUsuarioEMes(usuarioId, mesOrigem);
     const gastosOrigem = await calcularGastosPorCategoria(usuarioId, mesOrigem);
-    const criados = [];
 
-    for (const item of origem) {
-        const valorRollover = calcularValorRollover(item, gastosOrigem[item.categoriaId]);
-        const orcamento = await upsert({
-            usuarioId,
-            categoriaId: item.categoriaId,
-            mesReferencia: mesDestino,
-            limiteValor: Number(item.limiteValor) + valorRollover,
-            rolloverAtivo: item.rolloverAtivo,
-            valorRollover,
-        });
-        criados.push(orcamento);
-    }
-
-    return criados;
+    // PULSO-TASK-236: os upserts rodavam fora de transação; uma falha no meio deixava o mês
+    // de destino copiado pela metade.
+    // const criados = [];
+    // for (const item of origem) { ... const orcamento = await upsert({ ... }); criados.push(orcamento); }
+    // return criados;
+    return prisma.$transaction(async (tx) => {
+        const criados = [];
+        for (const item of origem) {
+            const valorRollover = calcularValorRollover(item, gastosOrigem[item.categoriaId]);
+            const orcamento = await upsert(
+                {
+                    usuarioId,
+                    categoriaId: item.categoriaId,
+                    mesReferencia: mesDestino,
+                    limiteValor: Number(item.limiteValor) + valorRollover,
+                    rolloverAtivo: item.rolloverAtivo,
+                    valorRollover,
+                },
+                tx
+            );
+            criados.push(orcamento);
+        }
+        return criados;
+    });
 };
 
 module.exports = {
