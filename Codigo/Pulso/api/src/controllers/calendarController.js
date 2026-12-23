@@ -102,7 +102,8 @@ const callbackGoogle = async (req, res) => {
             throw new Error(`Google retornou erro na autorização: ${erroGoogle}`);
         }
 
-        const usuarioId = googleCalendarService.consumirStateOAuth(state);
+        // const usuarioId = googleCalendarService.consumirStateOAuth(state); // PULSO-TASK-232: agora assíncrono (banco)
+        const usuarioId = await googleCalendarService.consumirStateOAuth(state);
 
         const redirectUri = googleCalendarService.buildRedirectUri(req);
 

@@ -1,4 +1,9 @@
+jest.mock('../../src/config/database', () => ({
+    codigoUsoUnico: { create: jest.fn(), deleteMany: jest.fn() },
+}));
+
 const bcrypt = require('bcryptjs');
+const prisma = require('../../src/config/database');
 const AppError = require('../../src/utils/appError');
 const logger = require('../../src/utils/logger');
 const authService = require('../../src/services/authService');
@@ -18,6 +23,16 @@ const usuarioBase = {
 describe('authService', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        // PULSO-TASK-232: simula a PK de `codigos_uso_unico` (segunda gravação => P2002)
+        const chavesUsadas = new Set();
+        prisma.codigoUsoUnico.create.mockImplementation(async ({ data }) => {
+            if (chavesUsadas.has(data.chave)) {
+                throw Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
+            }
+            chavesUsadas.add(data.chave);
+            return data;
+        });
+        prisma.codigoUsoUnico.deleteMany.mockResolvedValue({ count: 0 });
     });
 
     describe('registerUser', () => {
@@ -576,6 +591,42 @@ describe('authService', () => {
             expect(fulfilled).toHaveLength(1);
             expect(rejected).toHaveLength(1);
             expect(rejected[0].reason).toMatchObject({ statusCode: 401 });
+        });
+
+        it('rejeita com 401 o código já trocado em outra instância (P2002 no banco) sem emitir sessão', async () => {
+            authRepositoryMock.findById.mockResolvedValue(usuarioBase);
+            const redirectUrl = await authService.buildGoogleCallbackRedirect(usuarioBase);
+            const exchange = new URL(redirectUrl).searchParams.get('exchange');
+            prisma.codigoUsoUnico.create.mockRejectedValueOnce(
+                Object.assign(new Error('Unique constraint failed'), { code: 'P2002' })
+            );
+
+            await expect(authService.exchangeOAuthSession(exchange)).rejects.toMatchObject({
+                statusCode: 401,
+            });
+            expect(authRepositoryMock.createRefreshToken).not.toHaveBeenCalled();
+
+            const { data } = prisma.codigoUsoUnico.create.mock.calls[0][0];
+            expect(data.tipo).toBe('oauth_exchange');
+            expect(data.chave).toMatch(/^[a-f0-9]{64}$/);
+            expect(JSON.stringify(data)).not.toContain(exchange);
+        });
+
+        it('mantém o login funcionando com o banco de uso único fora do ar (fallback em memória)', async () => {
+            authRepositoryMock.findById.mockResolvedValue(usuarioBase);
+            authRepositoryMock.createRefreshToken.mockResolvedValue({ id: 'rt-oauth-3' });
+            prisma.codigoUsoUnico.create.mockRejectedValue(new Error('Connection terminated'));
+
+            const redirectUrl = await authService.buildGoogleCallbackRedirect(usuarioBase);
+            const exchange = new URL(redirectUrl).searchParams.get('exchange');
+
+            const result = await authService.exchangeOAuthSession(exchange);
+            expect(result.accessToken).toBeTruthy();
+            expect(logger.warn).toHaveBeenCalled();
+
+            await expect(authService.exchangeOAuthSession(exchange)).rejects.toMatchObject({
+                statusCode: 401,
+            });
         });
     });
 

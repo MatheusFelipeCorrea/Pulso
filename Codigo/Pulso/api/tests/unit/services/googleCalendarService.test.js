@@ -14,6 +14,7 @@ jest.mock('../../../src/config/database', () => ({
         upsert: jest.fn(),
     },
     lembrete: { updateMany: jest.fn() },
+    codigoUsoUnico: { create: jest.fn(), deleteMany: jest.fn() },
 }));
 jest.mock('../../../src/utils/googleOAuth', () => ({
     createOAuthClient: jest.fn(),
@@ -42,6 +43,16 @@ describe('googleCalendarService', () => {
         mockOauth2Ctor.mockImplementation(() => ({ userinfo: { get: mockOauthGet } }));
         clientMock.generateAuthUrl.mockReturnValue('https://google/auth');
         createOAuthClient.mockReturnValue(clientMock);
+        // PULSO-TASK-232: simula a PK de `codigos_uso_unico` (segunda gravação => P2002)
+        const chavesUsadas = new Set();
+        prisma.codigoUsoUnico.create.mockImplementation(async ({ data }) => {
+            if (chavesUsadas.has(data.chave)) {
+                throw Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
+            }
+            chavesUsadas.add(data.chave);
+            return data;
+        });
+        prisma.codigoUsoUnico.deleteMany.mockResolvedValue({ count: 0 });
     });
 
     it('retorna status desconectado quando não há vínculo', async () => {
@@ -89,11 +100,11 @@ describe('googleCalendarService', () => {
     describe('state do OAuth (SEC-01)', () => {
         it('aceita state válido e devolve o usuário que iniciou o fluxo', async () => {
             const state = await gerarState('u1');
-            expect(googleCalendarService.consumirStateOAuth(state)).toBe('u1');
+            await expect(googleCalendarService.consumirStateOAuth(state)).resolves.toBe('u1');
         });
 
-        it('rejeita state forjado com o id em claro', () => {
-            expect(() => googleCalendarService.consumirStateOAuth('u-vitima')).toThrow(
+        it('rejeita state forjado com o id em claro', async () => {
+            await expect(googleCalendarService.consumirStateOAuth('u-vitima')).rejects.toThrow(
                 'Autorização do Google inválida ou expirada'
             );
         });
@@ -105,20 +116,46 @@ describe('googleCalendarService', () => {
                 JSON.stringify({ u: 'u-vitima', n: 'abc', e: Date.now() + 60_000 })
             ).toString('base64url');
 
-            expect(() =>
+            await expect(
                 googleCalendarService.consumirStateOAuth(`${payloadForjado}.${assinatura}`)
-            ).toThrow('Autorização do Google inválida ou expirada');
+            ).rejects.toThrow('Autorização do Google inválida ou expirada');
         });
 
-        it('rejeita state ausente', () => {
-            expect(() => googleCalendarService.consumirStateOAuth(undefined)).toThrow();
+        it('rejeita state ausente', async () => {
+            await expect(googleCalendarService.consumirStateOAuth(undefined)).rejects.toThrow();
         });
 
         it('rejeita state reutilizado', async () => {
             const state = await gerarState('u1');
-            googleCalendarService.consumirStateOAuth(state);
+            await googleCalendarService.consumirStateOAuth(state);
 
-            expect(() => googleCalendarService.consumirStateOAuth(state)).toThrow(
+            await expect(googleCalendarService.consumirStateOAuth(state)).rejects.toThrow(
+                'Autorização do Google inválida ou expirada'
+            );
+        });
+
+        it('rejeita state já usado em outra instância (P2002 no banco) e não grava o nonce em claro', async () => {
+            const state = await gerarState('u1');
+            const { n: nonce } = JSON.parse(Buffer.from(state.split('.')[0], 'base64url').toString());
+            prisma.codigoUsoUnico.create.mockRejectedValueOnce(
+                Object.assign(new Error('Unique constraint failed'), { code: 'P2002' })
+            );
+
+            await expect(googleCalendarService.consumirStateOAuth(state)).rejects.toThrow(
+                'Autorização do Google inválida ou expirada'
+            );
+            const { data } = prisma.codigoUsoUnico.create.mock.calls.at(-1)[0];
+            expect(data.chave).toMatch(/^[a-f0-9]{64}$/);
+            expect(data.chave).not.toContain(nonce);
+            expect(data.tipo).toBe('google_calendar_state');
+        });
+
+        it('aceita o state quando o banco falha (fallback em memória) e ainda bloqueia o reuso', async () => {
+            const state = await gerarState('u1');
+            prisma.codigoUsoUnico.create.mockRejectedValue(new Error('Connection terminated'));
+
+            await expect(googleCalendarService.consumirStateOAuth(state)).resolves.toBe('u1');
+            await expect(googleCalendarService.consumirStateOAuth(state)).rejects.toThrow(
                 'Autorização do Google inválida ou expirada'
             );
         });
@@ -130,7 +167,7 @@ describe('googleCalendarService', () => {
 
             spy.mockReturnValue(agora + 11 * 60 * 1000);
 
-            expect(() => googleCalendarService.consumirStateOAuth(state)).toThrow(
+            await expect(googleCalendarService.consumirStateOAuth(state)).rejects.toThrow(
                 'Autorização do Google inválida ou expirada'
             );
         });

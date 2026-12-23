@@ -6,6 +6,7 @@ const authRepository = require('../repositories/authRepository');
 const { emitEvent, EVENT_QUEUES } = require('../messaging/events');
 const { disconnectUserSockets } = require('../realtime/emitters');
 const categoryService = require('./categoryService');
+const codigoUsoUnicoService = require('./codigoUsoUnicoService');
 const logger = require('../utils/logger');
 const env = require('../config/env');
 const { isPrismaUniqueViolation, mapPrismaUniqueViolation } = require('../utils/prismaErrors');
@@ -28,15 +29,17 @@ const OAUTH_EXCHANGE_TTL = '60s';
 const OAUTH_EXCHANGE_TTL_MS = 60 * 1000;
 
 // PULSO-TASK-169 (SEC-08): registro em memória de códigos OAuth já consumidos com TTL (single-instance Render)
-const consumedOAuthExchanges = new Map();
-
-const purgeExpiredOAuthExchanges = (now = Date.now()) => {
-    for (const [key, expiresAt] of consumedOAuthExchanges.entries()) {
-        if (expiresAt <= now) {
-            consumedOAuthExchanges.delete(key);
-        }
-    }
-};
+// PULSO-TASK-232: substituído pelo registro no banco (`codigoUsoUnicoService`), válido entre instâncias;
+// o controle em memória continua lá como fallback quando o banco falha.
+// const consumedOAuthExchanges = new Map();
+//
+// const purgeExpiredOAuthExchanges = (now = Date.now()) => {
+//     for (const [key, expiresAt] of consumedOAuthExchanges.entries()) {
+//         if (expiresAt <= now) {
+//             consumedOAuthExchanges.delete(key);
+//         }
+//     }
+// };
 
 const maskEmail = (email) => {
     const [local, domain] = email.split('@');
@@ -536,16 +539,25 @@ const exchangeOAuthSession = async (exchangeToken) => {
     }
 
     const now = Date.now();
-    purgeExpiredOAuthExchanges(now);
+    // purgeExpiredOAuthExchanges(now); // PULSO-TASK-232
     const exchangeKey =
         decoded.jti || crypto.createHash('sha256').update(String(exchangeToken)).digest('hex');
 
-    if (consumedOAuthExchanges.has(exchangeKey)) {
-        throw new AppError('Sessão OAuth expirada. Tente entrar com Google novamente.', 401);
-    }
+    // PULSO-TASK-232: uso único persistido no banco (vale entre instâncias e após restart)
+    // if (consumedOAuthExchanges.has(exchangeKey)) {
+    //     throw new AppError('Sessão OAuth expirada. Tente entrar com Google novamente.', 401);
+    // }
 
     const expiresAt = decoded.exp ? decoded.exp * 1000 + 5000 : now + OAUTH_EXCHANGE_TTL_MS + 5000;
-    consumedOAuthExchanges.set(exchangeKey, expiresAt);
+    // consumedOAuthExchanges.set(exchangeKey, expiresAt);
+    const primeiroUso = await codigoUsoUnicoService.consumir(
+        codigoUsoUnicoService.TIPOS.OAUTH_EXCHANGE,
+        exchangeKey,
+        expiresAt
+    );
+    if (!primeiroUso) {
+        throw new AppError('Sessão OAuth expirada. Tente entrar com Google novamente.', 401);
+    }
 
     const usuario = await authRepository.findById(decoded.sub);
     if (!usuario) {

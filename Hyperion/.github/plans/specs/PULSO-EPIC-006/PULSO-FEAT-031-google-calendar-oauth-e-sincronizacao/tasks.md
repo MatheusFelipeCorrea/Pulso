@@ -20,7 +20,7 @@
 | Scenario 9 | `Codigo/Pulso/api/tests/unit/services/googleCalendarService.test.js`, `Codigo/Pulso/api/tests/unit/controllers/calendarController.test.js` | ✅ coberto |
 
 ## Divergências entre card e código
-- ~~**Segurança:** o `state` do OAuth é o `usuarioId` em claro e o callback é público (sem `authMiddleware`). Não há nonce, assinatura nem vínculo com a sessão.~~ ✅ Corrigido em PULSO-TASK-171: `state` assinado, com nonce, validade de 10 minutos e uso único.
+- ~~**Segurança:** o `state` do OAuth é o `usuarioId` em claro e o callback é público (sem `authMiddleware`). Não há nonce, assinatura nem vínculo com a sessão.~~ ✅ Corrigido em PULSO-TASK-171: `state` assinado, com nonce, validade de 10 minutos e uso único (persistido no banco desde a PULSO-TASK-232).
 - ~~O card diz "Revoga; limpa tokens": `desconectar` revoga no Google, mas não zera `tokensGoogle`. O envelope criptografado fica no banco e `estaConectado` passa a depender só de `googleCalendarAtivo=false`.~~ ✅ Corrigido em PULSO-TASK-172: `tokensGoogle` é zerado ao desconectar.
 - A task diz "opcionalmente remove calendário Pulso", mas o código sempre exclui o calendário "Pulso" no Google ao desconectar.
 - ~~Erros no callback (ex.: `code` inválido) seguem para o handler de erro e devolvem JSON na aba do navegador, em vez de redirecionar ao front com um status de falha.~~ ✅ Corrigido em PULSO-TASK-171: redireciona para `/calendar?google=error` (o front ainda não exibe aviso específico para esse status).
@@ -33,3 +33,4 @@ Achados desta spec com correção registrada no relatório `Documentacao/03-Audi
 
 - PULSO-TASK-171 (SEC-01) — Corrigir CSRF na vinculação do Google Agenda — ✅ corrigido: o `state` passou a ser assinado (HMAC com chave derivada do `JWT_SECRET`), com nonce, validade de 10 minutos e uso único (controle em memória); o callback rejeita `state` inválido/expirado/reutilizado e redireciona ao front com `google=error`.
 - PULSO-TASK-172 (SEC-10) — Apagar os tokens do Google ao desconectar a agenda — ✅ corrigido: `desconectar` grava `tokensGoogle` como `NULL` (também quando a revogação falha ou os tokens estão ilegíveis) e limpa tokens que sobraram de desconexões antigas.
+- PULSO-TASK-232 — Persistir no banco o uso único do state OAuth e do exchange code — ✅ corrigido: o nonce do `state` consumido passa a ser gravado (hash SHA-256) na tabela `codigos_uso_unico` via `codigoUsoUnicoService`; `P2002` rejeita o reuso entre instâncias e após restart, e o controle em memória ficou só como fallback quando o banco falha.

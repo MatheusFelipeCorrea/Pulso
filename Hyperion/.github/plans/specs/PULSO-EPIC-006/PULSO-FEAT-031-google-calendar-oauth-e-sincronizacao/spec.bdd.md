@@ -74,7 +74,9 @@ And o callback é público, mas só vincula a conta ao usuário do `state` assin
 
 ### Scenario 9: `state` forjado, expirado ou reutilizado no callback (SEC-01)
 Given um atacante que conhece o `usuarioId` da vítima
-When conclui o fluxo do Google e chama o callback com `state` igual ao id em claro, com payload adulterado, expirado (mais de 10 minutos) ou já consumido
+When conclui o fluxo do Google e chama o callback com `state` igual ao id em claro, com payload adulterado, expirado (mais de 10 minutos) ou já consumido (em qualquer instância da API, inclusive antes de um restart)
 Then o `state` é rejeitado e nenhuma conta Google é vinculada
+And o consumo do nonce é gravado como hash SHA-256 na tabela `codigos_uso_unico`; violação da PK (`P2002`) indica que outra chamada já usou o `state`
+And se o banco falhar por outro motivo, o callback segue com o controle de uso único em memória da instância e um aviso no log
 And a API redireciona para `${FRONTEND_URL}/calendar?google=error`
-- **Evidência:** `Codigo/Pulso/api/tests/unit/services/googleCalendarService.test.js` › "rejeita state forjado com o id em claro", "rejeita state com payload adulterado", "rejeita state ausente", "rejeita state reutilizado", "rejeita state expirado"; `Codigo/Pulso/api/tests/unit/controllers/calendarController.test.js` › "state forjado não vincula e redireciona com falha"
+- **Evidência:** `Codigo/Pulso/api/tests/unit/services/googleCalendarService.test.js` › "rejeita state forjado com o id em claro", "rejeita state com payload adulterado", "rejeita state ausente", "rejeita state reutilizado", "rejeita state expirado", "rejeita state já usado em outra instância (P2002 no banco) e não grava o nonce em claro", "aceita o state quando o banco falha (fallback em memória) e ainda bloqueia o reuso"; `Codigo/Pulso/api/tests/unit/controllers/calendarController.test.js` › "state forjado não vincula e redireciona com falha", "state já consumido (rejeição assíncrona do banco) não vincula e redireciona com falha"; `Codigo/Pulso/api/tests/unit/services/codigoUsoUnicoService.test.js`

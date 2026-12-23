@@ -71,6 +71,24 @@ describe('calendarController.callbackGoogle (SEC-01)', () => {
         expect(next).not.toHaveBeenCalled();
     });
 
+    it('state já consumido (rejeição assíncrona do banco) não vincula e redireciona com falha', async () => {
+        googleCalendarService.consumirStateOAuth.mockRejectedValue(
+            new AppError('Autorização do Google inválida ou expirada', 400)
+        );
+        const res = buildRes();
+        const next = jest.fn();
+
+        await calendarController.callbackGoogle(
+            { query: { code: 'c1', state: 'assinado' } },
+            res,
+            next
+        );
+
+        expect(googleCalendarService.processarCallback).not.toHaveBeenCalled();
+        expect(res.redirect).toHaveBeenCalledWith(`${FRONT}/calendar?google=error`);
+        expect(next).not.toHaveBeenCalled();
+    });
+
     it('erro devolvido pelo Google redireciona com falha sem consumir o state', async () => {
         const res = buildRes();
 

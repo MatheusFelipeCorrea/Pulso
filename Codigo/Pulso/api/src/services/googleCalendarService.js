@@ -8,6 +8,7 @@ const { createOAuthClient } = require('../utils/googleOAuth');
 const { encryptTokens, decryptTokens } = require('../utils/googleTokenCrypto');
 
 const googleCalendarSync = require('./googleCalendarSyncService');
+const codigoUsoUnicoService = require('./codigoUsoUnicoService');
 
 const SCOPES = [
     'https://www.googleapis.com/auth/calendar',
@@ -32,7 +33,9 @@ const getOAuthClient = (redirectUri) => createOAuthClient(redirectUri);
 // A chave é derivada do JWT_SECRET com rótulo próprio para que o `state` nunca
 // seja aceito como token de acesso (e vice-versa).
 const STATE_TTL_MS = 10 * 60 * 1000;
-const statesConsumidos = new Map();
+// PULSO-TASK-232: o uso único passou para o banco (`codigoUsoUnicoService`), válido entre instâncias;
+// o controle em memória continua lá como fallback quando o banco falha.
+// const statesConsumidos = new Map();
 
 const chaveState = () =>
     crypto.createHmac('sha256', env.JWT_SECRET).update('pulso:google-calendar:oauth-state').digest();
@@ -40,11 +43,12 @@ const chaveState = () =>
 const assinarState = (payload) =>
     crypto.createHmac('sha256', chaveState()).update(payload).digest('base64url');
 
-const limparStatesExpirados = (agora) => {
-    for (const [nonce, expiraEm] of statesConsumidos) {
-        if (expiraEm <= agora) statesConsumidos.delete(nonce);
-    }
-};
+// PULSO-TASK-232: limpeza feita pelo `codigoUsoUnicoService`
+// const limparStatesExpirados = (agora) => {
+//     for (const [nonce, expiraEm] of statesConsumidos) {
+//         if (expiraEm <= agora) statesConsumidos.delete(nonce);
+//     }
+// };
 
 const gerarStateOAuth = (usuarioId) => {
     const payload = Buffer.from(
@@ -60,10 +64,10 @@ const gerarStateOAuth = (usuarioId) => {
 
 /**
  * Valida o `state` recebido no callback e o marca como usado.
- * O controle de reuso fica em memória até a expiração do `state`.
- * @returns {string} usuarioId que iniciou o fluxo
+ * O controle de reuso fica no banco até a expiração do `state` (PULSO-TASK-232).
+ * @returns {Promise<string>} usuarioId que iniciou o fluxo
  */
-const consumirStateOAuth = (state) => {
+const consumirStateOAuth = async (state) => {
     const invalido = () => new AppError('Autorização do Google inválida ou expirada', 400);
 
     if (typeof state !== 'string' || state.length > 1024) throw invalido();
@@ -85,14 +89,20 @@ const consumirStateOAuth = (state) => {
     }
 
     const agora = Date.now();
-    limparStatesExpirados(agora);
+    // limparStatesExpirados(agora); // PULSO-TASK-232
 
     if (!dados?.u || !dados?.n || typeof dados.e !== 'number' || dados.e <= agora) {
         throw invalido();
     }
 
-    if (statesConsumidos.has(dados.n)) throw invalido();
-    statesConsumidos.set(dados.n, dados.e);
+    // if (statesConsumidos.has(dados.n)) throw invalido();
+    // statesConsumidos.set(dados.n, dados.e);
+    const primeiroUso = await codigoUsoUnicoService.consumir(
+        codigoUsoUnicoService.TIPOS.GOOGLE_CALENDAR_STATE,
+        dados.n,
+        dados.e
+    );
+    if (!primeiroUso) throw invalido();
 
     return dados.u;
 };

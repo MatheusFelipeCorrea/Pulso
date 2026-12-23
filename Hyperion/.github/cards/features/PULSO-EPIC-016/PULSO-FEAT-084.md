@@ -35,6 +35,7 @@ Corrigir os achados abaixo, registrados no relatório `Documentacao/03-Auditoria
 - PULSO-TASK-168
 - PULSO-TASK-169
 - PULSO-TASK-170
+- PULSO-TASK-232
 
 ## 📋 Resumo
 
@@ -43,3 +44,4 @@ Corrigir os achados abaixo, registrados no relatório `Documentacao/03-Auditoria
 - PULSO-TASK-168 — SEC-07: Mascarar o email no GET /reset-password/:token
 - PULSO-TASK-169 — SEC-08: Tornar de uso único o código de troca do login Google
 - PULSO-TASK-170 — SEC-05: Validar o tipo do JWT e revalidar a sessão do socket
+- PULSO-TASK-232 — Persistir no banco o uso único do state OAuth e do exchange code
