@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-241"
 title: "Evolução do saldo, maiores gastos e métricas rápidas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -43,5 +43,8 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Saldo acumulado (inclui o ajuste de saldo da importação, como o Dashboard), maiores gastos, métricas e categorias disponíveis
+
 ### ⏳ Pendente
-- Tudo
+- Nada

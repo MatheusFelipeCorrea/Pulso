@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-243"
 title: "Testes de integração e contrato da API de relatórios"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -30,7 +30,7 @@ Seguir padrão dos testes em `api/tests/integration/`
 - Cenários de mês com e sem dados, virada de ano, recurso zerado e categoria nova
 
 ### Spec BDD
-- Criar `spec.bdd.md` do épico em `Hyperion/.github/plans/specs/PULSO-EPIC-018/` (skill acceptance-spec)
+- Movida para PULSO-TASK-253 (escrita uma vez para o épico inteiro)
 
 ## ✅ Critérios de Aceite
 
@@ -38,5 +38,10 @@ Seguir padrão dos testes em `api/tests/integration/`
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `tests/integration/reportRoutes.test.js` (401, 400, 404, 422 e repasse do usuário do token)
+- `tests/unit/services/reportService.test.js` (comparativo, série, recursos, métricas, vazio, mês em andamento, 404, 422)
+- Suíte completa da API verde (1.024 testes) e lint sem erros
+
 ### ⏳ Pendente
-- Tudo
+- Nada

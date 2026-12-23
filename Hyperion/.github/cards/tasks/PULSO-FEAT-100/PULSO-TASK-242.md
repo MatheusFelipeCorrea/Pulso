@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-242"
 title: "Análise por categoria e lista de transações para exportação"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -37,5 +37,8 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `GET /api/reports/categorias/:categoriaId` (404 via `categoryRepository.buscarPorId`) e `GET /api/reports/transacoes` (422 acima de 10.000)
+
 ### ⏳ Pendente
-- Tudo
+- Nada

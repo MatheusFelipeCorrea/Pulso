@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-100"
 title: "API de relatórios (agregações por período)"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -87,6 +87,8 @@ Todas as transações do período (sem paginação, limite de 10.000) para as ex
 
 ### ✅ Concluído
 - Contrato definido
+- Implementação e testes (TASK-239 a 243)
+- No `saldo` do comparativo também vai `variacaoPercentual`; `categoriaQueMaisCresceu` traz `atual` e `anterior`; a análise por categoria traz `atual`, `anterior` e `variacaoPercentual`
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada
