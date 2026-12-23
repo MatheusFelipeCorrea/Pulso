@@ -29,6 +29,7 @@ import './styles/purchase-planning.css'
 import './styles/expense-split.css'
 import './styles/landing.css'
 import './styles/dashboard.css'
+import './styles/reports.css'
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-245"
 title: "Blocos: comparativo, receitas x despesas e gastos por recurso"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -39,5 +39,9 @@ Seguir padrão de: `web/src/components/features/dashboard/DashboardIncomeExpense
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `ReportComparisonCards` (variação em % para receitas e despesas, em R$ para o saldo; "Novo" quando não há base), `MonthComparisonChart` (mês escolhido em destaque, totais no topo, tooltip com saldo) e `ReportResourceChart` (recursos ordenados, "Sem gastos" quando zerado)
+- Poupança ganhou o token `--ds-resource-poupanca` (claro e escuro)
+
 ### ⏳ Pendente
-- Tudo
+- Nada

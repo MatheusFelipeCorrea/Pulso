@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Plus, Tag, Tags } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Pagination } from '@/design-system/components/navigation/Pagination/Pagination.jsx'
@@ -16,6 +17,7 @@ import { useTransactionFilterOptions } from '@/hooks/useTransactionFilterOptions
 import {
   buildTransactionApiFiltros,
   DEFAULT_TRANSACTION_FILTROS,
+  filtrosTransacaoFromSearchParams,
   filtrosTransacaoIguais,
 } from '@/utils/transactionFilters.js'
 
@@ -25,8 +27,9 @@ export default function TransactionsPage() {
   // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
 
-  const [filtros, setFiltros] = useState(() => DEFAULT_TRANSACTION_FILTROS())
-  const [filtrosAtivos, setFiltrosAtivos] = useState(() => DEFAULT_TRANSACTION_FILTROS())
+  const [searchParams] = useSearchParams()
+  const [filtros, setFiltros] = useState(() => filtrosTransacaoFromSearchParams(searchParams))
+  const [filtrosAtivos, setFiltrosAtivos] = useState(() => filtrosTransacaoFromSearchParams(searchParams))
   const [pagina, setPagina] = useState(1)
 
   const filtrosPendentes = useMemo(

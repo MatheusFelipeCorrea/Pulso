@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-101"
 title: "Tela de Relatórios (/reports)"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-9"
@@ -61,6 +61,9 @@ Como usuário, eu quero uma tela de relatórios com filtro de período e os bloc
 
 ### ✅ Concluído
 - Protótipo aprovado pelo PO
+- Tela `/reports` com filtro de período (abas, setas e grade), comparativo, receitas x despesas, gastos por recurso, evolução do saldo, métricas, análise por categoria e maiores gastos
+- Estados, responsivo (3/2/1 colunas), temas claro e escuro, acessibilidade e testes Vitest (381 verdes)
+- Spec BDD (19 cenários) e code review sem bloqueadores
 
 ### ⏳ Pendente
-- Implementação dos blocos, estados e testes
+- Botões de exportação (PDF, Excel e CSV) — PULSO-FEAT-102
