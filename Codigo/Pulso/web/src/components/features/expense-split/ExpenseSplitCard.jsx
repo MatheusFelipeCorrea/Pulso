@@ -1,6 +1,6 @@
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { Bell, Calendar, Check, CircleDollarSign, Clock, Eye, Pencil, Trash2 } from 'lucide-react'
+import { Bell, Calendar, Check, Eye, Pencil, Trash2 } from 'lucide-react'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { Badge } from '@/design-system/components/data-display/Badge/Badge.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
@@ -24,6 +24,11 @@ export function ExpenseSplitCard({
 }) {
   const participantes = getParticipantesVisiveis(divisao)
   const pagador = getPagador(divisao)
+  const pagos = participantes.filter((p) => p.status === 'PAGO')
+  const valorPendente = participantes
+    .filter((p) => p.status !== 'PAGO')
+    .reduce((acc, p) => acc + Number(p.valor ?? 0), 0)
+  const progresso = participantes.length ? Math.round((pagos.length / participantes.length) * 100) : 0
 
   return (
     <li className="expense-split-card">
@@ -40,54 +45,87 @@ export function ExpenseSplitCard({
         >
           {resolveBadgeIcon(divisao.icone ?? 'Receipt', { size: 18 })}
         </span>
-        <h3 className="expense-split-card__title">{divisao.titulo}</h3>
-      </div>
-
-      <div className="expense-split-card__meta">
-        <span>
-          <CircleDollarSign size={14} aria-hidden /> {formatCurrency(divisao.valorTotal)}
-        </span>
-        <span>
-          <Calendar size={14} aria-hidden /> {formatDate(divisao.data)}
-        </span>
+        <div className="expense-split-card__heading">
+          <h3 className="expense-split-card__title">{divisao.titulo}</h3>
+          <span className="expense-split-card__date">
+            <Calendar size={12} aria-hidden /> {formatDate(divisao.data)}
+          </span>
+        </div>
+        <strong className="expense-split-card__total">{formatCurrency(divisao.valorTotal)}</strong>
       </div>
 
       {pagador ? (
-        <p className="expense-split-card__payer">{pagador.nome} pagou</p>
+        <div className="expense-split-card__payer">
+          <Avatar name={pagador.nome} size="xs" fallback="color" />
+          <span>
+            <strong>{pagador.nome}</strong> pagou a conta
+          </span>
+        </div>
+      ) : null}
+
+      {participantes.length > 0 ? (
+        <div className="expense-split-card__progress">
+          <div className="expense-split-card__progress-labels">
+            <span>
+              {pagos.length} de {participantes.length} {participantes.length === 1 ? 'pago' : 'pagos'}
+            </span>
+            {valorPendente > 0 ? (
+              <span className="expense-split-card__progress-pending">
+                Falta {formatCurrency(valorPendente)}
+              </span>
+            ) : (
+              <span className="expense-split-card__progress-done">Tudo acertado</span>
+            )}
+          </div>
+          <div
+            className="expense-split-card__progress-track"
+            role="progressbar"
+            aria-label={`Pagamentos de ${divisao.titulo}`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progresso}
+          >
+            <span className="expense-split-card__progress-fill" style={{ width: `${progresso}%` }} />
+          </div>
+        </div>
       ) : null}
 
       <ul className="expense-split-card__participants">
-        {participantes.map((participante) => (
-          <li key={participante.id} className="expense-split-card__participant">
-            <span
-              className={`expense-split-card__status-dot expense-split-card__status-dot--${participante.status === 'PAGO' ? 'pago' : 'pendente'}`}
-              aria-hidden
+        {participantes.map((participante) => {
+          const pago = participante.status === 'PAGO'
+          return (
+            <li
+              key={participante.id}
+              className={`expense-split-card__participant expense-split-card__participant--${pago ? 'pago' : 'pendente'}`}
             >
-              {participante.status === 'PAGO' ? <Check size={12} /> : <Clock size={11} />}
-            </span>
-            <Avatar name={participante.nome} size="sm" fallback="color" />
-            <span className="expense-split-card__participant-name">{participante.nome}</span>
-            <strong className="expense-split-card__participant-value">
-              {formatCurrency(participante.valor)}
-            </strong>
-            <Badge variant={participante.status === 'PAGO' ? 'success' : 'warning'} size="sm">
-              {participante.status === 'PAGO' ? 'Pago' : 'Pendente'}
-            </Badge>
-            {participante.status === 'PENDENTE' ? (
-              <div className="expense-split-card__participant-actions">
-                <Tooltip content="Marcar como pago">
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    ariaLabel={`Marcar ${participante.nome} como pago`}
-                    icon={<Check size={14} />}
-                    onClick={() => onMarcarPago?.(divisao, participante)}
-                  />
-                </Tooltip>
+              <Avatar name={participante.nome} size="sm" fallback="color" />
+              <div className="expense-split-card__participant-info">
+                <span className="expense-split-card__participant-name" title={participante.nome}>
+                  {participante.nome}
+                </span>
+                <strong className="expense-split-card__participant-value">
+                  {formatCurrency(participante.valor)}
+                </strong>
               </div>
-            ) : null}
-          </li>
-        ))}
+              <Badge variant={pago ? 'success' : 'warning'} size="sm">
+                {pago ? 'Pago' : 'Pendente'}
+              </Badge>
+              {!pago ? (
+                <div className="expense-split-card__participant-actions">
+                  <Tooltip content="Marcar como pago">
+                    <IconButton
+                      variant="ghost"
+                      size="sm"
+                      ariaLabel={`Marcar ${participante.nome} como pago`}
+                      icon={<Check size={14} />}
+                      onClick={() => onMarcarPago?.(divisao, participante)}
+                    />
+                  </Tooltip>
+                </div>
+              ) : null}
+            </li>
+          )
+        })}
       </ul>
 
       <footer className="expense-split-card__footer">

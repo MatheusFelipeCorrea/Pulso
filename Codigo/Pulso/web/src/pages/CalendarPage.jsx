@@ -563,6 +563,8 @@ export default function CalendarPage() {
 
             onMarkPaid={handleMarcarPago}
 
+            onCreateReminder={abrirNovoLembrete}
+
           />
 
         </div>
