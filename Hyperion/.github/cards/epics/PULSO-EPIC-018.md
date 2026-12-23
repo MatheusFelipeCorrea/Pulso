@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-018"
 title: "Relatórios Financeiros"
-status: "Backlog"
+status: "In Progress"
 type: "Epic"
 priority: "Highest"
 sprint: "Sprint-9"

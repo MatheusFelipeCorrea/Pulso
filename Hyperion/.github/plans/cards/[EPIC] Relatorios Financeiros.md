@@ -18,7 +18,7 @@
 ---
 card_id: "PULSO-EPIC-018"
 title: "Relatórios Financeiros"
-status: "Backlog"
+status: "In Progress"
 type: "Epic"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -105,7 +105,7 @@ O usuário escolhe um período e enxerga, numa única tela:
 ---
 card_id: "PULSO-FEAT-100"
 title: "API de relatórios (agregações por período)"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -191,9 +191,11 @@ Todas as transações do período (sem paginação, limite de 10.000) para as ex
 
 ### ✅ Concluído
 - Contrato definido
+- Implementação e testes (TASK-239 a 243)
+- No `saldo` do comparativo também vai `variacaoPercentual`; `categoriaQueMaisCresceu` traz `atual` e `anterior`; a análise por categoria traz `atual`, `anterior` e `variacaoPercentual`
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada
 
 ---
 ---
@@ -327,7 +329,7 @@ Para intervalos, o sufixo vira o intervalo (ex.: `2026-07_a_2026-12`, `2026`).
 ---
 card_id: "PULSO-TASK-239"
 title: "Rotas, validação e resolução de período dos relatórios"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -377,14 +379,19 @@ Seguir padrão de: `api/src/schemas/transactionSchemas.js`
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `reportRoutes.js` (montado em `/api/reports`), `reportController.js` e `reportSchemas.js` (Zod 4)
+- `reportPeriodService.js`: `resolverPeriodo` (janela, anterior e gráfico) e `diasConsiderados`
+- Testes em `tests/unit/services/reportPeriodService.test.js`
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-240"
 title: "Comparativo, receitas x despesas e gastos por recurso"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -426,14 +433,19 @@ Seguir padrão de: `api/src/services/dashboardService.js` (`obterSerieReceitasDe
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Comparativo, série mensal e gastos por recurso em `reportService.js`
+- Agregação feita no serviço a partir de uma única busca da janela (o Prisma não agrupa por mês sem SQL cru); `transactionRepository.js` não precisou mudar
+- Conferido no banco local: receitas e despesas de nov/2026 e dez/2026 iguais às do Dashboard
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-241"
 title: "Evolução do saldo, maiores gastos e métricas rápidas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -475,14 +487,17 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Saldo acumulado (inclui o ajuste de saldo da importação, como o Dashboard), maiores gastos, métricas e categorias disponíveis
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-242"
 title: "Análise por categoria e lista de transações para exportação"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -518,14 +533,17 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `GET /api/reports/categorias/:categoriaId` (404 via `categoryRepository.buscarPorId`) e `GET /api/reports/transacoes` (422 acima de 10.000)
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-243"
 title: "Testes de integração e contrato da API de relatórios"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -554,7 +572,7 @@ Seguir padrão dos testes em `api/tests/integration/`
 - Cenários de mês com e sem dados, virada de ano, recurso zerado e categoria nova
 
 ### Spec BDD
-- Criar `spec.bdd.md` do épico em `Hyperion/.github/plans/specs/PULSO-EPIC-018/` (skill acceptance-spec)
+- Movida para PULSO-TASK-253 (escrita uma vez para o épico inteiro)
 
 ## ✅ Critérios de Aceite
 
@@ -562,8 +580,13 @@ Seguir padrão dos testes em `api/tests/integration/`
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `tests/integration/reportRoutes.test.js` (401, 400, 404, 422 e repasse do usuário do token)
+- `tests/unit/services/reportService.test.js` (comparativo, série, recursos, métricas, vazio, mês em andamento, 404, 422)
+- Suíte completa da API verde (1.024 testes) e lint sem erros
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
@@ -995,6 +1018,9 @@ categories:
   - **RF-206** Maiores gastos do período (top 5 + atalho para Transações)
   - **RF-207** Métricas rápidas (média diária, dia mais caro, categoria que mais cresceu)
   - **RF-208** Exportação em Excel com aba de resumo e abas de tabelas
+
+### `Hyperion/.github/plans/specs/PULSO-EPIC-018/spec.bdd.md` (NOVO — CRIAR)
+- Spec BDD do épico (skill acceptance-spec), vinda da PULSO-TASK-243
 
 ## ✅ Critérios de Aceite
 

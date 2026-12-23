@@ -19,6 +19,7 @@ const cronRoutes = require('./cronRoutes');
 const syncRoutes = require('./syncRoutes');
 const dashboardRoutes = require('./dashboardRoutes');
 const importRoutes = require('./importRoutes');
+const reportRoutes = require('./reportRoutes');
 
 const router = express.Router();
 
@@ -42,5 +43,6 @@ router.use('/cron', cronRoutes);
 router.use('/sync', syncRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/importacoes', importRoutes);
+router.use('/reports', reportRoutes);
 
 module.exports = router;

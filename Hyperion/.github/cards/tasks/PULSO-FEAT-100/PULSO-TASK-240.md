@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-240"
 title: "Comparativo, receitas x despesas e gastos por recurso"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -43,5 +43,10 @@ Seguir padrão de: `api/src/services/dashboardService.js` (`obterSerieReceitasDe
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Comparativo, série mensal e gastos por recurso em `reportService.js`
+- Agregação feita no serviço a partir de uma única busca da janela (o Prisma não agrupa por mês sem SQL cru); `transactionRepository.js` não precisou mudar
+- Conferido no banco local: receitas e despesas de nov/2026 e dez/2026 iguais às do Dashboard
+
 ### ⏳ Pendente
-- Tudo
+- Nada

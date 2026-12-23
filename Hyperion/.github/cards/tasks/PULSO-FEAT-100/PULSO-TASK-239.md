@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-239"
 title: "Rotas, validação e resolução de período dos relatórios"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -51,5 +51,10 @@ Seguir padrão de: `api/src/schemas/transactionSchemas.js`
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `reportRoutes.js` (montado em `/api/reports`), `reportController.js` e `reportSchemas.js` (Zod 4)
+- `reportPeriodService.js`: `resolverPeriodo` (janela, anterior e gráfico) e `diasConsiderados`
+- Testes em `tests/unit/services/reportPeriodService.test.js`
+
 ### ⏳ Pendente
-- Tudo
+- Nada

@@ -29,6 +29,9 @@ categories:
   - **RF-207** Métricas rápidas (média diária, dia mais caro, categoria que mais cresceu)
   - **RF-208** Exportação em Excel com aba de resumo e abas de tabelas
 
+### `Hyperion/.github/plans/specs/PULSO-EPIC-018/spec.bdd.md` (NOVO — CRIAR)
+- Spec BDD do épico (skill acceptance-spec), vinda da PULSO-TASK-243
+
 ## ✅ Critérios de Aceite
 
 - Tabela de rastreabilidade do módulo 09 aponta para PULSO-EPIC-018
