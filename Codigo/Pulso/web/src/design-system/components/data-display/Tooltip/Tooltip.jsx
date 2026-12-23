@@ -10,21 +10,8 @@ import { createPortal } from 'react-dom'
 import { cn } from '../../../utils/cn.js'
 import { tooltipWrapperVariants } from './Tooltip.styles.jsx'
 
-const FLOATING_TOOLTIP_CLASS = [
-  'fixed z-[var(--ds-z-tooltip)]',
-  'px-3 py-2',
-  'text-sm',
-  'font-medium',
-  'rounded-md',
-  'shadow-lg',
-  'pointer-events-none',
-  'whitespace-nowrap',
-  'bg-[var(--ds-color-tooltip-bg)]',
-  'text-[var(--ds-color-tooltip-text)]',
-  'transition-opacity',
-  'duration-[var(--ds-transition-fast)]',
-  'opacity-100',
-].join(' ')
+// Visual em design-system/styles/components.css (.ds-tooltip), compartilhado pelos tooltips do app.
+const FLOATING_TOOLTIP_CLASS = 'ds-tooltip'
 
 function mergeRefs(...refs) {
   return (node) => {
@@ -156,6 +143,7 @@ export const Tooltip = ({
         ? createPortal(
             <div
               role="tooltip"
+              data-position={position}
               className={cn(FLOATING_TOOLTIP_CLASS, className)}
               style={{
                 top: coords.top,
