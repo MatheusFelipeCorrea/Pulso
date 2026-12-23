@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-095"
 title: "Correções — Viagens e moedas"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"

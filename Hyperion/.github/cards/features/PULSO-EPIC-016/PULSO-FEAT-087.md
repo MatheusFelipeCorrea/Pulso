@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-087"
 title: "Correções — Banco de dados — migrations"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"

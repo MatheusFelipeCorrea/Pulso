@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-096"
 title: "Correções — Dashboard e importação"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"

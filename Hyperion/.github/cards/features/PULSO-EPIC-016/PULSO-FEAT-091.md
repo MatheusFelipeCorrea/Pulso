@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-091"
 title: "Correções — Metas financeiras"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"

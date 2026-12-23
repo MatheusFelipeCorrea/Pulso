@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-084"
 title: "Correções — Segurança — autenticação e sessão"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"

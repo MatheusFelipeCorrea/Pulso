@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-088"
 title: "Correções — Transações — recorrência e edição"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"

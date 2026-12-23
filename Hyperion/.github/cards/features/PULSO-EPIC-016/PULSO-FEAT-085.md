@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-085"
 title: "Correções — Segurança — integrações externas e dados"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"

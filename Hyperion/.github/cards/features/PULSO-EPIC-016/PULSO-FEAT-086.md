@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-086"
 title: "Correções — Grupos — permissões, metas e tempo real"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"

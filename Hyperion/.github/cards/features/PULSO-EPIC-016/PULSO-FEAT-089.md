@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-089"
 title: "Correções — Lembretes e Google Agenda"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-016"
 title: "Correção dos achados das specs retroativas"
-status: "In Progress"
+status: "Done"
 type: "Epic"
 priority: "Highest"
 sprint: "Sprint-9"

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-097"
 title: "Correções — Homepage pública"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"

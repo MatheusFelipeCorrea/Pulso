@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-099"
 title: "Correções — Testes, cards e higiene"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"
