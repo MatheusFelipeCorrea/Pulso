@@ -54,9 +54,10 @@ When o usuário exporta o Excel
 Then o arquivo tem as abas Resumo, Transações, Receitas x Despesas, Gastos por recurso, Evolução do saldo, Maiores gastos e Categorias
 And os cabeçalhos são roxos com texto branco, a primeira linha fica congelada e com autofiltro
 And datas são datas do Excel (`dd/mm/yyyy`) e valores são números com formato R$
-And a aba Resumo traz os gráficos como imagem
-And o arquivo gerado é lido de volta sem erro
-- **Evidência:** `reportExports.test.js` › "montarWorkbookRelatorio" › "cria as 7 abas com cabeçalho congelado, autofiltro e formatos"
+And a aba Resumo traz a logo do Pulso, cartões e tabelas delimitadas
+And os gráficos "Receitas x despesas" e "Evolução do saldo acumulado" são gráficos nativos do Excel (interativos), com séries apontando para as abas de dados
+And o arquivo gerado é lido de volta sem erro, com ou sem a logo
+- **Evidência:** `reportExports.test.js` › "montarWorkbookRelatorio" › "cria as 7 abas com cabeçalho congelado, autofiltro e formatos", "resumo tem cabeçalho delimitado, cartões espaçados e tabelas com bordas", "injeta gráficos nativos ligados às abas de dados, ao lado da logo", "cria o desenho da aba quando não há logo"
 
 ### Scenario 9: Excel de período vazio
 Given um período sem movimentações

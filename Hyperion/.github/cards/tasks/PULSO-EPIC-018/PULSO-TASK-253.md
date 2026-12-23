@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-253"
 title: "Atualizar requisitos do módulo de relatórios"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -38,5 +38,8 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Tudo
+### ✅ Concluído
+- Módulo 09 do `Readme.md` de requisitos: RF-067 e RF-069..072 ajustados ao filtro e às exportações, RF-068 reescrito (sem pizza) e novos RF-205..208, todos marcados como entregues, com nota apontando para o PULSO-EPIC-018
+- Contadores atualizados: 207 RFs (124 prontos), Relatórios 10/10, distribuição por prioridade
+- `PULSO-EPIC-018/spec.bdd.md` com tabela RF → cenários (12 cenários) ligada às specs da FEAT-101/102 e aos testes da API
+- Cenário 8 da spec da FEAT-102 atualizado para logo e gráficos nativos do Excel
