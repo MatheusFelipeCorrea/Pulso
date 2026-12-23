@@ -2037,3 +2037,82 @@
 .ds-form-field-label--blue .ds-form-field-label__icon {
   color: #3b82f6;
 }
+
+/* ── Tooltip (padrão único do Pulso) ───────────────────────── */
+
+.ds-tooltip {
+  position: fixed;
+  z-index: var(--ds-z-tooltip, 400);
+  width: max-content;
+  max-width: min(280px, calc(100vw - 24px));
+  padding: 7px 11px;
+  border: 1px solid var(--ds-color-tooltip-border);
+  border-radius: 10px;
+  background: var(--ds-color-tooltip-bg);
+  color: var(--ds-color-tooltip-text);
+  box-shadow: var(--ds-shadow-tooltip);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  white-space: normal;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  animation: ds-tooltip-in 140ms ease-out;
+}
+
+.ds-tooltip::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--ds-color-tooltip-bg);
+  border: 1px solid var(--ds-color-tooltip-border);
+  transform: rotate(45deg);
+}
+
+.ds-tooltip[data-position='top']::after {
+  bottom: -5px;
+  left: calc(50% - 4px);
+  border-top: 0;
+  border-left: 0;
+}
+
+.ds-tooltip[data-position='bottom']::after {
+  top: -5px;
+  left: calc(50% - 4px);
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.ds-tooltip[data-position='left']::after {
+  right: -5px;
+  top: calc(50% - 4px);
+  border-bottom: 0;
+  border-left: 0;
+}
+
+.ds-tooltip[data-position='right']::after {
+  left: -5px;
+  top: calc(50% - 4px);
+  border-top: 0;
+  border-right: 0;
+}
+
+@keyframes ds-tooltip-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-tooltip {
+    animation: none;
+  }
+}

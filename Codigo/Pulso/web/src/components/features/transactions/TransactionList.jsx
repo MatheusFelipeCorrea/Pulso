@@ -7,6 +7,7 @@ import { getBadgeDefinition } from '@/components/badges/badgeCatalog.js'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
 import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
 import { cn } from '@/design-system/utils/cn.js'
@@ -88,9 +89,11 @@ function TransactionRow({ transacao, onEdit, onDelete }) {
 
         <div className="tx-item__actions">
           {transacao.recorrente || transacao.paiId ? (
-            <span className="tx-item__recurring" title="Transação recorrente" aria-label="Transação recorrente">
-              <RefreshCw size={14} />
-            </span>
+            <Tooltip content="Transação recorrente">
+              <span className="tx-item__recurring" aria-label="Transação recorrente">
+                <RefreshCw size={14} />
+              </span>
+            </Tooltip>
           ) : null}
           <IconButton
             variant="ghost"

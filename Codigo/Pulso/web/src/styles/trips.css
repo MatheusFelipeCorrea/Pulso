@@ -924,16 +924,17 @@
   gap: 4px;
   min-width: 108px;
   padding: 10px 12px;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 10px;
-  background: var(--ds-color-modal-bg);
-  box-shadow: var(--ds-shadow-md);
+  border: 1px solid var(--ds-color-tooltip-border);
+  border-radius: 12px;
+  background: var(--ds-color-tooltip-bg);
+  color: var(--ds-color-tooltip-text);
+  box-shadow: var(--ds-shadow-tooltip);
 }
 
 .trips-chart__tooltip-label {
   font-size: 11px;
   font-weight: 500;
-  color: var(--ds-color-text-secondary);
+  color: var(--ds-color-tooltip-muted);
 }
 
 .trips-chart__tooltip-value {
