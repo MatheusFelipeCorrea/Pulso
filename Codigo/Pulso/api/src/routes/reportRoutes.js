@@ -2,6 +2,7 @@ const express = require('express');
 const authMiddleware = require('../middlewares/authMiddleware');
 const validateMiddleware = require('../middlewares/validateMiddleware');
 const reportController = require('../controllers/reportController');
+const { reportExportRateLimit } = require('../middlewares/reportExportRateLimit');
 const { relatorioPeriodoSchema, relatorioCategoriaSchema } = require('../schemas/reportSchemas');
 
 const router = express.Router();
@@ -16,6 +17,7 @@ router.get(
 );
 router.get(
     '/transacoes',
+    reportExportRateLimit,
     validateMiddleware(relatorioPeriodoSchema),
     reportController.listarTransacoesExportacao
 );

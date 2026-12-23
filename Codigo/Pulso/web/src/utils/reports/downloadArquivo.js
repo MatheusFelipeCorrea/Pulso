@@ -8,5 +8,6 @@ export function baixarArquivo(blob, nome) {
   document.body.appendChild(link)
   link.click()
   link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  // Em celulares e arquivos grandes o navegador pode demorar a ler o blob: revoga só depois de 1 min.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }

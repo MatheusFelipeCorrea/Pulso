@@ -6,8 +6,10 @@ const {
 } = require('../utils/dateTimezone');
 const { AJUSTE_SALDO_IMPORTACAO_DESCRICAO } = require('../utils/importBeneficioUtils');
 
+// `NOT: { descricao: X }` vira `NOT descricao = X`, que no SQL descarta também `descricao IS NULL`.
+// Descrição é opcional, então o nulo precisa ser tratado explicitamente.
 const whereExcluiAjusteSaldoImportacao = {
-    NOT: { descricao: AJUSTE_SALDO_IMPORTACAO_DESCRICAO },
+    OR: [{ descricao: null }, { descricao: { not: AJUSTE_SALDO_IMPORTACAO_DESCRICAO } }],
 };
 
 const mergeWhere = (base, extra) => {

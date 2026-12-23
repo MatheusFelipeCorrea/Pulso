@@ -3,6 +3,7 @@ import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { RECURSO_RELATORIO, formatPercentual } from '@/utils/reportUtils.js'
 import { CORES_EXPORTACAO } from './reportChartImages.js'
 import { SEM_MOVIMENTO, formatDataBR, formatDataHoraGeracao } from './reportExportFormat.js'
+import { pdfTexto } from './pdfTexto.js'
 
 const COR = {
   ...CORES_EXPORTACAO,
@@ -12,8 +13,6 @@ const COR = {
   roxoClaro: '#F3EEFF',
 }
 
-/** Helvetica padrão (WinAnsi) não tem o sinal de menos U+2212. */
-const pdfTexto = (texto) => String(texto ?? '').replaceAll('\u2212', '-')
 const moeda = (valor) => pdfTexto(formatCurrency(Number(valor ?? 0)))
 const percentual = (valor) => pdfTexto(formatPercentual(valor, { sinal: true }))
 
@@ -69,7 +68,10 @@ function Tabela({ colunas, linhas }) {
 function Secao({ titulo, children, podeQuebrar = false }) {
   return (
     <View style={s.secao} wrap={podeQuebrar}>
-      <Text style={s.secaoTitulo}>{titulo}</Text>
+      {/* `minPresenceAhead` evita título órfão no fim da página em seções que quebram. */}
+      <Text style={s.secaoTitulo} minPresenceAhead={48}>
+        {titulo}
+      </Text>
       {children}
     </View>
   )
@@ -84,13 +86,20 @@ function Grafico({ titulo, imagem }) {
   )
 }
 
-function CardComparativo({ rotulo, item, anterior, cor }) {
+/** O saldo varia em reais (o percentual some quando o anterior é zero ou negativo), como na tela. */
+function variacaoDoCard(item, emReais) {
+  if (!emReais) return percentual(item?.variacaoPercentual)
+  const valor = Number(item?.variacaoValor ?? 0)
+  return `${valor >= 0 ? '+' : '-'}${moeda(Math.abs(valor))}`
+}
+
+function CardComparativo({ rotulo, item, anterior, cor, variacaoEmReais = false }) {
   return (
     <View style={s.card}>
       <Text style={s.cardRotulo}>{rotulo}</Text>
       <Text style={[s.cardValor, cor && { color: cor }]}>{moeda(item?.atual)}</Text>
       <Text style={s.cardDetalhe}>
-        {pdfTexto(`${anterior}: ${moeda(item?.anterior)} (${percentual(item?.variacaoPercentual)})`)}
+        {pdfTexto(`${anterior}: ${moeda(item?.anterior)} (${variacaoDoCard(item, variacaoEmReais)})`)}
       </Text>
     </View>
   )
@@ -124,6 +133,7 @@ export function ReportPdfDocument({ resumo, usuario, graficos, geradoEm = new Da
             <CardComparativo rotulo="Despesas" item={comparativo?.despesas} anterior={anterior} cor={COR.despesa} />
             <CardComparativo
               rotulo="Saldo"
+              variacaoEmReais
               item={comparativo?.saldo}
               anterior={anterior}
               cor={saldoAtual < 0 ? COR.despesa : COR.primaria}

@@ -214,5 +214,18 @@ describe('reportService', () => {
             });
             expect(prisma.transacao.findMany.mock.calls[0][0].where.AND[0].usuarioId).toBe(USUARIO);
         });
+
+        it('mantém transações sem descrição (só o ajuste de importação fica de fora) e ordena de forma estável', async () => {
+            prisma.transacao.count.mockResolvedValue(0);
+            prisma.transacao.findMany.mockResolvedValue([]);
+            await listarTransacoesExportacao(USUARIO, { mes: '2026-12' });
+
+            const { where, orderBy } = prisma.transacao.findMany.mock.calls[0][0];
+            // `NOT descricao = X` no SQL descartaria também `descricao IS NULL`.
+            expect(where.AND[1]).toEqual({
+                OR: [{ descricao: null }, { descricao: { not: AJUSTE_SALDO_IMPORTACAO_DESCRICAO } }],
+            });
+            expect(orderBy).toEqual([{ data: 'asc' }, { criadoEm: 'asc' }, { id: 'asc' }]);
+        });
     });
 });

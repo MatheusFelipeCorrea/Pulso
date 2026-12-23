@@ -53,7 +53,13 @@ const resumo = (sobrescrever = {}) => ({
   metricas: {
     mediaDiaria: '377.45',
     diaMaisCaro: { data: '2026-12-08', total: '1514.00' },
-    categoriaQueMaisCresceu: { categoria, atual: '3000.00', anterior: '2000.00', variacaoValor: '1000.00', variacaoPercentual: 50 },
+    categoriaQueMaisCresceu: {
+      categoria,
+      atual: '3000.00',
+      anterior: '2000.00',
+      variacaoValor: '1000.00',
+      variacaoPercentual: 50,
+    },
   },
   categoriasDisponiveis: [{ ...categoria, total: '3000.00' }],
   ...sobrescrever,
@@ -191,10 +197,7 @@ describe('ReportsPage', () => {
     await user.click(screen.getByRole('radio', { name: 'Últimos 3 meses' }))
 
     await waitFor(() =>
-      expect(reportService.obterResumo).toHaveBeenLastCalledWith(
-        { periodo: '3m', mes: '2026-12' },
-        expect.anything()
-      )
+      expect(reportService.obterResumo).toHaveBeenLastCalledWith({ periodo: '3m', mes: '2026-12' }, expect.anything())
     )
     expect(screen.getByTestId('location')).toHaveTextContent('/reports?periodo=3m&mes=2026-12')
   })
@@ -227,6 +230,18 @@ describe('ReportsPage', () => {
     expect(screen.getAllByText('Nenhuma despesa neste período.').length).toBeGreaterThan(0)
     expect(screen.getByText('Nenhuma categoria com gastos neste período.')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Ver todos/ })).not.toBeInTheDocument()
+  })
+
+  it('se trocar o período falhar, o Exportar fica desabilitado (não exporta o resumo antigo)', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderPagina()
+    await screen.findByRole('group', { name: 'Comparativo com o período anterior' })
+    expect(screen.getByRole('button', { name: /exportar/i })).toBeEnabled()
+
+    reportService.obterResumo.mockRejectedValueOnce({ response: { data: { message: 'Falha ao gerar o relatório.' } } })
+    await user.click(screen.getByRole('radio', { name: 'Últimos 3 meses' }))
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /exportar/i })).toBeDisabled())
   })
 
   it('erro da API mostra a mensagem com "Tentar novamente" e recarrega', async () => {
