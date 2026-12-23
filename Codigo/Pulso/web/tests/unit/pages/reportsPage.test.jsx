@@ -7,6 +7,12 @@ import ReportsPage from '@/pages/ReportsPage.jsx'
 import * as reportService from '@/services/reportService.js'
 
 // PULSO-TASK-248: tela de relatórios (PULSO-FEAT-101), com a API mockada.
+vi.mock('@/design-system/components/feedback/Toast/useToast.js', () => ({
+  useToast: () => ({ success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }),
+}))
+vi.mock('@/store/hooks', () => ({
+  useAppSelector: (seletor) => seletor({ auth: { user: { nome: 'Matheus' } } }),
+}))
 vi.mock('@/services/reportService.js', () => ({
   obterResumo: vi.fn(),
   obterAnaliseCategoria: vi.fn(),

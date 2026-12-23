@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-250"
 title: "Exportação em Excel com aba de resumo e abas de tabelas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -40,5 +40,10 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Tudo
+### ✅ Concluído
+- `exceljs` ^4.4.0 adicionado; chunk `exceljs.min` separado, carregado só no clique
+- Planilha com 7 abas conferida com dados reais (523 transações, 2 imagens no Resumo); relida pelo próprio ExcelJS nos testes
+- Menu "Exportar" no cabeçalho de `/reports` (PDF, Excel, CSV) com navegação por teclado; ocupa a largura toda no celular
+
+### ⚠️ Desvios
+- `npm audit` acusa `unzipper` (só leitura de xlsx, não usado) e `uuid` como dependências transitivas do `exceljs`; correção só com `--force`

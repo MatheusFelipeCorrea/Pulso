@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-251"
 title: "Exportação das transações em CSV"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -20,8 +20,9 @@ categories:
 
 ## 🛠️ Implementação
 
-### `web/src/components/features/reports/ExportCSVButton/ExportCSVButton.jsx` (EXISTENTE, vazio — MODIFICAR)
-- Usa `papaparse` (já instalado) para gerar o arquivo a partir de `GET /api/reports/transacoes`
+### `web/src/utils/reports/reportCsv.js` (NOVO — CRIADO)
+- Serializador próprio a partir de `GET /api/reports/transacoes`; item "Transações em CSV" do `ReportExportMenu`
+- Substitui o stub vazio `ExportCSVButton/` (removido)
 
 ## 📐 Regras de Negócio
 
@@ -36,5 +37,9 @@ categories:
 
 ## 📋 Resumo
 
-### ⏳ Pendente
-- Tudo
+### ✅ Concluído
+- CSV com BOM, `;`, vírgula decimal e as 7 colunas; transferência como "Origem → Destino"
+- Proteção contra *CSV injection* (texto iniciado por `=`, `+`, `-`, `@` ganha `'`)
+
+### ⚠️ Desvios
+- Sem `papaparse`: a versão instalada tem aviso de segurança no `npm audit` e o formato é simples o bastante para um serializador próprio
