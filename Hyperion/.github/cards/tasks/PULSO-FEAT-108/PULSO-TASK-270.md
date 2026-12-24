@@ -1,6 +1,6 @@
 ---
 card_id: "PULSO-TASK-270"
-title: "Rotas do chat, histórico de 24 h, rate limit e limpeza"
+title: "Rotas do chat, conversas de 30 dias, rate limit e limpeza"
 status: "Backlog"
 type: "Task"
 priority: "High"
@@ -16,32 +16,40 @@ categories:
   - "Regra de Negócio"
 ---
 
-# [TASK] Rotas do chat, histórico de 24 h, rate limit e limpeza
+# [TASK] Rotas do chat, conversas de 30 dias, rate limit e limpeza
 
-> **Contexto:** Sprint-10 · Feature PULSO-FEAT-108. Expõe o chat e cuida do ciclo de vida das mensagens (RF-053, RN-129, RN-130).
+> **Contexto:** Sprint-10 · Feature PULSO-FEAT-108. Expõe o chat e cuida do ciclo de vida das conversas, no estilo ChatGPT (RF-053, RF-217, RN-129, RN-130).
 
 ## 🛠️ Implementação
 
-### `api/prisma/schema.prisma` + migration (EXISTENTE — MODIFICAR)
-- `MensagemChat` ganha `metadados Json?` (prévia de lançamento, vídeos, modo limitado). Migration aditiva
+### `api/prisma/schema.prisma` + migration (MODIFICAR)
+- Novo modelo `ConversaChat` (`conversas_chat`): id, usuarioId, titulo (até 80), criadoEm, atualizadoEm; índice (usuarioId, atualizadoEm)
+- `MensagemChat` ganha `conversaId String?` (FK com exclusão em cascata) e `metadados Json?` (prévias, vídeos, modo limitado, lote desfeito)
+- Migration aditiva; mensagens antigas (sem conversa) são apagadas pelo job de limpeza
+- Limite de 50 conversas por usuário (acima disso, `409` pedindo para excluir alguma)
 
 ### Rotas `/api/chatbot` (NOVO — CRIAR)
 
 | Método | Rota | Comportamento |
 |--------|------|---------------|
-| GET | `/mensagens` | Mensagens das últimas 24 h, em ordem |
-| POST | `/mensagens` | `{ mensagem }` (1–1.000 caracteres) → resposta do assistente |
-| DELETE | `/mensagens` | Limpa a conversa |
+| GET | `/conversas` | Lista as conversas do usuário (mais recentes primeiro, com título e data) |
+| POST | `/conversas` | Cria uma conversa vazia |
+| GET | `/conversas/:id/mensagens` | Mensagens da conversa, em ordem |
+| PATCH | `/conversas/:id` | Renomeia (1–80 caracteres) |
+| DELETE | `/conversas/:id` | Exclui a conversa e suas mensagens |
+| POST | `/mensagens` | `{ conversaId?, mensagem }` (1–1.000 caracteres); sem `conversaId` cria a conversa com o título da primeira mensagem |
 | POST | `/lancamentos` | Confirma uma prévia (PULSO-TASK-271) |
 
+- Toda busca filtra por `usuarioId` do token; conversa de outro usuário devolve `404`
+- A IA recebe só as últimas 10 mensagens da **conversa aberta**
 - `chatbotRateLimit`: 20 mensagens por minuto por usuário (RN-129)
-- Logout (`authService`) apaga as mensagens do usuário (RN-130)
-- Job `chatbot-cleanup` (de hora em hora) apaga mensagens com mais de 24 h
+- Logout **não** apaga conversas (RN-130 revisada)
+- Job `chatbot-cleanup` (diário) apaga conversas com última atividade há mais de 30 dias e mensagens órfãs
 
 ## ✅ Critérios de Aceite
 
-- Testes de integração das rotas (auth, validação, 429)
-- Teste do job e da limpeza no logout
+- Testes de integração das rotas (auth, validação, 429, isolamento entre usuários, limite de conversas)
+- Teste do job (30 dias) e da exclusão em cascata
 
 ## 📋 Resumo
 

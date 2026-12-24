@@ -21,7 +21,7 @@ categories:
 
 > **Contexto:** Sprint-10 · Épico PULSO-EPIC-015. Núcleo do chatbot: recebe a mensagem, monta o contexto **só do usuário autenticado**, pede a resposta ao `aiProviderRouter` e devolve uma resposta segura e tipada.
 
-**Refs:** RF-049–053 · RN-121–124 · RN-129–130 · RN-181–182
+**Refs:** RF-049–053 · RF-217 · RN-121–124 · RN-129–130 · RN-181–182
 
 ## 📝 Descrição
 
@@ -48,6 +48,13 @@ Como usuário, eu quero perguntar sobre as minhas finanças em linguagem natural
 ### Cenário 4 — Limites
 - 21ª mensagem no mesmo minuto → `429` "Muitas mensagens seguidas…" (RN-129)
 - Mensagem vazia ou com mais de 1.000 caracteres → `400`
+
+### Cenário 4b — Conversas
+**Dado** que o usuário tem várias conversas,  
+**Quando** abre a lista, abre uma conversa ou exclui uma,  
+**Então** só vê e altera as **próprias** conversas (id de outro usuário devolve `404`).  
+**E** a primeira mensagem de uma conversa nova cria o título automaticamente (primeiras palavras, até 60 caracteres).  
+**E** conversas sem atividade há 30 dias são removidas pelo job diário (RN-130).
 
 ### Cenário 5 — IA indisponível
 **Dado** que nenhum provedor responde,  

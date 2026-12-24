@@ -30,7 +30,10 @@ categories:
 | `unit/services/chatbot/quickAddParser.test.js` | Parser local |
 | `unit/services/chatbot/quickAddService.test.js` | Prévia e confirmação |
 | `unit/providers/youtubeProvider.test.js` | API, fallback e cache |
-| `integration/chatbotRoutes.test.js` | Auth, validação, 429 |
+| `integration/chatbotRoutes.test.js` | Auth, validação, 429, conversas (CRUD, isolamento, 30 dias) |
+| `unit/services/chatbot/chatActionService.test.js` | Aporte, lembrete, dívida, lote e desfazer |
+| `unit/services/chatbot/purchaseSimulationService.test.js` | Contas e vereditos |
+| `unit/services/chatbot/receiptService.test.js` | Cupom: validação, privacidade e injeção |
 
 ### Web — `web/tests/unit/` (NOVO — CRIAR)
 - Página `/chatbot`, assistente flutuante, card de prévia, cards de vídeo e botão do Dashboard
