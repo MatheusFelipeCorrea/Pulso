@@ -22,6 +22,7 @@ const importRoutes = require('./importRoutes');
 const reportRoutes = require('./reportRoutes');
 const gamificationRoutes = require('./gamificationRoutes');
 const insightRoutes = require('./insightRoutes');
+const chatbotRoutes = require('./chatbotRoutes');
 
 const router = express.Router();
 
@@ -48,5 +49,6 @@ router.use('/importacoes', importRoutes);
 router.use('/reports', reportRoutes);
 router.use('/gamification', gamificationRoutes);
 router.use('/insights', insightRoutes);
+router.use('/chatbot', chatbotRoutes);
 
 module.exports = router;
