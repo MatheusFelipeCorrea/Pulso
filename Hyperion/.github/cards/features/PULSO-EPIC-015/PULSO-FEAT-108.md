@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-108"
 title: "API do chat com contexto isolado e guardrails"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -69,8 +69,9 @@ Como usuário, eu quero perguntar sobre as minhas finanças em linguagem natural
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Contrato da API e regras de segurança definidos
+- API `/api/chatbot` com contexto isolado, guardrails, recusa fixa, conversas estilo ChatGPT, rate limit (20 por minuto) e modo limitado
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-015/`
 
 ### ⏳ Pendente
-- PULSO-TASK-269 — contexto, prompt e guardrails
-- PULSO-TASK-270 — rotas, histórico, rate limit e limpeza
+- Nada

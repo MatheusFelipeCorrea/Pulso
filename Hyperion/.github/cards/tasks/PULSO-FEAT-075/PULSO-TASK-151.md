@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-151"
 title: "Frontend — seções do painel e CSS"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -46,10 +46,7 @@ Implementar cards/seções e estilos responsivos.
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Mapa de seções definido
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar componentes e CSS
-
-### ⚠️ Atualização da Fase 4 (24/12/2026)
-- `InsightEducationList` não entra (educação só no chat, sob pedido); `InsightRegenerateButton` sem cota
+- Nada

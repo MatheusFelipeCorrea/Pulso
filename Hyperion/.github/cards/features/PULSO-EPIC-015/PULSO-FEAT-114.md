@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-114"
 title: "Simulação de compra e atalhos por perfil"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: "Sprint-10"
@@ -55,8 +55,9 @@ Como usuário, eu quero simular uma compra parcelada pelo chat e ver atalhos de 
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Escopo definido com o PO em 24/12/2026
+- Simulação de compra com números do servidor e atalhos por perfil
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-015/`
 
 ### ⏳ Pendente
-- PULSO-TASK-278 — API (simulação e atalhos)
-- PULSO-TASK-279 — UI (card e chips)
+- Nada

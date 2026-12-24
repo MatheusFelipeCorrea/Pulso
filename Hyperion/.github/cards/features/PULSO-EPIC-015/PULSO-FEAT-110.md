@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-110"
 title: "Conteúdos educativos do YouTube sob pedido"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: "Sprint-10"
@@ -52,7 +52,9 @@ Como usuário, eu quero pedir ao assistente "me indica vídeos para gastar menos
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Fonte (YouTube Data API + fallback de busca) decidida pelo PO
+- Conteúdos educativos do YouTube só sob pedido, com fallback para link de busca
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-015/`
 
 ### ⏳ Pendente
-- PULSO-TASK-273
+- Nada

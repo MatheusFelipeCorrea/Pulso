@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-270"
 title: "Rotas do chat, conversas de 30 dias, rate limit e limpeza"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-10"
@@ -54,7 +54,7 @@ categories:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Contrato das rotas definido
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar
+- Nada

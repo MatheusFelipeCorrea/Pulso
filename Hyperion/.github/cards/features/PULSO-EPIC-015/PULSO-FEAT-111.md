@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-111"
 title: "Interface do chat: /chatbot e assistente flutuante"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-10"
@@ -43,7 +43,9 @@ Como usuário, eu quero conversar com o assistente numa tela própria ou num pai
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Mapa de UI definido
+- Página `/chatbot`, assistente flutuante e botão Lançamento rápido no Dashboard (RF-139)
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-015/`
 
 ### ⏳ Pendente
-- PULSO-TASK-274
+- Nada

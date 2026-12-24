@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-282"
 title: "API: regras de ação, aplicar e dispensar sugestões"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-10"
@@ -41,7 +41,7 @@ categories:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Contrato definido
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar
+- Nada

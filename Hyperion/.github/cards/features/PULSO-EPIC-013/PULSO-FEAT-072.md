@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-072"
 title: "Score, projeções e alertas preditivos"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -51,7 +51,9 @@ Calcular score 0–100, cenários de projeção e alertas estruturados antes/dep
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Regras de score/projeção/alerta mapeadas
+- Score de saúde financeira com histórico, projeções em 3 cenários e alertas preditivos
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-013/`
 
 ### ⏳ Pendente
-- PULSO-TASK-144–145 — engines determinísticos
+- Nada

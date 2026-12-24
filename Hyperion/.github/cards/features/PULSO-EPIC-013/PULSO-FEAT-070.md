@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-070"
 title: "Roteador de IA (aiProviderRouter) e configuração"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -49,7 +49,9 @@ Como sistema, eu quero um único ponto de acesso à IA que troque de chave e de 
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Critérios reescritos para o roteador (24/12/2026)
+- Roteador `aiProviderRouter`: pool Gemini com rodízio, fallback para OpenRouter em 429, timeout ou 5xx e 503 claro quando não há chave
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-013/`
 
 ### ⏳ Pendente
-- PULSO-TASK-141 — roteador + env + testes
+- Nada

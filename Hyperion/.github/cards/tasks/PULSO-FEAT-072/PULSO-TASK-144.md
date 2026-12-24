@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-144"
 title: "Backend — score de saúde e HistoricoScore"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -40,7 +40,7 @@ Extrair/evoluir cálculo de saúde financeira e gravar histórico.
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Faixas de score alinhadas ao dashboard UI
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar service + persistência
+- Nada

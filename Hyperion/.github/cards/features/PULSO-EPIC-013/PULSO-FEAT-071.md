@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-071"
 title: "Agregação de contexto financeiro do usuário"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -51,7 +51,9 @@ Contexto mínimo por mês de referência:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Shape do contexto definido
+- Contexto financeiro agregado por usuário (mês atual, meses anteriores, categorias, metas, orçamento e recursos)
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-013/`
 
 ### ⏳ Pendente
-- PULSO-TASK-142–143 — schema e builder
+- Nada

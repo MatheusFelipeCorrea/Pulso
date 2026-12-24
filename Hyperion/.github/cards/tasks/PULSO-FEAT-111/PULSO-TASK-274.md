@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-274"
 title: "ChatWindow, assistente flutuante, hook e client"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-10"
@@ -43,7 +43,7 @@ categories:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Arquivos mapeados
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar
+- Nada

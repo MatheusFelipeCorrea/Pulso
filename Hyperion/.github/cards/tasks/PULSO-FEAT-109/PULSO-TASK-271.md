@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-271"
 title: "Prévia de lançamento, parser local e confirmação"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-10"
@@ -36,7 +36,7 @@ categories:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Regras da prévia definidas
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar
+- Nada

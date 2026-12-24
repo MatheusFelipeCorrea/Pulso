@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-283"
 title: "UI: botão Aplicar sugestão e janela de confirmação"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-10"
@@ -34,7 +34,7 @@ categories:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Contrato definido
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar
+- Nada

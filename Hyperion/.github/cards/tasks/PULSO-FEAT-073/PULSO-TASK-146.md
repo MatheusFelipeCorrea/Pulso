@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-146"
 title: "Backend — prompt e orquestração generateInsights"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -42,7 +42,7 @@ Substituir conteúdo de `insightService.js` legado (maior gasto) ou delegar a es
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Pipeline de geração definido
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar orquestração + validação
+- Nada

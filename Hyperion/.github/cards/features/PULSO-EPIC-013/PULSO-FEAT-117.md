@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-117"
 title: "Previsão de fechamento, anomalias e impacto nas metas"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: "Sprint-10"
@@ -59,8 +59,9 @@ Como usuário, eu quero saber como meu mês vai fechar e o que está fora do nor
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Escopo definido com o PO em 24/12/2026
+- Previsão de fechamento do mês, anomalias e assinaturas, impacto nas metas, seletor de mês e evolução do score em 30 dias
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-013/`
 
 ### ⏳ Pendente
-- PULSO-TASK-284 — serviços de análise e API
-- PULSO-TASK-285 — seções da página
+- Nada

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-147"
 title: "Backend — sugestões e conteúdo educativo no prompt"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-10"
@@ -45,10 +45,7 @@ Incluir exemplos few-shot no system prompt + schema Zod dos arrays.
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Estilo de sugestão/educação definido
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Embutir no prompt e validar schema
-
-### ⚠️ Atualização da Fase 4 (24/12/2026)
-- O bloco **Educação** foi movido para o chatbot, só sob pedido (PULSO-TASK-273). Esta task fica só com as **sugestões de economia** rastreáveis aos dados
+- Nada

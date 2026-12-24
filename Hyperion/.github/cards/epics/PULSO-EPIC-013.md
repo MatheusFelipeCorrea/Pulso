@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-013"
 title: "Insights Inteligentes"
-status: "In Progress"
+status: "Done"
 type: "Epic"
 priority: "Highest"
 sprint: "Sprint-10"

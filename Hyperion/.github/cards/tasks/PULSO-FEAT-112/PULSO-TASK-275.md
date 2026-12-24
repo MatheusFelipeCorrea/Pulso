@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-275"
 title: "Suites de segurança, guardrails e UI do chatbot"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-10"
@@ -41,7 +41,7 @@ categories:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Matriz definida
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar
+- Nada

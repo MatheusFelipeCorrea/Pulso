@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-273"
 title: "youtubeProvider, temas pelo perfil e trava de pedido explícito"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-10"
@@ -40,7 +40,7 @@ categories:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Contrato definido
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar
+- Nada

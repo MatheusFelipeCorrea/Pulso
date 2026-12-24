@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-076"
 title: "QA — testes de insights inteligentes"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: "Sprint-10"
@@ -33,7 +33,9 @@ Suites unitárias com Gemini mockado (sem chamada real).
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Matriz de testes definida
+- Testes de unidade e integração do roteador, do painel e das ações (API) e da página (Web)
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-013/`
 
 ### ⏳ Pendente
-- PULSO-TASK-152 — implementar suites
+- Nada

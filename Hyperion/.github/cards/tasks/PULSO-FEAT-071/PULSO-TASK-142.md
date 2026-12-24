@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-142"
 title: "Banco de dados — snapshot de insights"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -48,10 +48,7 @@ Reusar `HistoricoScore` para série temporal do score (já existe no schema).
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Spec de persistência definida
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Criar model + migration
-
-### ⚠️ Atualização da Fase 4 (24/12/2026)
-- Sem `regeneracoesNoMes` (regenerar não tem cota). O model passa a se chamar `InsightMensal` (`insights_mensais`), com `provedor` e `modelo` da IA para medir uso
+- Nada
