@@ -1,5 +1,24 @@
 const resumoService = require('../services/gamification/resumoService');
 const conquistasService = require('../services/gamification/conquistasService');
+const quizService = require('../services/gamification/quizService');
+
+const obterQuizDeHoje = async (req, res, next) => {
+    try {
+        const data = await quizService.obterQuizDeHoje(req.user.id);
+        res.status(200).json(data);
+    } catch (error) {
+        next(error);
+    }
+};
+
+const responderQuiz = async (req, res, next) => {
+    try {
+        const data = await quizService.responder(req.user.id, req.body);
+        res.status(200).json(data);
+    } catch (error) {
+        next(error);
+    }
+};
 
 const listarConquistas = async (req, res, next) => {
     try {
@@ -52,4 +71,6 @@ module.exports = {
     obterPreferencias,
     atualizarPreferencias,
     listarConquistas,
+    obterQuizDeHoje,
+    responderQuiz,
 };
