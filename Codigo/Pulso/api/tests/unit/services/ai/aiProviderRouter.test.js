@@ -200,6 +200,41 @@ describe('aiProviderRouter (PULSO-TASK-141)', () => {
         jest.useRealTimers();
     });
 
+    it('com imagem envia inlineData ao Gemini e nunca usa o OpenRouter', async () => {
+        fetchMock.mockResolvedValue(erroHttp(500)).mockResolvedValueOnce(respostaGemini('{"valor":10}'));
+
+        const resultado = await router.gerar({
+            mensagens: [{ papel: 'user', conteudo: 'leia o cupom' }],
+            imagem: { mimeType: 'image/png', base64: 'QUJD' },
+        });
+
+        expect(resultado.provedor).toBe('gemini');
+        const corpo = JSON.parse(fetchMock.mock.calls[0][1].body);
+        expect(corpo.contents[0].parts).toEqual([
+            { text: 'leia o cupom' },
+            { inlineData: { mimeType: 'image/png', data: 'QUJD' } },
+        ]);
+    });
+
+    it('com imagem e todas as chaves Gemini falhando responde 503 sem tentar o OpenRouter', async () => {
+        fetchMock.mockResolvedValue(erroHttp(500));
+
+        await expect(
+            router.gerar({ mensagens: [{ papel: 'user', conteudo: 'x' }], imagem: { mimeType: 'image/png', base64: 'QUJD' } })
+        ).rejects.toMatchObject({ statusCode: 503 });
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(fetchMock.mock.calls.every((call) => String(call[0]).includes('googleapis'))).toBe(true);
+    });
+
+    it('com imagem e sem chave Gemini responde 503 (só OpenRouter configurado)', async () => {
+        env.GEMINI_API_KEYS = '';
+
+        await expect(
+            router.gerar({ mensagens: [{ papel: 'user', conteudo: 'x' }], imagem: { mimeType: 'image/png', base64: 'QUJD' } })
+        ).rejects.toMatchObject({ statusCode: 503, message: expect.stringContaining('imagem') });
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
     it('estatísticas expõem só contagens, nunca as chaves', () => {
         const stats = router.obterEstatisticas();
         expect(stats).toMatchObject({ configurado: true, chavesGemini: 2, openRouter: true });

@@ -261,6 +261,9 @@ model Usuario {
   quizzesDiarios          QuizDiario[]
   mensagensChat           MensagemChat[]
   historicoScore          HistoricoScore[]
+  insightsMensais         InsightMensal[]
+  insightsAcoes           InsightAcao[]
+  conversasChat           ConversaChat[]
   gruposCriados           Grupo[]                  @relation("CriadorGrupo")
   membrosGrupo            MembroGrupo[]
   aportesGrupo            AporteMetaGrupo[]
@@ -827,16 +830,36 @@ model RespostaQuiz {
 // IA / CHATBOT
 // ==========================================
 
-model MensagemChat {
-  id        String   @id @default(cuid())
-  usuarioId String   @map("usuario_id")
-  papel     String   @db.VarChar(20) // "user" | "assistant"
-  conteudo  String   @db.Text
-  criadoEm  DateTime @default(now()) @map("criado_em")
+/// Conversa do assistente (estilo ChatGPT). Guardada por 30 dias desde a última atividade (RN-130).
+model ConversaChat {
+  id           String   @id @default(cuid())
+  usuarioId    String   @map("usuario_id")
+  titulo       String   @db.VarChar(80)
+  criadoEm     DateTime @default(now()) @map("criado_em")
+  atualizadoEm DateTime @default(now()) @map("atualizado_em")
 
-  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuario   Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  mensagens MensagemChat[]
+
+  @@index([usuarioId, atualizadoEm(sort: Desc)])
+  @@map("conversas_chat")
+}
+
+model MensagemChat {
+  id         String   @id @default(cuid())
+  usuarioId  String   @map("usuario_id")
+  conversaId String?  @map("conversa_id")
+  papel      String   @db.VarChar(20) // "user" | "assistant"
+  conteudo   String   @db.Text
+  /// prévias de lançamento, vídeos, modo limitado, lote desfeito...
+  metadados  Json?
+  criadoEm   DateTime @default(now()) @map("criado_em")
+
+  usuario  Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  conversa ConversaChat? @relation(fields: [conversaId], references: [id], onDelete: Cascade)
 
   @@index([usuarioId, criadoEm(sort: Desc)])
+  @@index([conversaId, criadoEm])
   @@map("mensagens_chat")
 }
 
@@ -851,6 +874,44 @@ model HistoricoScore {
 
   @@index([usuarioId, criadoEm(sort: Desc)])
   @@map("historico_score")
+}
+
+/// Painel de Insights do mês (PULSO-TASK-142). Um por usuário e mês; regenerar sobrescreve.
+model InsightMensal {
+  id            String   @id @default(cuid())
+  usuarioId     String   @map("usuario_id")
+  /// 1º dia do mês de referência
+  mesReferencia DateTime @map("mes_referencia") @db.Date
+  payload       Json
+  /// "ia" quando a IA escreveu os textos; "regras" no modo sem IA (RN-182)
+  geradoPor     String   @map("gerado_por") @db.VarChar(20)
+  provedor      String?  @db.VarChar(20)
+  modelo        String?  @db.VarChar(120)
+  criadoEm      DateTime @default(now()) @map("criado_em")
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, mesReferencia])
+  @@map("insights_mensais")
+}
+
+/// Sugestão do painel já tratada pelo usuário (PULSO-TASK-282). A chave é estável por mês (RN-186).
+model InsightAcao {
+  id            String   @id @default(cuid())
+  usuarioId     String   @map("usuario_id")
+  mesReferencia DateTime @map("mes_referencia") @db.Date
+  chave         String   @db.VarChar(80)
+  tipo          String   @db.VarChar(20)
+  /// APLICADA | DISPENSADA
+  status        String   @db.VarChar(12)
+  referenciaId  String?  @map("referencia_id")
+  criadoEm      DateTime @default(now()) @map("criado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, mesReferencia, chave])
+  @@map("insights_acoes")
 }
 
 // ==========================================

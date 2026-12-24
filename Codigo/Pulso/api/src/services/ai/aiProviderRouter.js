@@ -50,7 +50,7 @@ const chavesDisponiveis = (agora) => {
     return ordenadas.filter((chave) => (estado.descansoAte.get(chave) ?? 0) <= agora);
 };
 
-const montarTentativas = (agora) => {
+const montarTentativas = (agora, { comImagem = false } = {}) => {
     const tentativas = chavesDisponiveis(agora).map((chave, indice) => ({
         provedor: 'gemini',
         rotulo: `gemini#${indice + 1}`,
@@ -58,7 +58,8 @@ const montarTentativas = (agora) => {
         modelo: env.GEMINI_AI_MODEL,
         executar: (opcoes) => gerarComGemini(opcoes).then((texto) => ({ texto, modelo: opcoes.modelo })),
     }));
-    if (env.OPENROUTER_API_KEY) {
+    // Só o Gemini lê imagem: com `imagem`, o OpenRouter (modelo gratuito) fica de fora.
+    if (env.OPENROUTER_API_KEY && !comImagem) {
         tentativas.push({
             provedor: 'openrouter',
             rotulo: 'openrouter',
@@ -118,7 +119,11 @@ const gerar = async ({
     temperatura = 0.3,
     maxTokens = 2048,
     finalidade = 'geral',
+    imagem = null,
 } = {}) => {
+    if (imagem && chavesGemini().length === 0) {
+        throw new AppError('Leitura de imagem indisponível: configure GEMINI_API_KEYS no servidor', 503);
+    }
     if (!estaConfigurado()) {
         throw new AppError(
             'Assistente de IA indisponível: configure GEMINI_API_KEYS ou OPENROUTER_API_KEY no servidor',
@@ -126,8 +131,8 @@ const gerar = async ({
         );
     }
 
-    const opcoes = { sistema, mensagens: normalizarMensagens(mensagens), json, temperatura, maxTokens };
-    const tentativas = montarTentativas(Date.now());
+    const opcoes = { sistema, mensagens: normalizarMensagens(mensagens), json, temperatura, maxTokens, imagem };
+    const tentativas = montarTentativas(Date.now(), { comImagem: Boolean(imagem) });
     const falhas = [];
 
     for (const tentativa of tentativas) {

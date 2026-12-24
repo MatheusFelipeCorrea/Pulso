@@ -7,15 +7,22 @@ const urlDoModelo = (modelo) =>
  * Chama o `generateContent` do Gemini com uma chave do pool. A chave vai no header
  * `x-goog-api-key`, nunca na URL (PULSO-TASK-175).
  */
-const gerarComGemini = async ({ chave, modelo, sistema, mensagens, json, temperatura, maxTokens, signal }) => {
+const gerarComGemini = async ({ chave, modelo, sistema, mensagens, json, temperatura, maxTokens, signal, imagem }) => {
+    // A imagem (cupom) vai como `inlineData` na última mensagem do usuário e só existe em memória.
+    const ultimoDoUsuario = imagem ? mensagens.map((m) => m.papel).lastIndexOf('user') : -1;
     const response = await fetch(urlDoModelo(modelo), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
         body: JSON.stringify({
             ...(sistema ? { systemInstruction: { parts: [{ text: sistema }] } } : {}),
-            contents: mensagens.map((mensagem) => ({
+            contents: mensagens.map((mensagem, indice) => ({
                 role: mensagem.papel === 'assistant' ? 'model' : 'user',
-                parts: [{ text: mensagem.conteudo }],
+                parts: [
+                    { text: mensagem.conteudo },
+                    ...(indice === ultimoDoUsuario
+                        ? [{ inlineData: { mimeType: imagem.mimeType, data: imagem.base64 } }]
+                        : []),
+                ],
             })),
             generationConfig: {
                 temperature: temperatura,
