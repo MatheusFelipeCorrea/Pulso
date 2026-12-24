@@ -20,6 +20,7 @@ const syncRoutes = require('./syncRoutes');
 const dashboardRoutes = require('./dashboardRoutes');
 const importRoutes = require('./importRoutes');
 const reportRoutes = require('./reportRoutes');
+const gamificationRoutes = require('./gamificationRoutes');
 
 const router = express.Router();
 
@@ -44,5 +45,6 @@ router.use('/sync', syncRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/importacoes', importRoutes);
 router.use('/reports', reportRoutes);
+router.use('/gamification', gamificationRoutes);
 
 module.exports = router;

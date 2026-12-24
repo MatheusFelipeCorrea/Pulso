@@ -16,6 +16,9 @@ jest.mock('../../../src/services/notificationService', () => ({
 jest.mock('../../../src/services/gamificationService', () => ({
     processarAposTransacao: jest.fn(),
 }));
+jest.mock('../../../src/services/gamification/eventosService', () => ({
+    aposTransacaoCriada: jest.fn(),
+}));
 jest.mock('../../../src/services/insightService', () => ({
     tentarGerarInsightAposTransacao: jest.fn(),
 }));
@@ -30,6 +33,7 @@ const prisma = require('../../../src/config/database');
 const notificationService = require('../../../src/services/notificationService');
 const budgetService = require('../../../src/services/budgetService');
 const transactionService = require('../../../src/services/transactionService');
+const gamificacaoEventos = require('../../../src/services/gamification/eventosService');
 
 describe('transactionService', () => {
     beforeEach(() => {
@@ -179,18 +183,11 @@ describe('transactionService', () => {
         expect(result.despesas.total).toBe('315.09');
     });
 
-    it('cria transação, vincula tags e incrementa streak', async () => {
+    it('cria transação, vincula tags e dispara a gamificação', async () => {
         categoryRepository.buscarPorId.mockResolvedValue({ id: 'c1', tipo: 'RECEITA' });
         tagRepository.buscarPorIds.mockResolvedValue([{ id: 'tag1' }]);
         transactionRepository.criar.mockResolvedValue({ id: 'tx1' });
         transactionRepository.buscarPorId.mockResolvedValue({ id: 'tx1' });
-        prisma.sequencia.findUnique.mockResolvedValue({
-            usuarioId: 'u1',
-            sequenciaAtual: 2,
-            maiorSequencia: 4,
-            ultimaAtividade: new Date(Date.now() - 24 * 60 * 60 * 1000),
-        });
-        prisma.sequencia.update.mockResolvedValue({});
 
         const result = await transactionService.criarTransacao('u1', {
             categoriaId: 'c1',
@@ -203,7 +200,8 @@ describe('transactionService', () => {
         });
 
         expect(transactionRepository.vincularTags).toHaveBeenCalledWith('tx1', ['tag1']);
-        expect(prisma.sequencia.update).toHaveBeenCalled();
+        expect(gamificacaoEventos.aposTransacaoCriada).toHaveBeenCalledWith('u1', 'tx1');
+        expect(prisma.sequencia.update).not.toHaveBeenCalled();
         expect(result).toEqual({ id: 'tx1', mapped: true });
     });
 

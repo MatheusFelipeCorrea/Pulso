@@ -20,7 +20,7 @@
 ---
 card_id: "PULSO-EPIC-019"
 title: "Gamificação"
-status: "Backlog"
+status: "In Progress"
 type: "Epic"
 priority: "High"
 sprint: "Sprint-9"
@@ -128,15 +128,16 @@ Marcos de streak dão XP pela conquista correspondente (sem bônus duplicado).
 
 ### ✅ Concluído
 - Escopo e decisões do PO definidos; protótipo recebido
+- Motor (FEAT-103): XP idempotente, elos, streak em São Paulo, módulo opcional e API `/api/gamification`
 
 ### ⏳ Pendente
-- Motor (FEAT-103), conquistas (FEAT-104), quiz (FEAT-105), desafios (FEAT-106), tela (FEAT-107) e requisitos (TASK-268)
+- Conquistas (FEAT-104), quiz (FEAT-105), desafios (FEAT-106), tela (FEAT-107) e requisitos (TASK-268)
 
 ---
 ---
 card_id: "PULSO-FEAT-103"
 title: "Motor de gamificação: XP, elos, streak e módulo opcional"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -199,8 +200,17 @@ Eventos de XP (origem, descrição, XP, data), mais recentes primeiro.
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Migration aditiva `20261224120000_gamificacao_motor`: `EventoXp`, enums de origem/raridade/categoria, `Conquista.categoria/raridade/ordem`, `Sequencia.ultimoDiaAtivo` (preenchido a partir de `ultimaAtividade` em São Paulo)
+- `services/gamification/`: `eloService`, `xpService`, `streakService`, `moduloService`, `eventosService` e `resumoService`
+- Transação (+5, máx. 3/dia), meta concluída (+100) e conquista dão XP pelo histórico idempotente; subir de elo notifica
+- Streak no fuso de São Paulo (transação ou quiz); módulo desligado não gera nada; religar recomeça só o streak
+- Rotas `/api/gamification/resumo`, `/historico`, `/preferencias` (GET e PATCH)
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-019/PULSO-FEAT-103-motor-de-gamificacao/`
+
 ### ⏳ Pendente
-- Tudo
+- `desafio`, `quizHoje` e `dica` no resumo vêm `null` até as PULSO-FEAT-105 e 106
+- Conquistas de elo e sincronização retroativa na primeira ativação: PULSO-TASK-258
 
 ---
 ---
@@ -445,7 +455,7 @@ Como usuário, eu quero uma tela que mostre meu streak, meu elo, minhas conquist
 ---
 card_id: "PULSO-TASK-254"
 title: "Modelo de dados, XP idempotente e cálculo de elo"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -499,14 +509,19 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Schema e migration aditiva; `nivel` marcado como sem uso no schema
+- `eloService.calcularElo` testado nos 18 degraus; `xpService.concederXp` idempotente (P2002 = no-op), limite de 3 transações/dia e notificação ao subir de elo
+- `desbloquearConquista` usa `concederXp` (o `updateMany` direto ficou comentado); meta concluída dá +100 XP uma vez
+
 ### ⏳ Pendente
-- Tudo
+- Avaliação das conquistas de elo ao subir: PULSO-TASK-258
 
 ---
 ---
 card_id: "PULSO-TASK-255"
 title: "Streak unificado (transação ou quiz) e módulo opcional"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -554,14 +569,20 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `streakService.registrarDiaAtivo` (São Paulo, condição no WHERE contra atividades simultâneas) e `streakAtual` para leitura
+- `transactionService.criarTransacao` chama `eventosService.aposTransacaoCriada`; o `incrementarStreak` antigo ficou comentado; falha na gamificação só vai para o log
+- `moduloService.gamificacaoAtiva/definirAtiva` (sem cache por requisição: leitura por chave única); religar zera só o streak
+- Notificação de marco de streak passa a abrir `/achievements`
+
 ### ⏳ Pendente
-- Tudo
+- Sincronização retroativa de conquistas na primeira ativação: PULSO-TASK-258
 
 ---
 ---
 card_id: "PULSO-TASK-256"
 title: "API de gamificação: resumo, histórico e preferências"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -600,8 +621,12 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `gamificationRoutes`, `gamificationController`, `gamificationSchemas` (Zod: `dias` 1–30, padrão 7; `ativa` booleano) e `resumoService` com consultas em paralelo
+- Testes de integração (supertest): 401 sem token, 400 para parâmetros inválidos, usuário do token
+
 ### ⏳ Pendente
-- Tudo
+- Desafio do mês, quiz de hoje e dica do dia no resumo: PULSO-FEAT-105 e 106
 
 ---
 ---

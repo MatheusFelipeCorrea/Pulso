@@ -2,6 +2,7 @@ jest.mock('../../../src/repositories/metaRepository');
 jest.mock('../../../src/repositories/transactionRepository');
 jest.mock('../../../src/services/notificationService', () => ({ criarNotificacao: jest.fn() }));
 jest.mock('../../../src/services/gamificationService', () => ({ processarAposCriarMeta: jest.fn() }));
+jest.mock('../../../src/services/gamification/eventosService', () => ({ aposMetaConcluida: jest.fn() }));
 
 const metaRepository = require('../../../src/repositories/metaRepository');
 const metaController = require('../../../src/controllers/metaController');

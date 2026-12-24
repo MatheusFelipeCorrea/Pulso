@@ -6,10 +6,14 @@ jest.mock('../../../src/services/notificationService', () => ({
 jest.mock('../../../src/services/gamificationService', () => ({
     processarAposCriarMeta: jest.fn(),
 }));
+jest.mock('../../../src/services/gamification/eventosService', () => ({
+    aposMetaConcluida: jest.fn(),
+}));
 
 const metaRepository = require('../../../src/repositories/metaRepository');
 const transactionRepository = require('../../../src/repositories/transactionRepository');
 const metaService = require('../../../src/services/metaService');
+const gamificacaoEventos = require('../../../src/services/gamification/eventosService');
 
 const TX = { cliente: 'transacao' };
 
@@ -133,6 +137,27 @@ describe('metaService', () => {
             'usr-1',
             expect.objectContaining({ tipo: 'META_ATINGIDA' })
         );
+        expect(gamificacaoEventos.aposMetaConcluida).toHaveBeenCalledWith(
+            'usr-1',
+            expect.objectContaining({ id: 'meta-1', status: 'CONCLUIDA' })
+        );
+    });
+
+    it('aporte que não conclui a meta não dá XP de meta', async () => {
+        metaRepository.buscarPorId.mockResolvedValue(metaBase({ valorAlvo: 100, valorAtual: 10 }));
+        metaRepository.registrarAporteComSoma.mockResolvedValue({
+            aporte: {
+                id: 'ap-3',
+                valor: 20,
+                data: new Date('2026-06-10T12:00:00.000Z'),
+                criadoEm: new Date('2026-06-10T12:00:00.000Z'),
+            },
+            meta: metaBase({ valorAlvo: 100, valorAtual: 30 }),
+        });
+
+        await metaService.registrarAporte('usr-1', 'meta-1', { valor: 20, data: '2026-06-10' });
+
+        expect(gamificacaoEventos.aposMetaConcluida).not.toHaveBeenCalled();
     });
 
     it('propaga 400 quando a soma dos aportes passaria do alvo (aporte concorrente, RN-062)', async () => {
@@ -481,6 +506,10 @@ describe('metaService', () => {
                 status: 'CONCLUIDA',
                 concluidaEm: expect.any(Date),
             });
+            expect(gamificacaoEventos.aposMetaConcluida).toHaveBeenCalledWith(
+                'usr-1',
+                expect.objectContaining({ id: 'meta-1', status: 'CONCLUIDA' })
+            );
         });
 
         it('meta cancelada não pode ser editada', async () => {

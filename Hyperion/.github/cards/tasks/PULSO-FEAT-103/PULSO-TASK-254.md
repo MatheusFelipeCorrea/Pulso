@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-254"
 title: "Modelo de dados, XP idempotente e cálculo de elo"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -55,5 +55,10 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Schema e migration aditiva; `nivel` marcado como sem uso no schema
+- `eloService.calcularElo` testado nos 18 degraus; `xpService.concederXp` idempotente (P2002 = no-op), limite de 3 transações/dia e notificação ao subir de elo
+- `desbloquearConquista` usa `concederXp` (o `updateMany` direto ficou comentado); meta concluída dá +100 XP uma vez
+
 ### ⏳ Pendente
-- Tudo
+- Avaliação das conquistas de elo ao subir: PULSO-TASK-258

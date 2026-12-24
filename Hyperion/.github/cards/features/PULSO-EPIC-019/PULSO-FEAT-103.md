@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-103"
 title: "Motor de gamificação: XP, elos, streak e módulo opcional"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -64,5 +64,14 @@ Eventos de XP (origem, descrição, XP, data), mais recentes primeiro.
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Migration aditiva `20261224120000_gamificacao_motor`: `EventoXp`, enums de origem/raridade/categoria, `Conquista.categoria/raridade/ordem`, `Sequencia.ultimoDiaAtivo` (preenchido a partir de `ultimaAtividade` em São Paulo)
+- `services/gamification/`: `eloService`, `xpService`, `streakService`, `moduloService`, `eventosService` e `resumoService`
+- Transação (+5, máx. 3/dia), meta concluída (+100) e conquista dão XP pelo histórico idempotente; subir de elo notifica
+- Streak no fuso de São Paulo (transação ou quiz); módulo desligado não gera nada; religar recomeça só o streak
+- Rotas `/api/gamification/resumo`, `/historico`, `/preferencias` (GET e PATCH)
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-019/PULSO-FEAT-103-motor-de-gamificacao/`
+
 ### ⏳ Pendente
-- Tudo
+- `desafio`, `quizHoje` e `dica` no resumo vêm `null` até as PULSO-FEAT-105 e 106
+- Conquistas de elo e sincronização retroativa na primeira ativação: PULSO-TASK-258
