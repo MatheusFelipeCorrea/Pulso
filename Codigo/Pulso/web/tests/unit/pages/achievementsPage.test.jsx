@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import AchievementsPage from '@/pages/AchievementsPage.jsx'
 import * as gamificationService from '@/services/gamificationService.js'
-import { CATALOGO, HISTORICO, RESUMO } from '../../mocks/gamificationFixtures.js'
+import { CATALOGO, HISTORICO, RANKING, RESUMO } from '../../mocks/gamificationFixtures.js'
 
 // PULSO-TASK-267: tela /achievements (PULSO-FEAT-107), com a API mockada.
 vi.mock('@/services/gamificationService.js', () => ({
@@ -13,6 +13,7 @@ vi.mock('@/services/gamificationService.js', () => ({
   listarConquistas: vi.fn(),
   atualizarPreferencias: vi.fn(),
   obterQuizDeHoje: vi.fn(),
+  obterRanking: vi.fn(),
   responderQuiz: vi.fn(),
 }))
 vi.mock('@/components/features/gamification/DailyQuiz/DailyQuizModal.jsx', () => ({
@@ -41,9 +42,11 @@ beforeEach(() => {
   gamificationService.obterHistoricoXp.mockResolvedValue(HISTORICO)
   gamificationService.listarConquistas.mockResolvedValue(CATALOGO_API)
   gamificationService.atualizarPreferencias.mockResolvedValue({ ativa: true })
+  gamificationService.obterRanking.mockResolvedValue(RANKING)
 })
 
-describe('AchievementsPage', () => {
+// tela inteira com 12 blocos: sob a suíte completa em paralelo passa dos 5 s padrão
+describe('AchievementsPage', { timeout: 20000 }, () => {
   it('mostra todos os blocos com os dados da API', async () => {
     renderizar()
 
@@ -59,6 +62,51 @@ describe('AchievementsPage', () => {
     expect(screen.getByText('Total da semana: +25 XP')).toBeInTheDocument()
     expect(screen.getByText('Acerto no quiz')).toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'Gamificação ativa' })).toBeChecked()
+  })
+
+  it('mostra as estatísticas do nível, "Quase lá", o calendário e o ranking', async () => {
+    renderizar()
+    const nivel = await screen.findByRole('region', { name: 'Nível financeiro' })
+    await waitFor(() => expect(within(nivel).getByText('+25')).toBeInTheDocument())
+    expect(within(nivel).getByText('50%')).toBeInTheDocument()
+    expect(within(nivel).getByText('9 dias')).toBeInTheDocument()
+    expect(within(nivel).getByText('40%')).toBeInTheDocument()
+
+    const quase = screen.getByRole('region', { name: 'Quase lá' })
+    expect(await within(quase).findByText('Semana firme')).toBeInTheDocument()
+    expect(within(quase).getByText(/3 de 7 · faltam 4/)).toBeInTheDocument()
+
+    expect(screen.getByRole('img', { name: '5 de 35 dias com atividade' })).toBeInTheDocument()
+
+    const ranking = await screen.findByRole('list', { name: 'Ranking da semana' })
+    expect(within(ranking).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(ranking).getByText('você')).toBeInTheDocument()
+    expect(gamificationService.obterRanking).toHaveBeenCalledWith({ periodo: 'semana' }, expect.anything())
+  })
+
+  it('fora do topo, o ranking mostra a sua posição separada', async () => {
+    gamificationService.obterRanking.mockResolvedValue({
+      ...RANKING,
+      topo: RANKING.topo.map((l) => ({ ...l, voce: false })),
+      voce: { ...RANKING.voce, posicao: 57, xp: 15, noTopo: false },
+    })
+    renderizar()
+    const sua = await screen.findByRole('list', { name: 'Sua posição' })
+    expect(sua).toHaveTextContent('57º')
+    expect(sua).toHaveTextContent('Você')
+    expect(sua).toHaveTextContent('15 XP')
+  })
+
+  it('o ranking troca para o geral', async () => {
+    const user = userEvent.setup()
+    renderizar()
+    await screen.findByRole('list', { name: 'Ranking da semana' })
+    gamificationService.obterRanking.mockResolvedValue({ ...RANKING, periodo: 'geral' })
+
+    await user.click(screen.getByRole('button', { name: 'Geral' }))
+    expect(screen.getByRole('button', { name: 'Geral' })).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByRole('list', { name: 'Ranking geral' })).toBeInTheDocument()
+    expect(gamificationService.obterRanking).toHaveBeenLastCalledWith({ periodo: 'geral' }, expect.anything())
   })
 
   it('a vitrine tem duas faixas e as cópias do loop ficam escondidas dos leitores de tela', async () => {

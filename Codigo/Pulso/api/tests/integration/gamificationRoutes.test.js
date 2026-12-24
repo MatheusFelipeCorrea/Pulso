@@ -2,11 +2,13 @@ jest.mock('../../src/messaging', () => ({ getStatus: jest.fn(), publishOrRun: je
 jest.mock('../../src/realtime/socketServer', () => ({ getSocketStatus: jest.fn() }));
 jest.mock('../../src/services/gamification/resumoService');
 jest.mock('../../src/services/gamification/challengeService');
+jest.mock('../../src/services/gamification/rankingService');
 
 const request = require('supertest');
 const app = require('../../src/app');
 const resumoService = require('../../src/services/gamification/resumoService');
 const challengeService = require('../../src/services/gamification/challengeService');
+const rankingService = require('../../src/services/gamification/rankingService');
 const { signAccessToken } = require('../../src/utils/tokenUtils');
 
 const USUARIO = { id: 'usuario-gamificacao', email: 'gamificacao@pulso.test', nome: 'Gamificação' };
@@ -25,6 +27,7 @@ describe('Rotas de gamificação (PULSO-TASK-256)', () => {
         ['get', '/api/gamification/resumo'],
         ['get', '/api/gamification/historico'],
         ['get', '/api/gamification/desafios'],
+        ['get', '/api/gamification/ranking'],
         ['get', '/api/gamification/preferencias'],
         ['patch', '/api/gamification/preferencias'],
     ])('%s %s sem token responde 401', async (metodo, rota) => {
@@ -55,6 +58,22 @@ describe('Rotas de gamificação (PULSO-TASK-256)', () => {
 
         expect(res.status).toBe(400);
         expect(resumoService.listarHistorico).not.toHaveBeenCalled();
+    });
+
+    it('ranking usa a semana por padrão e aceita geral', async () => {
+        rankingService.obterRanking.mockResolvedValue({ ativa: true, topo: [] });
+
+        await request(app).get('/api/gamification/ranking').set('Authorization', bearer).expect(200);
+        expect(rankingService.obterRanking).toHaveBeenLastCalledWith(USUARIO.id, { periodo: 'semana' });
+
+        await request(app).get('/api/gamification/ranking?periodo=geral').set('Authorization', bearer).expect(200);
+        expect(rankingService.obterRanking).toHaveBeenLastCalledWith(USUARIO.id, { periodo: 'geral' });
+    });
+
+    it('ranking com periodo inválido responde 400', async () => {
+        const res = await request(app).get('/api/gamification/ranking?periodo=mes').set('Authorization', bearer);
+        expect(res.status).toBe(400);
+        expect(rankingService.obterRanking).not.toHaveBeenCalled();
     });
 
     it('desafios usa 12 por padrão e aceita até 24', async () => {

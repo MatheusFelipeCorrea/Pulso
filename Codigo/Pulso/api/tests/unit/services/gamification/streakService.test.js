@@ -1,12 +1,16 @@
 jest.mock('../../../../src/config/database', () => ({
     sequencia: { upsert: jest.fn(), updateMany: jest.fn() },
-    diaAtivo: { createMany: jest.fn() },
+    diaAtivo: { createMany: jest.fn(), findMany: jest.fn() },
 }));
 jest.mock('../../../../src/services/gamification/moduloService', () => ({ gamificacaoAtiva: jest.fn() }));
 
 const prisma = require('../../../../src/config/database');
 const moduloService = require('../../../../src/services/gamification/moduloService');
-const { registrarDiaAtivo, streakAtual } = require('../../../../src/services/gamification/streakService');
+const {
+    registrarDiaAtivo,
+    streakAtual,
+    listarDiasAtivos,
+} = require('../../../../src/services/gamification/streakService');
 
 const dia = (d) => new Date(`${d}T00:00:00.000Z`);
 const sequencia = (overrides = {}) => ({
@@ -140,5 +144,22 @@ describe('streakService (PULSO-TASK-255)', () => {
         it('vira o ano corretamente', () => {
             expect(streakAtual(sequencia({ ultimoDiaAtivo: dia('2026-12-31') }), '2027-01-01').emRisco).toBe(true);
         });
+    });
+});
+
+describe('listarDiasAtivos', () => {
+    it('busca os dias ativos da janela (hoje incluso) e devolve como YYYY-MM-DD', async () => {
+        prisma.diaAtivo.findMany.mockResolvedValue([
+            { dia: new Date('2026-11-20T00:00:00.000Z') },
+            { dia: new Date('2026-12-24T00:00:00.000Z') },
+        ]);
+
+        await expect(listarDiasAtivos('u1', 35, '2026-12-24')).resolves.toEqual(['2026-11-20', '2026-12-24']);
+        expect(prisma.diaAtivo.findMany).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: { usuarioId: 'u1', dia: { gte: new Date('2026-11-20T00:00:00.000Z') } },
+                orderBy: { dia: 'asc' },
+            })
+        );
     });
 });

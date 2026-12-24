@@ -12,6 +12,10 @@ import { XpHistory } from '@/components/features/gamification/XpHistory.jsx'
 import { GamificationToggle } from '@/components/features/gamification/GamificationToggle.jsx'
 import { GamificationDisabled } from '@/components/features/gamification/GamificationDisabled.jsx'
 import { DailyQuizModal } from '@/components/features/gamification/DailyQuiz/DailyQuizModal.jsx'
+import { AlmostThere } from '@/components/features/gamification/AlmostThere.jsx'
+import { ActivityCalendar } from '@/components/features/gamification/ActivityCalendar.jsx'
+import { RankingCard } from '@/components/features/gamification/RankingCard.jsx'
+import { estatisticasDoNivel } from '@/utils/gamification/achievementsView.js'
 
 /** Estado de carregamento/erro de um bloco a partir do recurso do hook. */
 const estadoDo = (recurso) => ({
@@ -69,7 +73,11 @@ export default function AchievementsPage() {
       ) : (
         <>
           <div className="ach-grid ach-grid--topo">
-            <FinancialLevel xp={resumo?.xp} {...estadoResumo} />
+            <FinancialLevel
+              xp={resumo?.xp}
+              estatisticas={estatisticasDoNivel(resumo, g.historico.dados)}
+              {...estadoResumo}
+            />
             <div className="ach-pilha">
               <StreakCounter streak={resumo?.streak} {...estadoResumo} />
               <AchievementsSummary
@@ -92,12 +100,22 @@ export default function AchievementsPage() {
             className="ach-page__vitrine"
           />
 
+          <div className="ach-grid ach-grid--meio">
+            <AlmostThere
+              catalogo={g.conquistas.dados ? catalogo : null}
+              {...estadoConquistas}
+              onSelecionar={abrirTodas}
+            />
+            <ActivityCalendar atividade={resumo?.atividade} streak={resumo?.streak} {...estadoResumo} />
+            <RankingCard />
+          </div>
+
           <div className="ach-grid ach-grid--base">
             <div className="ach-pilha">
               <DailyTip dica={resumo?.dica} {...estadoResumo} />
               <DailyQuizCard quizHoje={resumo?.quizHoje} {...estadoResumo} onAbrir={() => setQuizAberto(true)} />
             </div>
-            <XpHistory historico={g.historico.dados} {...estadoDo(g.historico)} />
+            <XpHistory historico={g.historico.dados} {...estadoDo(g.historico)} className="ach-historico" />
           </div>
         </>
       )}

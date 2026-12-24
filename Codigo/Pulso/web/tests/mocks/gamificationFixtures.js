@@ -89,6 +89,21 @@ export const RESUMO = {
   },
   quizHoje: { status: 'PENDENTE', total: 7, respondidas: 0, acertos: 0, xpGanho: 0, xpMaximo: 70 },
   dica: { codigo: 'T1', tema: 'ORCAMENTO', temaLabel: 'Orçamento', texto: 'Separe 50% para necessidades.' },
+  atividade: { dias: 35, ativos: ['2026-12-20', '2026-12-23', '2026-12-24'] },
+}
+
+const elo = (tier, divisao) => ({ tier, divisao, rotulo: `${tier} ${divisao}`, inicio: 0, proximo: null, progresso: 0 })
+
+export const RANKING = {
+  ativa: true,
+  periodo: 'semana',
+  participantes: 128,
+  topo: [
+    { posicao: 1, nome: 'Ana S.', xp: 310, elo: elo('OURO', 'II'), voce: false },
+    { posicao: 2, nome: 'Bruno L.', xp: 240, elo: elo('PRATA', 'I'), voce: false },
+    { posicao: 3, nome: 'Matheus C.', xp: 180, elo: elo('BRONZE', 'II'), voce: true },
+  ],
+  voce: { posicao: 3, xp: 180, elo: elo('BRONZE', 'II'), noTopo: true },
 }
 
 export const HISTORICO = {
