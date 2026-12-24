@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-259"
 title: "Badges das conquistas e emblemas dos elos"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -44,5 +44,8 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `AchievementBadge` (hexágono por raridade/categoria, estados nova e bloqueada com progresso), `EloEmblem` (escudo, asas, coroa) e tema em `achievementTheme.js`, com testes
+
 ### ⏳ Pendente
-- Tudo
+- Nada

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-106"
 title: "Desafios mensais personalizados com recompensa em XP"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -54,5 +54,11 @@ Como usuário, eu quero receber todo mês um desafio que faça sentido para os m
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- 8 modelos de desafio por regras (sem IA), dificuldade pelo elo, XP 100/200/300, sem repetir o modelo do mês anterior
+- Geração idempotente, progresso por evento, fechamento do mês (`NAO_CONCLUIDO` sem penalidade) e job diário
+- `GET /api/gamification/desafios` e `desafio` no resumo
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-019/PULSO-FEAT-106-desafios-mensais/`
+
 ### ⏳ Pendente
-- Tudo
+- Nada

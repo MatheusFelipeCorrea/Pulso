@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-104"
 title: "Catálogo de 76 conquistas, avaliador e badges"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-9"
@@ -48,5 +48,11 @@ Como usuário, eu quero desbloquear conquistas pelo que faço no Pulso e ver cad
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Catálogo de 76 conquistas em 11 categorias, com raridade, critério e XP; códigos antigos preservados
+- Avaliador por eventos, job diário em lotes e sincronização retroativa (1 notificação de resumo)
+- `GET /api/gamification/conquistas` com status, data e progresso; `AchievementBadge` e `EloEmblem`
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-019/PULSO-FEAT-104-catalogo-de-conquistas/`
+
 ### ⏳ Pendente
-- Tudo
+- Nada

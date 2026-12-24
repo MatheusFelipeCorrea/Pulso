@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-263"
 title: "Gerador, progresso e recompensa dos desafios mensais"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -42,5 +42,8 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `challengeModels` e `challengeService` (gerar, medir, concluir e fechar), job diário e histórico, com 59 testes
+
 ### ⏳ Pendente
-- Tudo
+- Nada

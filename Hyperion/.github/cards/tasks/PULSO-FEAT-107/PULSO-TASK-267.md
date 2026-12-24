@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-267"
 title: "Módulo opcional na interface, estados, responsividade e testes"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -43,5 +43,8 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `GamificationToggle` (confirmação ao desligar), `GamificationDisabled`, CSS responsivo/tema escuro e testes Vitest da página, dos blocos e dos utilitários
+
 ### ⏳ Pendente
-- Tudo
+- Nada

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-105"
 title: "Quiz diário personalizado (7 perguntas)"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-9"
@@ -57,5 +57,11 @@ Como usuário, eu quero responder 7 perguntas rápidas por dia sobre a minha vid
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Banco curado (180 perguntas, 96 dicas, 25 modelos com dados do usuário) e sorteio de 7 perguntas por semente `usuário:dia`
+- API `GET /quiz/hoje` e `POST /quiz/hoje/respostas` (+5/+20/+15 XP, 409 em resposta repetida) e modal animado com teclado e `aria-live`
+- Provedor de IA registrado e desligado; a decisão sobre IA fica para a Fase 4
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-019/PULSO-FEAT-105-quiz-diario/`
+
 ### ⏳ Pendente
-- Tudo
+- Nada

@@ -20,7 +20,7 @@
 ---
 card_id: "PULSO-EPIC-019"
 title: "Gamificação"
-status: "In Progress"
+status: "Done"
 type: "Epic"
 priority: "High"
 sprint: "Sprint-9"
@@ -127,11 +127,12 @@ Marcos de streak dão XP pela conquista correspondente (sem bônus duplicado).
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Escopo e decisões do PO definidos; protótipo recebido
-- Motor (FEAT-103): XP idempotente, elos, streak em São Paulo, módulo opcional e API `/api/gamification`
+- Motor (FEAT-103), conquistas (FEAT-104), quiz diário (FEAT-105), desafios mensais (FEAT-106) e tela `/achievements` (FEAT-107) entregues na Sprint-9
+- Requisitos, regras de negócio, specs BDD e auditoria atualizados (TASK-268)
+- Fica para a Fase 4: perguntas do quiz geradas por IA (provedor registrado e desligado)
 
 ### ⏳ Pendente
-- Conquistas (FEAT-104), quiz (FEAT-105), desafios (FEAT-106), tela (FEAT-107) e requisitos (TASK-268)
+- Nada
 
 ---
 ---
@@ -209,14 +210,13 @@ Eventos de XP (origem, descrição, XP, data), mais recentes primeiro.
 - Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-019/PULSO-FEAT-103-motor-de-gamificacao/`
 
 ### ⏳ Pendente
-- `desafio`, `quizHoje` e `dica` no resumo vêm `null` até as PULSO-FEAT-105 e 106
-- Conquistas de elo e sincronização retroativa na primeira ativação: PULSO-TASK-258
+- Nada: `desafio`, `quizHoje` e `dica` chegaram com as FEAT-105, 106 e 107, e as conquistas de elo e a sincronização retroativa com a TASK-258
 
 ---
 ---
 card_id: "PULSO-FEAT-104"
 title: "Catálogo de 76 conquistas, avaliador e badges"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-9"
@@ -263,14 +263,20 @@ Como usuário, eu quero desbloquear conquistas pelo que faço no Pulso e ver cad
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Catálogo de 76 conquistas em 11 categorias, com raridade, critério e XP; códigos antigos preservados
+- Avaliador por eventos, job diário em lotes e sincronização retroativa (1 notificação de resumo)
+- `GET /api/gamification/conquistas` com status, data e progresso; `AchievementBadge` e `EloEmblem`
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-019/PULSO-FEAT-104-catalogo-de-conquistas/`
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-FEAT-105"
 title: "Quiz diário personalizado (7 perguntas)"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-9"
@@ -326,14 +332,20 @@ Como usuário, eu quero responder 7 perguntas rápidas por dia sobre a minha vid
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Banco curado (180 perguntas, 96 dicas, 25 modelos com dados do usuário) e sorteio de 7 perguntas por semente `usuário:dia`
+- API `GET /quiz/hoje` e `POST /quiz/hoje/respostas` (+5/+20/+15 XP, 409 em resposta repetida) e modal animado com teclado e `aria-live`
+- Provedor de IA registrado e desligado; a decisão sobre IA fica para a Fase 4
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-019/PULSO-FEAT-105-quiz-diario/`
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-FEAT-106"
 title: "Desafios mensais personalizados com recompensa em XP"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -386,14 +398,20 @@ Como usuário, eu quero receber todo mês um desafio que faça sentido para os m
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- 8 modelos de desafio por regras (sem IA), dificuldade pelo elo, XP 100/200/300, sem repetir o modelo do mês anterior
+- Geração idempotente, progresso por evento, fechamento do mês (`NAO_CONCLUIDO` sem penalidade) e job diário
+- `GET /api/gamification/desafios` e `desafio` no resumo
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-019/PULSO-FEAT-106-desafios-mensais/`
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-FEAT-107"
 title: "Tela de Gamificação (/achievements)"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-9"
@@ -448,8 +466,15 @@ Como usuário, eu quero uma tela que mostre meu streak, meu elo, minhas conquist
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Tela `/achievements` real (rota registrada, `Achievements.jsx` de 0 bytes removido), com streak, elo, conquistas, desafio, vitrine, dica, quiz e histórico de XP
+- Vitrine em loop com pausa e `prefers-reduced-motion`; painel "Ver todas" com filtros e detalhe; interruptor do módulo com confirmação e convite quando desligado
+- Cada bloco com carregamento, vazio e erro com "Tentar novamente"; `quizHoje` e `dica` no resumo
+- O card "Continue assim!" da sidebar não existe no código (nada a ajustar)
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-019/PULSO-FEAT-107-tela-de-gamificacao/`
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
@@ -632,7 +657,7 @@ categories:
 ---
 card_id: "PULSO-TASK-257"
 title: "Catálogo das 76 conquistas (critério, raridade e XP)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -800,14 +825,17 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `achievementsCatalog.js` com as 76 conquistas (critério, raridade, categoria e XP) e testes de consistência
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-258"
 title: "Avaliador de conquistas: eventos, job diário e sincronização retroativa"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -854,14 +882,18 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `achievementRules`/`achievementEvaluator` por eventos, `conquistasService` (desbloqueio idempotente, sincronização, job diário em lotes) e `GET /conquistas`
+- Contagens ignoram ajustes da importação e usam o fuso de São Paulo; conquistas de elo avaliadas por último
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-259"
 title: "Badges das conquistas e emblemas dos elos"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -904,14 +936,17 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `AchievementBadge` (hexágono por raridade/categoria, estados nova e bloqueada com progresso), `EloEmblem` (escudo, asas, coroa) e tema em `achievementTheme.js`, com testes
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-260"
 title: "Banco curado de perguntas e dicas com tags"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -955,14 +990,17 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Seeds de perguntas, dicas e modelos com tags, validados por testes (tema, dificuldade, sem promessa de rentabilidade)
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-261"
 title: "Perfil do usuário, sorteio diário e API do quiz"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -1011,14 +1049,17 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `perfilQuizService`, `conteudoQuizService`, `quizService` (sorteio, sem repetir em 30/7 dias, dificuldade pelo elo) e rotas do quiz
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-262"
 title: "Modal animado do quiz diário"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -1060,14 +1101,17 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `DailyQuizModal` com os 3 estados, confetes, teclado (1–4/A–D/Enter/Esc), foco preso, retomada e tratamento de 403/409/rede
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-263"
 title: "Gerador, progresso e recompensa dos desafios mensais"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -1108,14 +1152,17 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `challengeModels` e `challengeService` (gerar, medir, concluir e fechar), job diário e histórico, com 59 testes
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-264"
 title: "Página, cards de streak, elo e conquistas e banner do desafio"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -1159,14 +1206,17 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `AchievementsPage`, `StreakCounter`, `FinancialLevel`, `AchievementsSummary` e `MonthlyChallenge`, com `GamificationBlock` (carregando/vazio/erro) e `useGamification`
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-265"
 title: "Vitrine animada e painel de todas as conquistas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -1210,14 +1260,17 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `AchievementsList` (duas faixas em loop, pausa, cópias `aria-hidden`/`inert`) e `AllAchievementsModal` (filtros, busca sem acento, contadores e detalhe)
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-266"
 title: "Dica do dia, card do quiz e histórico de XP"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -1257,14 +1310,17 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `DailyTip` (porquinho em SVG), `DailyQuizCard` (3 estados) e `XpHistory`; `tipService` e `quizHoje` no resumo
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-267"
 title: "Módulo opcional na interface, estados, responsividade e testes"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -1306,14 +1362,17 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `GamificationToggle` (confirmação ao desligar), `GamificationDisabled`, CSS responsivo/tema escuro e testes Vitest da página, dos blocos e dos utilitários
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---
 ---
 card_id: "PULSO-TASK-268"
 title: "Requisitos, regras de negócio e spec BDD da gamificação"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -1357,7 +1416,12 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- RF-078 a RF-083, RF-105 e RF-106 concluídos/reescritos e novos RF-209 a RF-211 em `Requisitos/Readme.md` (contagens e módulo 11 atualizados)
+- RN-101 a RN-110 atualizadas e novas RN-171 a RN-176 em `RegrasDeNegocio.md`
+- Specs BDD das FEAT-103 a 107 em `Hyperion/.github/plans/specs/PULSO-EPIC-019/` e nota de fechamento em `Documentacao/03-Auditorias/Product Owner/11-Gamificacao.md`
+
 ### ⏳ Pendente
-- Tudo
+- Nada
 
 ---

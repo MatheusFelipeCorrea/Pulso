@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-107"
 title: "Tela de Gamificação (/achievements)"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-9"
@@ -56,5 +56,12 @@ Como usuário, eu quero uma tela que mostre meu streak, meu elo, minhas conquist
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Tela `/achievements` real (rota registrada, `Achievements.jsx` de 0 bytes removido), com streak, elo, conquistas, desafio, vitrine, dica, quiz e histórico de XP
+- Vitrine em loop com pausa e `prefers-reduced-motion`; painel "Ver todas" com filtros e detalhe; interruptor do módulo com confirmação e convite quando desligado
+- Cada bloco com carregamento, vazio e erro com "Tentar novamente"; `quizHoje` e `dica` no resumo
+- O card "Continue assim!" da sidebar não existe no código (nada a ajustar)
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-019/PULSO-FEAT-107-tela-de-gamificacao/`
+
 ### ⏳ Pendente
-- Tudo
+- Nada
