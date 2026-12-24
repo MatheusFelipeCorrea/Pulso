@@ -276,7 +276,8 @@ const registrarPagamento = async (usuarioId, dividaId, dados) => {
     const pagamentos = [pagamento, ...divida.pagamentos];
     const dividaAtualizada = await sincronizarQuitacao({ ...divida, pagamentos });
     const mapeada = mapDivida(dividaAtualizada);
-    if (dividaAtualizada.quitada) await gamificacaoEventos.aposEvento(usuarioId, 'DIVIDA');
+    // Cada pagamento conta para o desafio "pague parcelas"; a quitação conta para as conquistas.
+    await gamificacaoEventos.aposEvento(usuarioId, 'DIVIDA');
 
     return {
         divida: mapeada,
