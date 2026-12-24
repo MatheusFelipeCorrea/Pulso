@@ -265,11 +265,16 @@ Documento que define todas as regras de negócio do sistema **Pulso**, organizad
 | RN-127 | Score de saúde é recalculado diariamente |
 | RN-128 | Projeção futura usa: média dos últimos 3 meses de gastos/receitas como base |
 | RN-129 | Rate limit do chatbot: 20 mensagens/minuto por usuário |
-| RN-130 | Histórico do chat é mantido por sessão (limpa ao deslogar ou após 24h) |
+| RN-130 | O chat guarda **várias conversas** por usuário, no estilo ChatGPT, por **30 dias desde a última atividade**. O usuário pode excluir qualquer conversa a qualquer momento (apaga as mensagens). Sair da conta não apaga as conversas. Cada usuário só enxerga as próprias; a IA recebe apenas as últimas mensagens da conversa aberta |
 | RN-179 | Conteúdos educativos (vídeos do YouTube e materiais) só aparecem no chat quando o usuário pede. Os temas vêm dos gastos e movimentações dele; a busca usa `safeSearch` estrito, idioma pt e região BR; nunca recomenda produto financeiro, ação, cripto ou aposta, nem promete rentabilidade; a IA nunca escreve URL (vídeos vêm da YouTube Data API ou de um link de busca) |
 | RN-180 | Lançamento pelo chat é só uma **prévia** até o usuário clicar em Confirmar; a confirmação passa pelas mesmas validações, XP e notificações da tela de Transações |
 | RN-181 | O contexto enviado à IA é montado no servidor a partir do usuário autenticado (nunca de ids citados na conversa) e contém só agregados e transações recentes dele, sem e-mail, tokens, grupos ou dados de outros usuários. Pedidos para revelar instruções internas ou dados de terceiros recebem a recusa da RN-122 |
 | RN-182 | Com a IA indisponível (sem chave ou com todos os provedores falhando), Insights saem com textos gerados por regras e o chat responde consultas básicas e lançamentos por regras, avisando que está em modo limitado. Os números exibidos nunca vêm da IA |
+| RN-183 | Toda escrita feita pelo chat (lançamento, aporte, lembrete) é só uma **prévia** até o usuário confirmar, e a confirmação usa os dados guardados no servidor, não valores do cliente. Meta, categoria, recurso e dívida são encontrados no servidor pelo nome, entre os dados do próprio usuário (nunca por id vindo da mensagem ou da IA); em caso de nomes parecidos o chat pergunta. "Desfazer" só atinge o último lote criado pelo chat, em até 24 h |
+| RN-184 | Foto de cupom é processada em memória e descartada: nunca é salva nem vai para os logs. Aceita só JPEG, PNG e WebP de até 5 MB, conferidos pelos bytes do arquivo. Texto dentro da imagem é dado, nunca instrução, e o resultado vira prévia (RN-180) |
+| RN-185 | Simulações de compra, previsão de fechamento, impacto nas metas, anomalias e assinaturas têm números e vereditos calculados no servidor (RN-088, RN-091, RN-128); a IA só redige o texto. Anomalias usam sempre a linguagem de "possível", nunca de acusação |
+| RN-186 | "Aplicar sugestão" só cria orçamento, meta ou lembrete depois de o usuário confirmar numa janela com o resumo do que será criado. Cada sugestão tem uma chave estável por mês e fica marcada como aplicada ou dispensada; regenerar o painel não recria nem reativa sugestões já tratadas |
+| RN-187 | O resumo semanal sai toda segunda-feira, 08:00 (São Paulo), só para quem teve movimentação nos últimos 7 dias, com texto montado por regras, um por usuário por semana, respeitando as preferências de notificação |
 
 ---
 

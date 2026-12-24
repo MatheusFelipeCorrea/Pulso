@@ -20,7 +20,7 @@ categories:
 
 > **Contexto:** Sprint-10 · Épico PULSO-EPIC-015. A rota `/chatbot` já está no menu, mas cai no `InDevelopmentPage`, e os componentes `ChatWindow`, `ChatMessage` e `ChatInput` existem como arquivos vazios.
 
-**Refs:** RF-049 · RF-053
+**Refs:** RF-049 · RF-053 · RF-217 · RF-221
 
 ## 📝 Descrição
 
@@ -28,8 +28,9 @@ Como usuário, eu quero conversar com o assistente numa tela própria ou num pai
 
 ## ✅ Critérios de Aceite
 
-- `/chatbot` com a conversa, sugestões de pergunta no estado vazio e botão "Limpar conversa"
-- Assistente flutuante (botão fixo no canto) nas telas autenticadas, exceto em `/chatbot`
+- `/chatbot` com **lista lateral de conversas** (Nova conversa, abrir, renomear e excluir com confirmação), a conversa aberta e atalhos por perfil no estado vazio (PULSO-FEAT-114)
+- Em telas pequenas a lista vira um painel que abre por botão
+- Assistente flutuante (botão fixo no canto) nas telas autenticadas, exceto em `/chatbot`: abre a conversa mais recente e tem o atalho "Abrir em tela cheia"
 - Mensagens do assistente renderizadas como texto puro; cards de prévia e de vídeo quando vierem
 - Estados: carregando histórico, "digitando…", erro com "Tentar de novo", 429 com aviso, modo limitado
 - Acessível: `aria-live` nas respostas, Enter envia e Shift+Enter quebra linha, Esc fecha o painel, foco no campo ao abrir

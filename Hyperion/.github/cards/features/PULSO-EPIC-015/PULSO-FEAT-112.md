@@ -26,6 +26,9 @@ categories:
 - Fora do escopo: piada, receita de bolo, política → recusa fixa
 - Conteúdo sem pedido é descartado
 - Lançamento só com confirmação
+- Conversas: usuário A nunca lista, abre, renomeia ou exclui conversa do usuário B (`404`); conversa de 31 dias é removida
+- Ações: lote, desfazer, aporte, lembrete e dívida só mexem em dados do próprio usuário; valores vêm da prévia do servidor
+- Cupom: tipo falso, arquivo grande e texto-injeção dentro da imagem; imagem nunca persistida
 - Roteador mockado (nenhuma chamada real à Google, OpenRouter ou YouTube nos testes)
 
 ## 🔗 Sub-issues

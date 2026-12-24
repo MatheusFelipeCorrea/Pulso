@@ -25,7 +25,7 @@ categories:
 
 > **Contexto:** Painel personalizado com IA (Gemini) que lê os dados financeiros do próprio usuário e devolve resumo do mês, variação por categoria, score de saúde, projeções (otimista/atual/pessimista), sugestões de economia, alertas (cobertura/metas) e conteúdos educativos (Instagram, YouTube, sites). Cada usuário recebe insights diferentes porque o contexto é só o dele.
 
-**Refs:** RF-044–048 · RF-107–108 · RF-143 · RN-125–128 · RF-014 (Dashboard score)  
+**Refs:** RF-044–048 · RF-107–108 · RF-143 · RF-223–227 · RN-125–128 · RN-185–187 · RF-014 (Dashboard score)  
 **Novos (este épico):** RF-NOVO-I1 conteúdo educativo personalizado · RF-NOVO-I2 chave Gemini dedicada Insights
 
 ## 🎯 Objetivos
@@ -83,6 +83,8 @@ Valem sobre os objetivos e as features abaixo quando houver conflito:
 | Conteúdo educativo (RF-NOVO-I1) | Sai do painel e vai para o **chat, só sob pedido** (PULSO-FEAT-110, RF-215, RN-179). O painel ganha um atalho "Pedir conteúdos ao assistente" |
 | IA fora do ar | O painel nunca quebra: números são sempre determinísticos e os textos caem para regras (`geradoPor: "regras"`, RN-182) |
 | Score (RN-127) | Recalculado todo dia por job e gravado em `historico_score` (um registro por dia) |
+| Ampliação (24/12/2026) | Entram: **sugestões acionáveis** ("Aplicar sugestão" cria orçamento, meta ou lembrete com confirmação, PULSO-FEAT-116), **previsão de fechamento**, **anomalias e assinaturas**, **impacto nas metas**, **seletor de mês + evolução do score em 30 dias** (PULSO-FEAT-117) e **resumo semanal por notificação** (PULSO-FEAT-118) |
+| Selo da IA | Texto genérico "Gerado com IA" ou "Gerado por regras" (o provedor pode ser Gemini ou OpenRouter). Sem link com a gamificação |
 
 ## 🚫 Fora de escopo
 
@@ -98,6 +100,9 @@ Valem sobre os objetivos e as features abaixo quando houver conflito:
 - PULSO-FEAT-074
 - PULSO-FEAT-075
 - PULSO-FEAT-076
+- PULSO-FEAT-116
+- PULSO-FEAT-117
+- PULSO-FEAT-118
 
 ## 📋 Resumo
 
@@ -107,6 +112,7 @@ Valem sobre os objetivos e as features abaixo quando houver conflito:
 - Padrão Gemini PDF documentado como referência de implementação
 
 - Decisões do PO de 24/12/2026 registradas; PULSO-FEAT-070 reescrita para o `aiProviderRouter`
+- Ampliado em 24/12/2026 com mais 3 features e 5 tasks (RF-223–227, RN-185–187)
 
 ### ⏳ Pendente
 - Implementar roteador, agregação, geração, API, jobs e UI na Sprint-10

@@ -54,4 +54,5 @@ Implementar UI do painel personalizado e ações de regenerar.
 ### ⚠️ Atualização da Fase 4 (24/12/2026)
 - Sem cards educativos no painel: no lugar, o atalho "Pedir conteúdos ao assistente" abre o chat com o pedido pronto (PULSO-FEAT-110)
 - Botão Regenerar sem contador de cota
-- Selo "Gerado com IA" ou "Gerado por regras" conforme `geradoPor`
+- Selo "Gerado com IA" ou "Gerado por regras" conforme `geradoPor` (sem citar o provedor)
+- Ampliação de 24/12/2026: botão "Aplicar sugestão" (PULSO-FEAT-116), previsão, anomalias, assinaturas, impacto nas metas, seletor de mês e evolução do score (PULSO-FEAT-117)
