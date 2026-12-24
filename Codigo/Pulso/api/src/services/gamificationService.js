@@ -1,5 +1,7 @@
 const prisma = require('../config/database');
 const notificationService = require('./notificationService');
+const moduloService = require('./gamification/moduloService');
+const xpService = require('./gamification/xpService');
 
 const CONQUISTAS_CATALOGO = [
     {
@@ -45,6 +47,8 @@ const garantirCatalogoConquistas = async () => {
 };
 
 const desbloquearConquista = async (usuarioId, codigo) => {
+    if (!(await moduloService.gamificacaoAtiva(usuarioId))) return null;
+
     await garantirCatalogoConquistas();
 
     const conquista = await prisma.conquista.findUnique({ where: { codigo } });
@@ -61,9 +65,16 @@ const desbloquearConquista = async (usuarioId, codigo) => {
         data: { usuarioId, conquistaId: conquista.id },
     });
 
-    await prisma.sequencia.updateMany({
-        where: { usuarioId },
-        data: { xp: { increment: conquista.recompensaXp } },
+    // PULSO-TASK-254: XP direto, sem histórico nem idempotência — substituído pelo concederXp.
+    // await prisma.sequencia.updateMany({
+    //     where: { usuarioId },
+    //     data: { xp: { increment: conquista.recompensaXp } },
+    // });
+    await xpService.concederXp(usuarioId, {
+        origem: 'CONQUISTA',
+        xp: conquista.recompensaXp,
+        referenciaId: conquista.id,
+        descricao: `Conquista: ${conquista.nome}`,
     });
 
     await notificationService.criarNotificacao(usuarioId, {
@@ -88,7 +99,8 @@ const notificarStreak = async (usuarioId, sequenciaAtual, anterior) => {
         tipo: 'STREAK',
         titulo: 'Streak',
         mensagem: `${sequenciaAtual} dias seguidos! Continue assim!`,
-        linkAcao: '/transactions',
+        // linkAcao: '/transactions', // PULSO-EPIC-019: o streak agora vive na tela de Gamificação
+        linkAcao: '/achievements',
         metadados: { sequenciaAtual, marco: atingiuMarco },
     });
 };

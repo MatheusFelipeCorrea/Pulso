@@ -8,10 +8,11 @@ const {
 const categoryRepository = require('../repositories/categoryRepository');
 const tagRepository = require('../repositories/tagRepository');
 const notificationService = require('./notificationService');
-const gamificationService = require('./gamificationService');
+// const gamificationService = require('./gamificationService'); // PULSO-TASK-255: via gamificacaoEventos
+const gamificacaoEventos = require('./gamification/eventosService');
 const insightService = require('./insightService');
 const budgetService = require('./budgetService');
-const prisma = require('../config/database');
+// const prisma = require('../config/database'); // PULSO-TASK-255: só o incrementarStreak (comentado) usava
 const logger = require('../utils/logger');
 const {
     mesAtualString,
@@ -50,37 +51,39 @@ const calcularSaldoRecursoNoPeriodo = async (usuarioId, recurso, filtros = {}) =
     return { saldoFim, saldoInicial };
 };
 
-const incrementarStreak = async (usuarioId) => {
-    const hoje = startOfDay(new Date());
-    const sequencia = await prisma.sequencia.findUnique({ where: { usuarioId } });
-    if (!sequencia) return { antes: 0, depois: 0 };
-
-    const anterior = sequencia.sequenciaAtual;
-    const ultima = sequencia.ultimaAtividade ? startOfDay(sequencia.ultimaAtividade) : null;
-    if (ultima && ultima.getTime() === hoje.getTime()) {
-        return { antes: anterior, depois: anterior };
-    }
-
-    let novaSequencia = 1;
-    if (ultima) {
-        const ontem = new Date(hoje);
-        ontem.setDate(ontem.getDate() - 1);
-        if (ultima.getTime() === ontem.getTime()) {
-            novaSequencia = sequencia.sequenciaAtual + 1;
-        }
-    }
-
-    await prisma.sequencia.update({
-        where: { usuarioId },
-        data: {
-            sequenciaAtual: novaSequencia,
-            maiorSequencia: Math.max(sequencia.maiorSequencia, novaSequencia),
-            ultimaAtividade: new Date(),
-        },
-    });
-
-    return { antes: anterior, depois: novaSequencia };
-};
+// PULSO-TASK-255: substituído por gamification/streakService.registrarDiaAtivo
+// (startOfDay no fuso do servidor fazia o dia virar às 21h de Brasília no Render).
+// const incrementarStreak = async (usuarioId) => {
+//     const hoje = startOfDay(new Date());
+//     const sequencia = await prisma.sequencia.findUnique({ where: { usuarioId } });
+//     if (!sequencia) return { antes: 0, depois: 0 };
+//
+//     const anterior = sequencia.sequenciaAtual;
+//     const ultima = sequencia.ultimaAtividade ? startOfDay(sequencia.ultimaAtividade) : null;
+//     if (ultima && ultima.getTime() === hoje.getTime()) {
+//         return { antes: anterior, depois: anterior };
+//     }
+//
+//     let novaSequencia = 1;
+//     if (ultima) {
+//         const ontem = new Date(hoje);
+//         ontem.setDate(ontem.getDate() - 1);
+//         if (ultima.getTime() === ontem.getTime()) {
+//             novaSequencia = sequencia.sequenciaAtual + 1;
+//         }
+//     }
+//
+//     await prisma.sequencia.update({
+//         where: { usuarioId },
+//         data: {
+//             sequenciaAtual: novaSequencia,
+//             maiorSequencia: Math.max(sequencia.maiorSequencia, novaSequencia),
+//             ultimaAtividade: new Date(),
+//         },
+//     });
+//
+//     return { antes: anterior, depois: novaSequencia };
+// };
 
 const RECURSO_LABELS = {
     DINHEIRO: 'Dinheiro',
@@ -343,12 +346,15 @@ const criarTransacao = async (usuarioId, dados) => {
         );
     }
 
-    const streak = await incrementarStreak(usuarioId);
+    // PULSO-TASK-255: streak no fuso do servidor e sem respeitar o módulo opcional — substituído
+    // pelo gamificacaoEventos.aposTransacaoCriada (São Paulo, XP idempotente, módulo desligável).
+    // const streak = await incrementarStreak(usuarioId);
 
     const completa = await transactionRepository.buscarPorId(transacao.id, usuarioId);
 
     await notificarTransacaoRegistrada(usuarioId, completa, categoria);
-    await gamificationService.processarAposTransacao(usuarioId, streak.antes, streak.depois);
+    // await gamificationService.processarAposTransacao(usuarioId, streak.antes, streak.depois);
+    await gamificacaoEventos.aposTransacaoCriada(usuarioId, transacao.id);
     await insightService.tentarGerarInsightAposTransacao(usuarioId);
     await verificarOrcamentoAposDespesa(usuarioId, completa);
 

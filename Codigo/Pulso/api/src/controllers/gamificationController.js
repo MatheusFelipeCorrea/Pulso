@@ -1,0 +1,44 @@
+const resumoService = require('../services/gamification/resumoService');
+
+const obterResumo = async (req, res, next) => {
+    try {
+        const data = await resumoService.obterResumo(req.user.id);
+        res.status(200).json(data);
+    } catch (error) {
+        next(error);
+    }
+};
+
+const listarHistorico = async (req, res, next) => {
+    try {
+        const data = await resumoService.listarHistorico(req.user.id, req.query);
+        res.status(200).json(data);
+    } catch (error) {
+        next(error);
+    }
+};
+
+const obterPreferencias = async (req, res, next) => {
+    try {
+        const data = await resumoService.obterPreferencias(req.user.id);
+        res.status(200).json(data);
+    } catch (error) {
+        next(error);
+    }
+};
+
+const atualizarPreferencias = async (req, res, next) => {
+    try {
+        const data = await resumoService.atualizarPreferencias(req.user.id, req.body);
+        res.status(200).json(data);
+    } catch (error) {
+        next(error);
+    }
+};
+
+module.exports = {
+    obterResumo,
+    listarHistorico,
+    obterPreferencias,
+    atualizarPreferencias,
+};

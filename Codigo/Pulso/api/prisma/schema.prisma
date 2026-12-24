@@ -147,11 +147,44 @@ enum ModoDivisaoGrupo {
   IGUAL
 }
 
+/// Sem uso desde PULSO-TASK-254: o elo sai do XP (`gamification/eloService`). Mantido no banco.
 enum NivelFinanceiro {
   INICIANTE
   CONSCIENTE
   ESTRATEGISTA
   INVESTIDOR
+}
+
+/// Origem de um ganho de XP (PULSO-TASK-254)
+enum OrigemXp {
+  TRANSACAO
+  QUIZ_ACERTO
+  QUIZ_CONCLUIDO
+  QUIZ_PERFEITO
+  META_CONCLUIDA
+  DESAFIO
+  CONQUISTA
+}
+
+enum RaridadeConquista {
+  COMUM
+  RARA
+  EPICA
+  LENDARIA
+}
+
+enum CategoriaConquista {
+  PRIMEIROS_PASSOS
+  CONSTANCIA
+  REGISTRO
+  ORCAMENTO
+  METAS
+  DIVIDAS
+  ECONOMIA
+  CONHECIMENTO
+  DESAFIOS
+  VIAGENS_GRUPOS
+  ELOS
 }
 
 /// Modo de uso do app (RF-103) — badges perfil.* no frontend
@@ -221,6 +254,7 @@ model Usuario {
   usosVt              UsoVt[]
   sequencia           Sequencia?
   conquistasUsuario   ConquistaUsuario[]
+  eventosXp           EventoXp[]
   moedasFavoritas     MoedaFavorita[]
   desafiosMensais     DesafioMensal[]
   mensagensChat       MensagemChat[]
@@ -594,8 +628,10 @@ model Sequencia {
   sequenciaAtual  Int             @default(0) @map("sequencia_atual")
   maiorSequencia  Int             @default(0) @map("maior_sequencia")
   xp              Int             @default(0)
-  nivel           NivelFinanceiro @default(INICIANTE)
+  nivel           NivelFinanceiro @default(INICIANTE) // sem uso: elo calculado do xp
   ultimaAtividade DateTime?       @map("ultima_atividade")
+  /// Último dia (America/Sao_Paulo) com transação ou quiz — base do streak (PULSO-TASK-255)
+  ultimoDiaAtivo  DateTime?       @map("ultimo_dia_ativo") @db.Date
   atualizadoEm    DateTime        @updatedAt @map("atualizado_em")
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
@@ -604,17 +640,40 @@ model Sequencia {
 }
 
 model Conquista {
-  id           String @id @default(cuid())
-  codigo       String @unique @db.VarChar(60) // identificador técnico (ex: PRIMEIRA_META)
-  nome         String @db.VarChar(100)
-  descricao    String @db.VarChar(255)
-  icone        String @db.VarChar(40)
+  id           String             @id @default(cuid())
+  codigo       String             @unique @db.VarChar(60) // identificador técnico (ex: PRIMEIRA_META)
+  nome         String             @db.VarChar(100)
+  descricao    String             @db.VarChar(255)
+  icone        String             @db.VarChar(40)
   criterio     Json // regras estruturadas
-  recompensaXp Int    @default(0) @map("recompensa_xp")
+  recompensaXp Int                @default(0) @map("recompensa_xp")
+  categoria    CategoriaConquista @default(PRIMEIROS_PASSOS)
+  raridade     RaridadeConquista  @default(COMUM)
+  ordem        Int                @default(0)
 
   conquistasUsuario ConquistaUsuario[]
 
   @@map("conquistas")
+}
+
+/// Histórico de XP. Um evento (origem + referência) conta uma vez só (PULSO-TASK-254).
+model EventoXp {
+  id           String   @id @default(cuid())
+  usuarioId    String   @map("usuario_id")
+  origem       OrigemXp
+  xp           Int
+  descricao    String   @db.VarChar(160)
+  referenciaId String   @map("referencia_id") @db.VarChar(80)
+  /// Dia do ganho em America/Sao_Paulo
+  dia          DateTime @db.Date
+  criadoEm     DateTime @default(now()) @map("criado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, origem, referenciaId])
+  @@index([usuarioId, criadoEm(sort: Desc)])
+  @@index([usuarioId, origem, dia])
+  @@map("eventos_xp")
 }
 
 model ConquistaUsuario {

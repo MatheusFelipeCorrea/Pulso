@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-256"
 title: "API de gamificação: resumo, histórico e preferências"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -40,5 +40,9 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `gamificationRoutes`, `gamificationController`, `gamificationSchemas` (Zod: `dias` 1–30, padrão 7; `ativa` booleano) e `resumoService` com consultas em paralelo
+- Testes de integração (supertest): 401 sem token, 400 para parâmetros inválidos, usuário do token
+
 ### ⏳ Pendente
-- Tudo
+- Desafio do mês, quiz de hoje e dica do dia no resumo: PULSO-FEAT-105 e 106

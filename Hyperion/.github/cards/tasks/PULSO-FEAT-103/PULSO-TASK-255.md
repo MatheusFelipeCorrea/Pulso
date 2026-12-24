@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-255"
 title: "Streak unificado (transação ou quiz) e módulo opcional"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -49,5 +49,11 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `streakService.registrarDiaAtivo` (São Paulo, condição no WHERE contra atividades simultâneas) e `streakAtual` para leitura
+- `transactionService.criarTransacao` chama `eventosService.aposTransacaoCriada`; o `incrementarStreak` antigo ficou comentado; falha na gamificação só vai para o log
+- `moduloService.gamificacaoAtiva/definirAtiva` (sem cache por requisição: leitura por chave única); religar zera só o streak
+- Notificação de marco de streak passa a abrir `/achievements`
+
 ### ⏳ Pendente
-- Tudo
+- Sincronização retroativa de conquistas na primeira ativação: PULSO-TASK-258
