@@ -167,7 +167,7 @@ describe('ReportsPage', () => {
     expect(screen.getByText(/1\.514,00 gastos no dia/)).toBeInTheDocument()
     expect(screen.getAllByText('08/12').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Moradia').length).toBeGreaterThan(0)
-    expect(screen.getByText(/\+50%/)).toBeInTheDocument()
+    expect(screen.getAllByText(/\+50%/).length).toBeGreaterThan(0)
   })
 
   it('gastos por recurso mostra os recursos sem gasto como "Sem gastos"', async () => {
