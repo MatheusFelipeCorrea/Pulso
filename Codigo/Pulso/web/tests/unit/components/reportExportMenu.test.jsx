@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { cwd } from 'node:process'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -130,7 +133,10 @@ describe('ReportExportMenu', () => {
     await escolher(user, /transações em csv/i)
 
     await waitFor(() => expect(baixarArquivo).toHaveBeenCalled())
-    expect(listarTransacoesExportacao).toHaveBeenCalledWith({ periodo: 'mes', mes: '2026-12' })
+    expect(listarTransacoesExportacao).toHaveBeenCalledWith(
+      { periodo: 'mes', mes: '2026-12' },
+      { signal: expect.any(AbortSignal) }
+    )
     const [blob, nome] = baixarArquivo.mock.calls[0]
     expect(nome).toBe('pulso-transacoes-2026-12.csv')
     expect(await blob.text()).toContain('05/12/2026;Mercado;Despesa;;Dinheiro;5,00;')
@@ -189,5 +195,38 @@ describe('ReportExportMenu', () => {
     )
     expect(baixarArquivo).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: /exportar/i })).toBeEnabled()
+  })
+
+  it('sair da tela no meio da exportação cancela a busca sem baixar nem avisar', async () => {
+    let liberar
+    listarTransacoesExportacao.mockReturnValue(new Promise((resolve) => (liberar = resolve)))
+    const user = userEvent.setup()
+    const { unmount } = renderMenu()
+    await escolher(user, /transações em csv/i)
+    await screen.findByRole('button', { name: /exportando/i })
+
+    const { signal } = listarTransacoesExportacao.mock.calls[0][1]
+    unmount()
+    expect(signal.aborted).toBe(true)
+
+    liberar({ total: 1, transacoes: [TRANSACAO] })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(baixarArquivo).not.toHaveBeenCalled()
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(toast.error).not.toHaveBeenCalled()
+  })
+})
+
+describe('carregamento sob demanda das bibliotecas de exportação', () => {
+  const fonte = (caminho) => readFileSync(resolve(cwd(), caminho), 'utf8')
+  const IMPORT_ESTATICO = /^import[^;]*from\s+['"](exceljs|jszip|@react-pdf\/renderer)['"]/m
+
+  it('a página e o menu não importam ExcelJS, JSZip nem react-pdf de forma estática', () => {
+    for (const arquivo of ['src/pages/ReportsPage.jsx', 'src/components/features/reports/ReportExportMenu.jsx']) {
+      expect(fonte(arquivo)).not.toMatch(IMPORT_ESTATICO)
+    }
+    const menu = fonte('src/components/features/reports/ReportExportMenu.jsx')
+    expect(menu).toContain("import('exceljs')")
+    expect(menu).toContain("import('@react-pdf/renderer')")
   })
 })

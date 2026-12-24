@@ -40,8 +40,8 @@ async function carregarLogo() {
   return carregarLogoPulso()
 }
 
-async function buscarTransacoes(params) {
-  const { transacoes } = await listarTransacoesExportacao(params)
+async function buscarTransacoes(params, signal) {
+  const { transacoes } = await listarTransacoesExportacao(params, { signal })
   return transacoes ?? []
 }
 
@@ -56,12 +56,12 @@ const exportadores = {
     return { blob, nome: nomeArquivo('pulso-relatorio', filtro, 'pdf') }
   },
 
-  async xlsx({ resumo, filtro, params, usuario }) {
+  async xlsx({ resumo, filtro, params, usuario, signal }) {
     const [modulo, { montarWorkbookRelatorio, gerarBufferRelatorio }, logo, transacoes] = await Promise.all([
       import('exceljs'),
       import('@/utils/reports/reportXlsxWorkbook.js'),
       carregarLogo(),
-      buscarTransacoes(params),
+      buscarTransacoes(params, signal),
     ])
     const ExcelJS = modulo.default ?? modulo
     const workbook = montarWorkbookRelatorio(ExcelJS, {
@@ -77,8 +77,8 @@ const exportadores = {
     }
   },
 
-  async csv({ filtro, params }) {
-    const transacoes = await buscarTransacoes(params)
+  async csv({ filtro, params, signal }) {
+    const transacoes = await buscarTransacoes(params, signal)
     if (!transacoes.length) return null
     const { gerarCsvTransacoes } = await import('@/utils/reports/reportCsv.js')
     const blob = new Blob([gerarCsvTransacoes(transacoes)], {
@@ -96,6 +96,7 @@ export function ReportExportMenu({ filtro, params, resumo, disabled = false }) {
   const gatilhoRef = useRef(null)
   const itensRef = useRef([])
   const emExecucaoRef = useRef(false)
+  const cancelamentoRef = useRef(null)
   const toast = useToast()
   const usuario = useAppSelector((state) => state.auth.user)?.nome ?? ''
 
@@ -103,6 +104,9 @@ export function ReportExportMenu({ filtro, params, resumo, disabled = false }) {
     setAberto(false)
     if (devolverFoco) gatilhoRef.current?.focus()
   }, [])
+
+  // Sair da tela no meio da exportação cancela a busca e não baixa nada depois.
+  useEffect(() => () => cancelamentoRef.current?.abort(), [])
 
   useEffect(() => {
     if (!aberto) return undefined
@@ -141,13 +145,17 @@ export function ReportExportMenu({ filtro, params, resumo, disabled = false }) {
     emExecucaoRef.current = true
     fechar(true)
     setExportando(formato)
+    const cancelamento = new AbortController()
+    cancelamentoRef.current = cancelamento
     try {
       const arquivo = await exportadores[formato]({
         resumo,
         filtro,
         params,
         usuario,
+        signal: cancelamento.signal,
       })
+      if (cancelamento.signal.aborted) return
       if (!arquivo) {
         toast.info('Nada para exportar neste período')
         return
@@ -155,8 +163,10 @@ export function ReportExportMenu({ filtro, params, resumo, disabled = false }) {
       baixarArquivo(arquivo.blob, arquivo.nome)
       toast.success(arquivo.nome, 'Relatório exportado')
     } catch (err) {
+      if (cancelamento.signal.aborted) return
       toast.error(err?.response?.data?.message ?? ERRO_PADRAO, 'Falha na exportação')
     } finally {
+      if (cancelamentoRef.current === cancelamento) cancelamentoRef.current = null
       emExecucaoRef.current = false
       setExportando(null)
     }

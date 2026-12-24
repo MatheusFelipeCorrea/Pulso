@@ -1,9 +1,12 @@
-import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
+import { Document, Font, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { RECURSO_RELATORIO, formatPercentual } from '@/utils/reportUtils.js'
 import { CORES_EXPORTACAO } from './reportChartImages.js'
 import { SEM_MOVIMENTO, formatDataBR, formatDataHoraGeracao } from './reportExportFormat.js'
-import { pdfTexto } from './pdfTexto.js'
+import { pdfTexto, partirPalavraLonga } from './pdfTexto.js'
+
+// Registro global do react-pdf; este documento é o único usuário da lib no app.
+Font.registerHyphenationCallback(partirPalavraLonga)
 
 const COR = {
   ...CORES_EXPORTACAO,
