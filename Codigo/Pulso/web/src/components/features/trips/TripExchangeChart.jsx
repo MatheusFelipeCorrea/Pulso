@@ -1,16 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
+import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { buildCurrencySelectOptions } from '@/components/features/trips/CurrencyFlag.jsx'
 import * as moedaService from '@/services/moedaService.js'
@@ -54,10 +47,7 @@ function ChartTooltip({ active, payload }) {
 }
 
 export function TripExchangeChart({ catalog = [] }) {
-  const foreign = useMemo(
-    () => catalog.filter((item) => item.code !== 'BRL'),
-    [catalog]
-  )
+  const foreign = useMemo(() => catalog.filter((item) => item.code !== 'BRL'), [catalog])
   const [codigo, setCodigo] = useState('USD')
   const [dias, setDias] = useState(30)
   const [historico, setHistorico] = useState(null)
@@ -107,28 +97,17 @@ export function TripExchangeChart({ catalog = [] }) {
     <section className="trips-chart">
       <div className="trips-chart__head">
         <h2>Histórico de cotação</h2>
-        <Select
-          className="trips-chart__select"
-          value={codigo}
-          onChange={setCodigo}
-          options={options}
-        />
+        <Select className="trips-chart__select" value={codigo} onChange={setCodigo} options={options} />
       </div>
 
-      <div className="trips-chart__tabs" role="tablist" aria-label="Período do histórico">
-        {PERIODS.map((period) => (
-          <button
-            key={period.key}
-            type="button"
-            role="tab"
-            aria-selected={dias === period.key}
-            className={dias === period.key ? 'is-active' : ''}
-            onClick={() => setDias(period.key)}
-          >
-            {period.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        size="sm"
+        fullWidth
+        aria-label="Período do histórico"
+        options={PERIODS.map((period) => ({ value: period.key, label: period.label }))}
+        value={dias}
+        onChange={setDias}
+      />
 
       <div className="trips-chart__canvas">
         {loading ? (

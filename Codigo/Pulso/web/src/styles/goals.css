@@ -488,6 +488,13 @@
   color: var(--ds-color-text-secondary);
 }
 
+.goals-sidebar__info {
+  display: inline-flex;
+  cursor: help;
+  color: var(--ds-color-text-secondary);
+  border-radius: var(--ds-radius-full);
+}
+
 .goals-sidebar__card h2 {
   display: flex;
   align-items: center;
@@ -898,6 +905,11 @@
   color: var(--ds-color-text-secondary);
 }
 
+.goal-form__tipo-option {
+  position: relative;
+}
+
+/* O círculo agora é o RadioIndicator do design system; o input fica sr-only.
 .goal-form__tipo-option input[type='radio'] {
   appearance: none;
   width: 18px;
@@ -931,6 +943,7 @@
   border-radius: 50%;
   background: var(--ds-color-primary);
 }
+*/
 
 .goal-form__preview,
 .goal-contribution-form__preview {

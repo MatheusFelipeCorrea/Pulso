@@ -103,8 +103,8 @@ describe('AchievementsPage', { timeout: 20000 }, () => {
     await screen.findByRole('list', { name: 'Ranking da semana' })
     gamificationService.obterRanking.mockResolvedValue({ ...RANKING, periodo: 'geral' })
 
-    await user.click(screen.getByRole('button', { name: 'Geral' }))
-    expect(screen.getByRole('button', { name: 'Geral' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('radio', { name: 'Geral' }))
+    expect(screen.getByRole('radio', { name: 'Geral' })).toBeChecked()
     expect(await screen.findByRole('list', { name: 'Ranking geral' })).toBeInTheDocument()
     expect(gamificationService.obterRanking).toHaveBeenLastCalledWith({ periodo: 'geral' }, expect.anything())
   })
@@ -151,7 +151,9 @@ describe('AchievementsPage', { timeout: 20000 }, () => {
     expect(within(painel).getByRole('region', { name: 'Metas' })).toBeInTheDocument()
     expect(within(painel).getByRole('heading', { name: /^Metas/ })).toHaveTextContent('Metas 1/2')
 
-    await user.selectOptions(within(painel).getByLabelText('Categoria'), 'METAS')
+    // await user.selectOptions(within(painel).getByLabelText('Categoria'), 'METAS')
+    await user.click(within(painel).getByRole('button', { name: 'Categoria' }))
+    await user.click(screen.getByRole('option', { name: /^Metas/ }))
     expect(within(painel).getByText(/^2 conquistas/)).toBeInTheDocument()
     expect(within(painel).queryByText('Semana firme')).not.toBeInTheDocument()
 

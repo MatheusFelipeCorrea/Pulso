@@ -1,12 +1,6 @@
-import {
-  BarChart3,
-  DollarSign,
-  Info,
-  PieChart,
-  Target,
-  TrendingUp,
-} from 'lucide-react'
+import { BarChart3, DollarSign, Info, PieChart, Target, TrendingUp } from 'lucide-react'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
 import { GoalCategoriesDonut } from './GoalCategoriesDonut.jsx'
 import { GoalRecentActivity } from './GoalRecentActivity.jsx'
@@ -70,7 +64,12 @@ export function GoalSidebar({ resumo, loading }) {
       <section className="goals-sidebar__card goals-sidebar__card--highlight">
         <h2>
           <span>Sugestão de economia</span>
-          <Info size={16} aria-hidden />
+          {/* <Info size={16} aria-hidden /> */}
+          <Tooltip content="Soma do valor mensal sugerido de cada meta ativa até o prazo dela.">
+            <span className="goals-sidebar__info" tabIndex={0} role="img" aria-label="Como calculamos">
+              <Info size={16} aria-hidden />
+            </span>
+          </Tooltip>
         </h2>
         <p className="goals-sidebar__highlight-label">
           Para atingir todas as suas metas no prazo, você precisa guardar

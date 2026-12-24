@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
 import { periodoAtual } from '@/utils/transactionRecurrence.js'
 import { REPORT_PERIODOS, MESES_LONGOS, anoAtual, rotuloFiltro, somarMeses } from '@/utils/reportUtils.js'
 
@@ -92,9 +93,7 @@ function PeriodPopover({ filtro, onChange, onClose }) {
           )
         })}
       </div>
-      {filtro.periodo !== 'mes' ? (
-        <p className="reports-popover__hint">Escolha o último mês da janela</p>
-      ) : null}
+      {filtro.periodo !== 'mes' ? <p className="reports-popover__hint">Escolha o último mês da janela</p> : null}
     </div>
   )
 }
@@ -116,22 +115,17 @@ export function ReportPeriodFilter({ filtro, onChange, loading = false }) {
 
   return (
     <div className="reports-filter" aria-busy={loading}>
-      <div className="reports-filter__tabs" role="radiogroup" aria-label="Tipo de período">
-        {REPORT_PERIODOS.map((p) => (
-          <button
-            key={p.value}
-            type="button"
-            role="radio"
-            aria-checked={filtro.periodo === p.value}
-            aria-label={p.descricao}
-            title={p.descricao}
-            className="reports-filter__tab"
-            onClick={() => onChange({ periodo: p.value })}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        aria-label="Tipo de período"
+        options={REPORT_PERIODOS.map((p) => ({
+          value: p.value,
+          label: p.label,
+          ariaLabel: p.descricao,
+          tooltip: p.descricao,
+        }))}
+        value={filtro.periodo}
+        onChange={(periodo) => onChange({ periodo })}
+      />
 
       <div className="reports-filter__nav">
         <button

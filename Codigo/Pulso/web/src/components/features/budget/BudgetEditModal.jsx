@@ -1,16 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  AlertTriangle,
-  Calculator,
-  Check,
-  Info,
-  Plus,
-  RefreshCw,
-  Tag,
-  TrendingUp,
-  Wallet,
-  X,
-} from 'lucide-react'
+import { AlertTriangle, Calculator, Check, Info, Plus, RefreshCw, Tag, TrendingUp, Wallet, X } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
@@ -18,17 +7,16 @@ import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { categoriaToSelectOption } from '@/utils/filterOptions.js'
 
 const roundMoney = (valor) => Math.round(Number(valor) * 100) / 100
 
-const limiteBase = (item) =>
-  Math.max(0, roundMoney(Number(item.limiteValor || 0) - Number(item.valorRollover || 0)))
+const limiteBase = (item) => Math.max(0, roundMoney(Number(item.limiteValor || 0) - Number(item.valorRollover || 0)))
 
-const limiteTotal = (item) =>
-  roundMoney(Number(item.limiteValor || 0) + Number(item.valorRollover || 0))
+const limiteTotal = (item) => roundMoney(Number(item.limiteValor || 0) + Number(item.valorRollover || 0))
 
 export function BudgetEditModal({
   open,
@@ -93,17 +81,13 @@ export function BudgetEditModal({
 
   const handleAtualizarValor = (categoriaId, valor) => {
     setLimites((prev) =>
-      prev.map((item) =>
-        item.categoriaId === categoriaId ? { ...item, limiteValor: valor } : item
-      )
+      prev.map((item) => (item.categoriaId === categoriaId ? { ...item, limiteValor: valor } : item))
     )
   }
 
   const handleAtualizarRollover = (categoriaId, ativo) => {
     setLimites((prev) =>
-      prev.map((item) =>
-        item.categoriaId === categoriaId ? { ...item, rolloverAtivo: ativo } : item
-      )
+      prev.map((item) => (item.categoriaId === categoriaId ? { ...item, rolloverAtivo: ativo } : item))
     )
   }
 
@@ -149,21 +133,15 @@ export function BudgetEditModal({
     <Modal isOpen={open} onClose={onClose} size="xl" className="budget-edit-modal">
       <header className="budget-edit-modal__header">
         <h2 className="budget-edit-modal__title">Editar Limites de Orçamento</h2>
-        <IconButton
-          variant="ghost"
-          size="sm"
-          ariaLabel="Fechar"
-          icon={<X size={18} />}
-          onClick={onClose}
-        />
+        <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
       </header>
 
       <div className="budget-edit-modal__body">
         <div className="budget-edit-modal__info">
           <Info size={18} aria-hidden />
           <p>
-            Defina quanto pretende gastar no máximo por categoria este mês. Você será alertado ao
-            atingir <strong>80%</strong> do limite.
+            Defina quanto pretende gastar no máximo por categoria este mês. Você será alertado ao atingir{' '}
+            <strong>80%</strong> do limite.
           </p>
         </div>
 
@@ -193,7 +171,8 @@ export function BudgetEditModal({
                           className="budget-edit-modal__rollover-hint"
                           data-testid={`budget-rollover-hint-${item.categoriaId}`}
                         >
-                          + {formatCurrency(item.valorRollover)} do mês anterior = {formatCurrency(limiteTotal(item))} no mês
+                          + {formatCurrency(item.valorRollover)} do mês anterior = {formatCurrency(limiteTotal(item))}{' '}
+                          no mês
                         </span>
                       )}
                     </span>
@@ -205,17 +184,17 @@ export function BudgetEditModal({
                     className="budget-edit-modal__money"
                   />
 
-                  <div
-                    className="budget-edit-modal__rollover"
-                    title="Acumular sobra no próximo mês"
-                  >
-                    <RefreshCw size={14} aria-hidden />
-                    <Toggle
-                      size="compact"
-                      checked={item.rolloverAtivo}
-                      onChange={(value) => handleAtualizarRollover(item.categoriaId, value)}
-                    />
-                  </div>
+                  <Tooltip content="Acumular sobra no próximo mês" bare>
+                    <div className="budget-edit-modal__rollover">
+                      <RefreshCw size={14} aria-hidden />
+                      <Toggle
+                        size="compact"
+                        aria-label={`Acumular sobra de ${item.categoriaNome} no próximo mês`}
+                        checked={item.rolloverAtivo}
+                        onChange={(value) => handleAtualizarRollover(item.categoriaId, value)}
+                      />
+                    </div>
+                  </Tooltip>
 
                   <IconButton
                     variant="ghost"
@@ -259,9 +238,7 @@ export function BudgetEditModal({
           </div>
         </section>
 
-        <aside
-          className={`budget-edit-modal__summary${acimaDaRenda ? ' budget-edit-modal__summary--warn' : ''}`}
-        >
+        <aside className={`budget-edit-modal__summary${acimaDaRenda ? ' budget-edit-modal__summary--warn' : ''}`}>
           <h4 className="budget-edit-modal__summary-title">Resumo do orçamento</h4>
 
           <div className="budget-edit-modal__summary-row">
@@ -287,10 +264,7 @@ export function BudgetEditModal({
 
           {/* PRD-09 (PULSO-TASK-205): sem renda configurada o modal dizia "Ótimo!". */}
           {semRenda ? (
-            <p
-              className="budget-edit-modal__feedback"
-              data-testid="budget-edit-modal-sem-renda"
-            >
+            <p className="budget-edit-modal__feedback" data-testid="budget-edit-modal-sem-renda">
               <Info size={16} aria-hidden />
               Configure sua renda mensal para comparar o orçamento com ela.
             </p>

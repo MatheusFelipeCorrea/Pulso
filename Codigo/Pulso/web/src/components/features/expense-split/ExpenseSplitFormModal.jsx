@@ -1,19 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Calculator,
-  Calendar,
-  Check,
-  CircleDollarSign,
-  Folder,
-  Info,
-  Pencil,
-  Plus,
-  User,
-  Users,
-  X,
-} from 'lucide-react'
+import { Calculator, Calendar, Check, CircleDollarSign, Folder, Info, Pencil, Plus, User, Users, X } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
+import { RadioIndicator } from '@/design-system/components/forms/Radio/RadioIndicator.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
@@ -244,7 +233,8 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
                   className="expense-split-form__radio-row"
                   onClick={() => setForm((prev) => ({ ...prev, pagoPorMim: true }))}
                 >
-                  <span className={`expense-split-form__radio${form.pagoPorMim ? ' is-checked' : ''}`} aria-hidden />
+                  {/* <span className={`expense-split-form__radio${form.pagoPorMim ? ' is-checked' : ''}`} aria-hidden /> */}
+                  <RadioIndicator checked={form.pagoPorMim} />
                   <User size={16} className="expense-split-form__payer-icon" aria-hidden />
                   Eu paguei
                 </button>
@@ -257,7 +247,8 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
                   className="expense-split-form__radio-row"
                   onClick={() => setForm((prev) => ({ ...prev, pagoPorMim: false }))}
                 >
-                  <span className={`expense-split-form__radio${!form.pagoPorMim ? ' is-checked' : ''}`} aria-hidden />
+                  {/* <span className={`expense-split-form__radio${!form.pagoPorMim ? ' is-checked' : ''}`} aria-hidden /> */}
+                  <RadioIndicator checked={!form.pagoPorMim} />
                   <User size={16} className="expense-split-form__payer-icon" aria-hidden />
                   Outra pessoa
                 </button>
@@ -292,7 +283,12 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
                   }
                 }}
               />
-              <Button type="button" variant="secondary" leftIcon={<Plus size={14} />} onClick={handleAdicionarParticipante}>
+              <Button
+                type="button"
+                variant="secondary"
+                leftIcon={<Plus size={14} />}
+                onClick={handleAdicionarParticipante}
+              >
                 Adicionar
               </Button>
             </div>
@@ -348,8 +344,8 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
             {form.tipo === 'IGUAL' && n > 0 && form.valorTotal > 0 ? (
               <p className="expense-split-form__formula">
                 <Calculator size={16} aria-hidden />
-                {formatCurrency(form.valorTotal)} ÷ {n} ={' '}
-                <strong>{formatCurrency(form.valorTotal / n)}</strong> por pessoa
+                {formatCurrency(form.valorTotal)} ÷ {n} = <strong>{formatCurrency(form.valorTotal / n)}</strong> por
+                pessoa
               </p>
             ) : null}
 
@@ -376,9 +372,7 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
               <div className="expense-split-form__preview-row">
                 <User size={16} aria-hidden />
                 <span>Sua parte</span>
-                <strong className="expense-split-form__preview-value">
-                  {formatCurrency(partesPreview.Você ?? 0)}
-                </strong>
+                <strong className="expense-split-form__preview-value">{formatCurrency(partesPreview.Você ?? 0)}</strong>
               </div>
               {form.participantesOutros.map((nome) => (
                 <div key={nome} className="expense-split-form__preview-row">

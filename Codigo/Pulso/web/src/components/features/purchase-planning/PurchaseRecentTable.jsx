@@ -35,18 +35,9 @@ export function PurchaseRecentTable({ comprados = [], onViewDetails }) {
               <td className="pp-recent__name">{capitalizeNomeItem(item.nome)}</td>
               <td>{item.categoriaLabel ?? item.categoria}</td>
               <td>{formatCurrency(item.valorEstimado)}</td>
-              <td>
-                {item.compradoEm
-                  ? format(new Date(item.compradoEm), "dd MMM yyyy", { locale: ptBR })
-                  : '—'}
-              </td>
+              <td>{item.compradoEm ? format(new Date(item.compradoEm), 'dd MMM yyyy', { locale: ptBR }) : '—'}</td>
               <td className="pp-recent__actions">
-                <Tooltip
-                  content="Ver histórico"
-                  position="left"
-                  delay={120}
-                  className="pp-tooltip"
-                >
+                <Tooltip content="Ver histórico" position="left" delay={120}>
                   <IconButton
                     variant="ghost"
                     size="sm"

@@ -1,15 +1,7 @@
+import { TruncatedText } from '@/design-system/components/data-display/TruncatedText/TruncatedText.jsx'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import {
-  Banknote,
-  Check,
-  Circle,
-  Eye,
-  Hourglass,
-  Pencil,
-  RotateCcw,
-  Trash2,
-} from 'lucide-react'
+import { Banknote, Check, Circle, Eye, Hourglass, Pencil, RotateCcw, Trash2 } from 'lucide-react'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
@@ -43,37 +35,26 @@ function DebtTooltip({ content, position = 'bottom', children }) {
       content={content}
       position={position}
       delay={120}
-      className={`debts-tooltip debts-tooltip--${position}`}
+      // className={`debts-tooltip debts-tooltip--${position}`}
     >
       {children}
     </Tooltip>
   )
 }
 
-export function DebtCard({
-  divida,
-  onView,
-  onEdit,
-  onSettle,
-  onDelete,
-  onPayment,
-  onReopen,
-}) {
+export function DebtCard({ divida, onView, onEdit, onSettle, onDelete, onPayment, onReopen }) {
   const status = getDebtStatusBadge(divida)
   const nomePessoa = formatPersonName(divida.nomePessoa)
   const isReceive = divida.direcao === 'ME_DEVEM'
   const saldo = calcSaldoDivida(divida)
   const qtdPagamentos = divida.quantidadePagamentos ?? divida.pagamentos?.length ?? 0
   const temPagamentos = qtdPagamentos > 0
-  const podeReabrir =
-    divida.quitada && !(saldo.valorPago >= saldo.valorTotal && temPagamentos)
+  const podeReabrir = divida.quitada && !(saldo.valorPago >= saldo.valorTotal && temPagamentos)
 
   const tone = divida.quitada ? 'settled' : isReceive ? 'receive' : 'pay'
-  const valorExibido =
-    temPagamentos && !divida.quitada ? saldo.valorRestante : Number(divida.valor)
+  const valorExibido = temPagamentos && !divida.quitada ? saldo.valorRestante : Number(divida.valor)
 
-  const showStatus =
-    divida.quitada || Boolean(divida.prazoDevolucao) || (temPagamentos && !divida.quitada)
+  const showStatus = divida.quitada || Boolean(divida.prazoDevolucao) || (temPagamentos && !divida.quitada)
 
   const prazoLabel = divida.prazoDevolucao ? formatDate(divida.prazoDevolucao) : 'Sem prazo'
 
@@ -84,19 +65,13 @@ export function DebtCard({
           <Avatar name={nomePessoa} size="md" fallback="color" className="debts-card__avatar" />
           <div className="debts-card__person-info">
             <strong>{nomePessoa}</strong>
-            {divida.observacao ? (
-              <p className="debts-card__note" title={divida.observacao}>
-                {divida.observacao}
-              </p>
-            ) : null}
+            {divida.observacao ? <TruncatedText as="p" className="debts-card__note" text={divida.observacao} /> : null}
           </div>
         </div>
 
         <div className="debts-card__field debts-card__field--value">
           <span className="debts-card__label">Valor</span>
-          <span className={`debts-card__value debts-card__value--${tone}`}>
-            {formatCurrency(valorExibido)}
-          </span>
+          <span className={`debts-card__value debts-card__value--${tone}`}>{formatCurrency(valorExibido)}</span>
           {temPagamentos && !divida.quitada ? (
             <span className="debts-card__balance-meta">
               {formatCurrency(saldo.valorPago)} de {formatCurrency(saldo.valorTotal)}
@@ -122,9 +97,7 @@ export function DebtCard({
         ) : null}
       </div>
 
-      <footer
-        className={`debts-card__footer${temPagamentos ? '' : ' debts-card__footer--compact'}`}
-      >
+      <footer className={`debts-card__footer${temPagamentos ? '' : ' debts-card__footer--compact'}`}>
         {temPagamentos ? (
           <button type="button" className="debts-card__history-link" onClick={() => onView?.(divida)}>
             {qtdPagamentos} pagamento{qtdPagamentos === 1 ? '' : 's'} · ver histórico

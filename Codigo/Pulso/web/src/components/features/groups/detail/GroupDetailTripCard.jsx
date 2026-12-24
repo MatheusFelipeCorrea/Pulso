@@ -3,6 +3,8 @@ import { GroupDetailSectionTitle } from './GroupDetailSectionTitle.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
+import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import {
   formatGroupTripDate,
@@ -12,10 +14,7 @@ import {
   calcularSaldosViagem,
 } from '@/utils/groupDetailUtils.js'
 import { formatExpenseValues } from '@/utils/tripDetailUtils.js'
-import {
-  getTripExpenseCategoryColor,
-  getTripExpenseCategoryIcon,
-} from '@/utils/tripExpenseCategories.js'
+import { getTripExpenseCategoryColor, getTripExpenseCategoryIcon } from '@/utils/tripExpenseCategories.js'
 import { formatGrupoMembroDisplayNome } from '@/utils/groupFormat.js'
 import { GroupTripTransportChips } from './GroupTripTransportChips.jsx'
 
@@ -59,11 +58,7 @@ export function GroupDetailTripCard({
 
     const content = (
       <>
-        <span
-          className="group-detail-trip__expense-icon"
-          style={{ '--expense-tone': color }}
-          aria-hidden
-        >
+        <span className="group-detail-trip__expense-icon" style={{ '--expense-tone': color }} aria-hidden>
           <Icon size={12} />
         </span>
         <div className="group-detail-trip__expense-body">
@@ -72,12 +67,8 @@ export function GroupDetailTripCard({
             {/* <em>{formatCurrency(despesa.valorEstimado)}</em> — PULSO-TASK-234 */}
             <em>{valores.principal}</em>
           </div>
-          {valores.secundario ? (
-            <span className="group-detail-trip__expense-brl">{valores.secundario}</span>
-          ) : null}
-          {despesa.descricao ? (
-            <span className="group-detail-trip__expense-desc">{despesa.descricao}</span>
-          ) : null}
+          {valores.secundario ? <span className="group-detail-trip__expense-brl">{valores.secundario}</span> : null}
+          {despesa.descricao ? <span className="group-detail-trip__expense-desc">{despesa.descricao}</span> : null}
         </div>
       </>
     )
@@ -102,13 +93,7 @@ export function GroupDetailTripCard({
       <header className="group-detail-card__header">
         <GroupDetailSectionTitle icon={Plane}>Viagem do grupo</GroupDetailSectionTitle>
         {viagem && isAdmin && onEditTrip ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            leftIcon={<Pencil size={14} />}
-            onClick={onEditTrip}
-          >
+          <Button type="button" variant="ghost" size="sm" leftIcon={<Pencil size={14} />} onClick={onEditTrip}>
             Editar viagem
           </Button>
         ) : null}
@@ -170,21 +155,14 @@ export function GroupDetailTripCard({
                 return (
                   <article key={membro.usuarioId} className="group-detail-trip__member-col">
                     <header className="group-detail-trip__member-head">
-                      <Avatar
-                        name={displayNome}
-                        src={membro.urlAvatar}
-                        size="xs"
-                        fallback="color"
-                      />
+                      <Avatar name={displayNome} src={membro.urlAvatar} size="xs" fallback="color" />
                       <span className="group-detail-trip__member-name">{displayNome}</span>
                     </header>
 
                     {membro.despesas.length > 0 ? (
                       <ul className={expensesClassName}>
                         {membro.despesas.map((despesa) => (
-                          <li key={despesa.id}>
-                            {renderExpenseCard(despesa, membro.souEu && onEditExpense)}
-                          </li>
+                          <li key={despesa.id}>{renderExpenseCard(despesa, membro.souEu && onEditExpense)}</li>
                         ))}
                       </ul>
                     ) : (
@@ -231,28 +209,17 @@ export function GroupDetailTripCard({
                 <div
                   className={`group-detail-trip__balances${balanceScroll ? ' group-detail-trip__balances--scroll' : ''}`}
                 >
-                  <div className="group-detail-trip__divisao-toggle" role="tablist" aria-label="Modo de divisão">
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={modoDivisao === 'PRETENSAO'}
-                      className={modoDivisao === 'PRETENSAO' ? 'is-active' : ''}
-                      disabled={!isAdmin}
-                      onClick={() => isAdmin && onModoDivisaoChange?.('PRETENSAO')}
-                    >
-                      Por pretensão
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={modoDivisao === 'IGUAL'}
-                      className={modoDivisao === 'IGUAL' ? 'is-active' : ''}
-                      disabled={!isAdmin}
-                      onClick={() => isAdmin && onModoDivisaoChange?.('IGUAL')}
-                    >
-                      Divisão igual
-                    </button>
-                  </div>
+                  <SegmentedControl
+                    size="sm"
+                    className="group-detail-trip__divisao-segmented"
+                    aria-label="Modo de divisão"
+                    options={[
+                      { value: 'PRETENSAO', label: 'Por pretensão', disabled: !isAdmin },
+                      { value: 'IGUAL', label: 'Divisão igual', disabled: !isAdmin },
+                    ]}
+                    value={modoDivisao}
+                    onChange={(modo) => isAdmin && onModoDivisaoChange?.(modo)}
+                  />
 
                   {saldos.map((membro) => {
                     const displayNome = formatGrupoMembroDisplayNome(membro.nome, membro.souEu)
@@ -261,23 +228,17 @@ export function GroupDetailTripCard({
 
                     return (
                       <span key={membro.usuarioId} className="group-detail-trip__balance">
-                        <Avatar
-                          name={displayNome}
-                          src={membro.urlAvatar}
-                          size="xs"
-                          fallback="color"
-                        />
+                        <Avatar name={displayNome} src={membro.urlAvatar} size="xs" fallback="color" />
                         <span className="group-detail-trip__balance-text">
-                          <span className="group-detail-trip__balance-name">{firstName}</span>
-                          {' '}
-                          <span className="group-detail-trip__balance-label">{membro.labelSaldo}:</span>
-                          {' '}
-                          <strong
-                            className={`group-detail-trip__balance-value${membro.tipoSaldo === 'credito' ? ' group-detail-trip__balance-value--credit' : ''}`}
-                            title={saldosIndisponiveis ? 'Cotação indisponível' : undefined}
-                          >
-                            {formatCurrency(saldosIndisponiveis ? null : valorExibir)}
-                          </strong>
+                          <span className="group-detail-trip__balance-name">{firstName}</span>{' '}
+                          <span className="group-detail-trip__balance-label">{membro.labelSaldo}:</span>{' '}
+                          <Tooltip content={saldosIndisponiveis ? 'Cotação indisponível' : null}>
+                            <strong
+                              className={`group-detail-trip__balance-value${membro.tipoSaldo === 'credito' ? ' group-detail-trip__balance-value--credit' : ''}`}
+                            >
+                              {formatCurrency(saldosIndisponiveis ? null : valorExibir)}
+                            </strong>
+                          </Tooltip>
                         </span>
                       </span>
                     )

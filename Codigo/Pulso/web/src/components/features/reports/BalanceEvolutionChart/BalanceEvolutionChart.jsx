@@ -1,15 +1,7 @@
 import { useId, useMemo } from 'react'
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
 import { formatEixoMoeda, formatMesEixo, serieAtravessaAnos } from '@/utils/reportUtils.js'
 import { CHART_TOOLTIP_PROPS, useReportChartPalette } from '../reportChartTheme.js'
 
@@ -72,7 +64,9 @@ export function BalanceEvolutionChart({ serie = [], modo = 'mes' }) {
       {ultimo ? (
         <div className="reports-chart__totals">
           <span className={`reports-chart__total reports-chart__total--${ultimo.valor < 0 ? 'expense' : 'balance'}`}>
-            <span>{config.titulo} em {ultimo.rotulo}</span>
+            <span>
+              {config.titulo} em {ultimo.rotulo}
+            </span>
             <strong>{formatCurrency(ultimo.valor)}</strong>
           </span>
         </div>
@@ -141,20 +135,12 @@ export function BalanceEvolutionChart({ serie = [], modo = 'mes' }) {
 
 export function BalanceModeToggle({ modo, onChange }) {
   return (
-    <div className="reports-segmented" role="radiogroup" aria-label="Exibir saldo">
-      {BALANCE_MODES.map((m) => (
-        <button
-          key={m.value}
-          type="button"
-          role="radio"
-          aria-checked={modo === m.value}
-          aria-label={m.titulo}
-          className="reports-segmented__option"
-          onClick={() => onChange(m.value)}
-        >
-          {m.label}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl
+      size="sm"
+      aria-label="Exibir saldo"
+      options={BALANCE_MODES.map((m) => ({ value: m.value, label: m.label, ariaLabel: m.titulo, tooltip: m.titulo }))}
+      value={modo}
+      onChange={onChange}
+    />
   )
 }

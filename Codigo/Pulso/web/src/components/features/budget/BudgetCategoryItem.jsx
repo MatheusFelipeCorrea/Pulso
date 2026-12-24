@@ -2,6 +2,7 @@ import { AlertTriangle, Bell, RefreshCw } from 'lucide-react'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { Badge } from '@/design-system/components/data-display/Badge/Badge.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { BudgetTruncatedLabel } from './BudgetTruncatedLabel.jsx'
 import { barToneFromPercentual, formatPercentualCategoria } from '@/utils/budgetUtils.js'
 
@@ -21,11 +22,7 @@ export function BudgetCategoryItem({ categoria }) {
         <span className="budget-category-row__icon" aria-hidden>
           {icon}
         </span>
-        <BudgetTruncatedLabel
-          text={categoria.categoriaNome}
-          className="budget-category-row__label"
-          as="strong"
-        />
+        <BudgetTruncatedLabel text={categoria.categoriaNome} className="budget-category-row__label" as="strong" />
       </div>
 
       <div className="budget-category-row__bar" aria-hidden>
@@ -40,14 +37,11 @@ export function BudgetCategoryItem({ categoria }) {
 
       <div className="budget-category-row__badge">
         {categoria.valorRollover > 0 ? (
-          <Badge
-            variant="info"
-            size="sm"
-            leftIcon={<RefreshCw size={12} />}
-            title={`Rollover do mês anterior: ${formatCurrency(categoria.valorRollover)}`}
-          >
-            + {formatCurrency(categoria.valorRollover)}
-          </Badge>
+          <Tooltip content={`Rollover do mês anterior: ${formatCurrency(categoria.valorRollover)}`}>
+            <Badge variant="info" size="sm" leftIcon={<RefreshCw size={12} />}>
+              + {formatCurrency(categoria.valorRollover)}
+            </Badge>
+          </Tooltip>
         ) : null}
         {categoria.status === 'alerta' ? (
           <Badge variant="warning" size="sm" leftIcon={<Bell size={12} />}>

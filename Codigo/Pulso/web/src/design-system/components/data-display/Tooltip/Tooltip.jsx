@@ -1,11 +1,4 @@
-import {
-  useState,
-  useRef,
-  cloneElement,
-  isValidElement,
-  useEffect,
-  useCallback,
-} from 'react'
+import { useState, useRef, cloneElement, isValidElement, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '../../../utils/cn.js'
 import { tooltipWrapperVariants } from './Tooltip.styles.jsx'
@@ -58,6 +51,9 @@ function getFloatingCoords(rect, position) {
  *
  * Renderiza o conteúdo em portal (document.body) para não ser cortado
  * por containers com overflow:hidden.
+ *
+ * `bare`: não cria o span de embrulho (o filho precisa aceitar ref e eventos) — útil quando
+ * o embrulho quebraria o layout (flex/grid, células de tabela, texto truncado).
  */
 export const Tooltip = ({
   children,
@@ -68,6 +64,7 @@ export const Tooltip = ({
   fullWidth = false,
   className,
   wrapperClassName,
+  bare = false,
 }) => {
   const [visible, setVisible] = useState(false)
   const [coords, setCoords] = useState(null)
@@ -113,8 +110,9 @@ export const Tooltip = ({
 
   // eslint-disable-next-line react-hooks/refs -- repassa a ref do filho ao clonar o elemento; não lê .current no render
   const childWithHandlers = cloneElement(children, {
+    // ref: mergeRefs(triggerRef, children.ref),
     // eslint-disable-next-line react-hooks/refs -- repassa a ref do filho ao clonar o elemento; não lê .current no render
-    ref: mergeRefs(triggerRef, children.ref),
+    ref: mergeRefs(triggerRef, children.props.ref),
     onMouseEnter: (e) => {
       showTooltip()
       children.props.onMouseEnter?.(e)
@@ -135,9 +133,12 @@ export const Tooltip = ({
 
   return (
     <>
-      <div className={cn(tooltipWrapperVariants({ fullWidth }), wrapperClassName)}>
-        {childWithHandlers}
-      </div>
+      {/* <div className={cn(tooltipWrapperVariants({ fullWidth }), wrapperClassName)}> */}
+      {bare ? (
+        childWithHandlers
+      ) : (
+        <span className={cn(tooltipWrapperVariants({ fullWidth }), wrapperClassName)}>{childWithHandlers}</span>
+      )}
 
       {visible && coords && typeof document !== 'undefined'
         ? createPortal(

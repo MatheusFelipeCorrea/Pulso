@@ -48,7 +48,7 @@ describe('Controles de admin do grupo (RN-114, PULSO-TASK-178)', () => {
         isAdmin={false}
       />
     )
-    const igual = screen.getByRole('tab', { name: /divisão igual/i })
+    const igual = screen.getByRole('radio', { name: /divisão igual/i })
     expect(igual).toBeDisabled()
     igual.click()
     expect(onModoDivisaoChange).not.toHaveBeenCalled()
@@ -65,7 +65,7 @@ describe('Controles de admin do grupo (RN-114, PULSO-TASK-178)', () => {
         isAdmin
       />
     )
-    screen.getByRole('tab', { name: /divisão igual/i }).click()
+    screen.getByRole('radio', { name: /divisão igual/i }).click()
     expect(onModoDivisaoChange).toHaveBeenCalledWith('IGUAL')
   })
 
@@ -89,9 +89,7 @@ describe('Controles de admin do grupo (RN-114, PULSO-TASK-178)', () => {
   })
 
   it('admin vê o botão de nova meta', () => {
-    render(
-      <GroupDetailGoalCard metasLista={[metaAtiva]} membros={membros} onCreateGoal={vi.fn()} isAdmin />
-    )
+    render(<GroupDetailGoalCard metasLista={[metaAtiva]} membros={membros} onCreateGoal={vi.fn()} isAdmin />)
     expect(screen.getByRole('button', { name: /nova meta/i })).toBeInTheDocument()
   })
 })

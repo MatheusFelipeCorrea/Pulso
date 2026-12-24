@@ -1,15 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import {
-  Banknote,
-  Calendar,
-  ChevronRight,
-  Coins,
-  Pencil,
-  Trash2,
-} from 'lucide-react'
+import { Banknote, Calendar, ChevronRight, Coins, Pencil, Trash2 } from 'lucide-react'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { BudgetTruncatedLabel } from '@/components/features/budget/BudgetTruncatedLabel.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { getExpenseValueBrl } from '@/utils/tripDetailUtils.js'
@@ -171,9 +165,9 @@ export function TripCard({ viagem, catalogMap = {}, onDetails, onEdit, onDelete 
           <span>
             {/* PULSO-TASK-215: total em BRL parcial (sem cotação) não é exibido como completo. */}
             Total:{' '}
-            <strong title={viagem.cotacaoIndisponivel ? 'Cotação indisponível' : undefined}>
-              {formatCurrency(viagem.cotacaoIndisponivel ? null : viagem.totalBrl)}
-            </strong>
+            <Tooltip content={viagem.cotacaoIndisponivel ? 'Cotação indisponível' : null}>
+              <strong>{formatCurrency(viagem.cotacaoIndisponivel ? null : viagem.totalBrl)}</strong>
+            </Tooltip>
           </span>
         </p>
 

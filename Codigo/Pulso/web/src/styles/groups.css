@@ -1718,7 +1718,8 @@
   background: color-mix(in srgb, #7c3aed 12%, transparent);
 }
 
-.group-detail-trip__transport-tooltip-shell {
+/* Tooltip segue o padrão .ds-tooltip (mesmo da Divisão de despesas). */
+.group-detail-trip__transport-tooltip-shell-legacy {
   max-width: 240px;
   padding: 9px 12px;
   text-align: left;
@@ -2471,6 +2472,7 @@
   cursor: not-allowed;
 }
 
+/* Campo do chat usa .ds-input-container do design system.
 .group-detail-chat__composer input:disabled {
   opacity: 0.7;
   cursor: not-allowed;
@@ -2497,17 +2499,26 @@
 .group-detail-chat__composer input::placeholder {
   color: var(--ds-color-text-secondary);
 }
+*/
+
+.group-detail-chat__field {
+  flex: 1;
+  min-width: 0;
+}
 
 .group-detail-chat__send {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  /* width: 40px; */
+  /* height: 40px; */
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: none;
-  border-radius: 10px;
+  /* border-radius: 10px; */
+  border-radius: var(--ds-radius-md);
   background: var(--ds-color-button-primary);
   color: #fff;
   cursor: pointer;
@@ -3661,6 +3672,10 @@
   justify-content: center;
   padding: 4px 0 8px;
   list-style: none;
+}
+
+.group-detail-trip__divisao-segmented {
+  margin-bottom: 8px;
 }
 
 .group-detail-trip__divisao-toggle {

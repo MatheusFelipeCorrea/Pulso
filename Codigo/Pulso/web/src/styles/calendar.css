@@ -215,9 +215,17 @@ html:not(.dark) .calendar-google__email {
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.calendar-google-resync__option input {
+/* .calendar-google-resync__option input {
   margin-top: 3px;
   accent-color: var(--ds-color-primary);
+} */
+
+.calendar-google-resync__option {
+  position: relative;
+}
+
+.calendar-google-resync__option .ds-radio-circle {
+  margin-top: 1px;
 }
 
 .calendar-google-resync__option strong {

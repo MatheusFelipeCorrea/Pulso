@@ -649,7 +649,8 @@
   flex-direction: column;
   gap: 6px;
   padding: 10px 12px;
-  border-radius: var(--ds-radius-lg);
+  /* border-radius: var(--ds-radius-lg); */
+  border-radius: 10px;
   border: 1px solid var(--ds-color-tooltip-border);
   background: var(--ds-color-tooltip-bg);
   color: var(--ds-color-tooltip-text);

@@ -925,7 +925,8 @@
   min-width: 108px;
   padding: 10px 12px;
   border: 1px solid var(--ds-color-tooltip-border);
-  border-radius: 12px;
+  /* border-radius: 12px; */
+  border-radius: 10px;
   background: var(--ds-color-tooltip-bg);
   color: var(--ds-color-tooltip-text);
   box-shadow: var(--ds-shadow-tooltip);
@@ -1081,10 +1082,13 @@
 }
 
 .trip-form__rate-info {
+  display: inline-flex;
   color: #2563eb;
   flex-shrink: 0;
   margin-top: 2px;
   opacity: 0.8;
+  cursor: help;
+  border-radius: var(--ds-radius-full);
 }
 
 .trip-form__toggle-row {

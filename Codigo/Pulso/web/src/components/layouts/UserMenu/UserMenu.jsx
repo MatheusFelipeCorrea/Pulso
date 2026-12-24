@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ChevronDown, LogOut, Moon, Settings, Sun, User } from 'lucide-react'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
+import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
 import { useTheme } from '@/design-system/hooks/useTheme.js'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { clearUser } from '@/store/slices/authSlice'
@@ -53,66 +54,36 @@ export function UserMenu({ compact = false }) {
         aria-expanded={open}
         aria-haspopup="menu"
       >
-        <Avatar
-          src={avatarUrl}
-          name={nome}
-          size={compact ? 'sm' : 'md'}
-          fallback="color"
-        />
+        <Avatar src={avatarUrl} name={nome} size={compact ? 'sm' : 'md'} fallback="color" />
         {!compact ? <span className="user-menu__name">{nome}</span> : null}
-        <ChevronDown
-          size={14}
-          className={`user-menu__chevron${open ? ' user-menu__chevron--open' : ''}`}
-          aria-hidden
-        />
+        <ChevronDown size={14} className={`user-menu__chevron${open ? ' user-menu__chevron--open' : ''}`} aria-hidden />
       </button>
 
       {open ? (
         <div className="user-menu__dropdown" role="menu">
-          <Link
-            to="/profile"
-            className="user-menu__item"
-            role="menuitem"
-            onClick={() => setOpen(false)}
-          >
+          <Link to="/profile" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
             <User size={16} aria-hidden />
             Perfil
           </Link>
 
-          <Link
-            to="/settings"
-            className="user-menu__item"
-            role="menuitem"
-            onClick={() => setOpen(false)}
-          >
+          <Link to="/settings" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
             <Settings size={16} aria-hidden />
             Configurações
           </Link>
 
           <div className="user-menu__theme" role="group" aria-label="Tema da interface">
             <span className="user-menu__theme-label">Tema</span>
-            <div className="user-menu__theme-toggle">
-              <button
-                type="button"
-                className={`user-menu__theme-option${theme === 'light' ? ' user-menu__theme-option--active' : ''}`}
-                onClick={() => setThemePreference('light')}
-                aria-label="Modo claro"
-                aria-pressed={theme === 'light'}
-              >
-                <Sun size={14} strokeWidth={2} aria-hidden />
-                Claro
-              </button>
-              <button
-                type="button"
-                className={`user-menu__theme-option${theme === 'dark' ? ' user-menu__theme-option--active' : ''}`}
-                onClick={() => setThemePreference('dark')}
-                aria-label="Modo escuro"
-                aria-pressed={theme === 'dark'}
-              >
-                <Moon size={14} strokeWidth={2} aria-hidden />
-                Escuro
-              </button>
-            </div>
+            <SegmentedControl
+              size="sm"
+              fullWidth
+              aria-label="Tema"
+              options={[
+                { value: 'light', label: 'Claro', ariaLabel: 'Modo claro', icon: <Sun size={14} strokeWidth={2} /> },
+                { value: 'dark', label: 'Escuro', ariaLabel: 'Modo escuro', icon: <Moon size={14} strokeWidth={2} /> },
+              ]}
+              value={theme}
+              onChange={setThemePreference}
+            />
           </div>
 
           <div className="user-menu__divider" aria-hidden />
