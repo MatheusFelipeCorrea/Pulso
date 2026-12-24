@@ -9,6 +9,7 @@ import { DailyTip } from '@/components/features/gamification/DailyTip.jsx'
 import { XpHistory } from '@/components/features/gamification/XpHistory.jsx'
 import { GamificationToggle } from '@/components/features/gamification/GamificationToggle.jsx'
 import { AchievementsList } from '@/components/features/gamification/AchievementsList/AchievementsList.jsx'
+import { xpPorDia } from '@/utils/gamification/achievementsView.js'
 import { CATALOGO, HISTORICO, RESUMO } from '../../mocks/gamificationFixtures.js'
 
 // PULSO-TASK-264/265/266/267: blocos da tela de gamificação, estado a estado.
@@ -54,6 +55,42 @@ describe('FinancialLevel', () => {
     }
     render(<FinancialLevel xp={xp} />)
     expect(screen.getByText(/Elo máximo/)).toBeInTheDocument()
+  })
+
+  it('mostra a jornada de elos com o atual destacado', () => {
+    render(<FinancialLevel xp={RESUMO.xp} />)
+    const jornada = screen.getByRole('list', { name: 'Jornada de elos' })
+    expect(jornada.querySelector('[data-estado="atual"]')).toHaveTextContent('Bronze')
+    expect(jornada.querySelectorAll('[data-estado="futuro"]')).toHaveLength(5)
+  })
+
+  it('abre a animação de promoção quando o elo subiu desde a última visita', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem(
+      'pulso:gamificacao:ultimo-elo',
+      JSON.stringify({ tier: 'BRONZE', divisao: 'III', rotulo: 'Bronze III' })
+    )
+    render(<FinancialLevel xp={RESUMO.xp} />)
+
+    const promo = screen.getByRole('dialog', { name: 'Promoção de elo' })
+    expect(promo).toHaveTextContent('Bronze II')
+    expect(promo).toHaveTextContent('Você subiu de Bronze III')
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('pulso:gamificacao:ultimo-elo')).divisao).toBe('II')
+
+    // clicar no brasão revê a animação
+    await user.click(screen.getByRole('button', { name: /rever animação de promoção/ }))
+    expect(screen.getByRole('dialog', { name: 'Promoção de elo' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    localStorage.clear()
+  })
+
+  it('sem elo anterior salvo não anima', () => {
+    localStorage.clear()
+    render(<FinancialLevel xp={RESUMO.xp} />)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
 
@@ -142,6 +179,16 @@ describe('DailyTip', () => {
   it('sem dica', () => {
     render(<DailyTip dica={null} />)
     expect(screen.getByText('Volte amanhã para uma nova dica.')).toBeInTheDocument()
+  })
+})
+
+describe('xpPorDia', () => {
+  it('soma o XP de cada um dos 7 dias até hoje', () => {
+    const dias = xpPorDia(HISTORICO.eventos, { hoje: '2026-12-24' })
+    expect(dias).toHaveLength(7)
+    expect(dias[0]).toMatchObject({ dia: '2026-12-18', rotulo: 'sex', xp: 0 })
+    expect(dias[5]).toMatchObject({ dia: '2026-12-23', xp: 20 })
+    expect(dias[6]).toMatchObject({ dia: '2026-12-24', rotulo: 'qui', xp: 5 })
   })
 })
 

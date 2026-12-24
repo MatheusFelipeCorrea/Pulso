@@ -27,6 +27,8 @@ export function MonthlyChallenge({ desafio, loading, error, onRetry, className }
       loading={loading}
       error={error}
       onRetry={onRetry}
+      icon={<Swords size={18} />}
+      tone={concluido ? 'success' : 'primary'}
       className={`ach-desafio${concluido ? ' ach-desafio--concluido' : ''} ${className ?? ''}`}
       empty={
         desafio ? null : (

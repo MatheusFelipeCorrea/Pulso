@@ -261,7 +261,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-105 | O sistema deve oferecer uma dica educativa por dia, escolhida pelo perfil do usuário e sem repetir em 30 dias (módulo ativável/desativável) | 🟡 Importante |
 | - [x] | RF-106 | O sistema deve oferecer um **quiz financeiro diário de 7 perguntas** personalizadas pelo perfil, com XP por acerto, por conclusão e por gabarito completo | 🟢 Desejável |
 | - [x] | RF-209 | O sistema deve exibir o histórico de XP da semana (origem, descrição, data/hora e valor) com o total do período | 🟢 Desejável |
-| - [x] | RF-210 | A vitrine de conquistas deve rodar em duas faixas em loop, com pausa (hover, foco e botão) e respeito a `prefers-reduced-motion` | 🟢 Desejável |
+| - [x] | RF-210 | A vitrine de conquistas deve rodar em duas faixas em loop, rolável à mão (rolar para o loop) e pausa no hover e no foco e respeito a `prefers-reduced-motion` | 🟢 Desejável |
 | - [x] | RF-211 | O sistema deve manter o catálogo de 76 conquistas com raridade (Comum, Rara, Épica, Lendária), categoria, critério e progresso, com painel "Ver todas" filtrável | 🟡 Importante |
 
 ---|---|---|---|

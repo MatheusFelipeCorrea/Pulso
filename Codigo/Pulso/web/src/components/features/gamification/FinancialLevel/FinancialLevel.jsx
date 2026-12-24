@@ -1,11 +1,23 @@
+import { useEffect, useState } from 'react'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
 import { EloEmblem } from '../EloEmblem/EloEmblem.jsx'
+import { EloPromotion } from '../EloPromotion/EloPromotion.jsx'
 import { GamificationBlock } from '../GamificationBlock.jsx'
+import { eloDe } from '@/utils/gamification/achievementTheme.js'
+import {
+  ORDEM_ELOS,
+  eloAnterior,
+  lerUltimoElo,
+  posicaoDoElo,
+  promocaoDesde,
+  salvarUltimoElo,
+} from '@/utils/gamification/eloProgress.js'
 
 const numero = (n) => Number(n).toLocaleString('pt-BR')
 
 /**
- * Elo e XP: emblema, "Ouro III", barra até o próximo elo e quanto falta.
+ * Elo e XP em destaque: brasão grande, "Ouro III", barra até o próximo elo e a jornada de elos.
+ * Ao subir de elo desde a última visita, abre a animação de promoção; clicar no brasão revê a animação.
  * `xp` = `{ total, elo: { tier, divisao, rotulo, inicio, proximo: { rotulo, xp } | null } }`.
  */
 export function FinancialLevel({ xp, loading, error, onRetry, className }) {
@@ -13,32 +25,87 @@ export function FinancialLevel({ xp, loading, error, onRetry, className }) {
   const proximo = elo?.proximo
   const faltam = proximo ? Math.max(0, proximo.xp - xp.total) : 0
 
+  const [ultimoVisto] = useState(lerUltimoElo)
+  const [dispensadaAte, setDispensadaAte] = useState(-1)
+  const [reprise, setReprise] = useState(null)
+
+  const automatica = elo && posicaoDoElo(elo) > dispensadaAte ? promocaoDesde(ultimoVisto, elo) : null
+  const promocao = reprise ?? automatica
+  const anterior = elo ? eloAnterior(elo) : null
+
+  useEffect(() => {
+    if (elo?.tier) salvarUltimoElo(elo)
+  }, [elo])
+
+  const fecharPromocao = () => {
+    setReprise(null)
+    if (elo) setDispensadaAte(posicaoDoElo(elo))
+  }
+
+  const tierAtual = elo ? ORDEM_ELOS.indexOf(elo.tier) : -1
+
   return (
-    <GamificationBlock title="Nível financeiro" loading={loading} error={error} onRetry={onRetry} className={className}>
+    <GamificationBlock
+      title="Nível financeiro"
+      tone="primary"
+      loading={loading}
+      error={error}
+      onRetry={onRetry}
+      className={`ach-heroi ${className ?? ''}`}
+    >
       {elo ? (
         <div className="ach-nivel">
-          <EloEmblem tier={elo.tier} divisao={elo.divisao} size="lg" />
-          <div className="ach-nivel__texto">
-            <p className="ach-nivel__elo">{elo.rotulo}</p>
-            {proximo ? (
-              <>
-                <ProgressBar
-                  id="nivel-xp"
-                  value={xp.total - elo.inicio}
-                  max={proximo.xp - elo.inicio}
-                  size="md"
-                  label={`${numero(xp.total)} / ${numero(proximo.xp)} XP`}
-                />
-                <p className="ach-nivel__detalhe">
-                  Faltam {numero(faltam)} XP para {proximo.rotulo}
-                </p>
-              </>
-            ) : (
-              <p className="ach-nivel__detalhe">Elo máximo · {numero(xp.total)} XP</p>
-            )}
+          <div className="ach-nivel__principal">
+            <button
+              type="button"
+              className="ach-nivel__brasao"
+              data-tier={String(elo.tier).toLowerCase()}
+              onClick={() => anterior && setReprise({ de: anterior, para: elo })}
+              disabled={!anterior}
+              aria-label={`Elo ${elo.rotulo}${anterior ? ', rever animação de promoção' : ''}`}
+              title={anterior ? 'Rever animação de promoção' : undefined}
+            >
+              <span className="ach-nivel__halo" aria-hidden="true" />
+              <EloEmblem tier={elo.tier} divisao={elo.divisao} size="xl" />
+            </button>
+            <div className="ach-nivel__info">
+              <p className="ach-nivel__elo">{elo.rotulo}</p>
+              <p className="ach-nivel__xp">{numero(xp.total)} XP no total</p>
+              {proximo ? (
+                <div className="ach-nivel__barra">
+                  <ProgressBar
+                    id="nivel-xp"
+                    value={xp.total - elo.inicio}
+                    max={proximo.xp - elo.inicio}
+                    size="lg"
+                    label={`${numero(xp.total)} / ${numero(proximo.xp)} XP`}
+                  />
+                  <p className="ach-nivel__detalhe">
+                    Faltam {numero(faltam)} XP para {proximo.rotulo}
+                  </p>
+                </div>
+              ) : (
+                <p className="ach-nivel__detalhe">Elo máximo · {numero(xp.total)} XP</p>
+              )}
+            </div>
           </div>
+
+          <ol className="ach-escada" aria-label="Jornada de elos">
+            {ORDEM_ELOS.map((tier, i) => {
+              let estado = 'futuro'
+              if (i < tierAtual) estado = 'passado'
+              else if (i === tierAtual) estado = 'atual'
+              return (
+                <li key={tier} className="ach-escada__degrau" data-estado={estado}>
+                  <EloEmblem tier={tier} size="sm" />
+                  <span>{eloDe(tier).nome}</span>
+                </li>
+              )
+            })}
+          </ol>
         </div>
       ) : null}
+      {promocao ? <EloPromotion de={promocao.de} para={promocao.para} onClose={fecharPromocao} /> : null}
     </GamificationBlock>
   )
 }
