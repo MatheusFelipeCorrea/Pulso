@@ -169,7 +169,7 @@ function Conclusao({ resultado, onFechar }) {
  * Quiz do dia (PULSO-TASK-262): 7 perguntas em 3 estados — pergunta, resposta e conclusão.
  * Teclado: 1–4 ou A–D escolhem, Enter confirma/avança, Esc fecha; o foco fica preso no modal.
  */
-export function DailyQuizModal({ isOpen, onClose }) {
+export function DailyQuizModal({ isOpen, onClose, onConcluido }) {
   const q = useDailyQuiz({ ativo: isOpen })
   const dialogoRef = useRef(null)
   const tituloRef = useRef(null)
@@ -191,6 +191,15 @@ export function DailyQuizModal({ isOpen, onClose }) {
       anteriorRef.current?.focus?.()
     }
   }, [isOpen])
+
+  // avisa a tela por trás assim que o quiz fecha (a fase "conclusao" aparece uma vez por abertura)
+  const onConcluidoRef = useRef(onConcluido)
+  useEffect(() => {
+    onConcluidoRef.current = onConcluido
+  }, [onConcluido])
+  useEffect(() => {
+    if (fase === 'conclusao') onConcluidoRef.current?.()
+  }, [fase])
 
   useEffect(() => {
     if (fase === 'pergunta') tituloRef.current?.focus()

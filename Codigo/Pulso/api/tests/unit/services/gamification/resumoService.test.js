@@ -10,12 +10,16 @@ jest.mock('../../../../src/services/gamification/moduloService', () => ({
 }));
 jest.mock('../../../../src/services/gamification/conquistasService', () => ({ garantirSincronizado: jest.fn() }));
 jest.mock('../../../../src/services/gamification/challengeService', () => ({ obterDesafioAtual: jest.fn() }));
+jest.mock('../../../../src/services/gamification/quizService', () => ({ situacaoDeHoje: jest.fn() }));
+jest.mock('../../../../src/services/gamification/tipService', () => ({ obterDicaDoDia: jest.fn() }));
 jest.mock('../../../../src/utils/logger', () => ({ error: jest.fn() }));
 
 const prisma = require('../../../../src/config/database');
 const moduloService = require('../../../../src/services/gamification/moduloService');
 const conquistasService = require('../../../../src/services/gamification/conquistasService');
 const challengeService = require('../../../../src/services/gamification/challengeService');
+const quizService = require('../../../../src/services/gamification/quizService');
+const tipService = require('../../../../src/services/gamification/tipService');
 const logger = require('../../../../src/utils/logger');
 const resumoService = require('../../../../src/services/gamification/resumoService');
 
@@ -25,6 +29,8 @@ describe('resumoService (PULSO-TASK-256)', () => {
         jest.useFakeTimers({ now: new Date('2026-12-24T15:00:00.000Z'), doNotFake: ['nextTick', 'setImmediate'] });
         moduloService.gamificacaoAtiva.mockResolvedValue(true);
         challengeService.obterDesafioAtual.mockResolvedValue(null);
+        quizService.situacaoDeHoje.mockResolvedValue(null);
+        tipService.obterDicaDoDia.mockResolvedValue(null);
     });
 
     afterEach(() => jest.useRealTimers());
@@ -91,6 +97,25 @@ describe('resumoService (PULSO-TASK-256)', () => {
             const resumo = await resumoService.obterResumo('u1');
             expect(resumo.streak.atual).toBe(0);
             expect(resumo.xp).toMatchObject({ total: 0, elo: { rotulo: 'Bronze III' } });
+        });
+
+        it('inclui quiz de hoje e dica do dia; cada bloco falha sozinho', async () => {
+            prisma.sequencia.findUnique.mockResolvedValue(null);
+            prisma.conquistaUsuario.count.mockResolvedValue(0);
+            prisma.conquista.count.mockResolvedValue(3);
+            prisma.conquistaUsuario.findMany.mockResolvedValue([]);
+
+            const quizHoje = { status: 'EM_ANDAMENTO', respondidas: 3 };
+            const dica = { codigo: 'DICA_ORCAMENTO_01', texto: 'Planeje.' };
+            quizService.situacaoDeHoje.mockResolvedValue(quizHoje);
+            tipService.obterDicaDoDia.mockResolvedValue(dica);
+            await expect(resumoService.obterResumo('u1')).resolves.toMatchObject({ quizHoje, dica });
+
+            quizService.situacaoDeHoje.mockRejectedValue(new Error('quiz fora'));
+            tipService.obterDicaDoDia.mockRejectedValue(new Error('dica fora'));
+            await expect(resumoService.obterResumo('u1')).resolves.toMatchObject({ ativa: true, quizHoje: null, dica: null });
+            expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('quiz de hoje falhou para u1: quiz fora'));
+            expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('dica do dia falhou para u1: dica fora'));
         });
 
         it('inclui o desafio do mês e sobrevive à falha dele', async () => {

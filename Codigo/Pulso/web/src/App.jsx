@@ -19,6 +19,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy'
 import InDevelopmentPage from './pages/InDevelopmentPage'
 import LandingPage from './pages/LandingPage'
 import DashboardPage from './pages/DashboardPage'
+import AchievementsPage from './pages/AchievementsPage'
 import TransactionsPage from './pages/TransactionsPage'
 import TransportVoucherPage from './pages/TransportVoucherPage'
 import BudgetPage from './pages/BudgetPage'
@@ -88,6 +89,7 @@ function App() {
               <Route path="purchase-planning" element={<PurchasePlanningPage />} />
               <Route path="expense-split" element={<ExpenseSplitPage />} />
               <Route path="reports" element={<ReportsPage />} />
+              <Route path="achievements" element={<AchievementsPage />} />
               {APP_ROUTE_PATHS.filter(
                 (path) =>
                   path !== '/dashboard' &&
@@ -101,7 +103,8 @@ function App() {
                   path !== '/groups' &&
                   path !== '/purchase-planning' &&
                   path !== '/expense-split' &&
-                  path !== '/reports'
+                  path !== '/reports' &&
+                  path !== '/achievements'
               ).map((path) => (
                 <Route
                   key={path}

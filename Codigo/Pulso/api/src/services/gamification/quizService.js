@@ -188,6 +188,28 @@ const xpDoQuiz = (acertos, concluido) =>
     (concluido ? xpService.XP_POR_ACAO.QUIZ_CONCLUIDO : 0) +
     (concluido && acertos >= ACERTOS_PERFEITO ? xpService.XP_POR_ACAO.QUIZ_PERFEITO : 0);
 
+/**
+ * Situação do quiz de hoje para o resumo da tela, sem criar o quiz (quem cria é o GET /quiz/hoje):
+ * PENDENTE (ainda não começou), EM_ANDAMENTO ou CONCLUIDO.
+ */
+const situacaoDeHoje = async (usuarioId) => {
+    const quiz = await prisma.quizDiario.findUnique({
+        where: { usuarioId_dia: { usuarioId, dia: diaParaDate(hojeSp()) } },
+        select: { status: true, respostas: { select: { respondidaEm: true, correta: true } } },
+    });
+    const respondidas = quiz ? quiz.respostas.filter((r) => r.respondidaEm) : [];
+    const acertos = respondidas.filter((r) => r.correta).length;
+    const concluido = quiz?.status === 'CONCLUIDO';
+    return {
+        status: concluido ? 'CONCLUIDO' : respondidas.length ? 'EM_ANDAMENTO' : 'PENDENTE',
+        total: TOTAL_PERGUNTAS,
+        respondidas: respondidas.length,
+        acertos,
+        xpGanho: xpDoQuiz(acertos, concluido),
+        xpMaximo: xpDoQuiz(TOTAL_PERGUNTAS, true),
+    };
+};
+
 const resultadoDoQuiz = async (usuarioId, acertos) => {
     const sequencia = await prisma.sequencia.findUnique({ where: { usuarioId }, select: { xp: true } });
     const xpTotal = sequencia?.xp ?? 0;
@@ -339,5 +361,6 @@ module.exports = {
     criarRng,
     sortearPerguntas,
     obterQuizDeHoje,
+    situacaoDeHoje,
     responder,
 };
