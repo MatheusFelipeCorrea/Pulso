@@ -1,0 +1,141 @@
+/**
+ * Dicas do dia (PULSO-TASK-260/265). Mesmas tags de público do quiz; sem tags = dica geral.
+ * O `codigo` sai da posição no tema: dica nova vai no fim da lista.
+ */
+
+const POR_TEMA = {
+    ORCAMENTO: [
+        ['Monte o orçamento antes do mês começar. Plano feito depois do gasto vira só um registro do passado.', ['iniciante']],
+        ['Comece pelos gastos fixos (aluguel, contas, mensalidades). O que sobra é o que você pode distribuir.', ['iniciante']],
+        ['Reserve uma pequena verba para "Imprevistos". Ela evita que um gasto inesperado estoure as outras categorias.', ['tem_orcamento']],
+        ['Se uma categoria estoura todo mês, o limite pode estar irreal. Ajuste o valor e corte em outro lugar.', ['orcamento_estourado']],
+        ['Estourou o orçamento? Não abandone o mês: segure a categoria nos próximos dias ou remaneje de outra de propósito.', ['orcamento_estourado']],
+        ['Registre também os gastos pequenos. Um café por dia útil pode passar de R$ 150 no mês.', []],
+        ['Separe a parte de poupar no dia do pagamento. Quem espera sobrar quase nunca guarda.', ['poupa']],
+        ['Use o rollover nas categorias irregulares, como presentes e manutenção: a sobra de um mês ajuda no próximo.', ['tem_orcamento']],
+    ],
+    RESERVA: [
+        ['A reserva de emergência mira em 3 a 6 meses do seu custo de vida. Comece com um mês e vá subindo.', ['sem_reserva']],
+        ['Guarde a reserva separada da conta do dia a dia. Dinheiro misturado acaba sendo gasto.', ['sem_reserva']],
+        ['Para a reserva, liquidez e segurança importam mais que rendimento alto.', []],
+        ['Começar com R$ 50 por mês já cria o hábito. Em um ano são R$ 600 de proteção.', ['sem_reserva', 'iniciante']],
+        ['Usou a reserva num imprevisto? Defina um valor mensal para repô-la até voltar ao alvo.', ['poupa']],
+        ['Promoção não é emergência. Para desejos, crie uma meta e junte o valor.', []],
+        ['Renda variável pede reserva maior. Freelancers e autônomos podem mirar em 6 a 12 meses.', []],
+        ['Revise o alvo da reserva quando o custo de vida mudar: mudança de casa, filho, novo aluguel.', ['poupa']],
+    ],
+    DIVIDAS_JUROS: [
+        ['Liste todas as dívidas com valor, juros e prazo. É o primeiro passo para escolher por onde começar.', ['tem_divida']],
+        ['Rotativo do cartão e cheque especial costumam ser as dívidas mais caras. Elas saem primeiro.', ['tem_divida']],
+        ['Compare propostas de crédito pelo CET, que inclui juros, tarifas e seguros.', ['tem_divida']],
+        ['Parcela menor com prazo muito maior pode custar bem mais no total. Olhe o valor final antes de renegociar.', ['tem_divida']],
+        ['Antecipar parcelas dá direito a desconto proporcional dos juros. Vale perguntar ao credor.', ['tem_divida']],
+        ['Emprestou para alguém? Registre valor e prazo. Combinado por escrito evita mal-entendido.', ['tem_divida']],
+        ['Juros compostos fazem a dívida crescer sobre ela mesma. Quanto antes pagar, menos juros.', []],
+        ['Quitou uma dívida? Direcione o valor da parcela para a próxima. É assim que a bola de neve ganha força.', ['tem_divida']],
+    ],
+    CARTAO: [
+        ['Pague a fatura inteira. O que fica para trás vai para o rotativo, com juros altíssimos.', []],
+        ['Compras feitas logo após o fechamento da fatura só são cobradas na fatura seguinte.', []],
+        ['O limite do cartão é do banco. Quanto você pode gastar quem decide é o seu orçamento.', ['iniciante']],
+        ['Antes de parcelar mais uma compra, some todas as parcelas que já estão na fatura dos próximos meses.', []],
+        ['Registre as compras do cartão no dia. A fatura chega semanas depois, e o susto também.', []],
+        ['Confira a fatura todo mês: cobranças indevidas e assinaturas esquecidas aparecem ali.', []],
+        ['Pontos e cashback só valem se você pagaria a compra de qualquer jeito e paga a fatura inteira.', []],
+        ['Use cartão virtual nas compras online. Se os dados vazarem, é só apagar e gerar outro.', []],
+    ],
+    BENEFICIOS: [
+        ['Divida o saldo do VR pelos dias úteis e tenha um teto diário. Dias abaixo dele criam folga.', ['usa_va_vr']],
+        ['Lista de compras e comparação de preço por quilo fazem o VA render mais.', ['usa_va_vr']],
+        ['Registre VA, VR e VT separados do dinheiro. Assim você sabe quanto do salário fica livre.', ['usa_va_vr']],
+        ['Levar marmita alguns dias por semana pode fazer o VR durar o mês inteiro.', ['usa_va_vr']],
+        ['No CLT, o desconto do VT é de até 6% do salário-base. Confira no holerite.', ['usa_vt']],
+        ['Trabalha em casa alguns dias? O VT é para deslocamento; confira a regra da sua empresa.', ['usa_vt']],
+        ['Saldo de VR que sobra costuma acumular. Use para folgar o mês seguinte.', ['usa_va_vr']],
+        ['Calcule quantas passagens o VT paga no mês e veja se cobre todos os dias de trabalho.', ['usa_vt']],
+    ],
+    METAS: [
+        ['Meta boa tem valor, prazo e aporte mensal. "Juntar dinheiro" é desejo; "R$ 2.400 até dezembro" é meta.', ['tem_meta', 'iniciante']],
+        ['Agende o aporte da meta para o dia do pagamento. O dinheiro sai antes de virar outro gasto.', ['tem_meta']],
+        ['Poucas metas por vez andam mais rápido que muitas metas divididas.', ['tem_meta']],
+        ['Meta atrasou? Ajuste prazo ou aporte e siga. Abandonar é pior que atrasar.', ['tem_meta']],
+        ['Dê nomes concretos às metas, como "Viagem para Bonito". Fica mais fácil resistir ao impulso.', ['tem_meta']],
+        ['Comemore os marcos de 25%, 50% e 75%. Pequenas vitórias mantêm metas longas vivas.', ['tem_meta']],
+        ['Dinheiro extra (13º, bônus) com destino definido acelera metas e ainda sobra para aproveitar.', ['tem_meta', 'poupa']],
+        ['Juntar para comprar à vista evita juros e dá poder de negociar desconto.', []],
+    ],
+    INVESTIMENTOS: [
+        ['Antes de investir, monte a reserva e controle as dívidas caras.', ['iniciante']],
+        ['Risco e retorno andam juntos. Promessa de muito retorno sem risco é sinal de alerta.', []],
+        ['Diversificar é não depender de um único investimento dar certo.', []],
+        ['Rentabilidade passada não garante rentabilidade futura.', []],
+        ['Compare investimentos pelo rendimento líquido, depois de impostos e taxas.', []],
+        ['Começar cedo, mesmo com pouco, dá mais tempo para os juros compostos trabalharem.', ['poupa', 'iniciante']],
+        ['Escolha o investimento pelo prazo do objetivo: dinheiro para daqui a meses pede baixo risco.', ['tem_meta']],
+        ['O FGC protege alguns produtos até um limite por CPF e por instituição. Vale conhecer as regras.', []],
+    ],
+    INFLACAO: [
+        ['Compare preços por quilo ou litro. A embalagem maior nem sempre é a mais barata.', []],
+        ['Fique de olho na "reduflação": embalagem menor pelo mesmo preço também é aumento.', []],
+        ['Revise os limites do orçamento quando os preços sobem. Limite de um ano atrás pode estar irreal.', ['tem_orcamento']],
+        ['Dinheiro parado sem render perde poder de compra com a inflação.', ['poupa']],
+        ['Ganho real é o rendimento acima da inflação. É ele que aumenta o que você consegue comprar.', []],
+        ['Saiba o índice e a data de reajuste do seu aluguel para se planejar antes.', []],
+        ['Inflação se acumula como juro composto: 0,5% ao mês dá cerca de 6,2% no ano.', []],
+        ['Marcas próprias de mercado costumam custar menos e ajudam quando os preços apertam.', ['usa_va_vr']],
+    ],
+    CONSUMO: [
+        ['Antes de uma compra não planejada, espere 24 horas. Muita vontade passa.', []],
+        ['Revise suas assinaturas a cada três meses e cancele o que não usa.', []],
+        ['Não vá ao mercado com fome e leve uma lista.', ['usa_va_vr']],
+        ['Pense no custo por uso: algo caro usado muitas vezes pode sair mais barato que algo barato usado pouco.', []],
+        ['"Só hoje" e "últimas unidades" criam pressa. Pressa é inimiga da boa compra.', []],
+        ['Compras de segunda mão em bom estado economizam dinheiro e reduzem desperdício.', []],
+        ['Leve 3, pague 2 só é economia se você ia usar as 3 unidades.', []],
+        ['Uma lista de desejos com preço e data ajuda a comprar só o que continua fazendo sentido.', ['tem_meta']],
+    ],
+    VIAGENS_CAMBIO: [
+        ['Inclua no orçamento da viagem os gastos pequenos do dia a dia: transporte local, lanches e gorjetas.', ['viaja']],
+        ['Planeje uma margem de 10% a 20% para imprevistos na viagem.', ['viaja']],
+        ['Comprar moeda estrangeira em partes, antes da viagem, dilui o risco de pegar só o pico do câmbio.', ['viaja']],
+        ['Considere o IOF ao comparar cartão, dinheiro em espécie e conta global.', ['viaja']],
+        ['No exterior, prefira pagar na moeda local quando a maquininha oferece converter para reais.', ['viaja']],
+        ['Defina um teto diário de gastos na viagem: orçamento total dividido pelos dias.', ['viaja']],
+        ['Viajar fora da alta temporada costuma baratear passagens e hospedagem.', ['viaja']],
+        ['Junte antes de viajar com uma meta. Voltar de férias sem parcelas é parte do descanso.', ['viaja', 'tem_meta']],
+    ],
+    GRUPOS: [
+        ['Combine antes como dividir os gastos do grupo: igual, por consumo ou proporcional.', ['tem_grupo']],
+        ['Registre quem pagou o quê no app. O acerto final vira conta simples.', ['tem_grupo']],
+        ['Em vaquinhas, deixe claro objetivo, valor e quem guarda o dinheiro.', ['tem_grupo']],
+        ['Antes de topar uma viagem em grupo, peça o custo estimado e veja se cabe no seu orçamento.', ['tem_grupo', 'viaja']],
+        ['Contas da casa compartilhada pedem regra e data combinadas com todos.', ['tem_grupo']],
+        ['Pagar na hora (Pix no fim do jantar) evita cobranças constrangedoras depois.', ['tem_grupo']],
+        ['Casal pode dividir as contas comuns proporcionalmente à renda de cada um.', ['tem_grupo']],
+        ['Empréstimo dentro do grupo também é dívida: registre valor e prazo.', ['tem_grupo', 'tem_divida']],
+    ],
+    GOLPES: [
+        ['Banco nenhum pede senha ou código por mensagem ou ligação.', ['iniciante']],
+        ['Antes de fazer Pix para "parente" com número novo, ligue para o número antigo.', []],
+        ['Confira o nome do beneficiário antes de pagar qualquer boleto ou Pix.', []],
+        ['Ative a autenticação em dois fatores no banco, no e-mail e no WhatsApp.', []],
+        ['Use senhas longas e diferentes em cada serviço. Um gerenciador de senhas ajuda.', []],
+        ['Não existe "conta segura" para onde o banco pede transferir seu dinheiro. É golpe.', []],
+        ['Caiu num golpe por Pix? Avise o banco na hora e registre boletim de ocorrência.', []],
+        ['Evite acessar o banco em Wi-Fi público. Prefira os dados móveis.', []],
+    ],
+};
+
+const DICAS = Object.entries(POR_TEMA).flatMap(([tema, itens]) =>
+    itens.map(([texto, tags], i) => ({
+        codigo: `DICA_${tema}_${String(i + 1).padStart(2, '0')}`,
+        tema,
+        tags,
+        texto,
+        ativa: true,
+    }))
+);
+
+module.exports = {
+    DICAS,
+};
