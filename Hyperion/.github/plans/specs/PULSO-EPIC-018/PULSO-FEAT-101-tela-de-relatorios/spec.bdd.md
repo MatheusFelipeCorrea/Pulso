@@ -141,4 +141,4 @@ And o filtro vira grade de 5 abas no celular e os gráficos longos rolam na hori
 Given o gráfico "Receitas x Despesas" do Dashboard em um mês
 When o usuário clica em "Ver relatório"
 Then abre `/reports?periodo=mes&mes=<mês do dashboard>`
-- **Evidência:** lacuna — o componente `DashboardIncomeExpenseChart` não tem teste; validado manualmente. Registrar teste na `PULSO-TASK-248` se o Dashboard ganhar cobertura.
+- **Evidência:** `Codigo/Pulso/web/tests/unit/components/dashboardIncomeExpenseChart.test.jsx` › ""Ver relatório" abre Relatórios no mês exibido no gráfico"

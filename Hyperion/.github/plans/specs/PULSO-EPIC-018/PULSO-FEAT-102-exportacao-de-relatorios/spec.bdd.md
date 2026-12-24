@@ -90,4 +90,17 @@ Then o toast de erro mostra essa mensagem, nada é baixado e o botão volta a fi
 Given o build de produção
 When a tela `/reports` carrega
 Then `exceljs` e `@react-pdf/renderer` ficam em chunks separados, importados dinamicamente na exportação
-- **Evidência:** `npm run build` (chunks `exceljs.min-*.js` e `react-pdf.browser-*.js`); verificação manual no navegador
+- **Evidência:** `reportExportMenu.test.jsx` › "carregamento sob demanda das bibliotecas de exportação" › "a página e o menu não importam ExcelJS, JSZip nem react-pdf de forma estática"; `npm run build` (chunks `exceljs.min-*.js` e `react-pdf.browser-*.js`)
+
+### Scenario 14: Sair da tela durante a exportação
+Given uma exportação de CSV ou Excel buscando as transações
+When o usuário sai da tela de Relatórios antes de terminar
+Then a busca é cancelada e nada é baixado nem avisado
+- **Evidência:** `reportExportMenu.test.jsx` › "sair da tela no meio da exportação cancela a busca sem baixar nem avisar"
+
+### Scenario 15: Palavra longa no PDF
+Given uma transação com descrição sem espaços maior que a coluna (URL, código)
+When o PDF é gerado
+Then a palavra é quebrada em pedaços dentro da célula, sem vazar da tabela
+And palavras comuns continuam inteiras
+- **Evidência:** `reportExports.test.js` › "pdfTexto" › "parte só palavras sem espaço longas demais para a coluna"; "ReportPdfDocument" › "renderiza um PDF válido com e sem movimentações"

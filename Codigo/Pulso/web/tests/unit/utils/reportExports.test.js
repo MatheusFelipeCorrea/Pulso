@@ -16,7 +16,7 @@ import { finalizarPacoteXlsx, refColuna } from '@/utils/reports/xlsxNativeCharts
 import JSZip from 'jszip'
 import { gerarBufferRelatorio, graficosNativos, montarWorkbookRelatorio } from '@/utils/reports/reportXlsxWorkbook.js'
 import { ReportPdfDocument } from '@/utils/reports/reportPdfDocument.jsx'
-import { pdfTexto } from '@/utils/reports/pdfTexto.js'
+import { partirPalavraLonga, pdfTexto } from '@/utils/reports/pdfTexto.js'
 
 const PNG_1PX =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
@@ -457,6 +457,16 @@ describe('pdfTexto', () => {
     expect(pdfTexto('Ação – “ok” €10')).toBe('Ação – “ok” €10')
     expect(pdfTexto(null)).toBe('')
   })
+
+  it('parte só palavras sem espaço longas demais para a coluna', () => {
+    expect(partirPalavraLonga('Supermercado')).toEqual(['Supermercado'])
+    expect(partirPalavraLonga('https://exemplo.com/compra/123')).toEqual([
+      'https://exem',
+      'plo.com/comp',
+      'ra/123',
+    ])
+    expect(partirPalavraLonga('a'.repeat(30)).join('')).toBe('a'.repeat(30))
+  })
 })
 
 describe('ReportPdfDocument', () => {
@@ -477,5 +487,17 @@ describe('ReportPdfDocument', () => {
       })
     )
     expect(vazio.subarray(0, 5).toString()).toBe('%PDF-')
+
+    const base = resumo()
+    const comPalavraLonga = await renderToBuffer(
+      createElement(ReportPdfDocument, {
+        resumo: {
+          ...base,
+          maioresGastos: base.maioresGastos.map((g) => ({ ...g, descricao: 'x'.repeat(120) })),
+        },
+        graficos: null,
+      })
+    )
+    expect(comPalavraLonga.subarray(0, 5).toString()).toBe('%PDF-')
   }, 30000)
 })

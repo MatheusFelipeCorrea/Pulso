@@ -82,4 +82,4 @@ O usuário escolhe um período e enxerga, numa única tela:
 - Escopo e decisões do PO definidos; protótipo aprovado
 - API de relatórios (FEAT-100), tela `/reports` (FEAT-101) e exportação em PDF, Excel e CSV (FEAT-102)
 - Requisitos atualizados (TASK-253): RF-067..072 e RF-205..208 entregues; spec BDD do épico em `plans/specs/PULSO-EPIC-018/spec.bdd.md`
-- Code review da exportação (FEAT-102): 13 achados, todos tratados nas PRs #655 e #656 (3 altos, 6 médios e 4 baixos; DEV-1-03, DEV-2-03 e DEV-2-07 parciais)
+- Code review da exportação (FEAT-102): 13 achados, todos tratados nas PRs #655 e #656 (3 altos, 6 médios e 4 baixos; DEV-1-03, DEV-2-03 e DEV-2-07 parciais, depois fechados: cancelamento da exportação ao sair da tela, quebra de palavras longas no PDF e testes do carregamento sob demanda e do link do Dashboard, FEAT-101 cenário 19 e FEAT-102 cenários 13 a 15)

@@ -17,3 +17,21 @@ export const pdfTexto = (texto) =>
       return c === '\n' || (codigo >= 0x20 && codigo !== 0x7f && (codigo <= 0xff || WINANSI_EXTRAS.has(codigo)))
     })
     .join('')
+
+const LIMITE_PALAVRA = 18
+const TAMANHO_PEDACO = 12
+
+/**
+ * Callback de hifenização do react-pdf. Sem pontos de quebra, uma palavra sem espaço maior que a
+ * coluna (URL, código, "aaaa…") vaza da célula da tabela; partimos só essas em pedaços fixos e
+ * deixamos as palavras comuns inteiras (a hifenização padrão da lib é a do inglês).
+ */
+export const partirPalavraLonga = (palavra) => {
+  const caracteres = [...String(palavra ?? '')]
+  if (caracteres.length <= LIMITE_PALAVRA) return [String(palavra ?? '')]
+  const pedacos = []
+  for (let i = 0; i < caracteres.length; i += TAMANHO_PEDACO) {
+    pedacos.push(caracteres.slice(i, i + TAMANHO_PEDACO).join(''))
+  }
+  return pedacos
+}
