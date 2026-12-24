@@ -6,11 +6,12 @@ const challengeService = require('./challengeService');
 const quizService = require('./quizService');
 const tipService = require('./tipService');
 const logger = require('../../utils/logger');
-const { streakAtual } = require('./streakService');
+const { streakAtual, listarDiasAtivos } = require('./streakService');
 const { calcularElo } = require('./eloService');
 const { hojeSp, diaParaDate, dateParaDia } = require('./diaSaoPaulo');
 
 const LIMITE_HISTORICO = 200;
+const DIAS_DO_CALENDARIO = 35;
 
 const mapConquistaRecente = ({ conquista, desbloqueadaEm }) => ({
     codigo: conquista.codigo,
@@ -51,10 +52,11 @@ const obterResumo = async (usuarioId) => {
     ]);
 
     const xpTotal = sequencia?.xp ?? 0;
-    const [desafio, quizHoje, dica] = await Promise.all([
+    const [desafio, quizHoje, dica, diasAtivos] = await Promise.all([
         semFalhar('desafio do mês', usuarioId, () => challengeService.obterDesafioAtual(usuarioId)),
         semFalhar('quiz de hoje', usuarioId, () => quizService.situacaoDeHoje(usuarioId)),
         semFalhar('dica do dia', usuarioId, () => tipService.obterDicaDoDia(usuarioId)),
+        semFalhar('dias ativos', usuarioId, () => listarDiasAtivos(usuarioId, DIAS_DO_CALENDARIO)),
     ]);
 
     return {
@@ -65,6 +67,7 @@ const obterResumo = async (usuarioId) => {
         desafio,
         quizHoje,
         dica,
+        atividade: diasAtivos ? { dias: DIAS_DO_CALENDARIO, ativos: diasAtivos } : null,
     };
 };
 

@@ -62,7 +62,19 @@ const registrarDiaAtivo = async (usuarioId) => {
     return count ? { antes, depois } : { antes, depois: antes };
 };
 
+/** Dias ativos (`YYYY-MM-DD`, crescente) dos últimos `dias` dias, hoje incluso — calendário de atividade. */
+const listarDiasAtivos = async (usuarioId, dias = 35, hoje = hojeSp()) => {
+    const desde = new Date(diaParaDate(hoje).getTime() - (dias - 1) * 86400000);
+    const registros = await prisma.diaAtivo.findMany({
+        where: { usuarioId, dia: { gte: desde } },
+        orderBy: { dia: 'asc' },
+        select: { dia: true },
+    });
+    return registros.map((r) => dateParaDia(r.dia));
+};
+
 module.exports = {
     streakAtual,
     registrarDiaAtivo,
+    listarDiasAtivos,
 };

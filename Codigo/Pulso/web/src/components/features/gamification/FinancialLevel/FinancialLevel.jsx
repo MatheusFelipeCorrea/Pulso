@@ -18,9 +18,10 @@ const numero = (n) => Number(n).toLocaleString('pt-BR')
 /**
  * Elo e XP em destaque: brasão grande, "Ouro III", barra até o próximo elo e a jornada de elos.
  * Ao subir de elo desde a última visita, abre a animação de promoção; clicar no brasão revê a animação.
+ * `estatisticas` = `[{ rotulo, valor }]` (linha de números entre o elo e a jornada).
  * `xp` = `{ total, elo: { tier, divisao, rotulo, inicio, proximo: { rotulo, xp } | null } }`.
  */
-export function FinancialLevel({ xp, loading, error, onRetry, className }) {
+export function FinancialLevel({ xp, estatisticas = [], loading, error, onRetry, className }) {
   const elo = xp?.elo
   const proximo = elo?.proximo
   const faltam = proximo ? Math.max(0, proximo.xp - xp.total) : 0
@@ -89,6 +90,17 @@ export function FinancialLevel({ xp, loading, error, onRetry, className }) {
               )}
             </div>
           </div>
+
+          {estatisticas.length ? (
+            <dl className="ach-stats">
+              {estatisticas.map((s) => (
+                <div key={s.rotulo} className="ach-stats__item">
+                  <dt>{s.rotulo}</dt>
+                  <dd>{s.valor}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
 
           <ol className="ach-escada" aria-label="Jornada de elos">
             {ORDEM_ELOS.map((tier, i) => {

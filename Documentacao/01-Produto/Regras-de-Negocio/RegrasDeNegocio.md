@@ -230,6 +230,8 @@ Documento que define todas as regras de negócio do sistema **Pulso**, organizad
 | RN-174 | Quando uma falha acontece na gamificação (XP, streak, conquista), ela é só registrada no log: nunca impede criar a transação nem concluir a meta |
 | RN-175 | Na tela de gamificação cada bloco carrega e falha sozinho; um erro mostra "Tentar novamente" apenas naquele bloco |
 | RN-176 | A vitrine de conquistas roda em loop sozinha e é rolável: qualquer rolagem do usuário para o loop e devolve o controle (o loop volta após alguns segundos parado); pausa ao passar o mouse e ao focar; com `prefers-reduced-motion` vira uma faixa estática rolável |
+| RN-177 | O ranking Brasil (semana = XP dos últimos 7 dias; geral = XP total) lista só usuários com a gamificação ligada e XP > 0; mostra apenas o primeiro nome e a inicial do sobrenome (nunca foto, e-mail ou id); empates dividem a posição; quem desliga a gamificação sai do ranking e não o vê |
+| RN-178 | A animação de promoção de elo dispara quando o elo atual é maior que o último elo visto naquele navegador (guardado localmente); fecha com Esc ou "Continuar", pode ser revista clicando no brasão e, com `prefers-reduced-motion`, mostra direto o elo novo |
 
 ---
 

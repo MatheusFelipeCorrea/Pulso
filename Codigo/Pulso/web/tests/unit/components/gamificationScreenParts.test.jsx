@@ -9,7 +9,8 @@ import { DailyTip } from '@/components/features/gamification/DailyTip.jsx'
 import { XpHistory } from '@/components/features/gamification/XpHistory.jsx'
 import { GamificationToggle } from '@/components/features/gamification/GamificationToggle.jsx'
 import { AchievementsList } from '@/components/features/gamification/AchievementsList/AchievementsList.jsx'
-import { xpPorDia } from '@/utils/gamification/achievementsView.js'
+import { calendarioDeAtividade, estatisticasDoNivel, xpPorDia } from '@/utils/gamification/achievementsView.js'
+import { AlmostThere } from '@/components/features/gamification/AlmostThere.jsx'
 import { CATALOGO, HISTORICO, RESUMO } from '../../mocks/gamificationFixtures.js'
 
 // PULSO-TASK-264/265/266/267: blocos da tela de gamificação, estado a estado.
@@ -179,6 +180,67 @@ describe('DailyTip', () => {
   it('sem dica', () => {
     render(<DailyTip dica={null} />)
     expect(screen.getByText('Volte amanhã para uma nova dica.')).toBeInTheDocument()
+  })
+})
+
+describe('calendarioDeAtividade', () => {
+  it('monta semanas de domingo a sábado terminando hoje, com os dias ativos acesos', () => {
+    const { semanas, ativos, dias } = calendarioDeAtividade(
+      { dias: 35, ativos: ['2026-11-20', '2026-12-24', '2026-10-01'] },
+      '2026-12-24'
+    )
+    expect(dias).toBe(35)
+    expect(ativos).toBe(2)
+    semanas.forEach((s) => expect(s).toHaveLength(7))
+    const celulas = semanas.flat().filter(Boolean)
+    expect(celulas).toHaveLength(35)
+    expect(celulas[0]).toMatchObject({ dia: '2026-11-20', rotulo: '20/11', ativo: true })
+    // 20/11/2026 é sexta: 5 vazios antes
+    expect(semanas[0].slice(0, 5)).toEqual([null, null, null, null, null])
+    expect(celulas.at(-1)).toMatchObject({ dia: '2026-12-24', hoje: true, ativo: true })
+  })
+})
+
+it('calendarioDeAtividade acende os dias da sequência atual mesmo sem registro', () => {
+  const emRisco = calendarioDeAtividade({ dias: 35, ativos: [] }, '2026-12-24', {
+    atual: 3,
+    ativoHoje: false,
+    emRisco: true,
+  })
+  const acesos = emRisco.semanas
+    .flat()
+    .filter((c) => c?.ativo)
+    .map((c) => c.dia)
+  expect(acesos).toEqual(['2026-12-21', '2026-12-22', '2026-12-23'])
+  expect(calendarioDeAtividade({ dias: 35, ativos: [] }, '2026-12-24', { atual: 2, ativoHoje: false }).ativos).toBe(0)
+})
+
+describe('estatisticasDoNivel', () => {
+  it('junta XP da semana, % de conquistas, recorde e desafio', () => {
+    expect(estatisticasDoNivel(RESUMO, HISTORICO).map((s) => s.valor)).toEqual(['+25', '50%', '9 dias', '40%'])
+    expect(estatisticasDoNivel({ ...RESUMO, desafio: null }, null).map((s) => s.valor)).toEqual([
+      '—',
+      '50%',
+      '9 dias',
+      '—',
+    ])
+    expect(estatisticasDoNivel(null, HISTORICO)).toEqual([])
+  })
+})
+
+describe('AlmostThere', () => {
+  it('lista as bloqueadas com progresso e abre o detalhe', async () => {
+    const user = userEvent.setup()
+    const onSelecionar = vi.fn()
+    render(<AlmostThere catalogo={CATALOGO} onSelecionar={onSelecionar} />)
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: /Semana firme/ }))
+    expect(onSelecionar).toHaveBeenCalledWith('SEQUENCIA_7')
+  })
+
+  it('sem progresso em nenhuma mostra o vazio', () => {
+    render(<AlmostThere catalogo={CATALOGO.filter((c) => c.codigo !== 'SEQUENCIA_7')} />)
+    expect(screen.getByText(/Nenhuma conquista em andamento/)).toBeInTheDocument()
   })
 })
 

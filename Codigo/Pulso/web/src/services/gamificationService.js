@@ -16,7 +16,7 @@ export async function responderQuiz({ ordem, escolha }, options = {}) {
   return data
 }
 
-/** Tudo da tela /achievements em uma chamada: { ativa, streak, xp, conquistas, desafio, quizHoje, dica }. */
+/** Tudo da tela /achievements em uma chamada: { ativa, streak, xp, conquistas, desafio, quizHoje, dica, atividade }. */
 export async function obterResumo(options = {}) {
   const { data } = await api.get('/gamification/resumo', axiosConfig(options))
   return data
@@ -25,6 +25,12 @@ export async function obterResumo(options = {}) {
 /** Ganhos de XP dos últimos dias (1–30), mais recentes primeiro. */
 export async function obterHistoricoXp({ dias = 7 } = {}, options = {}) {
   const { data } = await api.get('/gamification/historico', { ...axiosConfig(options), params: { dias } })
+  return data
+}
+
+/** Ranking brasileiro do Pulso: `periodo` = `semana` (XP dos últimos 7 dias) ou `geral` (XP total). */
+export async function obterRanking({ periodo = 'semana' } = {}, options = {}) {
+  const { data } = await api.get('/gamification/ranking', { ...axiosConfig(options), params: { periodo } })
   return data
 }
 

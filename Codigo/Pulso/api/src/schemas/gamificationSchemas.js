@@ -22,6 +22,12 @@ const desafiosSchema = z.object({
     }),
 });
 
+const rankingSchema = z.object({
+    query: z.object({
+        periodo: z.enum(['semana', 'geral'], { message: 'periodo deve ser semana ou geral' }).default('semana'),
+    }),
+});
+
 const preferenciasSchema = z.object({
     body: z.object({
         ativa: z.boolean({ message: 'ativa deve ser true ou false' }),
@@ -47,6 +53,7 @@ const respostaQuizSchema = z.object({
 module.exports = {
     historicoSchema,
     desafiosSchema,
+    rankingSchema,
     preferenciasSchema,
     respostaQuizSchema,
 };

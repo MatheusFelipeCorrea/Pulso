@@ -2,7 +2,7 @@
 
 Documento de rastreamento de todos os requisitos funcionais e não funcionais do sistema **Pulso**.
 
-> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens), **RF-201 a RF-204** (app mobile React Native, login Google nativo e download do APK na homepage) e **RNF-017 a RNF-021**. **Relatórios (Módulo 09) entregue** com RF-068 reescrito (sem pizza) e novos **RF-205 a RF-208** (gastos por recurso, maiores gastos, métricas rápidas e Excel com abas). **Gamificação (Módulo 11) entregue** (EPIC-019): RF-079, RF-081, RF-082 e RF-106 reescritos, RF-078/080/083/105 concluídos e novos **RF-209 a RF-211** (histórico de XP, vitrine animada e catálogo de 76 conquistas).  
+> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens), **RF-201 a RF-204** (app mobile React Native, login Google nativo e download do APK na homepage) e **RNF-017 a RNF-021**. **Relatórios (Módulo 09) entregue** com RF-068 reescrito (sem pizza) e novos **RF-205 a RF-208** (gastos por recurso, maiores gastos, métricas rápidas e Excel com abas). **Gamificação (Módulo 11) entregue** (EPIC-019): RF-079, RF-081, RF-082 e RF-106 reescritos, RF-078/080/083/105 concluídos e novos **RF-209 a RF-214** (histórico de XP, vitrine animada, catálogo de 76 conquistas, ranking Brasil, calendário de atividade/"Quase lá"/estatísticas e animação de promoção de elo).  
 > Auditoria PO: [03-Auditorias/Product Owner/00-Sumario-Executivo.md](../03-Auditorias/Product%20Owner/00-Sumario-Executivo.md) · Técnico: [Web](../02-Engenharia/Web/Readme.md) · [API](../02-Engenharia/API/Readme.md) · [Banco](../02-Engenharia/API/Database.md) · Kit: [`Hyperion/CLAUDE.md`](../../Hyperion/CLAUDE.md)
 
 ---
@@ -11,9 +11,9 @@ Documento de rastreamento de todos os requisitos funcionais e não funcionais do
 
 | Categoria | Total | Concluídos | Progresso |
 |---|---|---|---|
-| Requisitos Funcionais | 210 | 135 | ~64% |
+| Requisitos Funcionais | 213 | 138 | ~65% |
 | Requisitos Não Funcionais | 21 | 10 | ~48% |
-| **Total** | **231** | **145** | **~63%** |
+| **Total** | **234** | **148** | **~63%** |
 
 Contagem considera apenas requisitos **100% implementados e utilizáveis**. Módulos com tela placeholder no menu (Insights, Chatbot, Perfil/Configurações) e requisitos pendentes em módulos quase prontos (`RF-139` no Dashboard, `RF-159` na Importação, `RF-198–200` em Viagens) constam como **não prontos**.
 
@@ -38,7 +38,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | 🚌 Vale Transporte | 6 | 6 | ✅ |
 | 📈 Relatórios | 10 | 10 | ✅ |
 | 👤 Perfil e Configurações | 13 | 2 | 🟡 |
-| 🎮 Gamificação | 10 | 10 | ✅ |
+| 🎮 Gamificação | 13 | 13 | ✅ |
 | 🏠 Homepage | 4 | 4 | ✅ |
 | 👥 Grupos | 15 | 15 | ✅ |
 | ⚙️ Não Funcionais | 21 | 10 | 🟡 |
@@ -261,8 +261,11 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-105 | O sistema deve oferecer uma dica educativa por dia, escolhida pelo perfil do usuário e sem repetir em 30 dias (módulo ativável/desativável) | 🟡 Importante |
 | - [x] | RF-106 | O sistema deve oferecer um **quiz financeiro diário de 7 perguntas** personalizadas pelo perfil, com XP por acerto, por conclusão e por gabarito completo | 🟢 Desejável |
 | - [x] | RF-209 | O sistema deve exibir o histórico de XP da semana (origem, descrição, data/hora e valor) com o total do período | 🟢 Desejável |
-| - [x] | RF-210 | A vitrine de conquistas deve rodar em duas faixas em loop, rolável à mão (rolar para o loop) e pausa no hover e no foco e respeito a `prefers-reduced-motion` | 🟢 Desejável |
+| - [x] | RF-210 | A vitrine de conquistas deve rodar em duas faixas em loop, rolável à mão (rolar para o loop), com pausa no hover e no foco e respeito a `prefers-reduced-motion` | 🟢 Desejável |
 | - [x] | RF-211 | O sistema deve manter o catálogo de 76 conquistas com raridade (Comum, Rara, Épica, Lendária), categoria, critério e progresso, com painel "Ver todas" filtrável | 🟡 Importante |
+| - [x] | RF-212 | O sistema deve exibir o **ranking Brasil** dos usuários do Pulso por XP da semana ou total (top 10 e a posição do usuário), só com quem usa a gamificação e mostrando apenas nome e inicial do sobrenome | 🟢 Desejável |
+| - [x] | RF-213 | A tela de gamificação deve mostrar o calendário de atividade dos últimos 35 dias, as conquistas mais perto de desbloquear ("Quase lá") e estatísticas do nível (XP da semana, % de conquistas, recorde e desafio) | 🟢 Desejável |
+| - [x] | RF-214 | Ao subir de elo, a tela de gamificação deve exibir uma animação de promoção em tela cheia (revisível ao clicar no brasão), respeitando `prefers-reduced-motion` | 🟢 Desejável |
 
 ---|---|---|---|
 | - [ ] | RF-079 | O sistema deve rastrear streak de dias consecutivos com registro de transação | 🟡 Importante |
@@ -572,7 +575,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | Open Banking | **Descartado** — custo de integração/certificação incompatível com projeto gratuito; substituído pelo módulo de Importação (OFX/CSV/PDF) |
 | Páginas implementadas | `/` (landing), **`/dashboard`**, `/transactions`, `/transport-voucher`, `/budget`, `/calendar`, `/debts`, `/goals`, `/trips`, **`/groups`**, **`/groups/:id`**, **`/expense-split`**, **`/purchase-planning`**, **`/reports`, **`/achievements`**** |
 | Relatórios (RF-067–072, RF-205–208) | `GET /api/reports/resumo`, `/categorias/:id` e `/transacoes` com filtro de período (mês, 3/6/12 meses, ano). Exportações geradas no navegador com libs carregadas sob demanda: PDF (`@react-pdf/renderer`), Excel (`exceljs` + gráficos nativos injetados no pacote) e CSV |
-| Gamificação (RF-078–083, RF-105/106, RF-209–211) | `GET /api/gamification/resumo`, `/historico`, `/conquistas`, `/desafios`, `/preferencias` (GET/PATCH) e `/quiz/hoje` (GET) + `/quiz/hoje/respostas` (POST). XP idempotente por evento (`EventoXp`), elo calculado do XP, avaliador de 76 conquistas com sincronização retroativa e job diário; quiz de 7 perguntas por semente `usuário:dia`; desafio por regras (sem IA). IA do quiz fica para a Fase 4 (provedor registrado e desligado) |
+| Gamificação (RF-078–083, RF-105/106, RF-209–214) | `GET /api/gamification/resumo` (com `atividade`: dias ativos dos últimos 35 dias), `/historico`, `/conquistas`, `/desafios`, `/ranking` (`periodo` = `semana` ou `geral`), `/preferencias` (GET/PATCH) e `/quiz/hoje` (GET) + `/quiz/hoje/respostas` (POST). XP idempotente por evento (`EventoXp`), elo calculado do XP, avaliador de 76 conquistas com sincronização retroativa e job diário; quiz de 7 perguntas por semente `usuário:dia`; desafio por regras (sem IA). IA do quiz fica para a Fase 4 (provedor registrado e desligado) |
 | Grupos (RF-088–102) | Lista, detalhe, gerenciar membros (incl. remover / alterar papel), editar grupo, metas múltiplas, RN-119, notificações GRUPO/META, chat paginado + polling (~3s), viagem pessoal→grupo, RF-095 (toggle *Por pretensão*/*Divisão igual*), **rate limit** em preview/entrar — acerto de contas completo em **`/expense-split`** (RF-115–120) — [Modulos/Grupos.md](../../02-Engenharia/Modulos/Grupos.md) |
 | Metas (RF-026–031) | CRUD, aportes, pausar/concluir, vínculo viagem; `META_ATINGIDA` pessoal e grupo |
 | Viagens (RF-033–043) | Moedas (cotações, conversor, histórico, favoritas), CRUD de viagens, despesas por categoria, total em BRL, observações, busca GeoNames, estimativas de passagem (avião/ônibus/trem) com ajuste sazonal; Duffel/Amadeus opcionais; capa em `destinoMeta.coverImageUrl` (resolvida no criar/editar) |
@@ -675,14 +678,14 @@ O fluxo atual (criar tag ao digitar na transação, reutilizar no catálogo, íc
 
 ## 📊 Distribuição por Prioridade
 
-Contagem dos **210 requisitos funcionais** ativos (RF-001 a RF-211, incluindo RF-058b e excluindo RF-064/RF-065 removidos).
+Contagem dos **213 requisitos funcionais** ativos (RF-001 a RF-214, incluindo RF-058b e excluindo RF-064/RF-065 removidos).
 
 | Prioridade | Quantidade | Percentual |
 |---|---|---|
 | 🔴 Essencial | 89 | 42% |
-| 🟡 Importante | 92 | 44% |
-| 🟢 Desejável | 29 | 14% |
-| **Total** | **210** | **100%** |
+| 🟡 Importante | 92 | 43% |
+| 🟢 Desejável | 32 | 15% |
+| **Total** | **213** | **100%** |
 
 ---
 

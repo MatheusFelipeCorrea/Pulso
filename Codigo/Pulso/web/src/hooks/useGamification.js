@@ -6,8 +6,9 @@ const mensagemDeErro = (error, padrao) => error?.response?.data?.message ?? padr
 /**
  * Um bloco da tela: carrega, guarda `{ dados, carregando, erro }` e recarrega sob demanda.
  * `recarregar({ silencioso: true })` troca os dados sem voltar ao esqueleto de carregamento.
+ * Mudar `chave` (ex.: um filtro) recarrega com o `carregar` atual.
  */
-function useRecurso(carregar, mensagem) {
+export function useRecurso(carregar, mensagem, chave = null) {
   const [estado, setEstado] = useState({ dados: null, carregando: true, erro: null })
   const [versao, setVersao] = useState(0)
   const silenciosoRef = useRef(false)
@@ -30,7 +31,7 @@ function useRecurso(carregar, mensagem) {
         setEstado((atual) => ({ ...atual, carregando: false, erro: mensagemDeErro(error, mensagem) }))
       })
     return () => controle.abort()
-  }, [versao, mensagem])
+  }, [versao, mensagem, chave])
 
   const recarregar = useCallback(({ silencioso = false } = {}) => {
     silenciosoRef.current = silencioso

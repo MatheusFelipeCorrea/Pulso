@@ -922,6 +922,427 @@
   }
 }
 
+/* ---------- Estatísticas do card de nível ---------- */
+
+.ach-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+  margin: 0;
+}
+
+.ach-stats__item {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--ds-color-primary) 16%, var(--ds-color-border));
+  border-radius: var(--ds-radius-lg);
+  background: color-mix(in srgb, var(--ds-color-card-bg) 70%, transparent);
+}
+
+.ach-stats__item dt {
+  font-size: 11px;
+  font-weight: var(--ds-font-weight-medium);
+  color: var(--ds-color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ach-stats__item dd {
+  margin: 2px 0 0;
+  font-size: var(--ds-font-size-lg);
+  font-weight: var(--ds-font-weight-bold);
+  letter-spacing: -0.01em;
+  color: var(--ds-color-text);
+}
+
+@media (max-width: 560px) {
+  .ach-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Linha do meio (quase lá + atividade | ranking) ---------- */
+
+.ach-grid--meio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+@media (max-width: 1100px) {
+  .ach-grid--meio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ach-grid--meio > .ach-ranking {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .ach-grid--meio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * Ranking e histórico de XP crescem conforme os dados; lado a lado com outros cards eles não definem a altura
+ * da linha (contain: size) — ocupam a altura dos vizinhos e rolam por dentro, sem sobrar espaço em branco.
+ */
+.ach-ranking .ach-card__body,
+.ach-historico .ach-card__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ach-historico .ach-xp {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (min-width: 1101px) {
+  .ach-grid--meio > .ach-ranking {
+    contain: size;
+    min-height: 320px;
+  }
+}
+
+@media (min-width: 861px) {
+  .ach-grid--base > .ach-historico {
+    contain: size;
+    min-height: 340px;
+  }
+
+  .ach-grid--base > .ach-historico .ach-xp {
+    max-height: none;
+  }
+}
+
+/* ---------- Quase lá ---------- */
+
+.ach-quase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ach-quase__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.ach-quase__item:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--ds-color-success) 50%, var(--ds-color-border));
+}
+
+.ach-quase__item:focus-visible {
+  outline: 2px solid var(--ds-color-primary);
+  outline-offset: 2px;
+}
+
+.ach-quase__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ach-quase__nome {
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ach-quase__falta {
+  font-size: var(--ds-font-size-xs);
+  color: var(--ds-color-text-muted);
+}
+
+/* ---------- Calendário de atividade ---------- */
+
+.ach-calendario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+}
+
+.ach-calendario__grade {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ach-calendario__cabecalho {
+  font-size: 10px;
+  font-weight: var(--ds-font-weight-semibold);
+  text-align: center;
+  color: var(--ds-color-text-muted);
+}
+
+.ach-calendario__dia {
+  height: 22px;
+  border-radius: 6px;
+  background: var(--ds-color-progress-track);
+}
+
+.ach-calendario__dia--fora {
+  background: transparent;
+}
+
+.ach-calendario__dia[data-ativo='true'] {
+  background: linear-gradient(135deg, #fbbf24, var(--ach-amber));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ach-amber) 35%, transparent);
+}
+
+.ach-calendario__dia[data-hoje='true'] {
+  outline: 2px solid var(--ds-color-primary);
+  outline-offset: 1px;
+}
+
+.ach-calendario__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  font-size: var(--ds-font-size-xs);
+  color: var(--ds-color-text-muted);
+}
+
+.ach-calendario__legenda strong {
+  color: var(--ach-amber);
+}
+
+.ach-calendario__chaves {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ach-calendario__chaves i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--ds-color-progress-track);
+}
+
+.ach-calendario__chaves i[data-ativo='true'] {
+  margin-left: 6px;
+  background: var(--ach-amber);
+}
+
+/* ---------- Ranking ---------- */
+
+.ach-segmento {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+}
+
+.ach-segmento button {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  background: none;
+  font: inherit;
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-muted);
+  cursor: pointer;
+}
+
+.ach-segmento button[aria-pressed='true'] {
+  background: var(--ds-color-primary);
+  color: #fff;
+}
+
+.ach-segmento button:focus-visible {
+  outline: 2px solid var(--ds-color-primary);
+  outline-offset: 2px;
+}
+
+.ach-ranking__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  flex: 1;
+  min-height: 0;
+}
+
+.ach-ranking__corpo > .ach-ranking__lista:first-child {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ach-ranking__convite {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-2);
+  min-height: 0;
+  padding: var(--ds-space-4);
+  border: 1px dashed var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  color: var(--ds-color-text-muted);
+  text-align: center;
+  overflow: hidden;
+}
+
+.ach-ranking__convite svg {
+  color: var(--ds-color-primary);
+}
+
+.ach-ranking__convite p {
+  margin: 0;
+  max-width: 280px;
+  font-size: var(--ds-font-size-xs);
+}
+
+.ach-ranking__corpo[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.ach-ranking__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ach-ranking__linha {
+  display: grid;
+  grid-template-columns: 44px 32px minmax(0, 1fr) 28px auto;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: 6px 10px;
+  border-radius: var(--ds-radius-lg);
+  transition: background-color 0.15s ease;
+}
+
+.ach-ranking__linha:hover {
+  background: var(--ds-color-surface);
+}
+
+.ach-ranking__linha[data-voce='true'] {
+  background: color-mix(in srgb, var(--ds-color-primary) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--ds-color-primary);
+}
+
+.ach-ranking__posicao {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-bold);
+  color: var(--ds-color-text-muted);
+}
+
+.ach-ranking__posicao[data-posicao='1'] {
+  color: #eab308;
+}
+
+.ach-ranking__posicao[data-posicao='2'] {
+  color: #94a3b8;
+}
+
+.ach-ranking__posicao[data-posicao='3'] {
+  color: #c2773a;
+}
+
+.ach-ranking__avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--ds-radius-full);
+  background: color-mix(in srgb, var(--ds-color-primary) 18%, var(--ds-color-surface));
+  font-size: 11px;
+  font-weight: var(--ds-font-weight-bold);
+  color: var(--ds-color-primary);
+}
+
+.ach-ranking__nome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-medium);
+  color: var(--ds-color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ach-ranking__voce {
+  padding: 1px 6px;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-primary);
+  font-size: 10px;
+  font-weight: var(--ds-font-weight-bold);
+  color: #fff;
+}
+
+.ach-ranking__linha .pulso-elo.ach-ranking__elo {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+.ach-ranking__xp {
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-bold);
+  color: var(--ds-color-text);
+  white-space: nowrap;
+}
+
+.ach-ranking__voce-fora {
+  padding-top: var(--ds-space-2);
+  border-top: 1px dashed var(--ds-color-border);
+}
+
+.ach-ranking__voce-fora p {
+  margin: 0;
+  font-size: var(--ds-font-size-sm);
+  text-align: center;
+  color: var(--ds-color-text-muted);
+}
+
+.ach-ranking__nota {
+  margin: auto 0 0;
+  font-size: 11px;
+  text-align: center;
+  color: var(--ds-color-text-muted);
+}
+
 /* ---------- Resumo de conquistas ---------- */
 
 .ach-resumo {

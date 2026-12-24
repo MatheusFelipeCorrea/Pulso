@@ -3,6 +3,7 @@ jest.mock('../../../../src/config/database', () => ({
     conquistaUsuario: { count: jest.fn(), findMany: jest.fn() },
     conquista: { count: jest.fn() },
     eventoXp: { findMany: jest.fn() },
+    diaAtivo: { findMany: jest.fn() },
 }));
 jest.mock('../../../../src/services/gamification/moduloService', () => ({
     gamificacaoAtiva: jest.fn(),
@@ -31,6 +32,10 @@ describe('resumoService (PULSO-TASK-256)', () => {
         challengeService.obterDesafioAtual.mockResolvedValue(null);
         quizService.situacaoDeHoje.mockResolvedValue(null);
         tipService.obterDicaDoDia.mockResolvedValue(null);
+        prisma.diaAtivo.findMany.mockResolvedValue([
+            { dia: new Date('2026-12-23T00:00:00.000Z') },
+            { dia: new Date('2026-12-24T00:00:00.000Z') },
+        ]);
     });
 
     afterEach(() => jest.useRealTimers());
@@ -82,6 +87,7 @@ describe('resumoService (PULSO-TASK-256)', () => {
                 desafio: null,
                 quizHoje: null,
                 dica: null,
+                atividade: { dias: 35, ativos: ['2026-12-23', '2026-12-24'] },
             });
             expect(prisma.conquistaUsuario.findMany).toHaveBeenCalledWith(
                 expect.objectContaining({ where: { usuarioId: 'u1' }, take: 5 })
