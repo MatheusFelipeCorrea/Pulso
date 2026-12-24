@@ -1,3 +1,8 @@
+jest.mock('../../../src/services/gamification/eventosService', () => ({
+    aposTransacaoCriada: jest.fn(),
+    aposMetaConcluida: jest.fn(),
+    aposEvento: jest.fn(),
+}));
 jest.unmock('../../../src/services/categoryService');
 jest.mock('../../../src/repositories/categoryRepository');
 

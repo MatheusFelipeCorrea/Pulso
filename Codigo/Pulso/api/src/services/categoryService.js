@@ -1,6 +1,7 @@
 const AppError = require('../utils/appError');
 const categoryRepository = require('../repositories/categoryRepository');
 const { mapCategoria } = require('../utils/transactionMapper');
+const gamificacaoEventos = require('./gamification/eventosService');
 
 /** Custom sempre nasce null; só persiste o que o usuário escolher no preset. */
 const grupoBeneficioNaCriacao = (tipo, grupoInformado) => {
@@ -36,6 +37,7 @@ const criarCategoria = async (usuarioId, body) => {
         padrao: false,
         usuarioId,
     });
+    await gamificacaoEventos.aposEvento(usuarioId, 'CATEGORIA');
 
     return { ...mapCategoria(categoria), padrao: false };
 };

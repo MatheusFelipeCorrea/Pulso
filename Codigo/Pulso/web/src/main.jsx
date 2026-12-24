@@ -15,6 +15,8 @@ import './styles/globals.css'
 import './styles/auth.css'
 import './styles/legal.css'
 import './styles/pulso-components.css'
+import './styles/gamification.css'
+import './styles/achievements.css'
 import './styles/sidebar.css'
 import './styles/transactions.css'
 import './styles/categories.css'
@@ -29,6 +31,7 @@ import './styles/purchase-planning.css'
 import './styles/expense-split.css'
 import './styles/landing.css'
 import './styles/dashboard.css'
+import './styles/reports.css'
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>

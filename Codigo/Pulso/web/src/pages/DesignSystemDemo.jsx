@@ -5,6 +5,30 @@ import { Spinner, SpinnerDots, SpinnerFullscreen, useToast, Alert } from '../des
 import { Tooltip } from '../design-system/components/data-display/index.js'
 import { NotificationPanel } from '../components/features/dashboard/NotificationPanel/NotificationPanel.jsx'
 import { NOTIFICATION_DEMO_ITEMS } from '../components/features/dashboard/NotificationPanel/notificationDemoData.js'
+import { AchievementBadge } from '../components/features/gamification/AchievementBadge/AchievementBadge.jsx'
+import { EloEmblem } from '../components/features/gamification/EloEmblem/EloEmblem.jsx'
+import { CATEGORIAS, DIVISOES, ELOS, RARIDADES } from '../utils/gamification/achievementTheme.js'
+
+const BADGES_DEMO = [
+  { nome: 'Primeiro passo', raridade: 'COMUM', categoria: 'PRIMEIROS_PASSOS', icone: 'Receipt' },
+  { nome: '7 dias seguidos', raridade: 'RARA', categoria: 'CONSTANCIA', icone: 'Flame' },
+  { nome: 'Ano no azul', raridade: 'EPICA', categoria: 'ORCAMENTO', icone: 'Trophy' },
+  { nome: 'Lenda', raridade: 'LENDARIA', categoria: 'ELOS', icone: 'Sparkles' },
+]
+
+const ICONE_POR_CATEGORIA = {
+  PRIMEIROS_PASSOS: 'Receipt',
+  CONSTANCIA: 'Flame',
+  REGISTRO: 'ListChecks',
+  ORCAMENTO: 'PiggyBank',
+  METAS: 'Target',
+  DIVIDAS: 'HandCoins',
+  ECONOMIA: 'Coins',
+  CONHECIMENTO: 'GraduationCap',
+  DESAFIOS: 'Swords',
+  VIAGENS_GRUPOS: 'Plane',
+  ELOS: 'Medal',
+}
 
 /**
  * Página de demonstração do Design System
@@ -810,6 +834,97 @@ export default function DesignSystemDemo() {
             >
               Marcar todas como não lidas
             </Button>
+          </div>
+        </section>
+
+        {/* ============================================================
+            SECTION: GAMIFICAÇÃO
+            ============================================================ */}
+        <section id="gamificacao">
+          <h2 className="text-2xl font-bold mb-2 text-[var(--ds-color-text)]">Gamificação</h2>
+          <p className="text-[var(--ds-color-text-secondary)] mb-6 max-w-3xl">
+            Medalhas das conquistas (moldura pela raridade, miolo pela categoria) e os 18 emblemas de elo.
+          </p>
+
+          <div className="space-y-8">
+            <div>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
+                Raridades e estados
+              </h3>
+              <div className="grid grid-cols-[auto_repeat(4,minmax(0,1fr))] gap-4 items-center max-w-3xl">
+                <span />
+                {BADGES_DEMO.map((b) => (
+                  <span key={b.raridade} className="text-sm font-medium text-[var(--ds-color-text)] text-center">
+                    {RARIDADES[b.raridade].label}
+                  </span>
+                ))}
+                {[
+                  ['Desbloqueada', { desbloqueada: true }],
+                  ['Nova', { desbloqueada: true, nova: true }],
+                  ['Com progresso', { progresso: { atual: 4, alvo: 10 } }],
+                  ['Bloqueada', {}],
+                ].map(([rotulo, estado]) => (
+                  <div key={rotulo} className="contents">
+                    <span className="text-sm text-[var(--ds-color-text-secondary)]">{rotulo}</span>
+                    {BADGES_DEMO.map((b) => (
+                      <div key={b.raridade} className="flex justify-center">
+                        <AchievementBadge {...b} {...estado} />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
+                Tamanhos
+              </h3>
+              <div className="flex items-end gap-6">
+                {['sm', 'md', 'lg'].map((size) => (
+                  <AchievementBadge key={size} {...BADGES_DEMO[2]} desbloqueada size={size} />
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
+                Categorias
+              </h3>
+              <div className="flex flex-wrap gap-5">
+                {Object.entries(CATEGORIAS).map(([codigo, { label }]) => (
+                  <div key={codigo} className="flex flex-col items-center gap-2 w-24">
+                    <AchievementBadge
+                      nome={label}
+                      raridade="RARA"
+                      categoria={codigo}
+                      icone={ICONE_POR_CATEGORIA[codigo]}
+                      desbloqueada
+                      size="sm"
+                    />
+                    <span className="text-xs text-center text-[var(--ds-color-text-secondary)]">{label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
+                Elos
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+                {Object.entries(ELOS).map(([tier, { nome }]) => (
+                  <div key={tier} className="flex flex-col items-center gap-2">
+                    <div className="flex items-end gap-1">
+                      {DIVISOES.map((divisao) => (
+                        <EloEmblem key={divisao} tier={tier} divisao={divisao} size="sm" />
+                      ))}
+                    </div>
+                    <span className="text-sm font-medium text-[var(--ds-color-text)]">{nome}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 

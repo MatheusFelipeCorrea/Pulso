@@ -108,7 +108,7 @@ Documento que define todas as regras de negócio do sistema **Pulso**, organizad
 | RN-050 | Transações recorrentes geram automaticamente via cron no dia programado |
 | RN-051 | O usuário pode cancelar a recorrência a qualquer momento |
 | RN-052 | Ao excluir uma transação recorrente, perguntar: "Excluir só esta ou todas as futuras?" |
-| RN-053 | Cada transação registrada incrementa o streak de gamificação (1 por dia, não importa quantas) |
+| RN-053 | Cada transação registrada conta o dia no streak de gamificação (1 por dia, não importa quantas; ver RN-101) |
 | RN-054 | Transação não pode ter data futura (exceto recorrentes programadas) |
 
 ---
@@ -214,16 +214,24 @@ Documento que define todas as regras de negócio do sistema **Pulso**, organizad
 
 | Regra | Descrição |
 |---|---|
-| RN-101 | Streak incrementa +1 por dia que o usuário registrar PELO MENOS 1 transação |
-| RN-102 | Streak zera se passar 1 dia completo (00:00-23:59) sem nenhum registro |
-| RN-103 | Conquistas são desbloqueadas automaticamente ao atingir o critério |
+| RN-101 | O streak incrementa +1 por **dia ativo**: o dia (fuso de São Paulo) em que o usuário registrar PELO MENOS 1 transação **ou concluir o quiz diário**. Várias atividades no mesmo dia contam uma vez |
+| RN-102 | O streak zera se passar 1 dia completo (00:00-23:59, São Paulo) sem atividade; a leitura já devolve 0 nessa situação, e o recorde é preservado |
+| RN-103 | Conquistas são desbloqueadas automaticamente ao atingir o critério (por evento, pelo job diário e por sincronização retroativa quando o módulo é ligado pela primeira vez) |
 | RN-104 | Conquistas NÃO podem ser perdidas uma vez desbloqueadas |
-| RN-105 | XP é concedido por: registrar transação (+5), completar quiz (+20), atingir marco de streak (+50), completar meta (+100), completar desafio (+100) |
-| RN-106 | Níveis por XP: Iniciante (0-249), Consciente (250-999), Estrategista (1000-2499), Investidor (2500+) |
-| RN-107 | Desafio mensal é gerado pela Gemini baseado nos padrões de gasto do usuário |
-| RN-108 | Desafio mensal reseta no dia 1 de cada mês |
-| RN-109 | Módulo de gamificação pode ser DESATIVADO pelo usuário (sem penalidade) |
-| RN-110 | Se desativado: streak, XP e conquistas ficam "pausados" (não perdem progresso) |
+| RN-105 | XP é concedido por: transação (+5, no máximo 3 transações com XP por dia), acerto no quiz (+5 por pergunta), quiz concluído (+20), quiz com 7/7 acertos (+15), meta concluída (+100, uma vez por meta), desafio mensal concluído (+100 fácil, +200 médio, +300 difícil) e conquista desbloqueada (10 comum, 25 rara, 50 ou 75 épica, 100 ou 200 lendária). Marcos de streak rendem XP pelas conquistas de Constância |
+| RN-106 | O elo vem do XP acumulado, em 18 degraus: Bronze III 0, II 200, I 500; Prata III 900, II 1.400, I 2.000; Ouro III 2.700, II 3.500, I 4.400; Platina III 5.400, II 6.600, I 8.000; Diamante III 9.600, II 11.500, I 13.700; Lendário III 16.200, II 19.500, I 23.500. Subir de elo gera a notificação "Você subiu para …!" |
+| RN-107 | O desafio mensal é gerado por **regras sobre o histórico do usuário** (sem IA): 8 modelos (reduzir categoria, orçamento em dia, dias ativos, guardar receita, aportar em meta, dias sem gasto, quiz do mês, quitar parcela); vence o de maior impacto (empate em até 5% decide por semente `usuário:mês`), nunca repete o modelo do mês anterior, e quem não tem histórico recebe "dias ativos" fácil. A dificuldade vem do elo (Bronze/Prata fácil, Ouro/Platina médio, Diamante/Lendário difícil). A IA fica como evolução opcional (Fase 4) |
+| RN-108 | Há um desafio por usuário por mês, gerado uma única vez (idempotente) e fechado no fim do mês. Modelos de **fechamento** (reduzir categoria, orçamento em dia, guardar receita) só concluem quando o mês fecha; os demais concluem ao bater a meta. Mês fechado sem cumprir fica "não concluído" e não dá XP |
+| RN-109 | O módulo de gamificação pode ser DESATIVADO pelo usuário (sem penalidade); desligar pede confirmação |
+| RN-110 | Se desativado: nada de XP, streak, conquista, quiz ou notificação de gamificação, e a tela mostra o convite para ativar. XP, elo, conquistas e histórico ficam guardados; ao religar, **só o streak recomeça** |
+| RN-171 | Todo XP é gravado no histórico (`EventoXp`) e é idempotente por origem + referência: o mesmo evento nunca conta duas vezes, nem em requisições simultâneas |
+| RN-172 | O quiz diário tem 7 perguntas sorteadas por semente `usuário:dia`, de acordo com o perfil do usuário (sem repetir pergunta nos últimos 30 dias e sem repetir o mesmo modelo nos últimos 7). Cada pergunta só pode ser respondida uma vez; o gabarito aparece depois da resposta |
+| RN-173 | A dica do dia sai de uma fila embaralhada por usuário (dicas gerais + as do perfil) e não repete em 30 dias quando há 30 ou mais dicas elegíveis |
+| RN-174 | Quando uma falha acontece na gamificação (XP, streak, conquista), ela é só registrada no log: nunca impede criar a transação nem concluir a meta |
+| RN-175 | Na tela de gamificação cada bloco carrega e falha sozinho; um erro mostra "Tentar novamente" apenas naquele bloco |
+| RN-176 | A vitrine de conquistas roda em loop sozinha e é rolável: qualquer rolagem do usuário para o loop e devolve o controle (o loop volta após alguns segundos parado); pausa ao passar o mouse e ao focar; com `prefers-reduced-motion` vira uma faixa estática rolável |
+| RN-177 | O ranking Brasil (semana = XP dos últimos 7 dias; geral = XP total) lista só usuários com a gamificação ligada e XP > 0; mostra apenas o primeiro nome e a inicial do sobrenome (nunca foto, e-mail ou id); empates dividem a posição; quem desliga a gamificação sai do ranking e não o vê |
+| RN-178 | A animação de promoção de elo dispara quando o elo atual é maior que o último elo visto naquele navegador (guardado localmente); fecha com Esc ou "Continuar", pode ser revista clicando no brasão e, com `prefers-reduced-motion`, mostra direto o elo novo |
 
 ---
 

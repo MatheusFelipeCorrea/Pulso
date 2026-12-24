@@ -10,6 +10,7 @@ const { runNotificationCleanup } = require('./notificationCleanupJob');
 const { runChatCleanupJob } = require('./chatCleanupJob');
 const { runExpenseSplitCleanupJob } = require('./expenseSplitCleanupJob');
 const { runUnverifiedAccountCleanup } = require('./unverifiedAccountCleanupJob');
+const { runGamificationDailyJob } = require('./gamificationDailyJob');
 
 const BRT = 'America/Sao_Paulo';
 
@@ -84,6 +85,13 @@ const JOBS = Object.freeze([
         schedule: '30 2 * * *',
         timezone: BRT,
         label: '🧹 limpeza de divisões de despesas (diário 02:30 BRT)',
+    },
+    {
+        queue: JOB_QUEUES.GAMIFICATION_DAILY,
+        run: runGamificationDailyJob,
+        schedule: '15 0 * * *',
+        timezone: BRT,
+        label: '🏆 gamificação: conquistas e desafios (diário 00:15 BRT)',
     },
     {
         queue: JOB_QUEUES.UNVERIFIED_CLEANUP,

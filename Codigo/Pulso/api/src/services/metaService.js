@@ -1,5 +1,6 @@
 const notificationService = require('./notificationService');
-const gamificationService = require('./gamificationService');
+// const gamificationService = require('./gamificationService'); // PULSO-TASK-258: só usava processarAposCriarMeta
+const gamificacaoEventos = require('./gamification/eventosService');
 const AppError = require('../utils/appError');
 const metaRepository = require('../repositories/metaRepository');
 const transactionRepository = require('../repositories/transactionRepository');
@@ -238,7 +239,8 @@ const criarMeta = async (usuarioId, dados) => {
         prioridade: dados.prioridade ?? null,
     });
 
-    await gamificationService.processarAposCriarMeta(usuarioId);
+    // await gamificationService.processarAposCriarMeta(usuarioId); // PULSO-TASK-258: conquistas pelo avaliador
+    await gamificacaoEventos.aposEvento(usuarioId, 'META');
 
     return mapMeta({ ...meta, aportes: [] });
 };
@@ -311,6 +313,9 @@ const editarMeta = async (usuarioId, metaId, dados) => {
     }
 
     const atualizada = await metaRepository.atualizar(metaId, usuarioId, payload);
+    if (payload.status === 'CONCLUIDA') {
+        await gamificacaoEventos.aposMetaConcluida(usuarioId, atualizada);
+    }
     return mapMeta({ ...atualizada, aportes: meta.aportes });
 };
 
@@ -368,7 +373,9 @@ const registrarAporte = async (usuarioId, metaId, dados) => {
             linkAcao: '/goals',
             metadados: { metaId: metaAtualizada.id, escopo: 'PESSOAL' },
         });
+        await gamificacaoEventos.aposMetaConcluida(usuarioId, metaAtualizada);
     }
+    await gamificacaoEventos.aposEvento(usuarioId, 'APORTE');
 
     return {
         meta: mapMeta(metaAtualizada),

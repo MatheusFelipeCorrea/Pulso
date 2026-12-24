@@ -2,7 +2,7 @@
 
 Documento de rastreamento de todos os requisitos funcionais e não funcionais do sistema **Pulso**.
 
-> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens), **RF-201 a RF-204** (app mobile React Native, login Google nativo e download do APK na homepage) e **RNF-017 a RNF-021**.  
+> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens), **RF-201 a RF-204** (app mobile React Native, login Google nativo e download do APK na homepage) e **RNF-017 a RNF-021**. **Relatórios (Módulo 09) entregue** com RF-068 reescrito (sem pizza) e novos **RF-205 a RF-208** (gastos por recurso, maiores gastos, métricas rápidas e Excel com abas). **Gamificação (Módulo 11) entregue** (EPIC-019): RF-079, RF-081, RF-082 e RF-106 reescritos, RF-078/080/083/105 concluídos e novos **RF-209 a RF-214** (histórico de XP, vitrine animada, catálogo de 76 conquistas, ranking Brasil, calendário de atividade/"Quase lá"/estatísticas e animação de promoção de elo).  
 > Auditoria PO: [03-Auditorias/Product Owner/00-Sumario-Executivo.md](../03-Auditorias/Product%20Owner/00-Sumario-Executivo.md) · Técnico: [Web](../02-Engenharia/Web/Readme.md) · [API](../02-Engenharia/API/Readme.md) · [Banco](../02-Engenharia/API/Database.md) · Kit: [`Hyperion/CLAUDE.md`](../../Hyperion/CLAUDE.md)
 
 ---
@@ -11,13 +11,13 @@ Documento de rastreamento de todos os requisitos funcionais e não funcionais do
 
 | Categoria | Total | Concluídos | Progresso |
 |---|---|---|---|
-| Requisitos Funcionais | 203 | 114 | ~56% |
+| Requisitos Funcionais | 213 | 138 | ~65% |
 | Requisitos Não Funcionais | 21 | 10 | ~48% |
-| **Total** | **224** | **124** | **~55%** |
+| **Total** | **234** | **148** | **~63%** |
 
-Contagem considera apenas requisitos **100% implementados e utilizáveis**. Módulos com tela placeholder no menu (Insights, Chatbot, Relatórios, Perfil/Configurações, Gamificação) e requisitos pendentes em módulos quase prontos (`RF-139` no Dashboard, `RF-159` na Importação, `RF-198–200` em Viagens) constam como **não prontos**.
+Contagem considera apenas requisitos **100% implementados e utilizáveis**. Módulos com tela placeholder no menu (Insights, Chatbot, Perfil/Configurações) e requisitos pendentes em módulos quase prontos (`RF-139` no Dashboard, `RF-159` na Importação, `RF-198–200` em Viagens) constam como **não prontos**.
 
-**Módulos ainda não prontos / planejados:** Insights e Chatbot, Relatórios, Perfil e Configurações, Gamificação, Onboarding guiado, Cartão de Crédito e Faturas, Integrações e Bots (Telegram/Discord), Modo Casal/Família, PWA + Notificações Push e **Veículos & FIPE**.
+**Módulos ainda não prontos / planejados:** Insights e Chatbot, Perfil e Configurações, Onboarding guiado, Cartão de Crédito e Faturas, Integrações e Bots (Telegram/Discord), Modo Casal/Família, PWA + Notificações Push e **Veículos & FIPE**.
 
 **Fora da lista de RF (entregue):** busca global de destinos (GeoNames), estimativas de passagem com ajuste sazonal, integração opcional Duffel/Amadeus, observações na viagem, tema claro/escuro na área autenticada (`UserMenu`).
 
@@ -36,9 +36,9 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | 💬 Chatbot | 5 | 0 | ⏳ |
 | 📅 Lembretes | 6 | 6 | ✅ |
 | 🚌 Vale Transporte | 6 | 6 | ✅ |
-| 📈 Relatórios | 6 | 0 | ⏳ |
-| 👤 Perfil e Configurações | 13 | 1 | 🟡 |
-| 🎮 Gamificação | 7 | 0 | ⏳ |
+| 📈 Relatórios | 10 | 10 | ✅ |
+| 👤 Perfil e Configurações | 13 | 2 | 🟡 |
+| 🎮 Gamificação | 13 | 13 | ✅ |
 | 🏠 Homepage | 4 | 4 | ✅ |
 | 👥 Grupos | 15 | 15 | ✅ |
 | ⚙️ Não Funcionais | 21 | 10 | 🟡 |
@@ -214,12 +214,18 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 
 | Status | Código | Requisito | Prioridade |
 |---|---|---|---|
-| - [ ] | RF-067 | O sistema deve gerar relatório mensal com total de receitas, despesas e saldo | 🔴 Essencial |
-| - [ ] | RF-068 | O sistema deve exibir gráfico de pizza com distribuição de gastos por categoria | 🔴 Essencial |
-| - [ ] | RF-069 | O sistema deve exibir gráfico de barras comparando meses anteriores | 🟡 Importante |
-| - [ ] | RF-070 | O sistema deve exibir gráfico de evolução temporal do saldo | 🟡 Importante |
-| - [ ] | RF-071 | O sistema deve permitir exportar relatórios em PDF | 🟡 Importante |
-| - [ ] | RF-072 | O sistema deve permitir exportar transações em CSV | 🟢 Desejável |
+| - [x] | RF-067 | O sistema deve gerar relatório do período selecionado (mês específico, últimos 3/6/12 meses ou ano) com total de receitas, despesas e saldo, comparado ao período anterior | 🔴 Essencial |
+| - [x] | RF-068 | O sistema deve exibir a análise por categoria: o usuário escolhe a categoria e vê a série mensal de gastos em barras *(reescrito — substitui o gráfico de pizza)* | 🔴 Essencial |
+| - [x] | RF-069 | O sistema deve exibir gráfico de barras de receitas x despesas por mês, destacando os meses do período selecionado | 🟡 Importante |
+| - [x] | RF-070 | O sistema deve exibir gráfico de evolução temporal do saldo, alternando entre saldo do mês e saldo acumulado | 🟡 Importante |
+| - [x] | RF-071 | O sistema deve permitir exportar o relatório do período em PDF (resumo, gráficos e tabelas) | 🟡 Importante |
+| - [x] | RF-072 | O sistema deve permitir exportar as transações do período em CSV (UTF-8 com BOM, separador `;`) | 🟢 Desejável |
+| - [x] | RF-205 | O sistema deve exibir os gastos por recurso (Dinheiro, VA, VR, VT e Poupança) com valor e percentual das despesas | 🟡 Importante |
+| - [x] | RF-206 | O sistema deve listar os maiores gastos do período (top 5) com atalho para Transações filtradas | 🟡 Importante |
+| - [x] | RF-207 | O sistema deve exibir métricas rápidas: média diária de gastos, dia mais caro e categoria que mais cresceu | 🟢 Desejável |
+| - [x] | RF-208 | O sistema deve permitir exportar o relatório em Excel (.xlsx) com aba de resumo (gráficos nativos do Excel) e uma aba por tabela | 🟡 Importante |
+
+> **Nota (dez/2026):** entregue no **PULSO-EPIC-018** (FEAT-100 API `GET /api/reports/*`, FEAT-101 tela `/reports`, FEAT-102 exportações). Decisões do PO: **sem pizza** (RF-068 reescrito), Poupança entra nos recursos, transferências não contam como receita/despesa, meses calculados em America/Sao_Paulo. Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-018/`.
 
 ---
 
@@ -232,7 +238,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [ ] | RF-075 | O sistema deve permitir configurar receitas fixas mensais (salário, VA, VR, VT) para preenchimento automático | 🔴 Essencial |
 | - [x] | RF-076 | O sistema deve permitir alternar entre tema claro e escuro | 🟡 Importante |
 | - [ ] | RF-077 | O sistema deve permitir o usuário excluir sua conta e todos os dados associados | 🔴 Essencial |
-| - [ ] | RF-078 | O sistema deve permitir ativar/desativar o módulo de gamificação | 🟡 Importante |
+| - [x] | RF-078 | O sistema deve permitir ativar/desativar o módulo de gamificação (interruptor em `/achievements`, com confirmação ao desligar; o progresso fica guardado e só o streak recomeça ao religar) | 🟡 Importante |
 | - [ ] | RF-103 | O sistema deve permitir selecionar o modo de uso: Estagiário, CLT ou Freelancer | 🔴 Essencial |
 | - [ ] | RF-104 | O sistema deve adaptar a interface e funcionalidades visíveis conforme o modo selecionado (ex: VT só aparece no modo Estagiário) | 🟡 Importante |
 | - [ ] | RF-145 | (Freelancer) O sistema deve permitir configurar reserva automática de um percentual de cada receita para impostos (DAS/INSS), separando esse valor do saldo disponível | 🟡 Importante |
@@ -247,6 +253,21 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 
 | Status | Código | Requisito | Prioridade |
 |---|---|---|---|
+| - [x] | RF-079 | O sistema deve rastrear o streak de dias consecutivos (fuso de São Paulo); o dia conta como ativo com **pelo menos uma transação ou o quiz diário concluído** | 🟡 Importante |
+| - [x] | RF-080 | O sistema deve conceder conquistas ao atingir marcos, a partir de um catálogo de 76 conquistas em 11 categorias, com avaliação automática, sincronização retroativa do histórico e XP por conquista | 🟡 Importante |
+| - [x] | RF-081 | O sistema deve atribuir um **elo financeiro** pelo XP acumulado: Bronze, Prata, Ouro, Platina, Diamante e Lendário, cada um com as divisões III, II e I (18 degraus, de 0 a 23.500 XP) | 🟢 Desejável |
+| - [x] | RF-082 | O sistema deve gerar um desafio mensal personalizado por **regras sobre o histórico do usuário** (8 modelos, dificuldade pelo elo), com progresso e recompensa em XP; a IA fica como evolução opcional | 🟢 Desejável |
+| - [x] | RF-083 | O sistema deve exibir a tela de gamificação (`/achievements`) com sequência, nível, conquistas desbloqueadas e pendentes, desafio do mês, dica, quiz e histórico de XP | 🟡 Importante |
+| - [x] | RF-105 | O sistema deve oferecer uma dica educativa por dia, escolhida pelo perfil do usuário e sem repetir em 30 dias (módulo ativável/desativável) | 🟡 Importante |
+| - [x] | RF-106 | O sistema deve oferecer um **quiz financeiro diário de 7 perguntas** personalizadas pelo perfil, com XP por acerto, por conclusão e por gabarito completo | 🟢 Desejável |
+| - [x] | RF-209 | O sistema deve exibir o histórico de XP da semana (origem, descrição, data/hora e valor) com o total do período | 🟢 Desejável |
+| - [x] | RF-210 | A vitrine de conquistas deve rodar em duas faixas em loop, rolável à mão (rolar para o loop), com pausa no hover e no foco e respeito a `prefers-reduced-motion` | 🟢 Desejável |
+| - [x] | RF-211 | O sistema deve manter o catálogo de 76 conquistas com raridade (Comum, Rara, Épica, Lendária), categoria, critério e progresso, com painel "Ver todas" filtrável | 🟡 Importante |
+| - [x] | RF-212 | O sistema deve exibir o **ranking Brasil** dos usuários do Pulso por XP da semana ou total (top 10 e a posição do usuário), só com quem usa a gamificação e mostrando apenas nome e inicial do sobrenome | 🟢 Desejável |
+| - [x] | RF-213 | A tela de gamificação deve mostrar o calendário de atividade dos últimos 35 dias, as conquistas mais perto de desbloquear ("Quase lá") e estatísticas do nível (XP da semana, % de conquistas, recorde e desafio) | 🟢 Desejável |
+| - [x] | RF-214 | Ao subir de elo, a tela de gamificação deve exibir uma animação de promoção em tela cheia (revisível ao clicar no brasão), respeitando `prefers-reduced-motion` | 🟢 Desejável |
+
+---|---|---|---|
 | - [ ] | RF-079 | O sistema deve rastrear streak de dias consecutivos com registro de transação | 🟡 Importante |
 | - [ ] | RF-080 | O sistema deve conceder conquistas ao atingir marcos (ex: "Primeiro mês no positivo", "30 dias de streak") | 🟡 Importante |
 | - [ ] | RF-081 | O sistema deve atribuir um nível financeiro ao usuário (Iniciante → Consciente → Estrategista → Investidor) | 🟢 Desejável |
@@ -552,7 +573,9 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | Bots (RF-169–173) | Telegram + Discord (Bot APIs gratuitas); WhatsApp/Evolution **descartado** |
 | OCR de cupons | **Descartado** — custo/complexidade sem retorno para o escopo gratuito |
 | Open Banking | **Descartado** — custo de integração/certificação incompatível com projeto gratuito; substituído pelo módulo de Importação (OFX/CSV/PDF) |
-| Páginas implementadas | `/` (landing), **`/dashboard`**, `/transactions`, `/transport-voucher`, `/budget`, `/calendar`, `/debts`, `/goals`, `/trips`, **`/groups`**, **`/groups/:id`**, **`/expense-split`**, **`/purchase-planning`** |
+| Páginas implementadas | `/` (landing), **`/dashboard`**, `/transactions`, `/transport-voucher`, `/budget`, `/calendar`, `/debts`, `/goals`, `/trips`, **`/groups`**, **`/groups/:id`**, **`/expense-split`**, **`/purchase-planning`**, **`/reports`, **`/achievements`**** |
+| Relatórios (RF-067–072, RF-205–208) | `GET /api/reports/resumo`, `/categorias/:id` e `/transacoes` com filtro de período (mês, 3/6/12 meses, ano). Exportações geradas no navegador com libs carregadas sob demanda: PDF (`@react-pdf/renderer`), Excel (`exceljs` + gráficos nativos injetados no pacote) e CSV |
+| Gamificação (RF-078–083, RF-105/106, RF-209–214) | `GET /api/gamification/resumo` (com `atividade`: dias ativos dos últimos 35 dias), `/historico`, `/conquistas`, `/desafios`, `/ranking` (`periodo` = `semana` ou `geral`), `/preferencias` (GET/PATCH) e `/quiz/hoje` (GET) + `/quiz/hoje/respostas` (POST). XP idempotente por evento (`EventoXp`), elo calculado do XP, avaliador de 76 conquistas com sincronização retroativa e job diário; quiz de 7 perguntas por semente `usuário:dia`; desafio por regras (sem IA). IA do quiz fica para a Fase 4 (provedor registrado e desligado) |
 | Grupos (RF-088–102) | Lista, detalhe, gerenciar membros (incl. remover / alterar papel), editar grupo, metas múltiplas, RN-119, notificações GRUPO/META, chat paginado + polling (~3s), viagem pessoal→grupo, RF-095 (toggle *Por pretensão*/*Divisão igual*), **rate limit** em preview/entrar — acerto de contas completo em **`/expense-split`** (RF-115–120) — [Modulos/Grupos.md](../../02-Engenharia/Modulos/Grupos.md) |
 | Metas (RF-026–031) | CRUD, aportes, pausar/concluir, vínculo viagem; `META_ATINGIDA` pessoal e grupo |
 | Viagens (RF-033–043) | Moedas (cotações, conversor, histórico, favoritas), CRUD de viagens, despesas por categoria, total em BRL, observações, busca GeoNames, estimativas de passagem (avião/ônibus/trem) com ajuste sazonal; Duffel/Amadeus opcionais; capa em `destinoMeta.coverImageUrl` (resolvida no criar/editar) |
@@ -655,14 +678,14 @@ O fluxo atual (criar tag ao digitar na transação, reutilizar no catálogo, íc
 
 ## 📊 Distribuição por Prioridade
 
-Contagem dos **203 requisitos funcionais** ativos (RF-001 a RF-204, incluindo RF-058b e excluindo RF-064/RF-065 removidos).
+Contagem dos **213 requisitos funcionais** ativos (RF-001 a RF-214, incluindo RF-058b e excluindo RF-064/RF-065 removidos).
 
 | Prioridade | Quantidade | Percentual |
 |---|---|---|
-| 🔴 Essencial | 89 | 44% |
-| 🟡 Importante | 88 | 43% |
-| 🟢 Desejável | 26 | 13% |
-| **Total** | **203** | **100%** |
+| 🔴 Essencial | 89 | 42% |
+| 🟡 Importante | 92 | 43% |
+| 🟢 Desejável | 32 | 15% |
+| **Total** | **213** | **100%** |
 
 ---
 

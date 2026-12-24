@@ -1,3 +1,8 @@
+jest.mock('../../../src/services/gamification/eventosService', () => ({
+    aposTransacaoCriada: jest.fn(),
+    aposMetaConcluida: jest.fn(),
+    aposEvento: jest.fn(),
+}));
 jest.mock('../../../src/config/database', () => ({
     transacao: { findMany: jest.fn(), groupBy: jest.fn() },
     categoria: { findMany: jest.fn() },

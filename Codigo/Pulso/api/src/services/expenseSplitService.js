@@ -1,5 +1,6 @@
 const AppError = require('../utils/appError');
 const expenseSplitRepository = require('../repositories/expenseSplitRepository');
+const gamificacaoEventos = require('./gamification/eventosService');
 const reminderService = require('../services/reminderService');
 const { mapDivisao } = require('../utils/expenseSplitMapper');
 const { splitEqual, validarSomaPersonalizada } = require('../utils/expenseSplitUtils');
@@ -197,6 +198,7 @@ const criarDivisao = async (usuarioId, dados) => {
         quitadaEm: null,
         participantes: { create: linhas },
     });
+    await gamificacaoEventos.aposEvento(usuarioId, 'DIVISAO');
 
     return mapDivisao(divisao);
 };

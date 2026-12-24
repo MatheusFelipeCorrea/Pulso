@@ -17,7 +17,7 @@ const vazios = (arquivos) =>
   arquivos.filter((arquivo) => statSync(arquivo).size === 0).map((arquivo) => relative(SRC, arquivo))
 
 describe('arquivos vazios legados (PULSO-TASK-229)', () => {
-  it.each(['transactions', 'goals', 'trips', 'reminders', 'groups'])(
+  it.each(['transactions', 'goals', 'trips', 'reminders', 'groups', 'reports', 'gamification'])(
     'components/features/%s não tem arquivos de 0 bytes',
     (modulo) => {
       expect(vazios(listarArquivos(join(SRC, 'components/features', modulo)))).toEqual([])
@@ -33,6 +33,13 @@ describe('arquivos vazios legados (PULSO-TASK-229)', () => {
       'pages/Reminders.jsx',
       'pages/Groups.jsx',
       'pages/GroupDetail.jsx',
+      'pages/Reports.jsx',
+      'pages/ReportsPage.jsx',
+      'pages/Achievements.jsx',
+      'pages/AchievementsPage.jsx',
+      'hooks/useGamification.js',
+      'hooks/useReports.js',
+      'services/reportService.js',
       'hooks/useTransactions.js',
       'hooks/useGoals.js',
       'hooks/useTrips.js',

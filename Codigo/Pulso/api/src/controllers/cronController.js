@@ -36,6 +36,7 @@ const daily = async (req, res, next) => {
         const chatCleanup = await dispatchJob(JOB_QUEUES.CHAT_CLEANUP);
         const expenseSplitCleanup = await dispatchJob(JOB_QUEUES.EXPENSE_SPLIT_CLEANUP);
         await dispatchJob(JOB_QUEUES.RECURRING_TRANSACTIONS);
+        const gamification = await dispatchJob(JOB_QUEUES.GAMIFICATION_DAILY);
 
         res.status(200).json({
             status: 'ok',
@@ -50,6 +51,7 @@ const daily = async (req, res, next) => {
             expenseSplitCleanup,
             recurringReminders,
             recurring: true,
+            gamification,
         });
     } catch (error) {
         logger.error(`Falha no cron daily: ${error.message}`);

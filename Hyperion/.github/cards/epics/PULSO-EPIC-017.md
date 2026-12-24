@@ -59,12 +59,13 @@ categories:
 | 06 | Chatbot (EPIC-015) | RF-049 a RF-053 |
 | 02 | Quick-add no Dashboard | RF-139 (depende do chatbot) |
 | 20 | Importação: aprendizado de categoria | RF-159 |
-| 09 | Relatórios e Histórico | RF-067 a RF-072 |
 | 10 | Perfil e Configurações | RF-073 a RF-075, RF-077, RF-078, RF-103, RF-104, RF-145 a RF-149 |
-| 11 | Gamificação (telas) | RF-079 a RF-083, RF-105, RF-106 |
+| 11 | Gamificação | RF-079 a RF-083, RF-105, RF-106 (em andamento em PULSO-EPIC-019, Sprint-9) |
 | 19 | Onboarding | RF-151 a RF-154 |
 
-**Ordem sugerida:** roteador → Insights (tela `/insights`, via fila `event.ai-insights`) → Chatbot → quick-add (RF-139) → módulos 10/19, 09 e 11.
+**Ordem sugerida:** roteador → Insights (tela `/insights`, via fila `event.ai-insights`) → Chatbot → quick-add (RF-139) → módulos 10 e 19.
+
+> O Módulo 09 (Relatórios, RF-067 a RF-072 e RF-205 a RF-208) foi entregue no PULSO-EPIC-018 (Sprint-9). O Módulo 11 (Gamificação) foi adiantado para a Sprint-9 no PULSO-EPIC-019, sem depender do roteador de IA.
 
 **Atenção:**
 - Insights e Chatbot serão codificados **do zero**; as tabelas de IA removidas na limpeza do TI5 voltam por migrations novas do repositório
@@ -101,12 +102,15 @@ categories:
 
 - PULSO-EPIC-013 (Insights Inteligentes)
 - PULSO-EPIC-015 (Chatbot Financeiro)
-- A criar: roteador de IA, módulos 09/10/11/19, Viagens multimodal, módulos 21 a 25
+- PULSO-EPIC-018 (Relatórios Financeiros) — Done
+- PULSO-EPIC-019 (Gamificação) — In Progress
+- A criar: roteador de IA, módulos 10/19, Viagens multimodal, módulos 21 a 25
 
 ## 📋 Resumo
 
 ### ✅ Concluído
 - Fases 1, 2, 3 e 6, e o EPIC-016 integrado ao `dev`
+- Módulo 09 (Relatórios) entregue no EPIC-018, na Sprint-9
 
 ### ⏳ Pendente
 - Release para a `main`, Fase 4 (IA e módulos) e Fase 5 (multimodal e módulos 21 a 25); mobile adiado

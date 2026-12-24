@@ -7,16 +7,57 @@
   --ds-resource-va: #059669;
   --ds-resource-vr: #EA580C;
   --ds-resource-vt: #2563EB;
+  --ds-resource-poupanca: #DB2777;
 
   --ds-notification-grupo: #06B6D4;
   --ds-notification-divida: #F97316;
   --ds-notification-insight: #8B5CF6;
+
+  /* Gamificação (PULSO-TASK-259) */
+  --ds-rarity-comum: #94A3B8;
+  --ds-rarity-rara: #3B82F6;
+  --ds-rarity-epica: #8B5CF6;
+  --ds-rarity-lendaria: #F59E0B;
+  --ds-badge-locked-frame: #CBD5E1;
+  --ds-badge-locked-core: #94A3B8;
+
+  --ds-achievement-primeiros-passos: #10B981;
+  --ds-achievement-constancia: #F97316;
+  --ds-achievement-registro: #0EA5E9;
+  --ds-achievement-orcamento: #14B8A6;
+  --ds-achievement-metas: #6366F1;
+  --ds-achievement-dividas: #EF4444;
+  --ds-achievement-economia: #22C55E;
+  --ds-achievement-conhecimento: #EAB308;
+  --ds-achievement-desafios: #EC4899;
+  --ds-achievement-viagens-grupos: #06B6D4;
+  --ds-achievement-elos: #A855F7;
+
+  --ds-elo-bronze-from: #92400E;
+  --ds-elo-bronze-to: #D97706;
+  --ds-elo-prata-from: #64748B;
+  --ds-elo-prata-to: #CBD5E1;
+  --ds-elo-ouro-from: #B45309;
+  --ds-elo-ouro-to: #FACC15;
+  --ds-elo-platina-from: #0F766E;
+  --ds-elo-platina-to: #5EEAD4;
+  --ds-elo-diamante-from: #1D4ED8;
+  --ds-elo-diamante-to: #67E8F9;
+  --ds-elo-lendario-from: #7E22CE;
+  --ds-elo-lendario-to: #F472B6;
 }
 
 .dark {
+  --ds-rarity-comum: #CBD5E1;
+  --ds-rarity-rara: #60A5FA;
+  --ds-rarity-epica: #A78BFA;
+  --ds-rarity-lendaria: #FBBF24;
+  --ds-badge-locked-frame: #475569;
+  --ds-badge-locked-core: #334155;
   --ds-resource-va: #34D399;
   --ds-resource-vr: #FB923C;
   --ds-resource-vt: #60A5FA;
+  --ds-resource-poupanca: #F472B6;
 
   --ds-notification-grupo: #22D3EE;
   --ds-notification-divida: #FB923C;

@@ -104,4 +104,27 @@ O campo `configuracoes_usuario.gamificacao_ativa` existe (default `true`), mas *
 
 ---
 
+## ✅ Nota de fechamento (dez/2026) — EPIC-019
+
+O módulo foi entregue na Sprint-9. Cada achado desta auditoria foi resolvido pelos cards abaixo (as perguntas clarificadoras foram respondidas pelo PO: a tabela de XP e os valores novos substituem os antigos, e o catálogo foi ampliado **antes** da tela).
+
+| Achado | Resolução | Card |
+|---|---|---|
+| Nível (RF-081/RN-106) inexistente; "Iniciante" para sempre | Elo calculado do XP em 18 degraus (Bronze III a Lendário I); a coluna `nivel` ficou sem uso | PULSO-FEAT-103 / PULSO-TASK-254 |
+| XP de RN-105 quase todo ausente e com valores divergentes | XP idempotente pelo histórico (`EventoXp`): transação +5 (máx. 3/dia), meta +100, quiz +5/+20/+15, desafio 100/200/300 e conquista por raridade; RN-105 reescrita | PULSO-FEAT-103 / PULSO-TASK-254, PULSO-FEAT-105, PULSO-FEAT-106 |
+| XP na conclusão de meta (RF-NOVO-K2) | Meta concluída dá +100 XP uma vez por meta | PULSO-TASK-254 |
+| Toggle de desativar sem efeito (RN-109/110, RNF-NOVO-K1) | Todas as funções respeitam o módulo; religar recomeça só o streak; interruptor na tela | PULSO-TASK-255, PULSO-TASK-267 |
+| Valores de XP divergentes entre código e RN (RNF-NOVO-K2) | RN-105 reescrita com os valores reais | PULSO-TASK-268 |
+| Catálogo de 3 conquistas (RF-080) e marcos 3/14/30 sem conquista (RF-NOVO-K3) | Catálogo de 76 conquistas em 11 categorias (inclui marcos de streak), avaliador por eventos, job diário e sincronização retroativa | PULSO-FEAT-104 / PULSO-TASK-257, PULSO-TASK-258 |
+| Streak só por transação | Dia ativo = transação **ou** quiz, no fuso de São Paulo | PULSO-TASK-255 |
+| Desafios mensais (RF-082) sem código | 8 modelos por regras sobre o histórico, dificuldade pelo elo, recompensa em XP | PULSO-FEAT-106 / PULSO-TASK-263 |
+| Quiz (RF-106) e dicas (RF-105) ausentes | Quiz diário de 7 perguntas personalizadas e dica do dia sem repetir em 30 dias | PULSO-FEAT-105 / PULSO-TASK-260 a 262, PULSO-TASK-266 |
+| Tela vazia e notificações `CONQUISTA`/`STREAK` apontando para `/achievements` inexistente (RF-083) | Tela `/achievements` real, com todos os blocos, vitrine animada e painel "Ver todas" | PULSO-FEAT-107 / PULSO-TASK-264 a 267 |
+
+**Em aberto de propósito:** perguntas do quiz geradas por IA (o provedor está registrado e desligado) ficam para a Fase 4.
+
+**Documentação:** RF-078 a RF-083, RF-105, RF-106 e RF-209 a RF-211 em `Requisitos/Readme.md`; RN-101 a RN-110 e RN-171 a RN-176 em `RegrasDeNegocio.md`; specs BDD em `Hyperion/.github/plans/specs/PULSO-EPIC-019/`.
+
+---
+
 *Próximo módulo sugerido: 12 — Homepage (Landing Page), o único módulo restante nesta primeira leva que o README já marca como 100% concluído sem qualquer gap conhecido — bom para confirmar rapidamente e seguir para os módulos mais complexos (Grupos, Orçamento).*

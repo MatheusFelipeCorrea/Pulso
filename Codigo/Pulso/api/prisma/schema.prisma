@@ -147,11 +147,44 @@ enum ModoDivisaoGrupo {
   IGUAL
 }
 
+/// Sem uso desde PULSO-TASK-254: o elo sai do XP (`gamification/eloService`). Mantido no banco.
 enum NivelFinanceiro {
   INICIANTE
   CONSCIENTE
   ESTRATEGISTA
   INVESTIDOR
+}
+
+/// Origem de um ganho de XP (PULSO-TASK-254)
+enum OrigemXp {
+  TRANSACAO
+  QUIZ_ACERTO
+  QUIZ_CONCLUIDO
+  QUIZ_PERFEITO
+  META_CONCLUIDA
+  DESAFIO
+  CONQUISTA
+}
+
+enum RaridadeConquista {
+  COMUM
+  RARA
+  EPICA
+  LENDARIA
+}
+
+enum CategoriaConquista {
+  PRIMEIROS_PASSOS
+  CONSTANCIA
+  REGISTRO
+  ORCAMENTO
+  METAS
+  DIVIDAS
+  ECONOMIA
+  CONHECIMENTO
+  DESAFIOS
+  VIAGENS_GRUPOS
+  ELOS
 }
 
 /// Modo de uso do app (RF-103) — badges perfil.* no frontend
@@ -194,46 +227,49 @@ enum DirecaoDivida {
 // ==========================================
 
 model Usuario {
-  id           String       @id @default(cuid())
-  nome         String       @db.VarChar(120)
-  email        String       @unique @db.VarChar(180)
-  senhaHash    String?      @map("senha_hash")
-  urlAvatar    String?      @map("url_avatar")
-  provedorAuth ProvedorAuth @default(EMAIL) @map("provedor_auth")
-  googleId     String?      @unique @map("google_id")
-  verificado   Boolean      @default(false)
-  tokenVerificacaoEmail  String?   @map("token_verificacao_email") @db.VarChar(64)
-  tokenVerificacaoExpira DateTime? @map("token_verificacao_expira")
-  tokenResetSenha        String?   @map("token_reset_senha") @db.VarChar(64)
-  tokenResetExpira       DateTime? @map("token_reset_expira")
-  criadoEm     DateTime     @default(now()) @map("criado_em")
-  atualizadoEm DateTime     @updatedAt @map("atualizado_em")
+  id                     String       @id @default(cuid())
+  nome                   String       @db.VarChar(120)
+  email                  String       @unique @db.VarChar(180)
+  senhaHash              String?      @map("senha_hash")
+  urlAvatar              String?      @map("url_avatar")
+  provedorAuth           ProvedorAuth @default(EMAIL) @map("provedor_auth")
+  googleId               String?      @unique @map("google_id")
+  verificado             Boolean      @default(false)
+  tokenVerificacaoEmail  String?      @map("token_verificacao_email") @db.VarChar(64)
+  tokenVerificacaoExpira DateTime?    @map("token_verificacao_expira")
+  tokenResetSenha        String?      @map("token_reset_senha") @db.VarChar(64)
+  tokenResetExpira       DateTime?    @map("token_reset_expira")
+  criadoEm               DateTime     @default(now()) @map("criado_em")
+  atualizadoEm           DateTime     @updatedAt @map("atualizado_em")
 
-  configuracoes       ConfiguracaoUsuario?
-  tokensRenovacao     TokenRenovacao[]
-  transacoes          Transacao[]
-  categorias          Categoria[]
-  tags                Tag[]
-  metas               Meta[]
-  viagens             Viagem[]
-  lembretes           Lembrete[]
-  vendasVt            VendaVt[]
-  usosVt              UsoVt[]
-  sequencia           Sequencia?
-  conquistasUsuario   ConquistaUsuario[]
-  moedasFavoritas     MoedaFavorita[]
-  desafiosMensais     DesafioMensal[]
-  mensagensChat       MensagemChat[]
-  historicoScore      HistoricoScore[]
-  gruposCriados       Grupo[]              @relation("CriadorGrupo")
-  membrosGrupo        MembroGrupo[]
-  aportesGrupo        AporteMetaGrupo[]
-  despesasViagemGrupo DespesaViagemGrupo[]
-  mensagensChatGrupo  MensagemChatGrupo[]
-  orcamentos          Orcamento[]
-  notificacoes        Notificacao[]
-  dividas             Divida[]
-  divisoes            Divisao[]
+  configuracoes           ConfiguracaoUsuario?
+  tokensRenovacao         TokenRenovacao[]
+  transacoes              Transacao[]
+  categorias              Categoria[]
+  tags                    Tag[]
+  metas                   Meta[]
+  viagens                 Viagem[]
+  lembretes               Lembrete[]
+  vendasVt                VendaVt[]
+  usosVt                  UsoVt[]
+  sequencia               Sequencia?
+  conquistasUsuario       ConquistaUsuario[]
+  eventosXp               EventoXp[]
+  moedasFavoritas         MoedaFavorita[]
+  desafiosMensais         DesafioMensal[]
+  diasAtivos              DiaAtivo[]
+  quizzesDiarios          QuizDiario[]
+  mensagensChat           MensagemChat[]
+  historicoScore          HistoricoScore[]
+  gruposCriados           Grupo[]                  @relation("CriadorGrupo")
+  membrosGrupo            MembroGrupo[]
+  aportesGrupo            AporteMetaGrupo[]
+  despesasViagemGrupo     DespesaViagemGrupo[]
+  mensagensChatGrupo      MensagemChatGrupo[]
+  orcamentos              Orcamento[]
+  notificacoes            Notificacao[]
+  dividas                 Divida[]
+  divisoes                Divisao[]
   itensPlanejamentoCompra ItemPlanejamentoCompra[]
 
   @@index([email])
@@ -249,13 +285,13 @@ model Usuario {
 model ConfiguracaoUsuario {
   id                   String   @id @default(cuid())
   usuarioId            String   @unique @map("usuario_id")
-  valorSalario         Decimal  @default(0) @db.Decimal(12, 2) @map("valor_salario")
+  valorSalario         Decimal  @default(0) @map("valor_salario") @db.Decimal(12, 2)
   diaSalario           Int      @default(5) @map("dia_salario")
-  valorVa              Decimal  @default(0) @db.Decimal(12, 2) @map("valor_va")
+  valorVa              Decimal  @default(0) @map("valor_va") @db.Decimal(12, 2)
   diaVa                Int      @default(5) @map("dia_va")
-  valorVr              Decimal  @default(0) @db.Decimal(12, 2) @map("valor_vr")
+  valorVr              Decimal  @default(0) @map("valor_vr") @db.Decimal(12, 2)
   diaVr                Int      @default(5) @map("dia_vr")
-  valorVt              Decimal  @default(0) @db.Decimal(12, 2) @map("valor_vt")
+  valorVt              Decimal  @default(0) @map("valor_vt") @db.Decimal(12, 2)
   diaVt                Int      @default(5) @map("dia_vt")
   tema                 Tema     @default(CLARO)
   gamificacaoAtiva     Boolean  @default(true) @map("gamificacao_ativa")
@@ -263,9 +299,9 @@ model ConfiguracaoUsuario {
   googleCalendarId     String?  @map("google_calendar_id")
   googleCalendarEmail  String?  @map("google_calendar_email") @db.VarChar(180)
   tokensGoogle         Json?    @map("tokens_google") // criptografado em repouso
-  limiteGastos         Decimal? @db.Decimal(12, 2) @map("limite_gastos")
-  rendaMensalPlanejada Decimal? @db.Decimal(12, 2) @map("renda_mensal_planejada")
-  valorPadraoPassagem  Decimal? @db.Decimal(10, 2) @map("valor_padrao_passagem")
+  limiteGastos         Decimal? @map("limite_gastos") @db.Decimal(12, 2)
+  rendaMensalPlanejada Decimal? @map("renda_mensal_planejada") @db.Decimal(12, 2)
+  valorPadraoPassagem  Decimal? @map("valor_padrao_passagem") @db.Decimal(10, 2)
   vtHabilitado         Boolean? @map("vt_habilitado")
   modoUso              ModoUso  @default(CLT) @map("modo_uso")
   criadoEm             DateTime @default(now()) @map("criado_em")
@@ -301,15 +337,15 @@ model TokenRenovacao {
 // ==========================================
 
 model Categoria {
-  id              String                   @id @default(cuid())
-  nome            String                   @db.VarChar(60)
-  icone           String?                  @db.VarChar(40)
-  cor             String                   @default("#7C3AED") @db.VarChar(7) // hex color (#RRGGBB)
-  tipo            TipoCategoria
-  padrao          Boolean                  @default(false)
-  grupoBeneficio  GrupoBeneficioCategoria? @map("grupo_beneficio")
-  usuarioId       String?                  @map("usuario_id")
-  criadoEm        DateTime                 @default(now()) @map("criado_em")
+  id             String                   @id @default(cuid())
+  nome           String                   @db.VarChar(60)
+  icone          String?                  @db.VarChar(40)
+  cor            String                   @default("#7C3AED") @db.VarChar(7) // hex color (#RRGGBB)
+  tipo           TipoCategoria
+  padrao         Boolean                  @default(false)
+  grupoBeneficio GrupoBeneficioCategoria? @map("grupo_beneficio")
+  usuarioId      String?                  @map("usuario_id")
+  criadoEm       DateTime                 @default(now()) @map("criado_em")
 
   usuario        Usuario?        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   transacoes     Transacao[]
@@ -342,11 +378,11 @@ model Transacao {
   criadoEm         DateTime      @default(now()) @map("criado_em")
   atualizadoEm     DateTime      @updatedAt @map("atualizado_em")
 
-  usuario   Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  categoria Categoria?     @relation(fields: [categoriaId], references: [id])
-  pai       Transacao?     @relation("TransacoesFilhas", fields: [paiId], references: [id], onDelete: SetNull)
-  filhas    Transacao[]    @relation("TransacoesFilhas")
-  tags      TransacaoTag[]
+  usuario                Usuario                 @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  categoria              Categoria?              @relation(fields: [categoriaId], references: [id])
+  pai                    Transacao?              @relation("TransacoesFilhas", fields: [paiId], references: [id], onDelete: SetNull)
+  filhas                 Transacao[]             @relation("TransacoesFilhas")
+  tags                   TransacaoTag[]
   itemPlanejamentoCompra ItemPlanejamentoCompra?
 
   @@index([usuarioId, data(sort: Desc)])
@@ -393,23 +429,23 @@ model TransacaoTag {
 // ==========================================
 
 model Meta {
-  id           String     @id @default(cuid())
-  usuarioId    String     @map("usuario_id")
-  nome         String     @db.VarChar(100)
-  valorAlvo    Decimal    @db.Decimal(12, 2) @map("valor_alvo")
-  valorAtual   Decimal    @default(0) @db.Decimal(12, 2) @map("valor_atual")
+  id           String      @id @default(cuid())
+  usuarioId    String      @map("usuario_id")
+  nome         String      @db.VarChar(100)
+  valorAlvo    Decimal     @map("valor_alvo") @db.Decimal(12, 2)
+  valorAtual   Decimal     @default(0) @map("valor_atual") @db.Decimal(12, 2)
   prazo        DateTime
   tipo         TipoMeta
-  status       StatusMeta @default(ATIVA)
+  status       StatusMeta  @default(ATIVA)
   prioridade   Prioridade?
-  descricao    String?    @db.VarChar(500)
-  concluidaEm  DateTime?  @map("concluida_em")
-  criadoEm     DateTime   @default(now()) @map("criado_em")
-  atualizadoEm DateTime   @updatedAt @map("atualizado_em")
+  descricao    String?     @db.VarChar(500)
+  concluidaEm  DateTime?   @map("concluida_em")
+  criadoEm     DateTime    @default(now()) @map("criado_em")
+  atualizadoEm DateTime    @updatedAt @map("atualizado_em")
 
-  usuario Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  aportes AporteMeta[]
-  viagens Viagem[]
+  usuario                 Usuario                  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  aportes                 AporteMeta[]
+  viagens                 Viagem[]
   itensPlanejamentoCompra ItemPlanejamentoCompra[]
 
   @@index([usuarioId, status])
@@ -453,10 +489,10 @@ model Viagem {
   criadoEm     DateTime @default(now()) @map("criado_em")
   atualizadoEm DateTime @updatedAt @map("atualizado_em")
 
-  usuario      Usuario             @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  meta         Meta?               @relation(fields: [metaId], references: [id], onDelete: SetNull)
-  despesas     DespesaViagem[]
-  observacoes  ObservacaoViagem[]
+  usuario     Usuario            @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  meta        Meta?              @relation(fields: [metaId], references: [id], onDelete: SetNull)
+  despesas    DespesaViagem[]
+  observacoes ObservacaoViagem[]
 
   @@unique([metaId])
   @@index([usuarioId, dataPrevista])
@@ -486,7 +522,7 @@ model DespesaViagem {
   categoria     CategoriaDespesaViagem
   categoriaId   String?                @map("categoria_id")
   descricao     String?                @db.VarChar(255)
-  valorEstimado Decimal                @db.Decimal(12, 2) @map("valor_estimado")
+  valorEstimado Decimal                @map("valor_estimado") @db.Decimal(12, 2)
   // PULSO-TASK-215 (PRD-11): moeda em que `valorEstimado` foi digitado. Legado = 'BRL';
   // novas pretensões gravam a moeda da viagem (RN-070/RF-040).
   moedaValor    String                 @default("BRL") @map("moeda_valor") @db.VarChar(3)
@@ -521,15 +557,15 @@ model MoedaFavorita {
 // ==========================================
 
 model Lembrete {
-  id             String               @id @default(cuid())
-  usuarioId      String               @map("usuario_id")
-  titulo         String               @db.VarChar(120)
-  valor          Decimal?             @db.Decimal(12, 2)
-  dataVencimento DateTime             @map("data_vencimento")
-  horaLembrete   String               @default("10:00") @map("hora_lembrete")
-  antecedencia   AntecedenciaLembrete @default(UM_DIA)
-  categoria      CategoriaLembrete    @default(OUTRO) @map("categoria")
-  pago           Boolean              @default(false)
+  id                 String               @id @default(cuid())
+  usuarioId          String               @map("usuario_id")
+  titulo             String               @db.VarChar(120)
+  valor              Decimal?             @db.Decimal(12, 2)
+  dataVencimento     DateTime             @map("data_vencimento")
+  horaLembrete       String               @default("10:00") @map("hora_lembrete")
+  antecedencia       AntecedenciaLembrete @default(UM_DIA)
+  categoria          CategoriaLembrete    @default(OUTRO) @map("categoria")
+  pago               Boolean              @default(false)
   googleEventId      String?              @map("google_event_id")
   sincronizado       Boolean              @default(false)
   repetirMensal      Boolean              @default(false) @map("repetir_mensal")
@@ -556,13 +592,13 @@ model Lembrete {
 // ==========================================
 
 model VendaVt {
-  id               String    @id @default(cuid())
-  usuarioId        String    @map("usuario_id")
-  nomeComprador    String    @db.VarChar(120) @map("nome_comprador")
-  dataVenda        DateTime  @map("data_venda")
-  valorNominal     Decimal   @db.Decimal(12, 2) @map("valor_nominal")
-  valorRecebido    Decimal   @db.Decimal(12, 2) @map("valor_recebido")
-  criadoEm         DateTime  @default(now()) @map("criado_em")
+  id            String   @id @default(cuid())
+  usuarioId     String   @map("usuario_id")
+  nomeComprador String   @map("nome_comprador") @db.VarChar(120)
+  dataVenda     DateTime @map("data_venda")
+  valorNominal  Decimal  @map("valor_nominal") @db.Decimal(12, 2)
+  valorRecebido Decimal  @map("valor_recebido") @db.Decimal(12, 2)
+  criadoEm      DateTime @default(now()) @map("criado_em")
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
@@ -574,7 +610,7 @@ model UsoVt {
   id               String   @id @default(cuid())
   usuarioId        String   @map("usuario_id")
   quantidade       Int
-  valorPorPassagem Decimal  @db.Decimal(10, 2) @map("valor_por_passagem")
+  valorPorPassagem Decimal  @map("valor_por_passagem") @db.Decimal(10, 2)
   data             DateTime
   criadoEm         DateTime @default(now()) @map("criado_em")
 
@@ -589,14 +625,18 @@ model UsoVt {
 // ==========================================
 
 model Sequencia {
-  id              String          @id @default(cuid())
-  usuarioId       String          @unique @map("usuario_id")
-  sequenciaAtual  Int             @default(0) @map("sequencia_atual")
-  maiorSequencia  Int             @default(0) @map("maior_sequencia")
-  xp              Int             @default(0)
-  nivel           NivelFinanceiro @default(INICIANTE)
-  ultimaAtividade DateTime?       @map("ultima_atividade")
-  atualizadoEm    DateTime        @updatedAt @map("atualizado_em")
+  id                        String          @id @default(cuid())
+  usuarioId                 String          @unique @map("usuario_id")
+  sequenciaAtual            Int             @default(0) @map("sequencia_atual")
+  maiorSequencia            Int             @default(0) @map("maior_sequencia")
+  xp                        Int             @default(0)
+  nivel                     NivelFinanceiro @default(INICIANTE) // sem uso: elo calculado do xp
+  ultimaAtividade           DateTime?       @map("ultima_atividade")
+  /// Último dia (America/Sao_Paulo) com transação ou quiz — base do streak (PULSO-TASK-255)
+  ultimoDiaAtivo            DateTime?       @map("ultimo_dia_ativo") @db.Date
+  /// Sincronização retroativa das conquistas já feita (PULSO-TASK-258)
+  conquistasSincronizadasEm DateTime?       @map("conquistas_sincronizadas_em")
+  atualizadoEm              DateTime        @updatedAt @map("atualizado_em")
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
@@ -604,17 +644,40 @@ model Sequencia {
 }
 
 model Conquista {
-  id           String @id @default(cuid())
-  codigo       String @unique @db.VarChar(60) // identificador técnico (ex: PRIMEIRA_META)
-  nome         String @db.VarChar(100)
-  descricao    String @db.VarChar(255)
-  icone        String @db.VarChar(40)
+  id           String             @id @default(cuid())
+  codigo       String             @unique @db.VarChar(60) // identificador técnico (ex: PRIMEIRA_META)
+  nome         String             @db.VarChar(100)
+  descricao    String             @db.VarChar(255)
+  icone        String             @db.VarChar(40)
   criterio     Json // regras estruturadas
-  recompensaXp Int    @default(0) @map("recompensa_xp")
+  recompensaXp Int                @default(0) @map("recompensa_xp")
+  categoria    CategoriaConquista @default(PRIMEIROS_PASSOS)
+  raridade     RaridadeConquista  @default(COMUM)
+  ordem        Int                @default(0)
 
   conquistasUsuario ConquistaUsuario[]
 
   @@map("conquistas")
+}
+
+/// Histórico de XP. Um evento (origem + referência) conta uma vez só (PULSO-TASK-254).
+model EventoXp {
+  id           String   @id @default(cuid())
+  usuarioId    String   @map("usuario_id")
+  origem       OrigemXp
+  xp           Int
+  descricao    String   @db.VarChar(160)
+  referenciaId String   @map("referencia_id") @db.VarChar(80)
+  /// Dia do ganho em America/Sao_Paulo
+  dia          DateTime @db.Date
+  criadoEm     DateTime @default(now()) @map("criado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, origem, referenciaId])
+  @@index([usuarioId, criadoEm(sort: Desc)])
+  @@index([usuarioId, origem, dia])
+  @@map("eventos_xp")
 }
 
 model ConquistaUsuario {
@@ -632,23 +695,132 @@ model ConquistaUsuario {
 }
 
 model DesafioMensal {
-  id          String    @id @default(cuid())
-  usuarioId   String    @map("usuario_id")
-  titulo      String    @db.VarChar(120)
-  descricao   String    @db.VarChar(500)
-  criterio    Json
-  mes         Int // 1-12
-  ano         Int
-  progresso   Decimal   @default(0) @db.Decimal(5, 2) // 0-100
-  concluido   Boolean   @default(false)
-  concluidoEm DateTime? @map("concluido_em")
-  criadoEm    DateTime  @default(now()) @map("criado_em")
+  id           String             @id @default(cuid())
+  usuarioId    String             @map("usuario_id")
+  titulo       String             @db.VarChar(120)
+  descricao    String             @db.VarChar(500)
+  criterio     Json
+  mes          Int // 1-12
+  ano          Int
+  progresso    Decimal            @default(0) @db.Decimal(5, 2) // 0-100
+  concluido    Boolean            @default(false)
+  concluidoEm  DateTime?          @map("concluido_em")
+  /// Modelo de regra que gerou o desafio (PULSO-TASK-263)
+  modelo       String?            @db.VarChar(40)
+  dificuldade  DificuldadeDesafio @default(FACIL)
+  recompensaXp Int                @default(0) @map("recompensa_xp")
+  alvo         Decimal            @default(0) @db.Decimal(12, 2)
+  atual        Decimal            @default(0) @db.Decimal(12, 2)
+  status       StatusDesafio      @default(ATIVO)
+  criadoEm     DateTime           @default(now()) @map("criado_em")
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
   @@unique([usuarioId, mes, ano])
   @@index([usuarioId])
   @@map("desafios_mensais")
+}
+
+enum DificuldadeDesafio {
+  FACIL
+  MEDIO
+  DIFICIL
+}
+
+enum StatusDesafio {
+  ATIVO
+  CONCLUIDO
+  NAO_CONCLUIDO
+}
+
+/// Dias (America/Sao_Paulo) com transação ou quiz: base de "dias ativos" e "mês sem furos" (PULSO-TASK-258)
+model DiaAtivo {
+  id        String   @id @default(cuid())
+  usuarioId String   @map("usuario_id")
+  dia       DateTime @db.Date
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, dia])
+  @@map("dias_ativos")
+}
+
+enum TipoPerguntaQuiz {
+  FIXA
+  MODELO
+}
+
+enum StatusQuiz {
+  PENDENTE
+  EM_ANDAMENTO
+  CONCLUIDO
+}
+
+/// Banco curado do quiz diário (PULSO-TASK-260). `MODELO` monta enunciado e alternativas com os dados do usuário.
+model PerguntaQuiz {
+  id            String           @id @default(cuid())
+  codigo        String           @unique @db.VarChar(60)
+  tema          String           @db.VarChar(40)
+  dificuldade   Int              @default(1)
+  tags          String[]
+  enunciado     String           @db.VarChar(400)
+  alternativas  Json
+  indiceCorreto Int              @default(0) @map("indice_correto")
+  explicacao    String           @db.VarChar(600)
+  tipo          TipoPerguntaQuiz @default(FIXA)
+  modelo        Json?
+  ativa         Boolean          @default(true)
+
+  @@index([tema])
+  @@map("perguntas_quiz")
+}
+
+model DicaFinanceira {
+  id     String   @id @default(cuid())
+  codigo String   @unique @db.VarChar(60)
+  tema   String   @db.VarChar(40)
+  tags   String[]
+  texto  String   @db.VarChar(400)
+  ativa  Boolean  @default(true)
+
+  @@map("dicas_financeiras")
+}
+
+model QuizDiario {
+  id          String     @id @default(cuid())
+  usuarioId   String     @map("usuario_id")
+  dia         DateTime   @db.Date
+  status      StatusQuiz @default(PENDENTE)
+  acertos     Int        @default(0)
+  concluidoEm DateTime?  @map("concluido_em")
+  criadoEm    DateTime   @default(now()) @map("criado_em")
+
+  usuario   Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  respostas RespostaQuiz[]
+
+  @@unique([usuarioId, dia])
+  @@index([usuarioId, status])
+  @@map("quizzes_diarios")
+}
+
+model RespostaQuiz {
+  id           String    @id @default(cuid())
+  quizId       String    @map("quiz_id")
+  ordem        Int
+  perguntaId   String?   @map("pergunta_id")
+  tema         String    @db.VarChar(40)
+  /// Enunciado, alternativas, índice correto e explicação já renderizados
+  snapshot     Json
+  escolha      Int?
+  correta      Boolean?
+  respondidaEm DateTime? @map("respondida_em")
+
+  quiz QuizDiario @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@unique([quizId, ordem])
+  @@index([perguntaId])
+  @@map("respostas_quiz")
 }
 
 // ==========================================
@@ -686,15 +858,15 @@ model HistoricoScore {
 // ==========================================
 
 model Grupo {
-  id            String   @id @default(cuid())
-  nome          String   @db.VarChar(100)
-  descricao     String?  @db.VarChar(500)
-  codigoConvite String   @unique @map("codigo_convite")
-  urlImagem     String?  @map("url_imagem") @db.VarChar(2048)
+  id            String           @id @default(cuid())
+  nome          String           @db.VarChar(100)
+  descricao     String?          @db.VarChar(500)
+  codigoConvite String           @unique @map("codigo_convite")
+  urlImagem     String?          @map("url_imagem") @db.VarChar(2048)
   modoDivisao   ModoDivisaoGrupo @default(PRETENSAO) @map("modo_divisao")
-  criadorId     String   @map("criador_id")
-  criadoEm      DateTime @default(now()) @map("criado_em")
-  atualizadoEm  DateTime @updatedAt @map("atualizado_em")
+  criadorId     String           @map("criador_id")
+  criadoEm      DateTime         @default(now()) @map("criado_em")
+  atualizadoEm  DateTime         @updatedAt @map("atualizado_em")
 
   criador   Usuario             @relation("CriadorGrupo", fields: [criadorId], references: [id], onDelete: Cascade)
   membros   MembroGrupo[]
@@ -745,7 +917,7 @@ model DespesaViagemGrupo {
   adicionadoPorId String                 @map("adicionado_por_id")
   categoria       CategoriaDespesaViagem
   descricao       String?                @db.VarChar(255)
-  valorEstimado   Decimal                @db.Decimal(12, 2) @map("valor_estimado")
+  valorEstimado   Decimal                @map("valor_estimado") @db.Decimal(12, 2)
   moedaValor      String                 @default("BRL") @map("moeda_valor") @db.VarChar(3)
   criadoEm        DateTime               @default(now()) @map("criado_em")
 
@@ -760,8 +932,8 @@ model MetaGrupo {
   id           String     @id @default(cuid())
   grupoId      String     @map("grupo_id")
   nome         String     @db.VarChar(100)
-  valorAlvo    Decimal    @db.Decimal(12, 2) @map("valor_alvo")
-  valorAtual   Decimal    @default(0) @db.Decimal(12, 2) @map("valor_atual")
+  valorAlvo    Decimal    @map("valor_alvo") @db.Decimal(12, 2)
+  valorAtual   Decimal    @default(0) @map("valor_atual") @db.Decimal(12, 2)
   prazo        DateTime
   status       StatusMeta @default(ATIVA)
   descricao    String?    @db.VarChar(500)
@@ -815,9 +987,9 @@ model Orcamento {
   usuarioId     String   @map("usuario_id")
   categoriaId   String   @map("categoria_id")
   mesReferencia DateTime @map("mes_referencia") @db.Date
-  limiteValor   Decimal  @db.Decimal(12, 2) @map("limite_valor")
+  limiteValor   Decimal  @map("limite_valor") @db.Decimal(12, 2)
   rolloverAtivo Boolean  @default(false) @map("rollover_ativo")
-  valorRollover Decimal  @default(0) @db.Decimal(12, 2) @map("valor_rollover")
+  valorRollover Decimal  @default(0) @map("valor_rollover") @db.Decimal(12, 2)
   criadoEm      DateTime @default(now()) @map("criado_em")
   atualizadoEm  DateTime @updatedAt @map("atualizado_em")
 
@@ -835,18 +1007,18 @@ model Orcamento {
 // ==========================================
 
 model Divida {
-  id             String         @id @default(cuid())
-  usuarioId      String         @map("usuario_id")
+  id             String        @id @default(cuid())
+  usuarioId      String        @map("usuario_id")
   direcao        DirecaoDivida
-  nomePessoa     String         @map("nome_pessoa") @db.VarChar(120)
-  valor          Decimal        @db.Decimal(12, 2)
-  dataEmprestimo DateTime       @map("data_emprestimo")
-  prazoDevolucao DateTime?      @map("prazo_devolucao")
-  observacao     String?        @db.VarChar(250)
-  quitada        Boolean        @default(false)
-  dataQuitacao   DateTime?      @map("data_quitacao")
-  criadoEm       DateTime       @default(now()) @map("criado_em")
-  atualizadoEm   DateTime       @updatedAt @map("atualizado_em")
+  nomePessoa     String        @map("nome_pessoa") @db.VarChar(120)
+  valor          Decimal       @db.Decimal(12, 2)
+  dataEmprestimo DateTime      @map("data_emprestimo")
+  prazoDevolucao DateTime?     @map("prazo_devolucao")
+  observacao     String?       @db.VarChar(250)
+  quitada        Boolean       @default(false)
+  dataQuitacao   DateTime?     @map("data_quitacao")
+  criadoEm       DateTime      @default(now()) @map("criado_em")
+  atualizadoEm   DateTime      @updatedAt @map("atualizado_em")
 
   usuario    Usuario           @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   pagamentos PagamentoDivida[]
@@ -895,7 +1067,7 @@ model Divisao {
   id           String            @id @default(cuid())
   usuarioId    String            @map("usuario_id")
   titulo       String            @db.VarChar(120)
-  valorTotal   Decimal           @db.Decimal(12, 2) @map("valor_total")
+  valorTotal   Decimal           @map("valor_total") @db.Decimal(12, 2)
   tipo         TipoRateioDivisao @default(IGUAL)
   status       StatusDivisao     @default(ATIVA)
   data         DateTime          @db.Date
@@ -957,7 +1129,7 @@ model ItemPlanejamentoCompra {
   id              String              @id @default(cuid())
   usuarioId       String              @map("usuario_id")
   nome            String              @db.VarChar(120)
-  valorEstimado   Decimal             @db.Decimal(12, 2) @map("valor_estimado")
+  valorEstimado   Decimal             @map("valor_estimado") @db.Decimal(12, 2)
   prioridade      Prioridade          @default(MEDIA)
   categoria       CategoriaItemCompra @default(OUTROS)
   observacoes     String?             @db.VarChar(300)
@@ -986,15 +1158,15 @@ model ItemPlanejamentoCompra {
 // ==========================================
 
 model Notificacao {
-  id        String           @id @default(cuid())
-  usuarioId String           @map("usuario_id")
+  id        String          @id @default(cuid())
+  usuarioId String          @map("usuario_id")
   tipo      TipoNotificacao
-  titulo    String           @db.VarChar(120)
-  mensagem  String?          @db.VarChar(500)
-  lida      Boolean          @default(false)
-  linkAcao  String?          @db.VarChar(255) @map("link_acao")
+  titulo    String          @db.VarChar(120)
+  mensagem  String?         @db.VarChar(500)
+  lida      Boolean         @default(false)
+  linkAcao  String?         @map("link_acao") @db.VarChar(255)
   metadados Json?
-  criadoEm  DateTime         @default(now()) @map("criado_em")
+  criadoEm  DateTime        @default(now()) @map("criado_em")
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
