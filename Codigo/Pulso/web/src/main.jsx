@@ -32,6 +32,7 @@ import './styles/expense-split.css'
 import './styles/landing.css'
 import './styles/dashboard.css'
 import './styles/reports.css'
+import './styles/insights.css'
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>

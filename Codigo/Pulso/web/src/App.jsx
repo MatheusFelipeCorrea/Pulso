@@ -34,6 +34,7 @@ import GroupJoinRedirect from './pages/GroupJoinRedirect.jsx'
 import PurchasePlanningPage from './pages/PurchasePlanningPage.jsx'
 import ExpenseSplitPage from './pages/ExpenseSplitPage.jsx'
 import ReportsPage from './pages/ReportsPage.jsx'
+import InsightsPage from './pages/InsightsPage.jsx'
 
 function App() {
   return (
@@ -89,6 +90,7 @@ function App() {
               <Route path="purchase-planning" element={<PurchasePlanningPage />} />
               <Route path="expense-split" element={<ExpenseSplitPage />} />
               <Route path="reports" element={<ReportsPage />} />
+              <Route path="insights" element={<InsightsPage />} />
               <Route path="achievements" element={<AchievementsPage />} />
               {APP_ROUTE_PATHS.filter(
                 (path) =>
@@ -104,6 +106,7 @@ function App() {
                   path !== '/purchase-planning' &&
                   path !== '/expense-split' &&
                   path !== '/reports' &&
+                  path !== '/insights' &&
                   path !== '/achievements'
               ).map((path) => (
                 <Route
