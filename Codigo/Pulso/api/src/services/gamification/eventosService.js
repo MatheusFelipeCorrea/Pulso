@@ -1,6 +1,7 @@
 const logger = require('../../utils/logger');
 const gamificationService = require('../gamificationService');
 const conquistasService = require('./conquistasService');
+const challengeService = require('./challengeService');
 const streakService = require('./streakService');
 const xpService = require('./xpService');
 
@@ -12,6 +13,10 @@ const semDerrubar = async (evento, usuarioId, fn) => {
         logger.error(`[gamificacao] ${evento} falhou para ${usuarioId}: ${error?.message ?? error}`);
     }
 };
+
+/** O desafio mensal tem a própria proteção: se falhar, as conquistas seguem. */
+const progressoDoDesafio = (usuarioId, evento) =>
+    semDerrubar('desafio', usuarioId, () => challengeService.atualizarProgresso(usuarioId, evento));
 
 /** Transação criada: dia ativo no streak, +5 XP (máx. 3 por dia) e conquistas. */
 const aposTransacaoCriada = (usuarioId, transacaoId) =>
@@ -26,6 +31,7 @@ const aposTransacaoCriada = (usuarioId, transacaoId) =>
             descricao: 'Transação registrada',
         });
         await gamificationService.processarAposTransacao(usuarioId, streak.antes, streak.depois);
+        await progressoDoDesafio(usuarioId, 'TRANSACAO');
         await conquistasService.avaliarEvento(usuarioId, 'TRANSACAO');
     });
 
@@ -42,11 +48,14 @@ const aposMetaConcluida = (usuarioId, meta) =>
     });
 
 /**
- * Gancho genérico das conquistas (`CATEGORIA`, `ORCAMENTO`, `META`, `APORTE`, `IMPORTACAO`,
+ * Gancho genérico das conquistas e do progresso do desafio mensal (`CATEGORIA`, `ORCAMENTO`, `META`, `APORTE`, `IMPORTACAO`,
  * `DIVIDA`, `VIAGEM`, `GRUPO`, `DIVISAO`, `COMPRA`, `QUIZ`, `DESAFIO`).
  */
 const aposEvento = (usuarioId, evento) =>
-    semDerrubar(evento.toLowerCase(), usuarioId, () => conquistasService.avaliarEvento(usuarioId, evento));
+    semDerrubar(evento.toLowerCase(), usuarioId, async () => {
+        await progressoDoDesafio(usuarioId, evento);
+        await conquistasService.avaliarEvento(usuarioId, evento);
+    });
 
 module.exports = {
     aposTransacaoCriada,

@@ -5,12 +5,14 @@ jest.mock('../../../../src/services/gamification/xpService', () => ({
 }));
 jest.mock('../../../../src/services/gamificationService', () => ({ processarAposTransacao: jest.fn() }));
 jest.mock('../../../../src/services/gamification/conquistasService', () => ({ avaliarEvento: jest.fn() }));
+jest.mock('../../../../src/services/gamification/challengeService', () => ({ atualizarProgresso: jest.fn() }));
 jest.mock('../../../../src/utils/logger', () => ({ error: jest.fn() }));
 
 const streakService = require('../../../../src/services/gamification/streakService');
 const xpService = require('../../../../src/services/gamification/xpService');
 const gamificationService = require('../../../../src/services/gamificationService');
 const conquistasService = require('../../../../src/services/gamification/conquistasService');
+const challengeService = require('../../../../src/services/gamification/challengeService');
 const logger = require('../../../../src/utils/logger');
 const {
     aposTransacaoCriada,
@@ -19,7 +21,9 @@ const {
 } = require('../../../../src/services/gamification/eventosService');
 
 describe('eventosService (PULSO-FEAT-103)', () => {
-    beforeEach(() => jest.clearAllMocks());
+    beforeEach(() => {
+        jest.resetAllMocks();
+    });
 
     it('transação criada: streak, +5 XP pela transação e conquistas', async () => {
         streakService.registrarDiaAtivo.mockResolvedValue({ antes: 6, depois: 7 });
@@ -70,6 +74,18 @@ describe('eventosService (PULSO-FEAT-103)', () => {
         it('repassa o evento ao avaliador de conquistas', async () => {
             await aposEvento('u1', 'DIVIDA');
             expect(conquistasService.avaliarEvento).toHaveBeenCalledWith('u1', 'DIVIDA');
+        });
+
+        it('atualiza o progresso do desafio mensal no mesmo evento', async () => {
+            await aposEvento('u1', 'APORTE');
+            expect(challengeService.atualizarProgresso).toHaveBeenCalledWith('u1', 'APORTE');
+        });
+
+        it('falha no desafio não impede as conquistas', async () => {
+            challengeService.atualizarProgresso.mockRejectedValue(new Error('sem banco'));
+            await aposEvento('u1', 'QUIZ');
+            expect(conquistasService.avaliarEvento).toHaveBeenCalledWith('u1', 'QUIZ');
+            expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('desafio falhou para u1: sem banco'));
         });
 
         it('falha no avaliador não derruba a operação de origem', async () => {

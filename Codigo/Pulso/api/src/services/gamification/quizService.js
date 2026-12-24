@@ -12,6 +12,7 @@ const gamificationService = require('../gamificationService');
 const { calcularElo, subiuDeElo } = require('./eloService');
 const { hojeSp, diaParaDate } = require('./diaSaoPaulo');
 const { addDays } = require('../../utils/dateTimezone');
+const { criarRng } = require('./rng');
 
 const TOTAL_PERGUNTAS = 7;
 const MAX_MODELOS = 2;
@@ -23,22 +24,6 @@ const ACERTOS_PERFEITO = 7;
 const DIFICULDADE_POR_ELO = { BRONZE: 1, PRATA: 1, OURO: 2, PLATINA: 2, DIAMANTE: 3, LENDARIO: 3 };
 
 const MSG_DESLIGADO = 'A gamificação está desligada. Ative nas preferências para jogar o quiz do dia.';
-
-/** PRNG semeado (mulberry32 sobre FNV-1a): mesmo usuário + dia = mesmo sorteio. */
-const criarRng = (semente) => {
-    let h = 2166136261;
-    for (const ch of semente) {
-        h ^= ch.charCodeAt(0);
-        h = Math.imul(h, 16777619);
-    }
-    let s = h >>> 0;
-    return () => {
-        s = (s + 0x6d2b79f5) | 0;
-        let t = Math.imul(s ^ (s >>> 15), 1 | s);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-};
 
 const embaralhar = (lista, rng) => {
     const copia = [...lista];

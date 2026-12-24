@@ -11,6 +11,17 @@ const historicoSchema = z.object({
     }),
 });
 
+const desafiosSchema = z.object({
+    query: z.object({
+        limite: z.coerce
+            .number({ message: 'limite deve ser um número' })
+            .int('limite deve ser inteiro')
+            .min(1, 'limite deve ser entre 1 e 24')
+            .max(24, 'limite deve ser entre 1 e 24')
+            .default(12),
+    }),
+});
+
 const preferenciasSchema = z.object({
     body: z.object({
         ativa: z.boolean({ message: 'ativa deve ser true ou false' }),
@@ -35,6 +46,7 @@ const respostaQuizSchema = z.object({
 
 module.exports = {
     historicoSchema,
+    desafiosSchema,
     preferenciasSchema,
     respostaQuizSchema,
 };

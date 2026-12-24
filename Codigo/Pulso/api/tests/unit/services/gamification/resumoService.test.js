@@ -9,10 +9,14 @@ jest.mock('../../../../src/services/gamification/moduloService', () => ({
     definirAtiva: jest.fn(),
 }));
 jest.mock('../../../../src/services/gamification/conquistasService', () => ({ garantirSincronizado: jest.fn() }));
+jest.mock('../../../../src/services/gamification/challengeService', () => ({ obterDesafioAtual: jest.fn() }));
+jest.mock('../../../../src/utils/logger', () => ({ error: jest.fn() }));
 
 const prisma = require('../../../../src/config/database');
 const moduloService = require('../../../../src/services/gamification/moduloService');
 const conquistasService = require('../../../../src/services/gamification/conquistasService');
+const challengeService = require('../../../../src/services/gamification/challengeService');
+const logger = require('../../../../src/utils/logger');
 const resumoService = require('../../../../src/services/gamification/resumoService');
 
 describe('resumoService (PULSO-TASK-256)', () => {
@@ -20,6 +24,7 @@ describe('resumoService (PULSO-TASK-256)', () => {
         jest.clearAllMocks();
         jest.useFakeTimers({ now: new Date('2026-12-24T15:00:00.000Z'), doNotFake: ['nextTick', 'setImmediate'] });
         moduloService.gamificacaoAtiva.mockResolvedValue(true);
+        challengeService.obterDesafioAtual.mockResolvedValue(null);
     });
 
     afterEach(() => jest.useRealTimers());
@@ -88,10 +93,26 @@ describe('resumoService (PULSO-TASK-256)', () => {
             expect(resumo.xp).toMatchObject({ total: 0, elo: { rotulo: 'Bronze III' } });
         });
 
+        it('inclui o desafio do mês e sobrevive à falha dele', async () => {
+            prisma.sequencia.findUnique.mockResolvedValue(null);
+            prisma.conquistaUsuario.count.mockResolvedValue(0);
+            prisma.conquista.count.mockResolvedValue(3);
+            prisma.conquistaUsuario.findMany.mockResolvedValue([]);
+
+            const desafio = { id: 'd1', modelo: 'DIAS_ATIVOS', progresso: 20 };
+            challengeService.obterDesafioAtual.mockResolvedValue(desafio);
+            await expect(resumoService.obterResumo('u1')).resolves.toMatchObject({ desafio });
+
+            challengeService.obterDesafioAtual.mockRejectedValue(new Error('banco fora'));
+            await expect(resumoService.obterResumo('u1')).resolves.toMatchObject({ ativa: true, desafio: null });
+            expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('banco fora'));
+        });
+
         it('módulo desligado responde só { ativa: false }', async () => {
             moduloService.gamificacaoAtiva.mockResolvedValue(false);
 
             await expect(resumoService.obterResumo('u1')).resolves.toEqual({ ativa: false });
+            expect(challengeService.obterDesafioAtual).not.toHaveBeenCalled();
             expect(prisma.sequencia.findUnique).not.toHaveBeenCalled();
         });
     });
