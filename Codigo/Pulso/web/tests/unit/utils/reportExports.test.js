@@ -476,6 +476,7 @@ describe('ReportPdfDocument', () => {
         resumo: resumo(),
         usuario: 'Matheus',
         graficos: { fluxo: PNG_1PX },
+        logo: PNG_1PX,
       })
     )
     expect(cheio.subarray(0, 5).toString()).toBe('%PDF-')

@@ -21,7 +21,10 @@ const percentual = (valor) => pdfTexto(formatPercentual(valor, { sinal: true }))
 
 const s = StyleSheet.create({
   page: { paddingTop: 36, paddingBottom: 54, paddingHorizontal: 36, fontSize: 10, color: COR.titulo, fontFamily: 'Helvetica' },
-  capa: { backgroundColor: COR.primaria, borderRadius: 12, padding: 22, marginBottom: 18, color: '#FFFFFF' },
+  capa: { backgroundColor: COR.primaria, borderRadius: 12, padding: 22, marginBottom: 18, color: '#FFFFFF', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  capaTextos: { flex: 1 },
+  logoSelo: { backgroundColor: '#FFFFFF', borderRadius: 8, paddingVertical: 7, paddingHorizontal: 10, marginLeft: 16 },
+  logo: { width: 86, height: 26 },
   marca: { fontSize: 22, fontFamily: 'Helvetica-Bold', letterSpacing: 1 },
   capaTitulo: { fontSize: 13, marginTop: 4, opacity: 0.9 },
   capaPeriodo: { fontSize: 18, fontFamily: 'Helvetica-Bold', marginTop: 14 },
@@ -108,8 +111,8 @@ function CardComparativo({ rotulo, item, anterior, cor, variacaoEmReais = false 
   )
 }
 
-/** Relatório financeiro em A4 (TASK-249). Recebe o resumo da API e os PNGs dos gráficos. */
-export function ReportPdfDocument({ resumo, usuario, graficos, geradoEm = new Date() }) {
+/** Relatório financeiro em A4 (TASK-249). Recebe o resumo da API, os PNGs dos gráficos e a logo (data URL). */
+export function ReportPdfDocument({ resumo, usuario, graficos, logo = null, geradoEm = new Date() }) {
   const { periodo, comparativo, metricas } = resumo
   const anterior = periodo?.anterior?.rotulo ?? 'Período anterior'
   const temMovimento = (resumo.serieMensal ?? []).some((m) => Number(m.receitas) > 0 || Number(m.despesas) > 0)
@@ -122,12 +125,20 @@ export function ReportPdfDocument({ resumo, usuario, graficos, geradoEm = new Da
     <Document title={`Pulso · Relatório financeiro · ${pdfTexto(periodo?.rotulo)}`} author="Pulso" creator="Pulso">
       <Page size="A4" style={s.page}>
         <View style={s.capa}>
-          <Text style={s.marca}>PULSO</Text>
-          <Text style={s.capaTitulo}>Relatório financeiro</Text>
-          <Text style={s.capaPeriodo}>{pdfTexto(periodo?.rotulo)}</Text>
-          <Text style={s.capaMeta}>
-            {pdfTexto(`${usuario ? `${usuario} · ` : ''}Gerado em ${formatDataHoraGeracao(geradoEm)}`)}
-          </Text>
+          <View style={s.capaTextos}>
+            {!logo && <Text style={s.marca}>PULSO</Text>}
+            <Text style={[s.capaTitulo, logo && { marginTop: 0 }]}>Relatório financeiro</Text>
+            <Text style={s.capaPeriodo}>{pdfTexto(periodo?.rotulo)}</Text>
+            <Text style={s.capaMeta}>
+              {pdfTexto(`${usuario ? `${usuario} · ` : ''}Gerado em ${formatDataHoraGeracao(geradoEm)}`)}
+            </Text>
+          </View>
+          {/* O coração da logo é roxo: no fundo roxo da capa ele some sem o selo branco. */}
+          {logo && (
+            <View style={s.logoSelo}>
+              <Image style={s.logo} src={logo} />
+            </View>
+          )}
         </View>
 
         <Secao titulo={`Comparativo com ${pdfTexto(anterior)}`}>

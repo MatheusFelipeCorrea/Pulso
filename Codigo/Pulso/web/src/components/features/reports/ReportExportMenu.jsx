@@ -47,12 +47,13 @@ async function buscarTransacoes(params, signal) {
 
 const exportadores = {
   async pdf({ resumo, filtro, usuario }) {
-    const [{ pdf }, { ReportPdfDocument }, graficos] = await Promise.all([
+    const [{ pdf }, { ReportPdfDocument }, graficos, logo] = await Promise.all([
       import('@react-pdf/renderer'),
       import('@/utils/reports/reportPdfDocument.jsx'),
       carregarImagens(resumo),
+      carregarLogo(),
     ])
-    const blob = await pdf(createElement(ReportPdfDocument, { resumo, usuario, graficos })).toBlob()
+    const blob = await pdf(createElement(ReportPdfDocument, { resumo, usuario, graficos, logo })).toBlob()
     return { blob, nome: nomeArquivo('pulso-relatorio', filtro, 'pdf') }
   },
 

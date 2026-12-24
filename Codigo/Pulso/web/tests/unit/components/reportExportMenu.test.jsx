@@ -8,7 +8,6 @@ import { ReportExportMenu } from '@/components/features/reports/ReportExportMenu
 import { listarTransacoesExportacao } from '@/services/reportService.js'
 import { baixarArquivo } from '@/utils/reports/downloadArquivo.js'
 import { pdf } from '@react-pdf/renderer'
-
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }))
 
 vi.mock('@/design-system/components/feedback/Toast/useToast.js', () => ({ useToast: () => toast }))
@@ -174,7 +173,7 @@ describe('ReportExportMenu', () => {
     await escolher(user, /relatório em pdf/i)
 
     await waitFor(() => expect(baixarArquivo).toHaveBeenCalled())
-    expect(pdf.mock.calls[0][0].props).toMatchObject({ resumo: RESUMO, usuario: 'Matheus Felipe' })
+    expect(pdf.mock.calls[0][0].props).toMatchObject({ resumo: RESUMO, usuario: 'Matheus Felipe', logo: null })
     expect(baixarArquivo.mock.calls[0][1]).toBe('pulso-relatorio-2026-12.pdf')
     expect(listarTransacoesExportacao).not.toHaveBeenCalled()
   })
