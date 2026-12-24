@@ -1,5 +1,5 @@
 const prisma = require('../../config/database');
-const AppError = require('../../utils/AppError');
+const AppError = require('../../utils/appError');
 const { MODELOS, renderizarModelo } = require('../../../prisma/seeds/quizTemplates');
 const { TEMAS } = require('../../../prisma/seeds/quizQuestions');
 const moduloService = require('./moduloService');
