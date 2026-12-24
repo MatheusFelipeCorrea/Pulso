@@ -4,7 +4,7 @@ title: "Backend — job mensal e wire no cron"
 status: "Backlog"
 type: "Task"
 priority: "High"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-074"

@@ -4,7 +4,7 @@ title: "Frontend — InsightsPage e client"
 status: "Backlog"
 type: "Task"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-075"

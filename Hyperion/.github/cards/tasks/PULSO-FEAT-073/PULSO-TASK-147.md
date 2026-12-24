@@ -4,7 +4,7 @@ title: "Backend — sugestões e conteúdo educativo no prompt"
 status: "Backlog"
 type: "Task"
 priority: "High"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-073"
@@ -49,3 +49,6 @@ Incluir exemplos few-shot no system prompt + schema Zod dos arrays.
 
 ### ⏳ Pendente
 - Embutir no prompt e validar schema
+
+### ⚠️ Atualização da Fase 4 (24/12/2026)
+- O bloco **Educação** foi movido para o chatbot, só sob pedido (PULSO-TASK-273). Esta task fica só com as **sugestões de economia** rastreáveis aos dados

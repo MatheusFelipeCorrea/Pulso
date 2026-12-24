@@ -4,7 +4,7 @@ title: "Frontend — seções do painel e CSS"
 status: "Backlog"
 type: "Task"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-075"
@@ -50,3 +50,6 @@ Implementar cards/seções e estilos responsivos.
 
 ### ⏳ Pendente
 - Implementar componentes e CSS
+
+### ⚠️ Atualização da Fase 4 (24/12/2026)
+- `InsightEducationList` não entra (educação só no chat, sob pedido); `InsightRegenerateButton` sem cota

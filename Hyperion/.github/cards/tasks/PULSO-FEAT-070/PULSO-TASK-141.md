@@ -1,10 +1,10 @@
 ---
 card_id: "PULSO-TASK-141"
-title: "Backend — geminiInsightsProvider e env"
+title: "Backend — aiProviderRouter, env e testes"
 status: "Backlog"
 type: "Task"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-070"
@@ -17,32 +17,29 @@ categories:
 ---
 
 
-# [TASK] Backend — geminiInsightsProvider e env
+# [TASK] Backend — aiProviderRouter, env e testes
 
-> **Contexto:** Chave/modelo Insights separados do PDF (RF-NOVO-I2).
-
-## 📝 Descrição
-
-Configurar env e provider HTTP Gemini para insights.
+> **Contexto:** Sprint-10 · Feature PULSO-FEAT-070. Reescrita em 24/12/2026: o provider isolado de Insights virou o roteador compartilhado.
 
 ## 🛠️ Implementação
 
-### Arquivos (NOVO — CRIAR)
+| Arquivo | Situação | Função |
+|---------|----------|--------|
+| `api/src/config/env.js` | EXISTENTE — MODIFICAR | `GEMINI_AI_MODEL`, `AI_TIMEOUT_MS`, `YOUTUBE_API_KEY` (as de pool e OpenRouter já existem) |
+| `api/.env.example` | EXISTENTE — MODIFICAR | Seção "IA com fallback" descomentada e documentada |
+| `api/src/services/ai/aiProviderRouter.js` | NOVO — CRIAR | `gerar`, `estaConfigurado`, `obterEstatisticas` |
+| `api/src/services/ai/geminiClient.js` | NOVO — CRIAR | `generateContent` com `x-goog-api-key`, `systemInstruction` e JSON |
+| `api/src/services/ai/openRouterClient.js` | NOVO — CRIAR | `chat/completions` com `Authorization: Bearer` |
+| `api/src/services/ai/aiJson.js` | NOVO — CRIAR | Extrai JSON da resposta (aceita bloco cercado) |
 
-| Arquivo | Função |
-|---------|--------|
-| `config/env.js` | `GEMINI_API_KEY_INSIGHTS`, `GEMINI_INSIGHTS_MODEL` (default flash-lite) |
-| `.env.example` | Seção `# 🤖 GOOGLE GEMINI — insights` |
-| `providers/geminiInsightsProvider.js` | `generateInsightsJson({ systemPrompt, userPayload })` |
+## ✅ Critérios de Aceite
 
-Espelhar `pdfParser`: URL `.../v1beta/models/{model}:generateContent`, `responseMimeType: application/json`, tratamento 429/404 de modelo.
-
-**Não** usar `GEMINI_API_KEY_PDF` neste provider.
+- Testes com `fetch` mockado: rodízio, descanso após 429, fallback para OpenRouter, 503 sem chave, 503 quando todos falham, chave redigida, timeout
 
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Padrão PDF → Insights documentado
+- Arquivos e contrato definidos
 
 ### ⏳ Pendente
-- Implementar provider e env
+- Implementar

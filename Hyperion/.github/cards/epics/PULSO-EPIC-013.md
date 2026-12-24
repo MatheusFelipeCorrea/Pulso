@@ -1,10 +1,10 @@
 ---
 card_id: "PULSO-EPIC-013"
 title: "Insights Inteligentes"
-status: "Backlog"
+status: "In Progress"
 type: "Epic"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: null
@@ -69,7 +69,20 @@ Decisões tomadas depois da escrita original deste épico. Onde houver conflito 
 - **Geração mensal** passa pela fila `ai-insights`, cujo consumidor já existe como stub (PULSO-FEAT-079, Sprint-8). Sem broker, roda local pelo mesmo fallback `publishOrRun`.
 - **Tela `/insights`:** hoje renderiza `InDevelopmentPage`. Já existem os **arquivos vazios** (0 bytes) `pages/Insights.jsx`, `hooks/useInsights.js`, `services/insightService.js`, `store/slices/insightSlice.js` e as pastas de componentes em `components/features/insights/` (`MonthlySummary`, `CategoryComparison`, `HealthScoreCard`, `PredictiveAlerts`, `SuggestionsList`). Usar esses nomes como ponto de partida e trocar a rota no `App.jsx`.
 - **Notificação em tempo real:** o `INSIGHT_IA` entra pelo `criarNotificacao`, que já publica o evento e entrega pelo Socket.IO (Sprint-8).
-- **Pendência da PULSO-FEAT-070:** reescrever os critérios de aceite para o roteador antes de implementar.
+- **Pendência da PULSO-FEAT-070:** reescrever os critérios de aceite para o roteador antes de implementar. *(Feito em 24/12/2026.)*
+
+## 🧭 Decisões do PO (24/12/2026)
+
+Valem sobre os objetivos e as features abaixo quando houver conflito:
+
+| Tema | Decisão |
+|------|---------|
+| Escopo da Fase 4 | Roteador + este épico + Chatbot (PULSO-EPIC-015) + quick-add. Perfil/Configurações, Onboarding e RF-159 ficam fora |
+| Regenerar (RN-126) | **Sem limite mensal.** Só um freio anti-repetição de 5 regenerações por minuto. A coluna `regeneracoesNoMes` deixa de existir |
+| Geração (RN-125) | Job no dia 1 (06:00, São Paulo) gera o mês que fechou para quem teve movimento, pela fila `event.ai-insights`. O mês corrente é gerado no primeiro acesso à tela e pelo botão Regenerar. O disparo ao lançar transação (`tentarGerarInsightAposTransacao`) é desligado (comentado) |
+| Conteúdo educativo (RF-NOVO-I1) | Sai do painel e vai para o **chat, só sob pedido** (PULSO-FEAT-110, RF-215, RN-179). O painel ganha um atalho "Pedir conteúdos ao assistente" |
+| IA fora do ar | O painel nunca quebra: números são sempre determinísticos e os textos caem para regras (`geradoPor: "regras"`, RN-182) |
+| Score (RN-127) | Recalculado todo dia por job e gravado em `historico_score` (um registro por dia) |
 
 ## 🚫 Fora de escopo
 
@@ -93,5 +106,7 @@ Decisões tomadas depois da escrita original deste épico. Onde houver conflito 
 - Hierarquia Epic → 7 Features → 12 Tasks definida
 - Padrão Gemini PDF documentado como referência de implementação
 
+- Decisões do PO de 24/12/2026 registradas; PULSO-FEAT-070 reescrita para o `aiProviderRouter`
+
 ### ⏳ Pendente
-- Implementar provider, agregação, geração, API, job e UI
+- Implementar roteador, agregação, geração, API, jobs e UI na Sprint-10

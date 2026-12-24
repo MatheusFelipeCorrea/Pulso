@@ -2,7 +2,7 @@
 
 Documento de rastreamento de todos os requisitos funcionais e não funcionais do sistema **Pulso**.
 
-> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens), **RF-201 a RF-204** (app mobile React Native, login Google nativo e download do APK na homepage) e **RNF-017 a RNF-021**. **Relatórios (Módulo 09) entregue** com RF-068 reescrito (sem pizza) e novos **RF-205 a RF-208** (gastos por recurso, maiores gastos, métricas rápidas e Excel com abas). **Gamificação (Módulo 11) entregue** (EPIC-019): RF-079, RF-081, RF-082 e RF-106 reescritos, RF-078/080/083/105 concluídos e novos **RF-209 a RF-214** (histórico de XP, vitrine animada, catálogo de 76 conquistas, ranking Brasil, calendário de atividade/"Quase lá"/estatísticas e animação de promoção de elo).  
+> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens), **RF-201 a RF-204** (app mobile React Native, login Google nativo e download do APK na homepage) e **RNF-017 a RNF-021**. **Relatórios (Módulo 09) entregue** com RF-068 reescrito (sem pizza) e novos **RF-205 a RF-208** (gastos por recurso, maiores gastos, métricas rápidas e Excel com abas). **Gamificação (Módulo 11) entregue** (EPIC-019): RF-079, RF-081, RF-082 e RF-106 reescritos, RF-078/080/083/105 concluídos e novos **RF-209 a RF-214** (histórico de XP, vitrine animada, catálogo de 76 conquistas, ranking Brasil, calendário de atividade/"Quase lá"/estatísticas e animação de promoção de elo). **Fase 4 (Insights e Chatbot) em andamento** na Sprint-10: novos **RF-215** (conteúdos do YouTube sob pedido no chat) e **RF-216** (lançamento pelo chat com prévia e confirmação).  
 > Auditoria PO: [03-Auditorias/Product Owner/00-Sumario-Executivo.md](../03-Auditorias/Product%20Owner/00-Sumario-Executivo.md) · Técnico: [Web](../02-Engenharia/Web/Readme.md) · [API](../02-Engenharia/API/Readme.md) · [Banco](../02-Engenharia/API/Database.md) · Kit: [`Hyperion/CLAUDE.md`](../../Hyperion/CLAUDE.md)
 
 ---
@@ -11,9 +11,9 @@ Documento de rastreamento de todos os requisitos funcionais e não funcionais do
 
 | Categoria | Total | Concluídos | Progresso |
 |---|---|---|---|
-| Requisitos Funcionais | 213 | 138 | ~65% |
+| Requisitos Funcionais | 215 | 138 | ~64% |
 | Requisitos Não Funcionais | 21 | 10 | ~48% |
-| **Total** | **234** | **148** | **~63%** |
+| **Total** | **236** | **148** | **~63%** |
 
 Contagem considera apenas requisitos **100% implementados e utilizáveis**. Módulos com tela placeholder no menu (Insights, Chatbot, Perfil/Configurações) e requisitos pendentes em módulos quase prontos (`RF-139` no Dashboard, `RF-159` na Importação, `RF-198–200` em Viagens) constam como **não prontos**.
 
@@ -33,7 +33,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | 🎯 Metas | 8 | 8 | ✅ |
 | 🌍 Viagens e Moedas | 14 | 11 | 🟡 |
 | 🤖 Insights | 9 | 0 | ⏳ |
-| 💬 Chatbot | 5 | 0 | ⏳ |
+| 💬 Chatbot | 7 | 0 | ⏳ |
 | 📅 Lembretes | 6 | 6 | ✅ |
 | 🚌 Vale Transporte | 6 | 6 | ✅ |
 | 📈 Relatórios | 10 | 10 | ✅ |
@@ -177,6 +177,8 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [ ] | RF-051 | O sistema deve contextualizar as respostas do chatbot com os dados reais do usuário | 🔴 Essencial |
 | - [ ] | RF-052 | O sistema deve limitar o chatbot a responder apenas sobre finanças, recusando perguntas fora do escopo | 🟡 Importante |
 | - [ ] | RF-053 | O sistema deve exibir histórico da conversa do chatbot na sessão atual | 🟢 Desejável |
+| - [ ] | RF-215 | O chatbot deve sugerir, **somente quando o usuário pedir**, vídeos do YouTube e materiais de educação financeira escolhidos a partir dos gastos e movimentações dele | 🟡 Importante |
+| - [ ] | RF-216 | O chatbot deve transformar uma frase livre ("gastei 45 no almoço no VR") em uma prévia de transação e só registrá-la depois que o usuário confirmar | 🟡 Importante |
 
 > **Nota de custo (jul/2026):** IA via **Gemini Flash** (free tier). Resumos mensais são **cacheados** (gerados 1×/mês, não a cada abertura) e o chatbot tem rate limit por usuário. Insights simples continuam **rule-based** (fora do LLM) sempre que possível.
 
@@ -678,14 +680,14 @@ O fluxo atual (criar tag ao digitar na transação, reutilizar no catálogo, íc
 
 ## 📊 Distribuição por Prioridade
 
-Contagem dos **213 requisitos funcionais** ativos (RF-001 a RF-214, incluindo RF-058b e excluindo RF-064/RF-065 removidos).
+Contagem dos **215 requisitos funcionais** ativos (RF-001 a RF-216, incluindo RF-058b e excluindo RF-064/RF-065 removidos).
 
 | Prioridade | Quantidade | Percentual |
 |---|---|---|
-| 🔴 Essencial | 89 | 42% |
-| 🟡 Importante | 92 | 43% |
+| 🔴 Essencial | 89 | 41% |
+| 🟡 Importante | 94 | 44% |
 | 🟢 Desejável | 32 | 15% |
-| **Total** | **213** | **100%** |
+| **Total** | **215** | **100%** |
 
 ---
 

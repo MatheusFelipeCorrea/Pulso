@@ -4,7 +4,7 @@ title: "Frontend — página Insights"
 status: "Backlog"
 type: "Feature"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-EPIC-013"
@@ -50,3 +50,8 @@ Implementar UI do painel personalizado e ações de regenerar.
 
 ### ⏳ Pendente
 - PULSO-TASK-150–151 — página e componentes
+
+### ⚠️ Atualização da Fase 4 (24/12/2026)
+- Sem cards educativos no painel: no lugar, o atalho "Pedir conteúdos ao assistente" abre o chat com o pedido pronto (PULSO-FEAT-110)
+- Botão Regenerar sem contador de cota
+- Selo "Gerado com IA" ou "Gerado por regras" conforme `geradoPor`

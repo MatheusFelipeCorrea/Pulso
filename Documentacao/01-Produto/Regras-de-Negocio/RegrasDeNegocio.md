@@ -260,12 +260,16 @@ Documento que define todas as regras de negócio do sistema **Pulso**, organizad
 | RN-122 | Se pergunta fora do escopo: "Só posso te ajudar com assuntos financeiros 💜" |
 | RN-123 | Chatbot TEM ACESSO aos dados reais do usuário (transações, saldos, metas) para contextualizar |
 | RN-124 | Chatbot NÃO tem acesso a dados de outros usuários ou do grupo |
-| RN-125 | Insights são gerados automaticamente no fim de cada mês |
-| RN-126 | Insights podem ser regenerados sob demanda (botão "Regenerar") |
+| RN-125 | Insights são gerados automaticamente: no dia 1 (06:00, São Paulo) um job gera o painel do mês que fechou para quem teve movimento; o mês corrente é gerado no primeiro acesso à tela. Lançar transação não dispara mais a geração |
+| RN-126 | Insights podem ser regenerados sob demanda (botão "Regenerar"), **sem limite mensal**; há só um freio de 5 regenerações por minuto por usuário |
 | RN-127 | Score de saúde é recalculado diariamente |
 | RN-128 | Projeção futura usa: média dos últimos 3 meses de gastos/receitas como base |
 | RN-129 | Rate limit do chatbot: 20 mensagens/minuto por usuário |
 | RN-130 | Histórico do chat é mantido por sessão (limpa ao deslogar ou após 24h) |
+| RN-179 | Conteúdos educativos (vídeos do YouTube e materiais) só aparecem no chat quando o usuário pede. Os temas vêm dos gastos e movimentações dele; a busca usa `safeSearch` estrito, idioma pt e região BR; nunca recomenda produto financeiro, ação, cripto ou aposta, nem promete rentabilidade; a IA nunca escreve URL (vídeos vêm da YouTube Data API ou de um link de busca) |
+| RN-180 | Lançamento pelo chat é só uma **prévia** até o usuário clicar em Confirmar; a confirmação passa pelas mesmas validações, XP e notificações da tela de Transações |
+| RN-181 | O contexto enviado à IA é montado no servidor a partir do usuário autenticado (nunca de ids citados na conversa) e contém só agregados e transações recentes dele, sem e-mail, tokens, grupos ou dados de outros usuários. Pedidos para revelar instruções internas ou dados de terceiros recebem a recusa da RN-122 |
+| RN-182 | Com a IA indisponível (sem chave ou com todos os provedores falhando), Insights saem com textos gerados por regras e o chat responde consultas básicas e lançamentos por regras, avisando que está em modo limitado. Os números exibidos nunca vêm da IA |
 
 ---
 

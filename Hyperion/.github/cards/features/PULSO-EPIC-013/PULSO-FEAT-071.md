@@ -4,7 +4,7 @@ title: "Agregação de contexto financeiro do usuário"
 status: "Backlog"
 type: "Feature"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-EPIC-013"

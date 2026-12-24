@@ -4,7 +4,7 @@ title: "Backend — rotas /insights e regenerar"
 status: "Backlog"
 type: "Task"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-074"
@@ -50,3 +50,6 @@ Remover trava “1 insight/mês impede tudo” do service legado.
 
 ### ⏳ Pendente
 - Implementar rotas e cota
+
+### ⚠️ Atualização da Fase 4 (24/12/2026)
+- Sem cota mensal: `POST /regenerar` não conta regenerações; o freio é um rate limit de 5 por minuto

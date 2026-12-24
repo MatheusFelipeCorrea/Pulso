@@ -1,10 +1,10 @@
 ---
 card_id: "PULSO-EPIC-015"
 title: "Chatbot Financeiro"
-status: "Backlog"
+status: "In Progress"
 type: "Epic"
 priority: "High"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: null
@@ -15,72 +15,84 @@ categories:
   - "Frontend"
   - "Inteligência Artificial"
   - "Regra de Negócio"
+  - "Cibersegurança"
 ---
 
 # [EPIC] Chatbot Financeiro
 
-> **Contexto:** Assistente de chat que responde perguntas em linguagem natural sobre as finanças do próprio usuário (transações, saldos, metas e categorias) e permite o lançamento rápido de transações por texto livre. Este épico foi separado do EPIC-013 (Insights), que já o citava como "épico separado" sem card. Faz parte da **Fase 4** do plano de dez/2026.
+> **Contexto:** Assistente de chat do Pulso para **consultas rápidas** sobre as finanças do próprio usuário e **lançamentos rápidos** de transações por texto livre. Também sugere **vídeos do YouTube e materiais de educação financeira** escolhidos a partir dos gastos e movimentações da pessoa, **só quando ela pedir**. Não pode vazar dados de outros usuários nem falar de assuntos fora de finanças. Faz parte da **Fase 4** do plano de dez/2026 e usa o mesmo `aiProviderRouter` do EPIC-013 (Insights).
 
-**Refs:** RF-049–053 · RF-139 (quick-add) · RN-121–124 · RN-129–130 · RNF-020 · decisão D-009
+**Refs:** RF-049–053 · RF-139 (quick-add) · RF-215 (conteúdos sob pedido) · RF-216 (lançamento com prévia) · RN-121–124 · RN-129–130 · RN-179–182 · RNF-020 · decisão D-009
+
+## 🧭 Decisões do PO (24/12/2026)
+
+| Tema | Decisão |
+|------|---------|
+| Escopo da Fase 4 | Só a parte de IA: roteador + Insights (EPIC-013) + Chatbot (este épico) + quick-add do Dashboard. Perfil/Configurações, Onboarding e RF-159 ficam fora |
+| Lançamento rápido | O chat mostra uma **prévia** (tipo, valor, descrição, categoria, recurso e data) e só grava quando o usuário clica **Confirmar** |
+| Conteúdos | **YouTube Data API** (vídeos reais, `YOUTUBE_API_KEY`) com fallback para link de busca do YouTube quando não houver chave ou cota. A IA nunca inventa URL |
+| Histórico | Tabela `mensagens_chat`: limpa no logout e por job após 24 h (RN-130) |
+| Fora do escopo | Frase fixa "Só posso te ajudar com assuntos financeiros 💜" (RN-122), escrita pelo servidor e não pela IA |
 
 ## 🎯 Objetivos
 
-- Chat acessível pela interface web, com histórico da conversa na sessão (RF-049, RF-053, RN-130)
-- Perguntas em linguagem natural sobre transações, saldos, metas e categorias (RF-050)
-- Respostas contextualizadas **só** com os dados do próprio usuário, nunca de outros usuários nem de grupos (RF-051, RN-123, RN-124)
-- Recusar assuntos fora de finanças com a frase "Só posso te ajudar com assuntos financeiros 💜" (RF-052, RN-121, RN-122)
-- Rate limit de 20 mensagens por minuto por usuário (RN-129)
-- Histórico mantido por sessão: limpa ao deslogar ou após 24 h (RN-130)
-- Quick-add de transação por texto livre, ex.: "gastei 45 reais no almoço" (RF-139, desbloqueia a PULSO-FEAT-011 do EPIC-002)
-
-## 🧭 Plano da Fase 4 (decisões já tomadas)
-
-Este épico e o EPIC-013 (Insights) compartilham a mesma base de IA. A implementação do roteador vem **antes** dos dois épicos:
-
-1. **`aiProviderRouter` compartilhado** (decisão D-009, RNF-020), em módulo único usado por Chatbot e Insights:
-   - Primário: **pool de chaves Gemini** com rodízio (`GEMINI_API_KEYS=chave_1,chave_2`).
-   - Fallback automático: **OpenRouter** (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL=openrouter/free`), acionado em `429`, timeout ou `5xx`.
-   - Groq foi descartado em 22/12/2026 por falha no login da conta.
-   - Sem nenhuma chave disponível: `503` com mensagem clara, no mesmo padrão do parser de PDF.
-2. **Chaves separadas por fluxo:** o PDF segue com `GEMINI_API_KEY_PDF`. Chatbot e Insights usam o pool novo, sem reutilizar a chave do PDF.
-3. **Filas:** o consumidor `ai-insights` já existe como stub (FEAT-079). A geração mensal de insights passa por ele.
-4. **Ordem sugerida:** roteador → EPIC-013 (Insights, tela `/insights`) → EPIC-015 (Chatbot) → quick-add (RF-139).
-5. **Pontos de atenção:**
-   - O prompt do chatbot recebe só dados do usuário autenticado (RN-123/124). Testar o vazamento entre usuários.
-   - O front já tem **arquivos vazios** (0 bytes) em `components/features/chatbot/` (`ChatWindow`, `ChatMessage`, `ChatInput`), `hooks/useChatbot.js` e `services/chatbotService.js`. Servem de ponto de partida para os nomes; a rota do chat ainda não existe.
-   - Cota gratuita é limitada: cachear respostas quando possível e medir uso por provedor.
+- Chat acessível em `/chatbot` e por um **assistente flutuante** nas telas autenticadas (RF-049)
+- Perguntas em linguagem natural sobre transações, saldos, metas, orçamento e categorias (RF-050), com números tirados só do contexto do usuário (RF-051)
+- **Isolamento estrutural:** o contexto é montado no servidor a partir do usuário autenticado; a IA nunca recebe dados de outros usuários, de grupos, e-mail ou tokens (RN-123, RN-124, RN-181)
+- Recusa de assuntos fora de finanças e de pedidos para revelar instruções internas (RF-052, RN-121, RN-122)
+- Lançamento rápido com prévia e confirmação (RF-139, RF-216, RN-180)
+- Conteúdos educativos do YouTube **só sob pedido**, com tema escolhido pelos gastos do usuário (RF-215, RN-179)
+- Rate limit de 20 mensagens por minuto (RN-129) e histórico de 24 h (RF-053, RN-130)
+- Modo limitado por regras quando a IA estiver indisponível (RN-182)
 
 ## 🎭 Telas e fluxos
 
 | Rota / Componente | Tela | Fluxos principais |
 |-------------------|------|-------------------|
-| Painel do chatbot | Chat financeiro | Perguntar, ver histórico da sessão, limpar conversa |
-| FAB do Dashboard | Quick-add | Abrir o chat focado em lançar transação por texto livre |
+| `/chatbot` | Chat financeiro | Perguntar, ver histórico da sessão, limpar conversa, sugestões de pergunta |
+| Assistente flutuante | Painel lateral em qualquer tela autenticada | Mesmo chat, aberto por um botão fixo |
+| Dashboard | Botão "Lançamento rápido" (RF-139) | Abre o assistente já focado em lançar transação |
+| Card de prévia | Dentro do chat | Conferir, confirmar ou descartar o lançamento |
+| Cards de vídeo | Dentro do chat | Abrir o vídeo no YouTube em nova aba |
 
 ## 🔗 Integrações
 
 | Módulo | Integração |
 |--------|------------|
-| `aiProviderRouter` | Gemini (pool de chaves) com fallback OpenRouter |
-| Transações / Metas / Orçamento | Fonte do contexto do usuário |
-| Dashboard (EPIC-002) | FAB de quick-add (PULSO-FEAT-011) |
-| Insights (EPIC-013) | Reutiliza o roteador e a agregação de contexto |
+| `aiProviderRouter` (PULSO-FEAT-070) | Gemini (pool de chaves) com fallback OpenRouter |
+| Transações | `transactionService.criarTransacao` (mesmas validações, XP e notificações) e sugestão de categoria (RF-141) |
+| Metas / Orçamento / Recursos | Fonte do contexto do usuário |
+| YouTube Data API v3 | Busca de vídeos (`safeSearch=strict`, `relevanceLanguage=pt`, `regionCode=BR`) |
+| Auth | Logout limpa o histórico do chat |
 
 ## 🚫 Fora de escopo
 
 - Insights e relatórios automáticos (EPIC-013)
 - Chatbot por WhatsApp ou Telegram (módulo 22, Fase 5)
 - Memória de longo prazo entre sessões
+- Editar ou excluir transações pelo chat (só consulta e lançamento)
+- Recomendação de produto financeiro, ação, cripto ou promessa de rentabilidade
+
+## ⚠️ Regras gerais
+
+- Nada pode quebrar nas telas existentes; o que falhar é comentado, não apagado
+- Nenhum segredo no repositório; chaves só no `.env` e no Render
+- A resposta da IA é exibida como texto puro (sem HTML)
 
 ## 🔗 Sub-issues
 
-- A definir no `/refine` (features: roteador de IA, API do chat com contexto e limites, interface do chat, quick-add, QA)
+- PULSO-FEAT-108
+- PULSO-FEAT-109
+- PULSO-FEAT-110
+- PULSO-FEAT-111
+- PULSO-FEAT-112
 
 ## 📋 Resumo
 
 ### ✅ Concluído
 - Requisitos RF-049–053 e regras RN-121–124/129–130 já documentados
 - Decisão do roteador de IA registrada (D-009)
+- Refinado em 5 features e 7 tasks com as decisões do PO de 24/12/2026 (RF-215, RF-216, RN-179–182)
 
 ### ⏳ Pendente
-- Refinar em features e tasks, depois implementar na Fase 4
+- Implementar na Sprint-10

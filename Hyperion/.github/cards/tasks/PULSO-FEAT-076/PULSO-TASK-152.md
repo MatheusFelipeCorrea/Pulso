@@ -4,7 +4,7 @@ title: "QA — testes de insights inteligentes"
 status: "Backlog"
 type: "Task"
 priority: "Medium"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-076"

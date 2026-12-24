@@ -4,7 +4,7 @@ title: "API, cache, job e regenerar"
 status: "Backlog"
 type: "Feature"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-EPIC-013"
@@ -53,3 +53,9 @@ Endpoints autenticados, cache mensal, regeneração com cota e job de fim de mê
 
 ### ⏳ Pendente
 - PULSO-TASK-148–149 — API e job
+
+### ⚠️ Atualização da Fase 4 (24/12/2026)
+- **Regenerar sem limite mensal** (decisão do PO): só um freio de 5 regenerações por minuto por usuário (`429`)
+- `GET /insights` gera na hora quando ainda não há painel do mês
+- Job mensal (dia 1, 06:00 São Paulo) publica um evento por usuário na fila `event.ai-insights`; job diário grava o score (RN-127)
+- Sem IA: o painel sai por regras (nunca `503` na tela)
