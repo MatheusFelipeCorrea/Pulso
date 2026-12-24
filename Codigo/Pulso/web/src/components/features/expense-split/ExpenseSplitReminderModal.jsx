@@ -166,9 +166,7 @@ export function ExpenseSplitReminderModal({
               className="expense-split-reminder__card-icon"
               style={{
                 color: divisao.cor ?? undefined,
-                background: divisao.cor
-                  ? `color-mix(in srgb, ${divisao.cor} 14%, transparent)`
-                  : undefined,
+                background: divisao.cor ? `color-mix(in srgb, ${divisao.cor} 14%, transparent)` : undefined,
               }}
               aria-hidden
             >
@@ -248,7 +246,8 @@ export function ExpenseSplitReminderModal({
                     min={1}
                     value={repetirCadaDias}
                     onChange={(e) => setRepetirCadaDias(e.target.value)}
-                    className="expense-split-reminder__repeat-input"
+                    className="ds-input-inline expense-split-reminder__repeat-input"
+                    aria-label="Intervalo em dias"
                   />{' '}
                   dias até marcar como pago
                 </p>
@@ -293,17 +292,19 @@ export function ExpenseSplitReminderModal({
               </p>
               <p>
                 <DollarSign size={14} className="expense-split-reminder__preview-icon--green" aria-hidden />
-                Valor: <strong className="expense-split-reminder__preview-green">{formatCurrency(valorSelecionado)}</strong>
+                Valor:{' '}
+                <strong className="expense-split-reminder__preview-green">{formatCurrency(valorSelecionado)}</strong>
               </p>
               <p>
                 <Calendar size={14} className="expense-split-reminder__preview-icon--blue" aria-hidden />
-                Quando: <strong className="expense-split-reminder__preview-blue">{formatDate(dataLembrete)}</strong>{' '}
-                ({diasAteTexto(diasAte)})
+                Quando: <strong className="expense-split-reminder__preview-blue">{formatDate(dataLembrete)}</strong> (
+                {diasAteTexto(diasAte)})
               </p>
               {repetir ? (
                 <p>
                   <RefreshCw size={14} className="expense-split-reminder__preview-icon--yellow" aria-hidden />
-                  Repetir: a cada <strong className="expense-split-reminder__preview-yellow">{repetirCadaDias} dias</strong>
+                  Repetir: a cada{' '}
+                  <strong className="expense-split-reminder__preview-yellow">{repetirCadaDias} dias</strong>
                 </p>
               ) : null}
             </div>

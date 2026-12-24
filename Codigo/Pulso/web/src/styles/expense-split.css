@@ -922,6 +922,7 @@
   color: var(--ds-color-text-secondary);
 }
 
+/* Visual vem de .ds-input-inline.
 .expense-split-reminder__repeat-input {
   width: 56px;
   padding: 6px 8px;
@@ -931,6 +932,7 @@
   background: var(--ds-color-input-bg);
   color: var(--ds-color-text);
 }
+*/
 
 .expense-split-reminder__google-label,
 .expense-split-reminder__toggle-label {

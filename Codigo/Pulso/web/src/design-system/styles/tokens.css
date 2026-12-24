@@ -9,6 +9,7 @@
  */
 
 :root {
+  color-scheme: light;
   /* ============================================================
      CORES PRINCIPAIS
      ============================================================ */
@@ -182,6 +183,7 @@
    MODO ESCURO (.dark no <html>)
    ============================================================ */
 .dark {
+  color-scheme: dark;
   /* CORES PRINCIPAIS */
   --ds-color-primary: #A78BFA;
   --ds-color-primary-light: #C4B5FD;
@@ -218,10 +220,14 @@
   --ds-color-input-disabled: #18181B;
   --ds-color-hover: #27272A;
   --ds-color-surface-hover: var(--ds-color-hover);
-  --ds-color-textarea-bg: #18181B;
-  --ds-color-textarea-border: #27272A;
+  /* Selects e textareas seguem o mesmo fundo/borda dos inputs. */
+  /* --ds-color-textarea-bg: #18181B; */
+  /* --ds-color-textarea-border: #27272A; */
+  /* --ds-color-select-border: #27272A; */
+  --ds-color-textarea-bg: var(--ds-color-input-bg);
+  --ds-color-textarea-border: var(--ds-color-input-border);
   --ds-color-select-bg: #27272A;
-  --ds-color-select-border: #27272A;
+  --ds-color-select-border: var(--ds-color-input-border);
 
   /* SEMÂNTICAS */
   --ds-color-success: #34D399;

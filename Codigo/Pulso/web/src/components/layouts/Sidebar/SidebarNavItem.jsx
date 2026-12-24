@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '@/design-system/utils/cn.js'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { SidebarIcon } from './sidebarIcons'
 
 function NavLeaf({ item, collapsed, onNavigate }) {
@@ -13,7 +14,8 @@ function NavLeaf({ item, collapsed, onNavigate }) {
       end
       onClick={onNavigate}
       className={cn('sidebar-link', isActive && 'sidebar-link--active')}
-      title={collapsed ? item.label : undefined}
+      // title={collapsed ? item.label : undefined}
+      aria-label={collapsed ? item.label : undefined}
     >
       <span className="sidebar-link__icon">
         <SidebarIcon name={item.icon} size={20} />
@@ -24,13 +26,22 @@ function NavLeaf({ item, collapsed, onNavigate }) {
 
   if (collapsed) {
     return (
-      <div className="sidebar-item sidebar-item--collapsed" data-tooltip={item.label}>
-        {link}
+      // <div className="sidebar-item sidebar-item--collapsed" data-tooltip={item.label}>
+      <div className="sidebar-item sidebar-item--collapsed">
+        <CollapsedTooltip label={item.label}>{link}</CollapsedTooltip>
       </div>
     )
   }
 
   return <div className="sidebar-item">{link}</div>
+}
+
+function CollapsedTooltip({ label, children }) {
+  return (
+    <Tooltip content={label} position="right" bare>
+      {children}
+    </Tooltip>
+  )
 }
 
 function NavGroup({ item, collapsed, isOpen, onToggle, onNavigate }) {
@@ -39,17 +50,19 @@ function NavGroup({ item, collapsed, isOpen, onToggle, onNavigate }) {
 
   if (collapsed) {
     return (
-      <div className="sidebar-item sidebar-item--collapsed" data-tooltip={item.label}>
-        <button
-          type="button"
-          className={cn('sidebar-link sidebar-link--button', hasActiveChild && 'sidebar-link--active')}
-          onClick={onToggle}
-          aria-label={item.label}
-        >
-          <span className="sidebar-link__icon">
-            <SidebarIcon name={item.icon} size={20} />
-          </span>
-        </button>
+      <div className="sidebar-item sidebar-item--collapsed">
+        <CollapsedTooltip label={item.label}>
+          <button
+            type="button"
+            className={cn('sidebar-link sidebar-link--button', hasActiveChild && 'sidebar-link--active')}
+            onClick={onToggle}
+            aria-label={item.label}
+          >
+            <span className="sidebar-link__icon">
+              <SidebarIcon name={item.icon} size={20} />
+            </span>
+          </button>
+        </CollapsedTooltip>
       </div>
     )
   }
@@ -109,15 +122,7 @@ export function SidebarNavItem({ item, collapsed, isOpen, onToggle, onNavigate }
     return <NavLeaf item={item} collapsed={collapsed} onNavigate={onNavigate} />
   }
 
-  return (
-    <NavGroup
-      item={item}
-      collapsed={collapsed}
-      isOpen={isOpen}
-      onToggle={onToggle}
-      onNavigate={onNavigate}
-    />
-  )
+  return <NavGroup item={item} collapsed={collapsed} isOpen={isOpen} onToggle={onToggle} onNavigate={onNavigate} />
 }
 
 export function SidebarFooterItem({ item, collapsed, onLogout, onNavigate }) {
@@ -133,7 +138,8 @@ export function SidebarFooterItem({ item, collapsed, onLogout, onNavigate }) {
           onLogout?.()
           onNavigate?.()
         }}
-        title={collapsed ? item.label : undefined}
+        // title={collapsed ? item.label : undefined}
+        aria-label={collapsed ? item.label : undefined}
       >
         <span className="sidebar-link__icon">
           <SidebarIcon name={item.icon} size={20} />
@@ -144,8 +150,8 @@ export function SidebarFooterItem({ item, collapsed, onLogout, onNavigate }) {
 
     if (collapsed) {
       return (
-        <div className="sidebar-item sidebar-item--collapsed" data-tooltip={item.label}>
-          {button}
+        <div className="sidebar-item sidebar-item--collapsed">
+          <CollapsedTooltip label={item.label}>{button}</CollapsedTooltip>
         </div>
       )
     }
@@ -158,7 +164,8 @@ export function SidebarFooterItem({ item, collapsed, onLogout, onNavigate }) {
       to={item.path}
       onClick={onNavigate}
       className={cn('sidebar-link', isActive && 'sidebar-link--active')}
-      title={collapsed ? item.label : undefined}
+      // title={collapsed ? item.label : undefined}
+      aria-label={collapsed ? item.label : undefined}
     >
       <span className="sidebar-link__icon">
         <SidebarIcon name={item.icon} size={20} />
@@ -169,8 +176,8 @@ export function SidebarFooterItem({ item, collapsed, onLogout, onNavigate }) {
 
   if (collapsed) {
     return (
-      <div className="sidebar-item sidebar-item--collapsed" data-tooltip={item.label}>
-        {link}
+      <div className="sidebar-item sidebar-item--collapsed">
+        <CollapsedTooltip label={item.label}>{link}</CollapsedTooltip>
       </div>
     )
   }

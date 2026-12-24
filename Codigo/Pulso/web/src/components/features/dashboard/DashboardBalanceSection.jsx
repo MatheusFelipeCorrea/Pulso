@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/design-system/components/data-display/TruncatedText/TruncatedText.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp } from 'lucide-react'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
@@ -88,9 +89,7 @@ export function DashboardBalanceSection({ saldoTotal, recursos = [], loading }) 
       <article className="dashboard-balance__hero">
         {/* <p className="dashboard-balance__hero-label">Saldo total disponível</p> PRD-08 (PULSO-TASK-219): era acumulado */}
         <p className="dashboard-balance__hero-label">Saldo do mês</p>
-        <p className="dashboard-balance__hero-value" title={formatCurrency(total)}>
-          {formatCurrency(total)}
-        </p>
+        <TruncatedText as="p" className="dashboard-balance__hero-value" text={formatCurrency(total)} />
         <p className="dashboard-balance__hero-hint">Receitas − despesas do mês consultado</p>
         <VariacaoBadge variacao={saldoTotal?.variacao} />
       </article>
@@ -131,9 +130,7 @@ export function DashboardBalanceSection({ saldoTotal, recursos = [], loading }) 
         >
           {recursos.map((item) => {
             const subtitle =
-              item.tipo === 'VR' && item.sugestaoDiaria
-                ? `${formatCurrency(item.sugestaoDiaria)}/dia`
-                : 'No mês'
+              item.tipo === 'VR' && item.sugestaoDiaria ? `${formatCurrency(item.sugestaoDiaria)}/dia` : 'No mês'
 
             return (
               <ResourceCard

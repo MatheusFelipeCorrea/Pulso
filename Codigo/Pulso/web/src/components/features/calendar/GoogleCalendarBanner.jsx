@@ -1,3 +1,4 @@
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
@@ -9,18 +10,22 @@ function GoogleCalendarIcon() {
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden className="calendar-google__icon">
       <rect x="3" y="4" width="18" height="17" rx="2" fill="#fff" stroke="#dadce0" strokeWidth="1" />
       <rect x="3" y="4" width="18" height="5" rx="2" fill="#1a73e8" />
-      <text x="12" y="18" textAnchor="middle" fill="#1a73e8" fontSize="8" fontWeight="700" fontFamily="Arial, sans-serif">
+      <text
+        x="12"
+        y="18"
+        textAnchor="middle"
+        fill="#1a73e8"
+        fontSize="8"
+        fontWeight="700"
+        fontFamily="Arial, sans-serif"
+      >
         31
       </text>
     </svg>
   )
 }
 
-export function GoogleCalendarBanner({
-  onStatusChange,
-  refreshToken = 0,
-  onOpenResync,
-}) {
+export function GoogleCalendarBanner({ onStatusChange, refreshToken = 0, onOpenResync }) {
   const toast = useToast()
   const toastRef = useRef(toast)
   // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
@@ -108,61 +113,56 @@ export function GoogleCalendarBanner({
         <GoogleCalendarIcon />
         <p className="calendar-google__status">
           <strong className="calendar-google__label">Google Agenda:</strong>
-          <span
-            className={`calendar-google__dot calendar-google__dot--${conectado ? 'on' : 'off'}`}
-            aria-hidden
-          />
-          <span className="calendar-google__status-text">
-            {conectado ? 'Conectado' : 'Não conectado'}
-          </span>
+          <span className={`calendar-google__dot calendar-google__dot--${conectado ? 'on' : 'off'}`} aria-hidden />
+          <span className="calendar-google__status-text">{conectado ? 'Conectado' : 'Não conectado'}</span>
           {conectado && status?.email ? (
-            <span className="calendar-google__email" title="Conta Google conectada ao Agenda">
-              ({status.email})
-            </span>
+            <Tooltip content="Conta Google conectada ao Agenda" bare>
+              <span className="calendar-google__email">({status.email})</span>
+            </Tooltip>
           ) : null}
         </p>
         {conectado ? (
           <p className="calendar-google__hint">
-            Novos lembretes sincronizam automaticamente. Os criados antes da conexão podem ser
-            enviados pelo botão ao lado.
+            Novos lembretes sincronizam automaticamente. Os criados antes da conexão podem ser enviados pelo botão ao
+            lado.
           </p>
         ) : null}
       </div>
 
       <div className="calendar-google__actions">
-      {conectado && (pendentes.todos ?? 0) > 0 ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="calendar-google__action"
-          onClick={() => onOpenResync?.(pendentes)}
-          disabled={actionLoading}
-        >
-          Sincronizar anteriores ({pendentes.todos})
-        </Button>
-      ) : null}
+        {conectado && (pendentes.todos ?? 0) > 0 ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="calendar-google__action"
+            onClick={() => onOpenResync?.(pendentes)}
+            disabled={actionLoading}
+          >
+            Sincronizar anteriores ({pendentes.todos})
+          </Button>
+        ) : null}
 
-      {conectado ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          className="calendar-google__action"
-          onClick={desconectar}
-          disabled={actionLoading}
-        >
-          {actionLoading ? 'Desconectando...' : 'Desconectar'}
-        </Button>
-      ) : (
-        <Button
-          variant="secondary"
-          size="sm"
-          className="calendar-google__action"
-          onClick={conectar}
-          disabled={actionLoading}
-        >
-          {actionLoading ? 'Abrindo Google...' : 'Conectar'}
-        </Button>
-      )}
+        {conectado ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="calendar-google__action"
+            onClick={desconectar}
+            disabled={actionLoading}
+          >
+            {actionLoading ? 'Desconectando...' : 'Desconectar'}
+          </Button>
+        ) : (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="calendar-google__action"
+            onClick={conectar}
+            disabled={actionLoading}
+          >
+            {actionLoading ? 'Abrindo Google...' : 'Conectar'}
+          </Button>
+        )}
       </div>
     </div>
   )

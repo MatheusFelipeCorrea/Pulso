@@ -1,3 +1,4 @@
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { AchievementBadge } from './AchievementBadge/AchievementBadge.jsx'
 import { GamificationBlock } from './GamificationBlock.jsx'
 import { miniaturasDoResumo } from '@/utils/gamification/achievementsView.js'
@@ -45,23 +46,24 @@ export function AchievementsSummary({
             <ul className="ach-resumo__badges" aria-label="Conquistas em destaque">
               {itens.map((c) => (
                 <li key={c.codigo}>
-                  <button
-                    type="button"
-                    className="ach-resumo__badge"
-                    onClick={() => onSelecionar?.(c.codigo)}
-                    aria-label={`${c.nome}, ${c.desbloqueada ? 'desbloqueada' : 'bloqueada'}`}
-                    title={c.nome}
-                  >
-                    <AchievementBadge
-                      nome={c.nome}
-                      raridade={c.raridade}
-                      categoria={c.categoria}
-                      icone={c.icone}
-                      desbloqueada={c.desbloqueada}
-                      progresso={c.progresso}
-                      size="sm"
-                    />
-                  </button>
+                  <Tooltip content={c.nome} fullWidth>
+                    <button
+                      type="button"
+                      className="ach-resumo__badge"
+                      onClick={() => onSelecionar?.(c.codigo)}
+                      aria-label={`${c.nome}, ${c.desbloqueada ? 'desbloqueada' : 'bloqueada'}`}
+                    >
+                      <AchievementBadge
+                        nome={c.nome}
+                        raridade={c.raridade}
+                        categoria={c.categoria}
+                        icone={c.icone}
+                        desbloqueada={c.desbloqueada}
+                        progresso={c.progresso}
+                        size="sm"
+                      />
+                    </button>
+                  </Tooltip>
                 </li>
               ))}
             </ul>

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Medal, Users } from 'lucide-react'
+import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
 import { EloEmblem } from './EloEmblem/EloEmblem.jsx'
 import { GamificationBlock, BlocoVazio } from './GamificationBlock.jsx'
 import { useRecurso } from '@/hooks/useGamification.js'
@@ -65,13 +66,13 @@ export function RankingCard({ className }) {
       onRetry={() => ranking.recarregar()}
       className={`ach-ranking ${className ?? ''}`}
       actions={
-        <div className="ach-segmento" role="group" aria-label="Período do ranking">
-          {PERIODOS.map((p) => (
-            <button key={p.valor} type="button" aria-pressed={periodo === p.valor} onClick={() => setPeriodo(p.valor)}>
-              {p.rotulo}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          size="sm"
+          aria-label="Período do ranking"
+          options={PERIODOS.map((p) => ({ value: p.valor, label: p.rotulo }))}
+          value={periodo}
+          onChange={setPeriodo}
+        />
       }
       empty={
         dados && !topo.length ? (

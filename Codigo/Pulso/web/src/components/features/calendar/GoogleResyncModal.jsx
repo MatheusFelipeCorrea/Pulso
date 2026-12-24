@@ -3,14 +3,10 @@ import { X } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { RadioIndicator } from '@/design-system/components/forms/Radio/RadioIndicator.jsx'
 import * as calendarService from '@/services/calendarService.js'
 
-export function GoogleResyncModal({
-  open,
-  onClose,
-  pendentes = { futuros: 0, todos: 0 },
-  onSynced,
-}) {
+export function GoogleResyncModal({ open, onClose, pendentes = { futuros: 0, todos: 0 }, onSynced }) {
   const [escopo, setEscopo] = useState('futuros')
   const [submitting, setSubmitting] = useState(false)
 
@@ -45,17 +41,11 @@ export function GoogleResyncModal({
           <div>
             <h2>Sincronizar lembretes anteriores?</h2>
             <p>
-              Estes lembretes foram criados <strong>antes</strong> de conectar o Google Agenda. Escolha
-              quais enviar para o calendário <strong>&quot;Pulso&quot;</strong>.
+              Estes lembretes foram criados <strong>antes</strong> de conectar o Google Agenda. Escolha quais enviar
+              para o calendário <strong>&quot;Pulso&quot;</strong>.
             </p>
           </div>
-          <IconButton
-            variant="ghost"
-            size="sm"
-            ariaLabel="Fechar"
-            icon={<X size={18} />}
-            onClick={onClose}
-          />
+          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
         </header>
 
         <div className="calendar-google-resync__options">
@@ -71,7 +61,9 @@ export function GoogleResyncModal({
                 value="futuros"
                 checked={escopo === 'futuros'}
                 onChange={() => setEscopo('futuros')}
+                className="sr-only"
               />
+              <RadioIndicator checked={escopo === 'futuros'} />
               <span>
                 <strong>Futuros não sincronizados</strong>
                 <small>
@@ -93,7 +85,9 @@ export function GoogleResyncModal({
                 value="todos"
                 checked={escopo === 'todos'}
                 onChange={() => setEscopo('todos')}
+                className="sr-only"
               />
+              <RadioIndicator checked={escopo === 'todos'} />
               <span>
                 <strong>Todos os não sincronizados</strong>
                 <small>

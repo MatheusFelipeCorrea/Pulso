@@ -434,7 +434,7 @@
   flex-direction: column;
 }
 
-/* Tooltip (collapsed) */
+/* Tooltip (collapsed): agora é o Tooltip do design system (SidebarNavItem). */
 .sidebar-item--collapsed[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;

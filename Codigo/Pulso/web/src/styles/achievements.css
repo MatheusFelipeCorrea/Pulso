@@ -1110,6 +1110,10 @@
   background: transparent;
 }
 
+.ach-calendario__dica > .ach-calendario__dia {
+  flex: 1;
+}
+
 .ach-calendario__dia[data-ativo='true'] {
   background: linear-gradient(135deg, #fbbf24, var(--ach-amber));
   box-shadow: 0 2px 8px color-mix(in srgb, var(--ach-amber) 35%, transparent);
@@ -1750,6 +1754,7 @@
   align-items: end;
 }
 
+/* Filtros usam InputSearch/Select do design system; estilos próprios desativados.
 .ach-filtros__busca,
 .ach-filtros__campo {
   display: flex;
@@ -1791,6 +1796,11 @@
 .ach-filtros select:focus-visible {
   outline: 2px solid var(--ds-color-input-focus);
   outline-offset: 1px;
+}
+*/
+
+.ach-filtros {
+  align-items: start;
 }
 
 @media (max-width: 700px) {

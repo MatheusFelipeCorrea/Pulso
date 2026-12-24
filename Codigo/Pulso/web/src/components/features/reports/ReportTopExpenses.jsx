@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { TruncatedText } from '@/design-system/components/data-display/TruncatedText/TruncatedText.jsx'
 import { RECURSO_RELATORIO, formatDiaMes } from '@/utils/reportUtils.js'
 import { ReportCategoryBadge, ReportCategoryIcon } from './ReportCategoryChip.jsx'
 
@@ -22,9 +23,7 @@ export function ReportTopExpenses({ gastos = [] }) {
             <ReportCategoryIcon categoria={gasto.categoria} />
             <div className="reports-top__main">
               <div className="reports-top__line">
-                <span className="reports-top__title" title={titulo}>
-                  {titulo}
-                </span>
+                <TruncatedText className="reports-top__title" text={titulo} />
                 <strong className="reports-top__value">{formatCurrency(valor)}</strong>
               </div>
               <div className="reports-top__meta">

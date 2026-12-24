@@ -73,13 +73,7 @@ export function GroupDetailChatCard({
           <ul ref={feedRef} className="group-detail-chat__feed" aria-live="polite">
             {hasOlder ? (
               <li className="group-detail-chat__load-more">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  loading={loadingOlder}
-                  onClick={onLoadOlder}
-                >
+                <Button type="button" variant="ghost" size="sm" loading={loadingOlder} onClick={onLoadOlder}>
                   Carregar mensagens anteriores
                 </Button>
               </li>
@@ -89,18 +83,11 @@ export function GroupDetailChatCard({
 
               return (
                 <li key={mensagem.id}>
-                  <Avatar
-                    name={displayNome}
-                    src={mensagem.urlAvatar}
-                    size="sm"
-                    fallback="color"
-                  />
+                  <Avatar name={displayNome} src={mensagem.urlAvatar} size="sm" fallback="color" />
                   <div className="group-detail-chat__bubble">
                     <div className="group-detail-chat__meta">
                       <strong>{displayNome}</strong>
-                      <time dateTime={mensagem.criadoEm}>
-                        {formatGroupChatTimestamp(mensagem.criadoEm)}
-                      </time>
+                      <time dateTime={mensagem.criadoEm}>{formatGroupChatTimestamp(mensagem.criadoEm)}</time>
                     </div>
                     <p>{mensagem.conteudo}</p>
                   </div>
@@ -118,18 +105,21 @@ export function GroupDetailChatCard({
       ) : null}
 
       <form className="group-detail-chat__composer" onSubmit={handleSubmit}>
-        <input
-          type="text"
-          value={draft}
-          onChange={(event) => {
-            setDraft(event.target.value)
-            if (event.target.value.trim()) onTyping?.()
-          }}
-          placeholder="Escrever mensagem..."
-          aria-label="Escrever mensagem"
-          maxLength={2000}
-          disabled={sending}
-        />
+        <div className={`ds-input-container group-detail-chat__field${sending ? ' ds-input-container--disabled' : ''}`}>
+          <input
+            type="text"
+            className="ds-input-field"
+            value={draft}
+            onChange={(event) => {
+              setDraft(event.target.value)
+              if (event.target.value.trim()) onTyping?.()
+            }}
+            placeholder="Escrever mensagem..."
+            aria-label="Escrever mensagem"
+            maxLength={2000}
+            disabled={sending}
+          />
+        </div>
         <button
           type="submit"
           className="group-detail-chat__send"

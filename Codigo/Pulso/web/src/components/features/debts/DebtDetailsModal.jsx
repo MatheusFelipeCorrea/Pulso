@@ -1,14 +1,6 @@
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Calendar,
-  CircleDollarSign,
-  MessageSquare,
-  Trash2,
-  X,
-} from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Calendar, CircleDollarSign, MessageSquare, Trash2, X } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
@@ -41,13 +33,7 @@ export function getPaymentHistoryText(divida, pagamento) {
   return `Você pagou ${valor} para ${nome}`
 }
 
-export function DebtDetailsModal({
-  open,
-  onClose,
-  divida,
-  onDeletePayment,
-  deletingPaymentId = null,
-}) {
+export function DebtDetailsModal({ open, onClose, divida, onDeletePayment, deletingPaymentId = null }) {
   if (!divida) return null
 
   const nomePessoa = formatPersonName(divida.nomePessoa)
@@ -69,20 +55,14 @@ export function DebtDetailsModal({
             <Avatar name={nomePessoa} size="lg" fallback="color" />
             <div>
               <p className="debt-details__direction">
-                {isReceive ? (
-                  <ArrowDownLeft size={14} aria-hidden />
-                ) : (
-                  <ArrowUpRight size={14} aria-hidden />
-                )}
+                {isReceive ? <ArrowDownLeft size={14} aria-hidden /> : <ArrowUpRight size={14} aria-hidden />}
                 {directionLabel}
               </p>
               <h2>{nomePessoa}</h2>
-              <span className={`debt-details__status debt-details__status--${status.tone}`}>
-                {status.label}
-              </span>
+              <span className={`debt-details__status debt-details__status--${status.tone}`}>{status.label}</span>
             </div>
           </div>
-          <Tooltip content="Fechar" position="left" delay={120} className="debts-tooltip debts-tooltip--left">
+          <Tooltip content="Fechar" position="left" delay={120}>
             <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
           </Tooltip>
         </header>
@@ -160,23 +140,14 @@ export function DebtDetailsModal({
                       {index + 1}
                     </span>
                     <div className="debt-details__timeline-content">
-                      <time dateTime={pagamento.dataPagamento}>
-                        {formatTimelineDate(pagamento.dataPagamento)}
-                      </time>
-                      <p className="debt-details__timeline-text">
-                        {getPaymentHistoryText(divida, pagamento)}
-                      </p>
+                      <time dateTime={pagamento.dataPagamento}>{formatTimelineDate(pagamento.dataPagamento)}</time>
+                      <p className="debt-details__timeline-text">{getPaymentHistoryText(divida, pagamento)}</p>
                       {pagamento.observacao ? (
                         <p className="debt-details__timeline-note">{pagamento.observacao}</p>
                       ) : null}
                     </div>
                     {onDeletePayment ? (
-                      <Tooltip
-                        content="Remover pagamento"
-                        position="left"
-                        delay={120}
-                        className="debts-tooltip debts-tooltip--left"
-                      >
+                      <Tooltip content="Remover pagamento" position="left" delay={120}>
                         <IconButton
                           variant="ghost"
                           size="sm"

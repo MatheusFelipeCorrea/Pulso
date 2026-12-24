@@ -1,6 +1,9 @@
 import { useId, useMemo, useState } from 'react'
-import { ArrowLeft, Search, X } from 'lucide-react'
+import { ArrowLeft, X } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
+import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { InputSearch } from '@/design-system/components/inputs/InputSearch/InputSearch.jsx'
+import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
 import { AchievementBadge } from './AchievementBadge/AchievementBadge.jsx'
 import { AchievementCard } from './AchievementCard/AchievementCard.jsx'
@@ -96,7 +99,21 @@ function ConteudoDoModal({ onClose, catalogo, codigoInicial }) {
   const total = catalogo.length
   const desbloqueadas = catalogo.filter((c) => c.desbloqueada).length
 
-  const mudar = (campo) => (e) => setFiltros((f) => ({ ...f, [campo]: e.target.value }))
+  // const mudar = (campo) => (e) => setFiltros((f) => ({ ...f, [campo]: e.target.value }))
+  const mudar = (campo) => (valor) => setFiltros((f) => ({ ...f, [campo]: valor }))
+  const opcoesStatus = STATUS_FILTRO.map((o) => ({ value: o.valor, label: o.rotulo }))
+  const opcoesCategoria = [
+    { value: 'TODAS', label: 'Todas' },
+    ...contadores.map((c) => ({
+      value: c.categoria,
+      label: c.rotulo,
+      trailingText: `${c.desbloqueadas}/${c.total}`,
+    })),
+  ]
+  const opcoesRaridade = [
+    { value: 'TODAS', label: 'Todas' },
+    ...RARIDADES_FILTRO.map((o) => ({ value: o.valor, label: o.rotulo })),
+  ]
   const limpar = () => setFiltros(FILTROS_INICIAIS)
   const filtrando = JSON.stringify(filtros) !== JSON.stringify(FILTROS_INICIAIS)
 
@@ -111,9 +128,7 @@ function ConteudoDoModal({ onClose, catalogo, codigoInicial }) {
             {desbloqueadas} de {total} desbloqueadas
           </p>
         </div>
-        <button type="button" className="ach-modal__fechar" onClick={onClose} aria-label="Fechar">
-          <X size={18} aria-hidden="true" />
-        </button>
+        <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
       </div>
 
       <div className="ach-modal__corpo" aria-labelledby={tituloId} role="region">
@@ -126,43 +141,21 @@ function ConteudoDoModal({ onClose, catalogo, codigoInicial }) {
         ) : (
           <>
             <div className="ach-filtros">
-              <label className="ach-filtros__busca">
-                <Search size={16} aria-hidden="true" />
-                <span className="sr-only">Buscar conquista</span>
-                <input type="search" placeholder="Buscar conquista" value={filtros.busca} onChange={mudar('busca')} />
-              </label>
-              <label className="ach-filtros__campo">
-                <span>Status</span>
-                <select value={filtros.status} onChange={mudar('status')}>
-                  {STATUS_FILTRO.map((o) => (
-                    <option key={o.valor} value={o.valor}>
-                      {o.rotulo}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="ach-filtros__campo">
-                <span>Categoria</span>
-                <select value={filtros.categoria} onChange={mudar('categoria')}>
-                  <option value="TODAS">Todas</option>
-                  {contadores.map((c) => (
-                    <option key={c.categoria} value={c.categoria}>
-                      {c.rotulo} {c.desbloqueadas}/{c.total}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="ach-filtros__campo">
-                <span>Raridade</span>
-                <select value={filtros.raridade} onChange={mudar('raridade')}>
-                  <option value="TODAS">Todas</option>
-                  {RARIDADES_FILTRO.map((o) => (
-                    <option key={o.valor} value={o.valor}>
-                      {o.rotulo}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <InputSearch
+                className="ach-filtros__busca"
+                label="Buscar"
+                placeholder="Buscar conquista"
+                value={filtros.busca}
+                onChange={mudar('busca')}
+              />
+              <Select label="Status" options={opcoesStatus} value={filtros.status} onChange={mudar('status')} />
+              <Select
+                label="Categoria"
+                options={opcoesCategoria}
+                value={filtros.categoria}
+                onChange={mudar('categoria')}
+              />
+              <Select label="Raridade" options={opcoesRaridade} value={filtros.raridade} onChange={mudar('raridade')} />
             </div>
 
             <p className="ach-modal__resultado" role="status">
