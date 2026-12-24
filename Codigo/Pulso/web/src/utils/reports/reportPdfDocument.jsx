@@ -21,6 +21,7 @@ const percentual = (valor) => pdfTexto(formatPercentual(valor, { sinal: true }))
 
 const s = StyleSheet.create({
   page: { paddingTop: 36, paddingBottom: 54, paddingHorizontal: 36, fontSize: 10, color: COR.titulo, fontFamily: 'Helvetica' },
+  logo: { width: 99, height: 30, marginBottom: 14 },
   capa: { backgroundColor: COR.primaria, borderRadius: 12, padding: 22, marginBottom: 18, color: '#FFFFFF' },
   marca: { fontSize: 22, fontFamily: 'Helvetica-Bold', letterSpacing: 1 },
   capaTitulo: { fontSize: 13, marginTop: 4, opacity: 0.9 },
@@ -108,8 +109,8 @@ function CardComparativo({ rotulo, item, anterior, cor, variacaoEmReais = false 
   )
 }
 
-/** Relatório financeiro em A4 (TASK-249). Recebe o resumo da API e os PNGs dos gráficos. */
-export function ReportPdfDocument({ resumo, usuario, graficos, geradoEm = new Date() }) {
+/** Relatório financeiro em A4 (TASK-249). Recebe o resumo da API, os PNGs dos gráficos e a logo (data URL). */
+export function ReportPdfDocument({ resumo, usuario, graficos, logo = null, geradoEm = new Date() }) {
   const { periodo, comparativo, metricas } = resumo
   const anterior = periodo?.anterior?.rotulo ?? 'Período anterior'
   const temMovimento = (resumo.serieMensal ?? []).some((m) => Number(m.receitas) > 0 || Number(m.despesas) > 0)
@@ -121,8 +122,10 @@ export function ReportPdfDocument({ resumo, usuario, graficos, geradoEm = new Da
   return (
     <Document title={`Pulso · Relatório financeiro · ${pdfTexto(periodo?.rotulo)}`} author="Pulso" creator="Pulso">
       <Page size="A4" style={s.page}>
+        {/* A logo tem o coração roxo: no fundo roxo da capa ela sumiria, por isso fica acima. */}
+        {logo && <Image style={s.logo} src={logo} />}
         <View style={s.capa}>
-          <Text style={s.marca}>PULSO</Text>
+          {!logo && <Text style={s.marca}>PULSO</Text>}
           <Text style={s.capaTitulo}>Relatório financeiro</Text>
           <Text style={s.capaPeriodo}>{pdfTexto(periodo?.rotulo)}</Text>
           <Text style={s.capaMeta}>
