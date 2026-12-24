@@ -17,6 +17,7 @@ const {
 const { calcularSaldosPorRecurso } = require('../utils/resourceBalanceUtils');
 const { parseVencimentoDate, toDateOnlyInTimezone, todayInTimezone } = require('../utils/dateTimezone');
 const prisma = require('../config/database');
+const gamificacaoEventos = require('./gamification/eventosService');
 
 const RECURSO_BY_ORIGEM = {
     CONTA: 'DINHEIRO',
@@ -239,6 +240,8 @@ const confirmarImportacao = async (usuarioId, { origem, linhas = [], saldoExtrat
             await tx.transacao.create({ data: ajustePayload });
         }
     });
+
+    if (payload.length) await gamificacaoEventos.aposEvento(usuarioId, 'IMPORTACAO');
 
     return {
         importadas: payload.length,

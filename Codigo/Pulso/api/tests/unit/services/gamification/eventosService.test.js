@@ -4,13 +4,19 @@ jest.mock('../../../../src/services/gamification/xpService', () => ({
     concederXp: jest.fn(),
 }));
 jest.mock('../../../../src/services/gamificationService', () => ({ processarAposTransacao: jest.fn() }));
+jest.mock('../../../../src/services/gamification/conquistasService', () => ({ avaliarEvento: jest.fn() }));
 jest.mock('../../../../src/utils/logger', () => ({ error: jest.fn() }));
 
 const streakService = require('../../../../src/services/gamification/streakService');
 const xpService = require('../../../../src/services/gamification/xpService');
 const gamificationService = require('../../../../src/services/gamificationService');
+const conquistasService = require('../../../../src/services/gamification/conquistasService');
 const logger = require('../../../../src/utils/logger');
-const { aposTransacaoCriada, aposMetaConcluida } = require('../../../../src/services/gamification/eventosService');
+const {
+    aposTransacaoCriada,
+    aposMetaConcluida,
+    aposEvento,
+} = require('../../../../src/services/gamification/eventosService');
 
 describe('eventosService (PULSO-FEAT-103)', () => {
     beforeEach(() => jest.clearAllMocks());
@@ -28,6 +34,7 @@ describe('eventosService (PULSO-FEAT-103)', () => {
             descricao: 'Transação registrada',
         });
         expect(gamificationService.processarAposTransacao).toHaveBeenCalledWith('u1', 6, 7);
+        expect(conquistasService.avaliarEvento).toHaveBeenCalledWith('u1', 'TRANSACAO');
     });
 
     it('módulo desligado: transação não gera XP, streak, conquista nem notificação', async () => {
@@ -37,6 +44,7 @@ describe('eventosService (PULSO-FEAT-103)', () => {
 
         expect(xpService.concederXp).not.toHaveBeenCalled();
         expect(gamificationService.processarAposTransacao).not.toHaveBeenCalled();
+        expect(conquistasService.avaliarEvento).not.toHaveBeenCalled();
     });
 
     it('falha na gamificação não derruba a criação da transação', async () => {
@@ -46,7 +54,7 @@ describe('eventosService (PULSO-FEAT-103)', () => {
         expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('banco fora'));
     });
 
-    it('meta concluída dá +100 XP referenciando a meta (uma vez por meta)', async () => {
+    it('meta concluída dá +100 XP referenciando a meta (uma vez por meta) e avalia as conquistas de Metas', async () => {
         await aposMetaConcluida('u1', { id: 'meta-1', nome: 'Viagem' });
 
         expect(xpService.concederXp).toHaveBeenCalledWith('u1', {
@@ -54,6 +62,21 @@ describe('eventosService (PULSO-FEAT-103)', () => {
             xp: 100,
             referenciaId: 'meta-1',
             descricao: 'Meta concluída: Viagem',
+        });
+        expect(conquistasService.avaliarEvento).toHaveBeenCalledWith('u1', 'META');
+    });
+
+    describe('aposEvento (PULSO-TASK-258)', () => {
+        it('repassa o evento ao avaliador de conquistas', async () => {
+            await aposEvento('u1', 'DIVIDA');
+            expect(conquistasService.avaliarEvento).toHaveBeenCalledWith('u1', 'DIVIDA');
+        });
+
+        it('falha no avaliador não derruba a operação de origem', async () => {
+            conquistasService.avaliarEvento.mockRejectedValue(new Error('timeout'));
+
+            await expect(aposEvento('u1', 'ORCAMENTO')).resolves.toBeUndefined();
+            expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('orcamento falhou para u1: timeout'));
         });
     });
 });

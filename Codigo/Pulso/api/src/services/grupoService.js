@@ -1,5 +1,6 @@
 const AppError = require('../utils/appError');
 const { storeGrupoImage } = require('./grupoImageStorageService');
+const gamificacaoEventos = require('./gamification/eventosService');
 const grupoRepository = require('../repositories/grupoRepository');
 const viagemRepository = require('../repositories/viagemRepository');
 const { attachCoverImage } = require('./tripDestinationImageService');
@@ -155,6 +156,7 @@ const criarGrupo = async (usuarioId, dados) => {
         codigoConvite,
         criadorId: usuarioId,
     });
+    await gamificacaoEventos.aposEvento(usuarioId, 'GRUPO');
 
     return mapGrupoDetalhe(grupo, usuarioId);
 };
@@ -664,6 +666,7 @@ const entrarPorCodigo = async (usuarioId, codigoRaw) => {
         usuarioId,
         `${nome} entrou no grupo.`
     );
+    await gamificacaoEventos.aposEvento(usuarioId, 'GRUPO');
 
     return mapGrupoDetalhe(atualizado, usuarioId);
 };

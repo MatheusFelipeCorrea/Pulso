@@ -18,9 +18,10 @@ const LIMITE_TRANSACOES_POR_DIA = 3;
 /**
  * Grava o ganho no histórico e soma no total na mesma transação. O mesmo evento
  * (origem + referência) conta uma vez só; com o módulo desligado nada é gravado.
- * Devolve `{ xp, xpTotal, elo }` ou `null` quando não houve ganho.
+ * Devolve `{ xp, xpTotal, elo }` ou `null` quando não houve ganho. `silencioso` não avisa a
+ * subida de elo (a sincronização retroativa manda um resumo só).
  */
-const concederXp = async (usuarioId, { origem, xp, referenciaId, descricao }) => {
+const concederXp = async (usuarioId, { origem, xp, referenciaId, descricao, silencioso = false }) => {
     if (!(xp > 0)) return null;
     if (!(await moduloService.gamificacaoAtiva(usuarioId))) return null;
 
@@ -59,7 +60,7 @@ const concederXp = async (usuarioId, { origem, xp, referenciaId, descricao }) =>
     const xpTotal = sequencia.xp;
     const elo = calcularElo(xpTotal);
 
-    if (subiuDeElo(xpTotal - xp, xpTotal)) {
+    if (!silencioso && subiuDeElo(xpTotal - xp, xpTotal)) {
         await notificationService.criarNotificacao(usuarioId, {
             tipo: 'CONQUISTA',
             titulo: 'Novo elo',

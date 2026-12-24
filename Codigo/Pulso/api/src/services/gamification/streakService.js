@@ -33,6 +33,11 @@ const registrarDiaAtivo = async (usuarioId) => {
         update: {},
     });
 
+    await prisma.diaAtivo.createMany({
+        data: [{ usuarioId, dia: diaParaDate(hoje) }],
+        skipDuplicates: true,
+    });
+
     const antes = streakAtual(sequencia, hoje).atual;
     const ultimo = dateParaDia(sequencia.ultimoDiaAtivo);
     if (ultimo === hoje) return { antes, depois: antes };

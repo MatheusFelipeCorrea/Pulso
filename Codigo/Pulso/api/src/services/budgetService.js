@@ -3,6 +3,7 @@ const AppError = require('../utils/appError');
 const budgetRepository = require('../repositories/budgetRepository');
 const categoryRepository = require('../repositories/categoryRepository');
 const notificationService = require('./notificationService');
+const gamificacaoEventos = require('./gamification/eventosService');
 const { mapOrcamento, calcularStatusCategoria } = require('../utils/budgetMapper');
 const { calcularValorRollover } = require('../utils/budgetRolloverUtils');
 const { obterRendaMensalPlanejada } = require('../utils/userFinanceUtils');
@@ -176,6 +177,7 @@ const salvarOrcamentos = async (usuarioId, body) => {
         await budgetRepository.deletarForaDaLista(usuarioId, mesReferencia, categoriaIds, tx);
         return salvos;
     });
+    await gamificacaoEventos.aposEvento(usuarioId, 'ORCAMENTO');
 
     return {
         mesReferencia: mesReferenciaIso(mesReferencia),
@@ -209,6 +211,7 @@ const copiarOrcamento = async (usuarioId, body) => {
     }
 
     const copiados = await budgetRepository.copiarParaMes(usuarioId, mesOrigem, mesDestino);
+    await gamificacaoEventos.aposEvento(usuarioId, 'ORCAMENTO');
 
     return {
         mesDestino: mesReferenciaIso(mesDestino),

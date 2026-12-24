@@ -1,3 +1,8 @@
+jest.mock('../../../src/services/gamification/eventosService', () => ({
+    aposTransacaoCriada: jest.fn(),
+    aposMetaConcluida: jest.fn(),
+    aposEvento: jest.fn(),
+}));
 jest.mock('../../../src/repositories/expenseSplitRepository');
 jest.mock('../../../src/services/reminderService', () => ({
     criarLembrete: jest.fn(),
