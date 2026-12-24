@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-260"
 title: "Banco curado de perguntas e dicas com tags"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -45,5 +45,8 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- Seeds de perguntas, dicas e modelos com tags, validados por testes (tema, dificuldade, sem promessa de rentabilidade)
+
 ### ⏳ Pendente
-- Tudo
+- Nada

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-019"
 title: "Gamificação"
-status: "In Progress"
+status: "Done"
 type: "Epic"
 priority: "High"
 sprint: "Sprint-9"
@@ -108,8 +108,9 @@ Marcos de streak dão XP pela conquista correspondente (sem bônus duplicado).
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Escopo e decisões do PO definidos; protótipo recebido
-- Motor (FEAT-103): XP idempotente, elos, streak em São Paulo, módulo opcional e API `/api/gamification`
+- Motor (FEAT-103), conquistas (FEAT-104), quiz diário (FEAT-105), desafios mensais (FEAT-106) e tela `/achievements` (FEAT-107) entregues na Sprint-9
+- Requisitos, regras de negócio, specs BDD e auditoria atualizados (TASK-268)
+- Fica para a Fase 4: perguntas do quiz geradas por IA (provedor registrado e desligado)
 
 ### ⏳ Pendente
-- Conquistas (FEAT-104), quiz (FEAT-105), desafios (FEAT-106), tela (FEAT-107) e requisitos (TASK-268)
+- Nada

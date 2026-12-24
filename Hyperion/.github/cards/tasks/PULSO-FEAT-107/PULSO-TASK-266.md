@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-266"
 title: "Dica do dia, card do quiz e histórico de XP"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-9"
@@ -41,5 +41,8 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `DailyTip` (porquinho em SVG), `DailyQuizCard` (3 estados) e `XpHistory`; `tipService` e `quizHoje` no resumo
+
 ### ⏳ Pendente
-- Tudo
+- Nada

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-257"
 title: "Catálogo das 76 conquistas (critério, raridade e XP)"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -169,5 +169,8 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `achievementsCatalog.js` com as 76 conquistas (critério, raridade, categoria e XP) e testes de consistência
+
 ### ⏳ Pendente
-- Tudo
+- Nada

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-264"
 title: "Página, cards de streak, elo e conquistas e banner do desafio"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -45,5 +45,8 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `AchievementsPage`, `StreakCounter`, `FinancialLevel`, `AchievementsSummary` e `MonthlyChallenge`, com `GamificationBlock` (carregando/vazio/erro) e `useGamification`
+
 ### ⏳ Pendente
-- Tudo
+- Nada

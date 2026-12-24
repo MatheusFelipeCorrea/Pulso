@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-261"
 title: "Perfil do usuário, sorteio diário e API do quiz"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -50,5 +50,8 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `perfilQuizService`, `conteudoQuizService`, `quizService` (sorteio, sem repetir em 30/7 dias, dificuldade pelo elo) e rotas do quiz
+
 ### ⏳ Pendente
-- Tudo
+- Nada

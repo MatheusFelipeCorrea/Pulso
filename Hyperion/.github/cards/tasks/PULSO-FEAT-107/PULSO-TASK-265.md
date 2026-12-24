@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-265"
 title: "Vitrine animada e painel de todas as conquistas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -45,5 +45,8 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `AchievementsList` (duas faixas em loop, pausa, cópias `aria-hidden`/`inert`) e `AllAchievementsModal` (filtros, busca sem acento, contadores e detalhe)
+
 ### ⏳ Pendente
-- Tudo
+- Nada

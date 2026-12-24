@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-258"
 title: "Avaliador de conquistas: eventos, job diário e sincronização retroativa"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -48,5 +48,9 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `achievementRules`/`achievementEvaluator` por eventos, `conquistasService` (desbloqueio idempotente, sincronização, job diário em lotes) e `GET /conquistas`
+- Contagens ignoram ajustes da importação e usam o fuso de São Paulo; conquistas de elo avaliadas por último
+
 ### ⏳ Pendente
-- Tudo
+- Nada

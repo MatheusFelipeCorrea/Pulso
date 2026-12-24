@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-262"
 title: "Modal animado do quiz diário"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: "Sprint-9"
@@ -43,5 +43,8 @@ categories:
 
 ## 📋 Resumo
 
+### ✅ Concluído
+- `DailyQuizModal` com os 3 estados, confetes, teclado (1–4/A–D/Enter/Esc), foco preso, retomada e tratamento de 403/409/rede
+
 ### ⏳ Pendente
-- Tudo
+- Nada

@@ -73,5 +73,4 @@ Eventos de XP (origem, descrição, XP, data), mais recentes primeiro.
 - Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-019/PULSO-FEAT-103-motor-de-gamificacao/`
 
 ### ⏳ Pendente
-- `desafio`, `quizHoje` e `dica` no resumo vêm `null` até as PULSO-FEAT-105 e 106
-- Conquistas de elo e sincronização retroativa na primeira ativação: PULSO-TASK-258
+- Nada: `desafio`, `quizHoje` e `dica` chegaram com as FEAT-105, 106 e 107, e as conquistas de elo e a sincronização retroativa com a TASK-258
