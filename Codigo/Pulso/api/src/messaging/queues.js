@@ -15,6 +15,10 @@ const JOB_QUEUES = Object.freeze({
     NOTIFICATION_CLEANUP: 'notification-cleanup',
     CHAT_CLEANUP: 'chat-cleanup',
     GAMIFICATION_DAILY: 'gamification-daily',
+    INSIGHTS_MONTHLY: 'insights-monthly',
+    INSIGHTS_SCORE_DAILY: 'insights-score-daily',
+    INSIGHTS_WEEKLY: 'insights-weekly',
+    CHATBOT_CLEANUP: 'chatbot-cleanup',
 });
 
 const EVENT_QUEUES = Object.freeze({

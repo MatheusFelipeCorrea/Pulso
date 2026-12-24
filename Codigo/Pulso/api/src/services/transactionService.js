@@ -10,7 +10,7 @@ const tagRepository = require('../repositories/tagRepository');
 const notificationService = require('./notificationService');
 // const gamificationService = require('./gamificationService'); // PULSO-TASK-255: via gamificacaoEventos
 const gamificacaoEventos = require('./gamification/eventosService');
-const insightService = require('./insightService');
+// const insightService = require('./insightService'); // Fase 4: os insights agora são gerados pelo job mensal e no primeiro acesso à tela
 const budgetService = require('./budgetService');
 // const prisma = require('../config/database'); // PULSO-TASK-255: só o incrementarStreak (comentado) usava
 const logger = require('../utils/logger');
@@ -355,7 +355,7 @@ const criarTransacao = async (usuarioId, dados) => {
     await notificarTransacaoRegistrada(usuarioId, completa, categoria);
     // await gamificationService.processarAposTransacao(usuarioId, streak.antes, streak.depois);
     await gamificacaoEventos.aposTransacaoCriada(usuarioId, transacao.id);
-    await insightService.tentarGerarInsightAposTransacao(usuarioId);
+    // await insightService.tentarGerarInsightAposTransacao(usuarioId); // desligado na Fase 4 (RN-125)
     await verificarOrcamentoAposDespesa(usuarioId, completa);
 
     return mapTransacao(completa);

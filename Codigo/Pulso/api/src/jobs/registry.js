@@ -11,6 +11,8 @@ const { runChatCleanupJob } = require('./chatCleanupJob');
 const { runExpenseSplitCleanupJob } = require('./expenseSplitCleanupJob');
 const { runUnverifiedAccountCleanup } = require('./unverifiedAccountCleanupJob');
 const { runGamificationDailyJob } = require('./gamificationDailyJob');
+const { runInsightsMonthlyJob, runInsightsScoreDailyJob, runInsightsWeeklyJob } = require('./insightsJobs');
+const { runChatbotCleanupJob } = require('./chatbotCleanupJob');
 
 const BRT = 'America/Sao_Paulo';
 
@@ -92,6 +94,34 @@ const JOBS = Object.freeze([
         schedule: '15 0 * * *',
         timezone: BRT,
         label: '🏆 gamificação: conquistas e desafios (diário 00:15 BRT)',
+    },
+    {
+        queue: JOB_QUEUES.INSIGHTS_MONTHLY,
+        run: runInsightsMonthlyJob,
+        schedule: '0 6 1 * *',
+        timezone: BRT,
+        label: '🤖 insights do mês fechado (dia 1, 06:00 BRT)',
+    },
+    {
+        queue: JOB_QUEUES.INSIGHTS_SCORE_DAILY,
+        run: runInsightsScoreDailyJob,
+        schedule: '30 0 * * *',
+        timezone: BRT,
+        label: '📈 score de saúde financeira (diário 00:30 BRT)',
+    },
+    {
+        queue: JOB_QUEUES.INSIGHTS_WEEKLY,
+        run: runInsightsWeeklyJob,
+        schedule: '0 8 * * 1',
+        timezone: BRT,
+        label: '🗓️ resumo semanal (segunda 08:00 BRT)',
+    },
+    {
+        queue: JOB_QUEUES.CHATBOT_CLEANUP,
+        run: runChatbotCleanupJob,
+        schedule: '15 4 * * *',
+        timezone: BRT,
+        label: '🧹 limpeza de conversas do assistente (diário 04:15 BRT)',
     },
     {
         queue: JOB_QUEUES.UNVERIFIED_CLEANUP,
