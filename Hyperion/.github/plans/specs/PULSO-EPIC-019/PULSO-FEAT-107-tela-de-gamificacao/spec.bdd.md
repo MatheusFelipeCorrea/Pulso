@@ -21,16 +21,17 @@ Then ativo mostra os dias e o recorde; em risco avisa que falta atividade hoje; 
 Given o elo e o desafio do mês
 When os blocos são desenhados
 Then o elo mostra quanto falta para o próximo (ou "Elo máximo")
+And o elo aparece em destaque com a jornada de elos; se subiu desde a última visita abre a animação de promoção (Esc ou "Continuar" fecha; clicar no brasão revê)
 And o desafio mostra progresso, XP, dificuldade e dias restantes; concluído mostra a recompensa; limite estourado avisa "Passou do limite deste mês"; sem desafio mostra o vazio
-- **Evidência:** `gamificationScreenParts.test.jsx` › FinancialLevel (2) e MonthlyChallenge (4)
+- **Evidência:** `gamificationScreenParts.test.jsx` › FinancialLevel (5) e MonthlyChallenge (4)
 
-### Scenario 4: Vitrine em loop, acessível e pausável
+### Scenario 4: Vitrine em loop, acessível e rolável
 Given conquistas desbloqueadas e bloqueadas
 When a vitrine é exibida
-Then há uma faixa de desbloqueadas e outra de próximas; as cópias do loop ficam `aria-hidden` e `inert`
-And o botão "Pausar animação" alterna `aria-pressed` e vira "Retomar animação"
+Then há uma faixa de desbloqueadas e outra de próximas; as cópias do loop ficam `aria-hidden` e fora do Tab
+And não há botão de pausa: rolar a faixa na horizontal (roda, trackpad, toque, arrastar, barra ou teclado) para o loop e passa o controle ao usuário, que volta a rodar após alguns segundos parado
 And sem desbloqueadas mostra o aviso e só a faixa das próximas; sem catálogo mostra o vazio
-- **Evidência:** `achievementsPage.test.jsx` › "a vitrine tem duas faixas…", "o botão de pausa alterna aria-pressed"; `gamificationScreenParts.test.jsx` › AchievementsList (2)
+- **Evidência:** `achievementsPage.test.jsx` › "a vitrine tem duas faixas…", "não tem botão de pausa; rolar a faixa…"; `gamificationScreenParts.test.jsx` › AchievementsList (2)
 
 ### Scenario 5: Painel "Ver todas"
 Given o catálogo carregado

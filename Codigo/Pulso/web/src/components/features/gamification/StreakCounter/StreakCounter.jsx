@@ -35,6 +35,7 @@ export function StreakCounter({ streak, loading, error, onRetry, className }) {
       loading={loading}
       error={error}
       onRetry={onRetry}
+      tone={estado === 'ativo' ? 'amber' : null}
       className={`ach-streak ach-streak--${estado} ${className ?? ''}`}
     >
       <div className="ach-streak__conteudo" data-estado={estado}>

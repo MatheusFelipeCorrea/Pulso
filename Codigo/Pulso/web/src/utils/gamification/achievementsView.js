@@ -98,3 +98,24 @@ const formatadorDataHora = new Intl.DateTimeFormat('pt-BR', {
 
 /** Ex.: 24/12 às 14:30 (horário de Brasília). */
 export const formatarDataHora = (iso) => (iso ? formatadorDataHora.format(new Date(iso)).replace(',', ' às') : '')
+
+const DIAS_DA_SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
+
+/** Hoje no fuso de São Paulo, como `AAAA-MM-DD`. */
+export const hojeEmSaoPaulo = (agora = new Date()) =>
+  agora.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
+
+/** XP somado por dia nos últimos `dias` dias (o último é `hoje`): `[{ dia, rotulo, xp }]`. */
+export const xpPorDia = (eventos, { dias = 7, hoje = hojeEmSaoPaulo() } = {}) => {
+  const [a, m, d] = hoje.split('-').map(Number)
+  const lista = Array.from({ length: dias }, (_, i) => {
+    const data = new Date(Date.UTC(a, m - 1, d - (dias - 1 - i)))
+    return { dia: data.toISOString().slice(0, 10), rotulo: DIAS_DA_SEMANA[data.getUTCDay()], xp: 0 }
+  })
+  const porDia = new Map(lista.map((item) => [item.dia, item]))
+  for (const evento of eventos ?? []) {
+    const item = porDia.get(evento.dia)
+    if (item) item.xp += evento.xp
+  }
+  return lista
+}

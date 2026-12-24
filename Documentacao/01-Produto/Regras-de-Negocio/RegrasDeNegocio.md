@@ -229,7 +229,7 @@ Documento que define todas as regras de negócio do sistema **Pulso**, organizad
 | RN-173 | A dica do dia sai de uma fila embaralhada por usuário (dicas gerais + as do perfil) e não repete em 30 dias quando há 30 ou mais dicas elegíveis |
 | RN-174 | Quando uma falha acontece na gamificação (XP, streak, conquista), ela é só registrada no log: nunca impede criar a transação nem concluir a meta |
 | RN-175 | Na tela de gamificação cada bloco carrega e falha sozinho; um erro mostra "Tentar novamente" apenas naquele bloco |
-| RN-176 | A vitrine de conquistas roda em loop apenas com `transform`, pausa ao passar o mouse, ao focar e pelo botão "Pausar animação", e com `prefers-reduced-motion` vira uma faixa estática rolável |
+| RN-176 | A vitrine de conquistas roda em loop sozinha e é rolável: qualquer rolagem do usuário para o loop e devolve o controle (o loop volta após alguns segundos parado); pausa ao passar o mouse e ao focar; com `prefers-reduced-motion` vira uma faixa estática rolável |
 
 ---
 

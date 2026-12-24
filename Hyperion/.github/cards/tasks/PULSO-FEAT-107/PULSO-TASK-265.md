@@ -24,7 +24,7 @@ categories:
 
 ### `web/src/components/features/gamification/AchievementsList/AchievementsList.jsx` (EXISTENTE, vazio — MODIFICAR)
 - Duas faixas em loop infinito (CSS `@keyframes` + lista duplicada), em sentidos opostos e velocidades diferentes; a de cima com desbloqueadas, a de baixo com as próximas (bloqueadas com mais progresso)
-- Bordas com fade; pausa no hover, no foco e por botão "Pausar animação"
+- Bordas com fade; pausa no hover e no foco; rolar à mão para o loop (sem botão de pausa)
 - `prefers-reduced-motion` → grade estática rolável
 
 ### `AchievementCard/AchievementCard.jsx` (EXISTENTE, vazio — MODIFICAR)

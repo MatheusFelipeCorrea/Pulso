@@ -19,12 +19,28 @@ export function AchievementsSummary({
   const itens = miniaturasDoResumo(catalogo ?? [], 12)
 
   return (
-    <GamificationBlock title="Conquistas" loading={loading} error={error} onRetry={onRetry} className={className}>
+    <GamificationBlock
+      title="Conquistas"
+      loading={loading}
+      error={error}
+      onRetry={onRetry}
+      className={className}
+      actions={
+        conquistas && onVerTodas ? (
+          <button type="button" className="ach-link" onClick={onVerTodas}>
+            Ver todas
+          </button>
+        ) : null
+      }
+    >
       {conquistas ? (
         <div className="ach-resumo">
           <p className="ach-resumo__contagem">
             <strong>{conquistas.desbloqueadas}</strong> de {conquistas.total} desbloqueadas
           </p>
+          <div className="ach-resumo__trilha" aria-hidden="true">
+            <span style={{ width: `${conquistas.total ? (conquistas.desbloqueadas / conquistas.total) * 100 : 0}%` }} />
+          </div>
           {itens.length ? (
             <ul className="ach-resumo__badges" aria-label="Conquistas em destaque">
               {itens.map((c) => (
@@ -49,11 +65,6 @@ export function AchievementsSummary({
                 </li>
               ))}
             </ul>
-          ) : null}
-          {onVerTodas ? (
-            <button type="button" className="ach-link" onClick={onVerTodas}>
-              Ver todas
-            </button>
           ) : null}
         </div>
       ) : null}

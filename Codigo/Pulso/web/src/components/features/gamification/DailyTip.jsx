@@ -26,6 +26,8 @@ export function DailyTip({ dica, loading, error, onRetry, className }) {
   return (
     <GamificationBlock
       title="Dica do dia"
+      icon={<Lightbulb size={18} />}
+      tone="amber"
       loading={loading}
       error={error}
       onRetry={onRetry}

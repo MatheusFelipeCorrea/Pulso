@@ -69,15 +69,17 @@ export default function AchievementsPage() {
       ) : (
         <>
           <div className="ach-grid ach-grid--topo">
-            <StreakCounter streak={resumo?.streak} {...estadoResumo} />
             <FinancialLevel xp={resumo?.xp} {...estadoResumo} />
-            <AchievementsSummary
-              conquistas={resumo?.conquistas}
-              catalogo={catalogo}
-              {...estadoResumo}
-              onSelecionar={abrirTodas}
-              onVerTodas={() => abrirTodas()}
-            />
+            <div className="ach-pilha">
+              <StreakCounter streak={resumo?.streak} {...estadoResumo} />
+              <AchievementsSummary
+                conquistas={resumo?.conquistas}
+                catalogo={catalogo}
+                {...estadoResumo}
+                onSelecionar={abrirTodas}
+                onVerTodas={() => abrirTodas()}
+              />
+            </div>
           </div>
 
           <MonthlyChallenge desafio={resumo?.desafio} {...estadoResumo} className="ach-page__desafio" />
@@ -91,8 +93,10 @@ export default function AchievementsPage() {
           />
 
           <div className="ach-grid ach-grid--base">
-            <DailyTip dica={resumo?.dica} {...estadoResumo} />
-            <DailyQuizCard quizHoje={resumo?.quizHoje} {...estadoResumo} onAbrir={() => setQuizAberto(true)} />
+            <div className="ach-pilha">
+              <DailyTip dica={resumo?.dica} {...estadoResumo} />
+              <DailyQuizCard quizHoje={resumo?.quizHoje} {...estadoResumo} onAbrir={() => setQuizAberto(true)} />
+            </div>
             <XpHistory historico={g.historico.dados} {...estadoDo(g.historico)} />
           </div>
         </>

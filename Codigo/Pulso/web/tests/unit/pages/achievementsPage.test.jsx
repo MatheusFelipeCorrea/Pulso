@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import AchievementsPage from '@/pages/AchievementsPage.jsx'
@@ -68,20 +68,28 @@ describe('AchievementsPage', () => {
 
     expect(within(desbloqueadas).getAllByRole('button')).toHaveLength(2)
     expect(within(proximas).getAllByRole('button')).toHaveLength(2)
-    // o que não é botão acessível é cópia decorativa (aria-hidden + inert)
+    // o que não é botão acessível é cópia decorativa: escondida do leitor de tela e fora do Tab
     const copias = desbloqueadas.querySelectorAll('li[aria-hidden="true"]')
     expect(copias.length).toBeGreaterThan(0)
-    copias.forEach((li) => expect(li).toHaveAttribute('inert'))
+    copias.forEach((li) => expect(li.querySelector('button')).toHaveAttribute('tabindex', '-1'))
   })
 
-  it('o botão de pausa alterna aria-pressed', async () => {
-    const user = userEvent.setup()
+  it('não tem botão de pausa; rolar a faixa na horizontal ou tocar nela passa o controle ao usuário', async () => {
     renderizar()
-    const pausar = await screen.findByRole('button', { name: 'Pausar animação' })
-    expect(pausar).toHaveAttribute('aria-pressed', 'false')
+    const lista = await screen.findByRole('list', { name: 'Conquistas desbloqueadas' })
+    const faixa = lista.closest('.ach-faixa')
+    expect(screen.queryByRole('button', { name: /pausar|retomar/i })).not.toBeInTheDocument()
+    expect(faixa).not.toHaveAttribute('data-manual')
 
-    await user.click(pausar)
-    expect(screen.getByRole('button', { name: 'Retomar animação' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.wheel(faixa, { deltaY: 40 })
+    expect(faixa).not.toHaveAttribute('data-manual')
+
+    fireEvent.wheel(faixa, { deltaX: 40 })
+    expect(faixa).toHaveAttribute('data-manual', 'true')
+
+    const outra = screen.getByRole('list', { name: 'Próximas conquistas' }).closest('.ach-faixa')
+    fireEvent.touchStart(outra)
+    expect(outra).toHaveAttribute('data-manual', 'true')
   })
 
   it('"Ver todas" abre o painel, filtra por categoria e abre o detalhe de uma conquista', async () => {

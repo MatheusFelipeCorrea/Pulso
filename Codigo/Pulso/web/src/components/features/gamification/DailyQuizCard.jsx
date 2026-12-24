@@ -53,6 +53,8 @@ export function DailyQuizCard({ quizHoje, loading, error, onRetry, onAbrir, clas
   return (
     <GamificationBlock
       title="Quiz do dia"
+      icon={<Brain size={18} />}
+      tone={status === 'CONCLUIDO' ? 'success' : 'primary'}
       loading={loading}
       error={error}
       onRetry={onRetry}
@@ -63,9 +65,6 @@ export function DailyQuizCard({ quizHoje, loading, error, onRetry, onAbrir, clas
     >
       {corpo ? (
         <div className="ach-quiz__conteudo" data-status={status}>
-          <span className="ach-quiz__icone" aria-hidden="true">
-            <Brain size={26} />
-          </span>
           <div className="ach-quiz__texto">{corpo}</div>
         </div>
       ) : null}
