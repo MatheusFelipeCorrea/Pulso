@@ -1,4 +1,14 @@
 const resumoService = require('../services/gamification/resumoService');
+const conquistasService = require('../services/gamification/conquistasService');
+
+const listarConquistas = async (req, res, next) => {
+    try {
+        const data = await conquistasService.listarConquistas(req.user.id);
+        res.status(200).json(data);
+    } catch (error) {
+        next(error);
+    }
+};
 
 const obterResumo = async (req, res, next) => {
     try {
@@ -41,4 +51,5 @@ module.exports = {
     listarHistorico,
     obterPreferencias,
     atualizarPreferencias,
+    listarConquistas,
 };

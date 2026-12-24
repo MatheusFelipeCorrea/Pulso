@@ -1,5 +1,6 @@
 const logger = require('../../utils/logger');
 const gamificationService = require('../gamificationService');
+const conquistasService = require('./conquistasService');
 const streakService = require('./streakService');
 const xpService = require('./xpService');
 
@@ -25,20 +26,30 @@ const aposTransacaoCriada = (usuarioId, transacaoId) =>
             descricao: 'Transação registrada',
         });
         await gamificationService.processarAposTransacao(usuarioId, streak.antes, streak.depois);
+        await conquistasService.avaliarEvento(usuarioId, 'TRANSACAO');
     });
 
-/** Meta concluída: +100 XP, uma vez por meta. */
+/** Meta concluída: +100 XP, uma vez por meta, e conquistas de Metas. */
 const aposMetaConcluida = (usuarioId, meta) =>
-    semDerrubar('meta', usuarioId, () =>
-        xpService.concederXp(usuarioId, {
+    semDerrubar('meta', usuarioId, async () => {
+        await xpService.concederXp(usuarioId, {
             origem: 'META_CONCLUIDA',
             xp: xpService.XP_POR_ACAO.META_CONCLUIDA,
             referenciaId: meta.id,
             descricao: `Meta concluída: ${meta.nome}`,
-        })
-    );
+        });
+        await conquistasService.avaliarEvento(usuarioId, 'META');
+    });
+
+/**
+ * Gancho genérico das conquistas (`CATEGORIA`, `ORCAMENTO`, `META`, `APORTE`, `IMPORTACAO`,
+ * `DIVIDA`, `VIAGEM`, `GRUPO`, `DIVISAO`, `COMPRA`, `QUIZ`, `DESAFIO`).
+ */
+const aposEvento = (usuarioId, evento) =>
+    semDerrubar(evento.toLowerCase(), usuarioId, () => conquistasService.avaliarEvento(usuarioId, evento));
 
 module.exports = {
     aposTransacaoCriada,
     aposMetaConcluida,
+    aposEvento,
 };

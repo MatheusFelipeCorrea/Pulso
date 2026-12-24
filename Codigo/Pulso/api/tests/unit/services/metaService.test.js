@@ -8,6 +8,7 @@ jest.mock('../../../src/services/gamificationService', () => ({
 }));
 jest.mock('../../../src/services/gamification/eventosService', () => ({
     aposMetaConcluida: jest.fn(),
+    aposEvento: jest.fn(),
 }));
 
 const metaRepository = require('../../../src/repositories/metaRepository');

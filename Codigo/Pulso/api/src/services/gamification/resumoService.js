@@ -1,6 +1,7 @@
 const prisma = require('../../config/database');
 const { addDays } = require('../../utils/dateTimezone');
 const moduloService = require('./moduloService');
+const conquistasService = require('./conquistasService');
 const { streakAtual } = require('./streakService');
 const { calcularElo } = require('./eloService');
 const { hojeSp, diaParaDate, dateParaDia } = require('./diaSaoPaulo');
@@ -21,6 +22,7 @@ const mapConquistaRecente = ({ conquista, desbloqueadaEm }) => ({
  */
 const obterResumo = async (usuarioId) => {
     if (!(await moduloService.gamificacaoAtiva(usuarioId))) return { ativa: false };
+    await conquistasService.garantirSincronizado(usuarioId);
 
     const [sequencia, desbloqueadas, total, recentes] = await Promise.all([
         prisma.sequencia.findUnique({ where: { usuarioId } }),
@@ -78,7 +80,12 @@ const obterPreferencias = async (usuarioId) => ({
     ativa: await moduloService.gamificacaoAtiva(usuarioId),
 });
 
-const atualizarPreferencias = (usuarioId, { ativa }) => moduloService.definirAtiva(usuarioId, ativa);
+/** Ligar pela primeira vez sincroniza as conquistas que o histórico já cumpre (resumo único). */
+const atualizarPreferencias = async (usuarioId, { ativa }) => {
+    const resultado = await moduloService.definirAtiva(usuarioId, ativa);
+    if (ativa) await conquistasService.garantirSincronizado(usuarioId);
+    return resultado;
+};
 
 module.exports = {
     obterResumo,

@@ -1,6 +1,7 @@
 const prisma = require('../config/database');
 const AppError = require('../utils/appError');
 const purchasePlanningRepository = require('../repositories/purchasePlanningRepository');
+const gamificacaoEventos = require('./gamification/eventosService');
 const categoryRepository = require('../repositories/categoryRepository');
 const metaRepository = require('../repositories/metaRepository');
 const transactionRepository = require('../repositories/transactionRepository');
@@ -405,6 +406,7 @@ const marcarComprado = async (usuarioId, id, dados = {}) => {
             tx
         );
     });
+    await gamificacaoEventos.aposEvento(usuarioId, 'COMPRA');
 
     const contexto = await montarContexto(usuarioId);
     return mapItem(atualizado, contexto);

@@ -10,6 +10,7 @@ router.use(authMiddleware);
 
 router.get('/resumo', gamificationController.obterResumo);
 router.get('/historico', validateMiddleware(historicoSchema), gamificationController.listarHistorico);
+router.get('/conquistas', gamificationController.listarConquistas);
 router.get('/preferencias', gamificationController.obterPreferencias);
 router.patch(
     '/preferencias',

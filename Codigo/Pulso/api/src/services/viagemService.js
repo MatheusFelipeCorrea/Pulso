@@ -1,5 +1,6 @@
 const AppError = require('../utils/appError');
 const tripFlightPriceService = require('./tripFlightPriceService');
+const gamificacaoEventos = require('./gamification/eventosService');
 const viagemRepository = require('../repositories/viagemRepository');
 const metaRepository = require('../repositories/metaRepository');
 const awesomeApiProvider = require('../providers/awesomeApiProvider');
@@ -262,6 +263,7 @@ const criarViagem = async (usuarioId, dados) => {
         dataPrevista,
         metaId,
     });
+    await gamificacaoEventos.aposEvento(usuarioId, 'VIAGEM');
 
     return mapViagemComTotais(viagem);
 };
@@ -293,6 +295,7 @@ const editarViagem = async (usuarioId, viagemId, dados) => {
     }
 
     const viagem = await viagemRepository.atualizar(viagemId, usuarioId, payload);
+    await gamificacaoEventos.aposEvento(usuarioId, 'VIAGEM');
     return mapViagemComTotais(viagem);
 };
 

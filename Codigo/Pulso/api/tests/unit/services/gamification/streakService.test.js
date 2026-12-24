@@ -1,5 +1,6 @@
 jest.mock('../../../../src/config/database', () => ({
     sequencia: { upsert: jest.fn(), updateMany: jest.fn() },
+    diaAtivo: { createMany: jest.fn() },
 }));
 jest.mock('../../../../src/services/gamification/moduloService', () => ({ gamificacaoAtiva: jest.fn() }));
 
@@ -43,6 +44,17 @@ describe('streakService (PULSO-TASK-255)', () => {
                     ultimoDiaAtivo: dia('2026-12-24'),
                     ultimaAtividade: expect.any(Date),
                 },
+            });
+        });
+
+        it('grava o dia ativo (São Paulo) sem duplicar, base de "dias ativos" e "mês sem furos"', async () => {
+            prisma.sequencia.upsert.mockResolvedValue(sequencia());
+
+            await registrarDiaAtivo('u1', 'TRANSACAO');
+
+            expect(prisma.diaAtivo.createMany).toHaveBeenCalledWith({
+                data: [{ usuarioId: 'u1', dia: dia('2026-12-24') }],
+                skipDuplicates: true,
             });
         });
 

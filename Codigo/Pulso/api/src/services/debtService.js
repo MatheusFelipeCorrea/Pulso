@@ -3,6 +3,7 @@ const debtRepository = require('../repositories/debtRepository');
 const { mapDivida } = require('../utils/debtMapper');
 const { mapPagamento } = require('../utils/debtPaymentMapper');
 const { formatPersonName } = require('../utils/personName');
+const gamificacaoEventos = require('./gamification/eventosService');
 const { calcSaldoDivida, estaTotalmentePaga, isDividaQuitada, roundMoney, calcSaldoFromPagamentos } = require('../utils/debtBalanceUtils');
 const {
     formatDateOnly,
@@ -199,6 +200,7 @@ const criarDivida = async (usuarioId, dados) => {
         prazoDevolucao,
         observacao,
     });
+    await gamificacaoEventos.aposEvento(usuarioId, 'DIVIDA');
 
     return mapDivida({ ...divida, pagamentos: [] });
 };
@@ -274,6 +276,7 @@ const registrarPagamento = async (usuarioId, dividaId, dados) => {
     const pagamentos = [pagamento, ...divida.pagamentos];
     const dividaAtualizada = await sincronizarQuitacao({ ...divida, pagamentos });
     const mapeada = mapDivida(dividaAtualizada);
+    if (dividaAtualizada.quitada) await gamificacaoEventos.aposEvento(usuarioId, 'DIVIDA');
 
     return {
         divida: mapeada,
@@ -311,6 +314,7 @@ const quitarDivida = async (usuarioId, dividaId) => {
     }
 
     const sincronizada = await sincronizarQuitacao(divida);
+    if (sincronizada.quitada) await gamificacaoEventos.aposEvento(usuarioId, 'DIVIDA');
     return mapDivida(sincronizada);
 };
 

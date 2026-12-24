@@ -8,9 +8,11 @@ jest.mock('../../../../src/services/gamification/moduloService', () => ({
     gamificacaoAtiva: jest.fn(),
     definirAtiva: jest.fn(),
 }));
+jest.mock('../../../../src/services/gamification/conquistasService', () => ({ garantirSincronizado: jest.fn() }));
 
 const prisma = require('../../../../src/config/database');
 const moduloService = require('../../../../src/services/gamification/moduloService');
+const conquistasService = require('../../../../src/services/gamification/conquistasService');
 const resumoService = require('../../../../src/services/gamification/resumoService');
 
 describe('resumoService (PULSO-TASK-256)', () => {
@@ -157,5 +159,14 @@ describe('resumoService (PULSO-TASK-256)', () => {
         await expect(resumoService.obterPreferencias('u1')).resolves.toEqual({ ativa: true });
         await expect(resumoService.atualizarPreferencias('u1', { ativa: false })).resolves.toEqual({ ativa: false });
         expect(moduloService.definirAtiva).toHaveBeenCalledWith('u1', false);
+        expect(conquistasService.garantirSincronizado).not.toHaveBeenCalled();
+    });
+
+    it('ligar o módulo sincroniza as conquistas do histórico (PULSO-TASK-258)', async () => {
+        moduloService.definirAtiva.mockResolvedValue({ ativa: true });
+
+        await resumoService.atualizarPreferencias('u1', { ativa: true });
+
+        expect(conquistasService.garantirSincronizado).toHaveBeenCalledWith('u1');
     });
 });
