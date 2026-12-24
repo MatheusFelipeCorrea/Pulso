@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-015"
 title: "Chatbot Financeiro"
-status: "In Progress"
+status: "Done"
 type: "Epic"
 priority: "High"
 sprint: "Sprint-10"

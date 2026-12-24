@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-277"
 title: "UI: prévias em lote, desfazer e cards de ação"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-10"
@@ -38,7 +38,7 @@ categories:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Contrato definido
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar
+- Nada

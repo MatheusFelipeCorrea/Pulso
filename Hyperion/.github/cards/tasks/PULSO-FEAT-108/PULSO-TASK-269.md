@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-269"
 title: "Contexto do usuário, prompt e guardrails do chat"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -47,7 +47,7 @@ categories:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Desenho do contexto e do prompt
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar
+- Nada

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-141"
 title: "Backend — aiProviderRouter, env e testes"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -39,7 +39,7 @@ categories:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Arquivos e contrato definidos
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar
+- Nada

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-113"
 title: "Lançamentos múltiplos, desfazer e ações pelo chat"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: "Sprint-10"
@@ -64,8 +64,9 @@ Como usuário, eu quero lançar vários gastos de uma vez, desfazer um lançamen
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Escopo definido com o PO em 24/12/2026
+- Lançamentos múltiplos (até 5), desfazer o último lote em 24 h e ações de aporte, lembrete e dívida
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-015/`
 
 ### ⏳ Pendente
-- PULSO-TASK-276 — API (lote, desfazer, aporte, lembrete, dívida)
-- PULSO-TASK-277 — cards e botões no chat
+- Nada

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-112"
 title: "QA e segurança do chatbot"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-10"
@@ -38,7 +38,9 @@ categories:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Matriz de testes definida
+- Testes e verificações de segurança do chatbot (isolamento, injeção de prompt, rate limit, texto puro)
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-015/`
 
 ### ⏳ Pendente
-- PULSO-TASK-275
+- Nada

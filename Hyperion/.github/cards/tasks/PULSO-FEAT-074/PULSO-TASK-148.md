@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-148"
 title: "Backend — rotas /insights e regenerar"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -46,10 +46,7 @@ Remover trava “1 insight/mês impede tudo” do service legado.
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Contratos HTTP definidos
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar rotas e cota
-
-### ⚠️ Atualização da Fase 4 (24/12/2026)
-- Sem cota mensal: `POST /regenerar` não conta regenerações; o freio é um rate limit de 5 por minuto
+- Nada

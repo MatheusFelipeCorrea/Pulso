@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-109"
 title: "Lançamento rápido por texto com prévia e confirmação"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: "Sprint-10"
@@ -57,8 +57,9 @@ Como usuário, eu quero escrever "gastei 45 no almoço no VR" e ver o lançament
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Fluxo de prévia e confirmação definido
+- Lançamento rápido por texto com prévia e confirmação (nada grava antes do Confirmar)
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-015/`
 
 ### ⏳ Pendente
-- PULSO-TASK-271 — backend
-- PULSO-TASK-272 — card de prévia e botão no Dashboard
+- Nada

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-118"
 title: "Resumo semanal por notificação"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: "Sprint-10"
@@ -46,7 +46,9 @@ Como usuário, eu quero um resumo curto da minha semana todo começo de semana, 
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Escopo definido com o PO em 24/12/2026
+- Resumo semanal por notificação (job de segunda-feira)
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-013/`
 
 ### ⏳ Pendente
-- PULSO-TASK-286 — job semanal e consumidor
+- Nada

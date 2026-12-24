@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-075"
 title: "Frontend — página Insights"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -46,13 +46,9 @@ Implementar UI do painel personalizado e ações de regenerar.
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Mapa de UI definido
+- Página `/insights` com score, resumo, você vs você, projeções, sugestões, alertas e botão Regenerar
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-013/`
 
 ### ⏳ Pendente
-- PULSO-TASK-150–151 — página e componentes
-
-### ⚠️ Atualização da Fase 4 (24/12/2026)
-- Sem cards educativos no painel: no lugar, o atalho "Pedir conteúdos ao assistente" abre o chat com o pedido pronto (PULSO-FEAT-110)
-- Botão Regenerar sem contador de cota
-- Selo "Gerado com IA" ou "Gerado por regras" conforme `geradoPor` (sem citar o provedor)
-- Ampliação de 24/12/2026: botão "Aplicar sugestão" (PULSO-FEAT-116), previsão, anomalias, assinaturas, impacto nas metas, seletor de mês e evolução do score (PULSO-FEAT-117)
+- Nada

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-150"
 title: "Frontend — InsightsPage e client"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -40,7 +40,7 @@ Estados: loading, empty (poucos dados), 503 Gemini, erro genérico, sucesso.
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Fluxos da página especificados
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar página e client
+- Nada

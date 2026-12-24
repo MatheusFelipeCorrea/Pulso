@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-286"
 title: "Job semanal de resumo e notificação"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: "Sprint-10"
@@ -38,7 +38,7 @@ categories:
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Contrato definido
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar
+- Nada

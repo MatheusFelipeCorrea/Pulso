@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-143"
 title: "Backend — insightContextBuilder"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -43,7 +43,7 @@ Sempre `where: { usuarioId }`. Retornar objeto serializável e enxuto (agregados
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Mapa de fontes definido
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar builder
+- Nada

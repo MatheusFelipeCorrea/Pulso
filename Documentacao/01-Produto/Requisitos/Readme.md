@@ -2,7 +2,7 @@
 
 Documento de rastreamento de todos os requisitos funcionais e não funcionais do sistema **Pulso**.
 
-> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens), **RF-201 a RF-204** (app mobile React Native, login Google nativo e download do APK na homepage) e **RNF-017 a RNF-021**. **Relatórios (Módulo 09) entregue** com RF-068 reescrito (sem pizza) e novos **RF-205 a RF-208** (gastos por recurso, maiores gastos, métricas rápidas e Excel com abas). **Gamificação (Módulo 11) entregue** (EPIC-019): RF-079, RF-081, RF-082 e RF-106 reescritos, RF-078/080/083/105 concluídos e novos **RF-209 a RF-214** (histórico de XP, vitrine animada, catálogo de 76 conquistas, ranking Brasil, calendário de atividade/"Quase lá"/estatísticas e animação de promoção de elo). **Fase 4 (Insights e Chatbot) em andamento** na Sprint-10: novos **RF-215** (conteúdos do YouTube sob pedido no chat) e **RF-216** (lançamento pelo chat com prévia e confirmação). **Ampliação da Fase 4 (24/12/2026):** RF-053 reescrito (conversas estilo ChatGPT guardadas por 30 dias) e novos **RF-217 a RF-227** (excluir conversas, lote e desfazer, ações pelo chat, simulação de compra, atalhos por perfil, foto do cupom, sugestões acionáveis, previsão de fechamento, anomalias e assinaturas, impacto nas metas e resumo semanal).  
+> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens), **RF-201 a RF-204** (app mobile React Native, login Google nativo e download do APK na homepage) e **RNF-017 a RNF-021**. **Relatórios (Módulo 09) entregue** com RF-068 reescrito (sem pizza) e novos **RF-205 a RF-208** (gastos por recurso, maiores gastos, métricas rápidas e Excel com abas). **Gamificação (Módulo 11) entregue** (EPIC-019): RF-079, RF-081, RF-082 e RF-106 reescritos, RF-078/080/083/105 concluídos e novos **RF-209 a RF-214** (histórico de XP, vitrine animada, catálogo de 76 conquistas, ranking Brasil, calendário de atividade/"Quase lá"/estatísticas e animação de promoção de elo). **Fase 4 (Insights e Chatbot) entregue** na Sprint-10 (RF-144, revisão semanal guiada, fica como evolução futura): novos **RF-215** (conteúdos do YouTube sob pedido no chat) e **RF-216** (lançamento pelo chat com prévia e confirmação). **Ampliação da Fase 4 (24/12/2026):** RF-053 reescrito (conversas estilo ChatGPT guardadas por 30 dias) e novos **RF-217 a RF-227** (excluir conversas, lote e desfazer, ações pelo chat, simulação de compra, atalhos por perfil, foto do cupom, sugestões acionáveis, previsão de fechamento, anomalias e assinaturas, impacto nas metas e resumo semanal).  
 > Auditoria PO: [03-Auditorias/Product Owner/00-Sumario-Executivo.md](../03-Auditorias/Product%20Owner/00-Sumario-Executivo.md) · Técnico: [Web](../02-Engenharia/Web/Readme.md) · [API](../02-Engenharia/API/Readme.md) · [Banco](../02-Engenharia/API/Database.md) · Kit: [`Hyperion/CLAUDE.md`](../../Hyperion/CLAUDE.md)
 
 ---
@@ -11,13 +11,13 @@ Documento de rastreamento de todos os requisitos funcionais e não funcionais do
 
 | Categoria | Total | Concluídos | Progresso |
 |---|---|---|---|
-| Requisitos Funcionais | 226 | 138 | ~61% |
-| Requisitos Não Funcionais | 21 | 10 | ~48% |
-| **Total** | **247** | **148** | **~60%** |
+| Requisitos Funcionais | 226 | 165 | ~73% |
+| Requisitos Não Funcionais | 21 | 11 | ~52% |
+| **Total** | **247** | **176** | **~71%** |
 
-Contagem considera apenas requisitos **100% implementados e utilizáveis**. Módulos com tela placeholder no menu (Insights, Chatbot, Perfil/Configurações) e requisitos pendentes em módulos quase prontos (`RF-139` no Dashboard, `RF-159` na Importação, `RF-198–200` em Viagens) constam como **não prontos**.
+Contagem considera apenas requisitos **100% implementados e utilizáveis**. Módulos com tela placeholder no menu (Perfil/Configurações) e requisitos pendentes em módulos quase prontos (`RF-144` em Insights, `RF-159` na Importação, `RF-198–200` em Viagens) constam como **não prontos**.
 
-**Módulos ainda não prontos / planejados:** Insights e Chatbot, Perfil e Configurações, Onboarding guiado, Cartão de Crédito e Faturas, Integrações e Bots (Telegram/Discord), Modo Casal/Família, PWA + Notificações Push e **Veículos & FIPE**.
+**Módulos ainda não prontos / planejados:** Perfil e Configurações, Onboarding guiado, Cartão de Crédito e Faturas, Integrações e Bots (Telegram/Discord), Modo Casal/Família, PWA + Notificações Push e **Veículos & FIPE**.
 
 **Fora da lista de RF (entregue):** busca global de destinos (GeoNames), estimativas de passagem com ajuste sazonal, integração opcional Duffel/Amadeus, observações na viagem, tema claro/escuro na área autenticada (`UserMenu`).
 
@@ -28,12 +28,12 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | Módulo | Total | Concluídos | Progresso |
 |---|---|---|---|
 | 🔐 Autenticação | 6 | 6 | ✅ |
-| 📊 Dashboard | 9 | 8 | 🟡 |
+| 📊 Dashboard | 9 | 9 | ✅ |
 | 💳 Transações | 13 | 13 | ✅ |
 | 🎯 Metas | 8 | 8 | ✅ |
 | 🌍 Viagens e Moedas | 14 | 11 | 🟡 |
-| 🤖 Insights | 14 | 0 | ⏳ |
-| 💬 Chatbot | 13 | 0 | ⏳ |
+| 🤖 Insights | 14 | 13 | 🟡 |
+| 💬 Chatbot | 13 | 13 | ✅ |
 | 📅 Lembretes | 6 | 6 | ✅ |
 | 🚌 Vale Transporte | 6 | 6 | ✅ |
 | 📈 Relatórios | 10 | 10 | ✅ |
@@ -41,7 +41,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | 🎮 Gamificação | 13 | 13 | ✅ |
 | 🏠 Homepage | 4 | 4 | ✅ |
 | 👥 Grupos | 15 | 15 | ✅ |
-| ⚙️ Não Funcionais | 21 | 10 | 🟡 |
+| ⚙️ Não Funcionais | 21 | 11 | 🟡 |
 | 📊 Orçamento Mensal | 7 | 7 | ✅ |
 | 💸 Divisão de Despesas | 6 | 6 | ✅ |
 | 📅 Calendário Financeiro | 5 | 5 | ✅ |
@@ -57,7 +57,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 
 **Legenda:** ✅ módulo entregue · 🟡 parcial (UI ou backend incompleto) · ⏳ aguardando prototipação/implementação
 
-> **Dashboard:** `GET /dashboard` + `DashboardPage` — saldos, gráficos, alertas, metas e saúde financeira. Destino pós-login: **`/dashboard`**. Pendente: **RF-139** (quick-add → chatbot).  
+> **Dashboard:** `GET /dashboard` + `DashboardPage` — saldos, gráficos, alertas, metas e saúde financeira. Destino pós-login: **`/dashboard`**. Botão **Lançamento rápido** (RF-139) abre o assistente do chatbot.  
 > **Importação:** fluxo upload → preview → confirmar (OFX/CSV/XLSX + PDF via Gemini) no modal do dashboard. Pendente: **RF-159** (aprendizado com ajustes do usuário). RF-160 (mapeamento manual de CSV) entregue.
 
 ---
@@ -87,7 +87,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-012 | O sistema deve exibir alertas visuais quando o gasto ultrapassar um limite definido | 🟡 Importante |
 | - [x] | RF-013 | O sistema deve exibir o progresso resumido das metas ativas | 🟡 Importante |
 | - [x] | RF-014 | O sistema deve exibir o score de saúde financeira do usuário | 🟢 Desejável |
-| - [ ] | RF-139 | O sistema deve exibir um botão de acesso rápido (quick-add) no dashboard que abre o chatbot para registro de transação em linguagem natural | 🟡 Importante |
+| - [x] | RF-139 | O sistema deve exibir um botão de acesso rápido (quick-add) no dashboard que abre o chatbot para registro de transação em linguagem natural | 🟡 Importante |
 
 **Implementação:** `api/src/services/dashboardService.js` · `web/src/pages/DashboardPage.jsx` · destino pós-login `/dashboard`.
 
@@ -158,38 +158,38 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 
 | Status | Código | Requisito | Prioridade |
 |---|---|---|---|
-| - [ ] | RF-044 | O sistema deve gerar um resumo mensal em linguagem natural analisando receitas, despesas e padrões | 🔴 Essencial |
-| - [ ] | RF-045 | O sistema deve identificar categorias onde o gasto aumentou em relação ao mês anterior | 🔴 Essencial |
-| - [ ] | RF-046 | O sistema deve gerar sugestões personalizadas de economia com base no perfil e histórico | 🟡 Importante |
-| - [ ] | RF-047 | O sistema deve gerar alertas preditivos (ex: "No ritmo atual, seu VA acaba dia 22") | 🟡 Importante |
-| - [ ] | RF-048 | O sistema deve gerar um score de saúde financeira (0-100) com base nos hábitos do usuário | 🟡 Importante |
-| - [ ] | RF-107 | O sistema deve gerar projeções futuras em 3 cenários (otimista, atual, pessimista) para 3, 6 e 12 meses | 🟡 Importante |
-| - [ ] | RF-108 | O sistema deve exibir em quanto tempo o usuário ficará negativo caso mantenha o ritmo atual de gastos | 🟡 Importante |
-| - [ ] | RF-143 | O sistema deve exibir comparações "você vs você mesmo" (mês atual vs média dos meses anteriores, por categoria e no total) | 🟡 Importante |
+| - [x] | RF-044 | O sistema deve gerar um resumo mensal em linguagem natural analisando receitas, despesas e padrões | 🔴 Essencial |
+| - [x] | RF-045 | O sistema deve identificar categorias onde o gasto aumentou em relação ao mês anterior | 🔴 Essencial |
+| - [x] | RF-046 | O sistema deve gerar sugestões personalizadas de economia com base no perfil e histórico | 🟡 Importante |
+| - [x] | RF-047 | O sistema deve gerar alertas preditivos (ex: "No ritmo atual, seu VA acaba dia 22") | 🟡 Importante |
+| - [x] | RF-048 | O sistema deve gerar um score de saúde financeira (0-100) com base nos hábitos do usuário | 🟡 Importante |
+| - [x] | RF-107 | O sistema deve gerar projeções futuras em 3 cenários (otimista, atual, pessimista) para 3, 6 e 12 meses | 🟡 Importante |
+| - [x] | RF-108 | O sistema deve exibir em quanto tempo o usuário ficará negativo caso mantenha o ritmo atual de gastos | 🟡 Importante |
+| - [x] | RF-143 | O sistema deve exibir comparações "você vs você mesmo" (mês atual vs média dos meses anteriores, por categoria e no total) | 🟡 Importante |
 | - [ ] | RF-144 | O sistema deve oferecer uma revisão semanal guiada com resumo da semana e confirmação/ajuste das transações registradas | 🟡 Importante |
-| - [ ] | RF-223 | Cada sugestão do painel deve poder ser aplicada com um clique ("Aplicar sugestão"), criando orçamento, meta ou lembrete **somente após confirmação** do usuário | 🟡 Importante |
-| - [ ] | RF-224 | O sistema deve prever como o mês corrente vai fechar (despesas e saldo) pelo ritmo de gastos e pelas recorrências pendentes | 🟡 Importante |
-| - [ ] | RF-225 | O sistema deve apontar anomalias de gasto (categoria acima do padrão, possível duplicidade, gasto atípico) e listar assinaturas/despesas recorrentes com custo mensal e anual | 🟡 Importante |
-| - [ ] | RF-226 | O sistema deve mostrar o impacto das sugestões de economia no prazo das metas ativas, com o seletor de mês e a evolução do score nos últimos 30 dias | 🟢 Desejável |
-| - [ ] | RF-227 | O sistema deve enviar toda segunda-feira uma notificação com o resumo da semana para quem teve movimentação | 🟢 Desejável |
+| - [x] | RF-223 | Cada sugestão do painel deve poder ser aplicada com um clique ("Aplicar sugestão"), criando orçamento, meta ou lembrete **somente após confirmação** do usuário | 🟡 Importante |
+| - [x] | RF-224 | O sistema deve prever como o mês corrente vai fechar (despesas e saldo) pelo ritmo de gastos e pelas recorrências pendentes | 🟡 Importante |
+| - [x] | RF-225 | O sistema deve apontar anomalias de gasto (categoria acima do padrão, possível duplicidade, gasto atípico) e listar assinaturas/despesas recorrentes com custo mensal e anual | 🟡 Importante |
+| - [x] | RF-226 | O sistema deve mostrar o impacto das sugestões de economia no prazo das metas ativas, com o seletor de mês e a evolução do score nos últimos 30 dias | 🟢 Desejável |
+| - [x] | RF-227 | O sistema deve enviar toda segunda-feira uma notificação com o resumo da semana para quem teve movimentação | 🟢 Desejável |
 
 ### Chatbot
 
 | Status | Código | Requisito | Prioridade |
 |---|---|---|---|
-| - [ ] | RF-049 | O sistema deve disponibilizar um chatbot financeiro acessível via interface de chat | 🔴 Essencial |
-| - [ ] | RF-050 | O sistema deve permitir perguntas em linguagem natural sobre transações, saldos, metas e categorias | 🔴 Essencial |
-| - [ ] | RF-051 | O sistema deve contextualizar as respostas do chatbot com os dados reais do usuário | 🔴 Essencial |
-| - [ ] | RF-052 | O sistema deve limitar o chatbot a responder apenas sobre finanças, recusando perguntas fora do escopo | 🟡 Importante |
-| - [ ] | RF-053 | O sistema deve guardar as conversas do chatbot por 30 dias desde a última atividade, no estilo ChatGPT (várias conversas com título e lista lateral) | 🟢 Desejável |
-| - [ ] | RF-215 | O chatbot deve sugerir, **somente quando o usuário pedir**, vídeos do YouTube e materiais de educação financeira escolhidos a partir dos gastos e movimentações dele | 🟡 Importante |
-| - [ ] | RF-216 | O chatbot deve transformar uma frase livre ("gastei 45 no almoço no VR") em uma prévia de transação e só registrá-la depois que o usuário confirmar | 🟡 Importante |
-| - [ ] | RF-217 | O usuário deve poder abrir, renomear e **excluir** qualquer conversa do chatbot; a exclusão apaga as mensagens e o logout não apaga as conversas | 🟡 Importante |
-| - [ ] | RF-218 | O chatbot deve aceitar várias transações numa mesma frase (até 5, cada uma com prévia) e permitir **desfazer o último lote** lançado pelo chat em até 24 h | 🟡 Importante |
-| - [ ] | RF-219 | O chatbot deve registrar aporte em meta e criar lembrete (ambos com prévia e confirmação) e consultar as dívidas pessoais do próprio usuário | 🟡 Importante |
-| - [ ] | RF-220 | O chatbot deve simular uma compra (à vista ou parcelada) com parcela, comprometimento da renda e veredito, usando números calculados pelo servidor | 🟢 Desejável |
-| - [ ] | RF-221 | O chatbot deve exibir atalhos de pergunta que mudam conforme o perfil do usuário (VA/VR, metas, orçamento, dívidas) | 🟢 Desejável |
-| - [ ] | RF-222 | O chatbot deve transformar a foto de um cupom ou nota em prévia de transação, sem guardar a imagem | 🟢 Desejável |
+| - [x] | RF-049 | O sistema deve disponibilizar um chatbot financeiro acessível via interface de chat | 🔴 Essencial |
+| - [x] | RF-050 | O sistema deve permitir perguntas em linguagem natural sobre transações, saldos, metas e categorias | 🔴 Essencial |
+| - [x] | RF-051 | O sistema deve contextualizar as respostas do chatbot com os dados reais do usuário | 🔴 Essencial |
+| - [x] | RF-052 | O sistema deve limitar o chatbot a responder apenas sobre finanças, recusando perguntas fora do escopo | 🟡 Importante |
+| - [x] | RF-053 | O sistema deve guardar as conversas do chatbot por 30 dias desde a última atividade, no estilo ChatGPT (várias conversas com título e lista lateral) | 🟢 Desejável |
+| - [x] | RF-215 | O chatbot deve sugerir, **somente quando o usuário pedir**, vídeos do YouTube e materiais de educação financeira escolhidos a partir dos gastos e movimentações dele | 🟡 Importante |
+| - [x] | RF-216 | O chatbot deve transformar uma frase livre ("gastei 45 no almoço no VR") em uma prévia de transação e só registrá-la depois que o usuário confirmar | 🟡 Importante |
+| - [x] | RF-217 | O usuário deve poder abrir, renomear e **excluir** qualquer conversa do chatbot; a exclusão apaga as mensagens e o logout não apaga as conversas | 🟡 Importante |
+| - [x] | RF-218 | O chatbot deve aceitar várias transações numa mesma frase (até 5, cada uma com prévia) e permitir **desfazer o último lote** lançado pelo chat em até 24 h | 🟡 Importante |
+| - [x] | RF-219 | O chatbot deve registrar aporte em meta e criar lembrete (ambos com prévia e confirmação) e consultar as dívidas pessoais do próprio usuário | 🟡 Importante |
+| - [x] | RF-220 | O chatbot deve simular uma compra (à vista ou parcelada) com parcela, comprometimento da renda e veredito, usando números calculados pelo servidor | 🟢 Desejável |
+| - [x] | RF-221 | O chatbot deve exibir atalhos de pergunta que mudam conforme o perfil do usuário (VA/VR, metas, orçamento, dívidas) | 🟢 Desejável |
+| - [x] | RF-222 | O chatbot deve transformar a foto de um cupom ou nota em prévia de transação, sem guardar a imagem | 🟢 Desejável |
 
 > **Nota de custo (jul/2026):** IA via **Gemini Flash** (free tier). Resumos mensais são **cacheados** (gerados 1×/mês, não a cada abertura) e o chatbot tem rate limit por usuário. Insights simples continuam **rule-based** (fora do LLM) sempre que possível.
 
@@ -553,7 +553,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [ ] | RNF-017 | Cada job agendado e evento assíncrono deve operar em fila dedicada no RabbitMQ (Topic Exchange + Dead-Letter Queue), com fallback automático (`publishOrRun`) para execução direta caso o broker fique indisponível | Mensageria | 🔴 Essencial |
 | - [ ] | RNF-018 | A camada de mensageria deve operar em conexão TCP singleton compartilhada com `prefetch` controlado, retry com backoff exponencial e chave de idempotência para evitar duplicidade | Escalabilidade | 🔴 Essencial |
 | - [ ] | RNF-019 | Notificações in-app e mensagens do chat de grupos devem ser entregues em tempo real via WebSocket autenticado por JWT (salas por usuário e por grupo), eliminando polling HTTP periódico | Tempo Real | 🔴 Essencial |
-| - [ ] | RNF-020 | Funcionalidades baseadas em LLM (Chatbot e Insights) devem operar sob roteador resiliente com rotação de chaves Gemini e fallback automático para provedor gratuito secundário (OpenRouter, modelos gratuitos) | Confiabilidade | 🔴 Essencial |
+| - [x] | RNF-020 | Funcionalidades baseadas em LLM (Chatbot e Insights) devem operar sob roteador resiliente com rotação de chaves Gemini e fallback automático para provedor gratuito secundário (OpenRouter, modelos gratuitos) | Confiabilidade | 🔴 Essencial |
 | - [ ] | RNF-021 | Os ambientes `DEV` (Lab de homologação) e `PROD` (`main`) devem ser estritamente isolados em Front (Vercel), API (Render), Banco (Neon branches) e Filas (CloudAMQP), seguindo o fluxo `dev → Sprint-X → card → Sprint-X → dev → main` | DevOps | 🔴 Essencial |
 
 > **⚠️ Arquitetura free tier revisada (dez/2026):** Front hospedado na **Vercel** (`main` = Produção, `dev` = Lab), API Node persistente no **Render Free** (`pulso-api-prod` + `pulso-api-dev` hibernando quando ocioso para respeitar as 750h/mês), banco no **Neon** (branches `main` e `dev` isoladas) e filas no **CloudAMQP Little Lemur** (até 100 filas / 1M msgs/mês). RNF-001 (≤2s exceto cold start após hibernação), RNF-007 e RNF-009 permanecem condicionados aos limites de plano gratuito.
@@ -574,7 +574,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | RF-064 / RF-065 | **Removidos** — intervalo entre vendas de VT e contador regressivo de venda não fazem mais parte do escopo |
 | RF-076 | Toggle claro/escuro na **landing** (`PublicHeader`) e na área autenticada (**`UserMenu`**); preferência em `ds-theme-preference` (legado `ds-theme`) |
 | RF-103 / RF-104 | `modoUso` no cadastro/onboarding e na API de VT; sidebar já oculta VT conforme modo (`filterSidebarByUser`); tela de perfil/configurações ainda pendente |
-| RF-139 | Quick-add planejado como FAB no dashboard, reutilizando o parser em linguagem natural do chatbot (Gemini Flash) |
+| RF-139 | Quick-add entregue como botão "Lançamento rápido" no dashboard, reutilizando o parser em linguagem natural do chatbot (prévia + confirmação) |
 | RF-141 | Sugestão de categoria via similaridade de texto (coeficiente de Dice sobre bigramas, hand-rolled/sem dependência) comparando a descrição digitada com o histórico do próprio usuário (mesmo tipo). Preenchimento automático discreto no formulário de transação (apenas ao criar), sem sobrescrever escolha manual |
 | RF-155–158 / RF-160 | Importação entregue — `POST /importacoes/analisar` + `/confirmar`, parsers OFX/CSV/XLSX/PDF, preview no dashboard, dedupe, mapeamento manual de colunas |
 | RF-159 (futuro) | Import de extratos deve reaproveitar/alimentar o mesmo motor de sugestão do RF-141 quando implementado (aprendizado com ajustes) |

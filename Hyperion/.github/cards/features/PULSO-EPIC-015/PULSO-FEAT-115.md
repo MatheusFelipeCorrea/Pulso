@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-115"
 title: "Lançamento por foto do cupom"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: "Sprint-10"
@@ -54,8 +54,9 @@ Como usuário, eu quero tirar foto de um cupom e ver a transação pronta para c
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Escopo definido com o PO em 24/12/2026
+- Lançamento por foto do cupom, sem guardar a imagem
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-015/`
 
 ### ⏳ Pendente
-- PULSO-TASK-280 — API de leitura do cupom
-- PULSO-TASK-281 — UI de envio da foto
+- Nada

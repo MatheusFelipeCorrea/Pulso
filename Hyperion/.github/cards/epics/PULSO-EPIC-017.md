@@ -48,16 +48,16 @@ categories:
 ### 1. Fase 4 — IA e módulos de produto
 
 **Base compartilhada (primeiro):**
-- [ ] `aiProviderRouter` único (D-009, RNF-020): pool de chaves Gemini com rodízio, fallback automático para OpenRouter em `429`, timeout ou `5xx`, e `503` claro quando não houver chave
-- [ ] Chaves separadas por fluxo: PDF segue em `GEMINI_API_KEY_PDF`; Insights e Chatbot usam o pool novo
+- [x] `aiProviderRouter` único (D-009, RNF-020): pool de chaves Gemini com rodízio, fallback automático para OpenRouter em `429`, timeout ou `5xx`, e `503` claro quando não houver chave
+- [x] Chaves separadas por fluxo: PDF segue em `GEMINI_API_KEY_PDF`; Insights e Chatbot usam o pool novo
 
 **Módulos e requisitos em aberto:**
 
 | Módulo | Frente | Requisitos abertos |
 |--------|--------|--------------------|
-| 06 | Insights (EPIC-013) | RF-044 a RF-048, RF-107, RF-108, RF-143, RF-144 |
-| 06 | Chatbot (EPIC-015) | RF-049 a RF-053 |
-| 02 | Quick-add no Dashboard | RF-139 (depende do chatbot) |
+| 06 | Insights (EPIC-013) | ~~RF-044 a RF-048, RF-107, RF-108, RF-143~~ entregues na Sprint-10; resta **RF-144** (revisão semanal guiada, evolução futura) |
+| 06 | Chatbot (EPIC-015) | ~~RF-049 a RF-053~~ entregues na Sprint-10 |
+| 02 | Quick-add no Dashboard | ~~RF-139~~ entregue na Sprint-10 |
 | 20 | Importação: aprendizado de categoria | RF-159 |
 | 10 | Perfil e Configurações | RF-073 a RF-075, RF-077, RF-078, RF-103, RF-104, RF-145 a RF-149 |
 | 11 | Gamificação | RF-079 a RF-083, RF-105, RF-106 (em andamento em PULSO-EPIC-019, Sprint-9) |
@@ -103,8 +103,8 @@ categories:
 - PULSO-EPIC-013 (Insights Inteligentes)
 - PULSO-EPIC-015 (Chatbot Financeiro)
 - PULSO-EPIC-018 (Relatórios Financeiros) — Done
-- PULSO-EPIC-019 (Gamificação) — In Progress
-- A criar: roteador de IA, módulos 10/19, Viagens multimodal, módulos 21 a 25
+- PULSO-EPIC-019 (Gamificação) — Done (Sprint-9)
+- A criar: módulos 10/19, Viagens multimodal, módulos 21 a 25
 
 ## 📋 Resumo
 
@@ -113,4 +113,4 @@ categories:
 - Módulo 09 (Relatórios) entregue no EPIC-018, na Sprint-9
 
 ### ⏳ Pendente
-- Release para a `main`, Fase 4 (IA e módulos) e Fase 5 (multimodal e módulos 21 a 25); mobile adiado
+- Release para a `main`, módulos 10/19 da Fase 4 e Fase 5 (multimodal e módulos 21 a 25); mobile adiado
