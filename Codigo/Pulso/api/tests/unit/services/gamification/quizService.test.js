@@ -252,6 +252,46 @@ describe('quizService (PULSO-TASK-261)', () => {
         });
     });
 
+    describe('situacaoDeHoje', () => {
+        it('sem quiz criado: pendente, sem criar nada', async () => {
+            prisma.quizDiario.findUnique.mockResolvedValue(null);
+            await expect(quizService.situacaoDeHoje('u1')).resolves.toEqual({
+                status: 'PENDENTE',
+                total: 7,
+                respondidas: 0,
+                acertos: 0,
+                xpGanho: 0,
+                xpMaximo: 70,
+            });
+            expect(prisma.quizDiario.create).not.toHaveBeenCalled();
+        });
+
+        it('em andamento: conta só as perguntas respondidas', async () => {
+            prisma.quizDiario.findUnique.mockResolvedValue({
+                status: 'EM_ANDAMENTO',
+                respostas: [
+                    { respondidaEm: new Date(), correta: true },
+                    { respondidaEm: new Date(), correta: false },
+                    { respondidaEm: null, correta: false },
+                ],
+            });
+            await expect(quizService.situacaoDeHoje('u1')).resolves.toMatchObject({
+                status: 'EM_ANDAMENTO',
+                respondidas: 2,
+                acertos: 1,
+                xpGanho: 5,
+            });
+        });
+
+        it('concluído: soma +20 de conclusão (e +15 se gabaritou)', async () => {
+            const respostas = (acertos) =>
+                Array.from({ length: 7 }, (_, i) => ({ respondidaEm: new Date(), correta: i < acertos }));
+            prisma.quizDiario.findUnique.mockResolvedValue({ status: 'CONCLUIDO', respostas: respostas(5) });
+            await expect(quizService.situacaoDeHoje('u1')).resolves.toMatchObject({ status: 'CONCLUIDO', acertos: 5, xpGanho: 45 });
+            prisma.quizDiario.findUnique.mockResolvedValue({ status: 'CONCLUIDO', respostas: respostas(7) });
+            await expect(quizService.situacaoDeHoje('u1')).resolves.toMatchObject({ acertos: 7, xpGanho: 70 });
+        });
+    });
     describe('responder', () => {
         beforeEach(() => {
             prisma.quizDiario.findUnique.mockResolvedValue(quiz({ status: 'PENDENTE' }));

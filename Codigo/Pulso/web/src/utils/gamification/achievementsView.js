@@ -1,0 +1,100 @@
+import { CATEGORIAS, RARIDADES } from './achievementTheme.js'
+
+/** Regras de exibição das conquistas na tela `/achievements` (PULSO-TASK-264/265). */
+
+export const percentual = (progresso) => {
+  if (!progresso?.alvo) return 0
+  return Math.max(0, Math.min(100, (Number(progresso.atual) / Number(progresso.alvo)) * 100))
+}
+
+const porDataDesc = (a, b) => String(b.desbloqueadaEm).localeCompare(String(a.desbloqueadaEm))
+const porProgressoDesc = (a, b) => percentual(b.progresso) - percentual(a.progresso) || a.ordem - b.ordem
+
+export const desbloqueadasRecentes = (catalogo = []) => catalogo.filter((c) => c.desbloqueada).sort(porDataDesc)
+
+/** As bloqueadas mais perto de sair, com maior progresso primeiro. */
+export const proximasConquistas = (catalogo = []) => catalogo.filter((c) => !c.desbloqueada).sort(porProgressoDesc)
+
+/** Mini badges do resumo: recentes primeiro, completando com as bloqueadas mais próximas. */
+export const miniaturasDoResumo = (catalogo = [], quantidade = 12) =>
+  [...desbloqueadasRecentes(catalogo), ...proximasConquistas(catalogo)].slice(0, quantidade)
+
+export const STATUS_FILTRO = [
+  { valor: 'TODAS', rotulo: 'Todas' },
+  { valor: 'DESBLOQUEADAS', rotulo: 'Desbloqueadas' },
+  { valor: 'BLOQUEADAS', rotulo: 'Bloqueadas' },
+]
+
+const semAcento = (texto) =>
+  String(texto ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+/** Filtros do painel "Ver todas": status, categoria, raridade e busca por nome/descrição. */
+export const filtrarConquistas = (
+  catalogo = [],
+  { status = 'TODAS', categoria = 'TODAS', raridade = 'TODAS', busca = '' } = {}
+) => {
+  const termo = semAcento(busca).trim()
+  return catalogo.filter((c) => {
+    if (status === 'DESBLOQUEADAS' && !c.desbloqueada) return false
+    if (status === 'BLOQUEADAS' && c.desbloqueada) return false
+    if (categoria !== 'TODAS' && c.categoria !== categoria) return false
+    if (raridade !== 'TODAS' && c.raridade !== raridade) return false
+    if (termo && !semAcento(`${c.nome} ${c.descricao}`).includes(termo)) return false
+    return true
+  })
+}
+
+/** Agrupa na ordem das categorias do catálogo; categorias sem itens somem. */
+export const agruparPorCategoria = (lista = []) =>
+  Object.keys(CATEGORIAS)
+    .map((categoria) => ({
+      categoria,
+      rotulo: CATEGORIAS[categoria].label,
+      itens: lista.filter((c) => c.categoria === categoria).sort((a, b) => a.ordem - b.ordem),
+    }))
+    .filter((grupo) => grupo.itens.length)
+
+/** "Metas 3/8" por categoria, sobre o catálogo inteiro (não sobre o filtro). */
+export const contadoresPorCategoria = (catalogo = []) =>
+  Object.keys(CATEGORIAS).map((categoria) => {
+    const itens = catalogo.filter((c) => c.categoria === categoria)
+    return {
+      categoria,
+      rotulo: CATEGORIAS[categoria].label,
+      total: itens.length,
+      desbloqueadas: itens.filter((c) => c.desbloqueada).length,
+    }
+  })
+
+export const RARIDADES_FILTRO = Object.entries(RARIDADES).map(([valor, { label }]) => ({ valor, rotulo: label }))
+
+const formatadorData = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+})
+
+export const formatarData = (iso) => (iso ? formatadorData.format(new Date(iso)) : '')
+
+/** Frase curta do que falta (ou de quando foi desbloqueada) para o cartão da conquista. */
+export const subtituloDaConquista = (conquista) => {
+  if (conquista.desbloqueada) return `Desbloqueada em ${formatarData(conquista.desbloqueadaEm)}`
+  const { progresso } = conquista
+  if (progresso?.alvo) return `${Number(progresso.atual)} de ${Number(progresso.alvo)}`
+  return 'Bloqueada'
+}
+
+const formatadorDataHora = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** Ex.: 24/12 às 14:30 (horário de Brasília). */
+export const formatarDataHora = (iso) => (iso ? formatadorDataHora.format(new Date(iso)).replace(',', ' às') : '')

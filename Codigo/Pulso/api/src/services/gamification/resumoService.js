@@ -3,6 +3,8 @@ const { addDays } = require('../../utils/dateTimezone');
 const moduloService = require('./moduloService');
 const conquistasService = require('./conquistasService');
 const challengeService = require('./challengeService');
+const quizService = require('./quizService');
+const tipService = require('./tipService');
 const logger = require('../../utils/logger');
 const { streakAtual } = require('./streakService');
 const { calcularElo } = require('./eloService');
@@ -18,19 +20,19 @@ const mapConquistaRecente = ({ conquista, desbloqueadaEm }) => ({
     desbloqueadaEm: desbloqueadaEm.toISOString(),
 });
 
-/** Falha ao montar o desafio não derruba o resumo: a tela mostra o resto. */
-const desafioDoMes = async (usuarioId) => {
+/** Cada bloco extra do resumo falha sozinho: a tela mostra o resto e o bloco vem `null`. */
+const semFalhar = async (bloco, usuarioId, fn) => {
     try {
-        return await challengeService.obterDesafioAtual(usuarioId);
+        return await fn();
     } catch (error) {
-        logger.error(`[gamificacao] desafio do mês falhou para ${usuarioId}: ${error?.message ?? error}`);
+        logger.error(`[gamificacao] ${bloco} falhou para ${usuarioId}: ${error?.message ?? error}`);
         return null;
     }
 };
 
 /**
  * Tudo o que a tela `/achievements` mostra de uma vez (contrato da PULSO-FEAT-103).
- * `quizHoje` e `dica` ficam `null` até a tela (FEAT-107); o desafio mensal nasce no primeiro acesso do mês.
+ * O desafio mensal nasce no primeiro acesso do mês; `quizHoje` não cria o quiz (quem cria é o modal).
  */
 const obterResumo = async (usuarioId) => {
     if (!(await moduloService.gamificacaoAtiva(usuarioId))) return { ativa: false };
@@ -49,7 +51,11 @@ const obterResumo = async (usuarioId) => {
     ]);
 
     const xpTotal = sequencia?.xp ?? 0;
-    const desafio = await desafioDoMes(usuarioId);
+    const [desafio, quizHoje, dica] = await Promise.all([
+        semFalhar('desafio do mês', usuarioId, () => challengeService.obterDesafioAtual(usuarioId)),
+        semFalhar('quiz de hoje', usuarioId, () => quizService.situacaoDeHoje(usuarioId)),
+        semFalhar('dica do dia', usuarioId, () => tipService.obterDicaDoDia(usuarioId)),
+    ]);
 
     return {
         ativa: true,
@@ -57,8 +63,8 @@ const obterResumo = async (usuarioId) => {
         xp: { total: xpTotal, elo: calcularElo(xpTotal) },
         conquistas: { desbloqueadas, total, recentes: recentes.map(mapConquistaRecente) },
         desafio,
-        quizHoje: null,
-        dica: null,
+        quizHoje,
+        dica,
     };
 };
 
