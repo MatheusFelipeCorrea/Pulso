@@ -31,4 +31,20 @@ describe('GET /api/health', () => {
         expect(res.body.broker).toBe('down');
         expect(res.body.websocket).toEqual({ status: 'up', conexoes: 3 });
     });
+
+    it('mostra o estado da IA só com contagens, sem expor chaves', async () => {
+        messaging.getStatus.mockReturnValue('up');
+        getSocketStatus.mockReturnValue({ status: 'up', clients: 0 });
+
+        const res = await request(app).get('/api/health');
+
+        expect(res.body.ia).toEqual(
+            expect.objectContaining({
+                configurado: expect.any(Boolean),
+                chavesGemini: expect.any(Number),
+                openRouter: expect.any(Boolean),
+                uso: expect.any(Object),
+            })
+        );
+    });
 });

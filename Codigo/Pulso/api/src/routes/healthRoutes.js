@@ -1,6 +1,7 @@
 const { Router } = require('express');
 const messaging = require('../messaging');
 const { getSocketStatus } = require('../realtime/socketServer');
+const aiProviderRouter = require('../services/ai/aiProviderRouter');
 
 const router = Router();
 
@@ -12,6 +13,7 @@ router.get('/', (req, res) => {
         message: '💜 Pulso API rodando!',
         broker: messaging.getStatus(),
         websocket: { status: websocket.status, conexoes: websocket.clients },
+        ia: aiProviderRouter.obterEstatisticas(),
     });
 });
 
