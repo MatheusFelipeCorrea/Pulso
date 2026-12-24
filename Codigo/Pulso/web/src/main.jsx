@@ -33,6 +33,7 @@ import './styles/landing.css'
 import './styles/dashboard.css'
 import './styles/reports.css'
 import './styles/insights.css'
+import './styles/chatbot.css'
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>

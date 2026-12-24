@@ -1,0 +1,137 @@
+import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { History } from 'lucide-react'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
+import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmModal.jsx'
+import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
+import { useChatbot } from '@/hooks/useChatbot.js'
+import { ChatPanel } from '@/components/features/chatbot/ChatPanel.jsx'
+import { ConversationList } from '@/components/features/chatbot/ConversationList.jsx'
+
+const limparPergunta = (valor) => String(valor ?? '').trim().slice(0, 1000)
+
+export default function ChatbotPage() {
+  const toast = useToast()
+  const [searchParams] = useSearchParams()
+  // A pergunta vem de um link (ex.: "Pedir ao assistente" nos Insights): só preenche a caixa, quem envia é o usuário.
+  const perguntaDaUrl = limparPergunta(searchParams.get('pergunta'))
+  const chat = useChatbot()
+
+  const [listaAberta, setListaAberta] = useState(false)
+  const [renomeando, setRenomeando] = useState(null)
+  const [novoTitulo, setNovoTitulo] = useState('')
+  const [excluindo, setExcluindo] = useState(null)
+  const [salvando, setSalvando] = useState(false)
+
+  const selecionar = (id) => {
+    setListaAberta(false)
+    chat.selecionar(id)
+  }
+
+  const nova = () => {
+    setListaAberta(false)
+    chat.novaConversa()
+  }
+
+  const abrirRenomear = (conversa) => {
+    setRenomeando(conversa)
+    setNovoTitulo(conversa.titulo)
+  }
+
+  const salvarTitulo = async () => {
+    setSalvando(true)
+    const resultado = await chat.renomear(renomeando.id, novoTitulo.trim())
+    setSalvando(false)
+    if (resultado.ok) setRenomeando(null)
+    else toast.error(resultado.erro)
+  }
+
+  const confirmarExclusao = async () => {
+    setSalvando(true)
+    const resultado = await chat.excluir(excluindo.id)
+    setSalvando(false)
+    if (resultado.ok) {
+      toast.success('Conversa excluída.')
+      setExcluindo(null)
+    } else {
+      toast.error(resultado.erro)
+    }
+  }
+
+  return (
+    <div className="chatbot-page">
+      <header className="chatbot-page__header">
+        <div>
+          <h1>Assistente</h1>
+          <p>Tire dúvidas sobre as suas finanças e lance gastos conversando.</p>
+        </div>
+        <Button
+          className="chatbot-page__history-toggle"
+          variant="outline"
+          leftIcon={<History size={16} />}
+          onClick={() => setListaAberta((aberta) => !aberta)}
+          aria-expanded={listaAberta}
+        >
+          Conversas
+        </Button>
+      </header>
+
+      <div className="chatbot-page__body">
+        <aside className={`chatbot-page__list${listaAberta ? ' chatbot-page__list--open' : ''}`}>
+          <ConversationList
+            conversas={chat.conversas}
+            carregando={chat.carregandoConversas}
+            ativaId={chat.conversaId}
+            onSelecionar={selecionar}
+            onNova={nova}
+            onRenomear={abrirRenomear}
+            onExcluir={setExcluindo}
+          />
+        </aside>
+
+        <section className="chatbot-page__chat" aria-label="Chat">
+          <ChatPanel chat={chat} textoInicial={perguntaDaUrl} />
+        </section>
+      </div>
+
+      <Modal isOpen={Boolean(renomeando)} onClose={salvando ? undefined : () => setRenomeando(null)} size="sm">
+        <form
+          className="chat-modal"
+          onSubmit={(evento) => {
+            evento.preventDefault()
+            if (novoTitulo.trim()) salvarTitulo()
+          }}
+        >
+          <h2 className="chat-modal__title">Renomear conversa</h2>
+          <InputText
+            label="Título"
+            value={novoTitulo}
+            onChange={(evento) => setNovoTitulo(evento.target.value)}
+            maxLength={80}
+            autoFocus
+          />
+          <div className="chat-modal__footer">
+            <Button variant="outline" onClick={() => setRenomeando(null)} disabled={salvando}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={salvando} disabled={!novoTitulo.trim()}>
+              Salvar
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmModal
+        isOpen={Boolean(excluindo)}
+        onClose={() => setExcluindo(null)}
+        onConfirm={confirmarExclusao}
+        title="Excluir conversa?"
+        message={excluindo ? `"${excluindo.titulo}" será apagada com todas as mensagens. Isso não pode ser desfeito.` : ''}
+        confirmLabel="Excluir"
+        loading={salvando}
+      />
+    </div>
+  )
+}
