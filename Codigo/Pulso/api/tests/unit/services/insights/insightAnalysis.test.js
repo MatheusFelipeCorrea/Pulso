@@ -137,7 +137,8 @@ describe('insightAnalysis', () => {
             const contexto = contextoPadrao();
             const textos = textosPorRegras(contexto, analisar(contexto));
 
-            expect(textos.resumoMensal).toMatch(/Você recebeu R\$\s*5\.000,00 e gastou R\$\s*2\.314,90/);
+            expect(textos.resumoMensal).not.toMatch(/Você recebeu/);
+            expect(textos.resumoMensal).toMatch(/despesas|maior peso|primeiro passo/i);
             expect(textos.comentarios.Alimentação).toMatch(/acima da sua média/);
             expect(textos.sugestoes.length).toBeGreaterThan(0);
         });
@@ -162,7 +163,7 @@ describe('insightAnalysis', () => {
             const contexto = contextoPadrao({ mes: '2026-11' });
             const textos = textosPorRegras(contexto, analisar(contexto));
 
-            expect(textos.resumoMensal).toMatch(/caíram|subiram|igual|gastou/);
+            expect(textos.resumoMensal).toMatch(/caíram|subiram|iguais|gastos|maior peso|primeiro passo/i);
         });
     });
 });

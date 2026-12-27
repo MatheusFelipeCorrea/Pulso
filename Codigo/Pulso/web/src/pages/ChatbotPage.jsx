@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { History } from 'lucide-react'
+import { History, MessageCircle } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmModal.jsx'
@@ -10,7 +11,10 @@ import { useChatbot } from '@/hooks/useChatbot.js'
 import { ChatPanel } from '@/components/features/chatbot/ChatPanel.jsx'
 import { ConversationList } from '@/components/features/chatbot/ConversationList.jsx'
 
-const limparPergunta = (valor) => String(valor ?? '').trim().slice(0, 1000)
+const limparPergunta = (valor) =>
+  String(valor ?? '')
+    .trim()
+    .slice(0, 1000)
 
 export default function ChatbotPage() {
   const toast = useToast()
@@ -63,19 +67,26 @@ export default function ChatbotPage() {
   return (
     <div className="chatbot-page">
       <header className="chatbot-page__header">
-        <div>
-          <h1>Assistente</h1>
-          <p>Tire dúvidas sobre as suas finanças e lance gastos conversando.</p>
+        <div className="chatbot-page__intro">
+          <span className="chatbot-page__mark" aria-hidden>
+            <MessageCircle size={22} />
+          </span>
+          <div>
+            <h1>Assistente</h1>
+            <p>Tire dúvidas sobre as suas finanças e lance gastos conversando.</p>
+          </div>
         </div>
-        <Button
-          className="chatbot-page__history-toggle"
-          variant="outline"
-          leftIcon={<History size={16} />}
-          onClick={() => setListaAberta((aberta) => !aberta)}
-          aria-expanded={listaAberta}
-        >
-          Conversas
-        </Button>
+        <Tooltip content={listaAberta ? 'Fechar a lista de conversas' : 'Abrir a lista de conversas'} position="bottom">
+          <Button
+            className="chatbot-page__history-toggle"
+            variant="outline"
+            leftIcon={<History size={16} />}
+            onClick={() => setListaAberta((aberta) => !aberta)}
+            aria-expanded={listaAberta}
+          >
+            Conversas
+          </Button>
+        </Tooltip>
       </header>
 
       <div className="chatbot-page__body">
@@ -128,7 +139,9 @@ export default function ChatbotPage() {
         onClose={() => setExcluindo(null)}
         onConfirm={confirmarExclusao}
         title="Excluir conversa?"
-        message={excluindo ? `"${excluindo.titulo}" será apagada com todas as mensagens. Isso não pode ser desfeito.` : ''}
+        message={
+          excluindo ? `"${excluindo.titulo}" será apagada com todas as mensagens. Isso não pode ser desfeito.` : ''
+        }
         confirmLabel="Excluir"
         loading={salvando}
       />

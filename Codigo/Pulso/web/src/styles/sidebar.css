@@ -231,11 +231,15 @@
 
 .sidebar-link:hover {
   background: var(--sidebar-hover);
+  color: var(--sidebar-text);
+  text-decoration: none;
 }
 
-.sidebar-link--active {
+.sidebar-link--active,
+.sidebar-link--active:hover {
   background: var(--sidebar-active-bg);
   color: var(--sidebar-active-text);
+  text-decoration: none;
 }
 
 .sidebar-link--active .sidebar-link__icon {
@@ -330,7 +334,8 @@
   transform: scaleY(1);
 }
 
-.dark .sidebar-link--active {
+.dark .sidebar-link--active,
+.dark .sidebar-link--active:hover {
   background: #7C3AED;
   color: #FFFFFF;
 }
@@ -354,7 +359,8 @@
   z-index: 1;
 }
 
-.dark .sidebar-sublink--active {
+.dark .sidebar-sublink--active,
+.dark .sidebar-sublink--active:hover {
   background: rgb(124 58 237 / 0.18);
   color: #EDE9FE;
 }
@@ -398,11 +404,14 @@
 .sidebar-sublink:hover {
   background: var(--sidebar-hover);
   color: var(--sidebar-text);
+  text-decoration: none;
 }
 
-.sidebar-sublink--active {
+.sidebar-sublink--active,
+.sidebar-sublink--active:hover {
   background: var(--sidebar-active-bg);
   color: var(--sidebar-active-text);
+  text-decoration: none;
 }
 
 .sidebar-sublink__icon {

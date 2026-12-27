@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, ImagePlus, X } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { GroupThumbnail } from '@/components/features/groups/GroupThumbnail.jsx'
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp'
@@ -74,14 +75,16 @@ export function GroupImagePicker({
       <div className="group-image-picker__preview-wrap">
         <GroupThumbnail nome={nome} src={displayUrl} size={size} className="group-image-picker__preview" />
         {file ? (
-          <button
-            type="button"
-            className="group-image-picker__clear"
-            aria-label="Remover imagem selecionada"
-            onClick={handleClear}
-          >
-            <X size={14} aria-hidden />
-          </button>
+          <Tooltip content="Remover imagem" position="left">
+            <button
+              type="button"
+              className="group-image-picker__clear"
+              aria-label="Remover imagem selecionada"
+              onClick={handleClear}
+            >
+              <X size={14} aria-hidden />
+            </button>
+          </Tooltip>
         ) : null}
       </div>
 

@@ -4,14 +4,11 @@ import { Copy, Crown, Link2, QrCode, RefreshCw, Share2, Upload, Users, X } from 
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { PulsoBadgeByKind } from '@/components/badges/PulsoBadge.jsx'
 import { badgeKindFromPapelGrupo } from '@/components/badges/enumMappers.js'
-import {
-  buildGrupoInviteLink,
-  formatGrupoCodigoDisplay,
-  formatGrupoInviteLinkDisplay,
-} from '@/utils/groupInvite.js'
+import { buildGrupoInviteLink, formatGrupoCodigoDisplay, formatGrupoInviteLinkDisplay } from '@/utils/groupInvite.js'
 import { formatGrupoMembroDisplayNome } from '@/utils/groupFormat.js'
 import { GroupThumbnail } from '@/components/features/groups/GroupThumbnail.jsx'
 import { getGrupoImagemExibicao } from '@/utils/groupImage.js'
@@ -204,9 +201,16 @@ export function InviteGroupModal({ open, grupo, onClose, onCopyCode, isAdmin, on
             <span className="group-invite-modal__link-label">Link do convite</span>
             <div className="group-invite-modal__link-row">
               <p className="group-invite-modal__link-url">{inviteLinkDisplay}</p>
-              <button type="button" className="group-invite-modal__link-copy" onClick={copyLink} aria-label="Copiar link">
-                <Copy size={16} aria-hidden />
-              </button>
+              <Tooltip content="Copiar link" position="left">
+                <button
+                  type="button"
+                  className="group-invite-modal__link-copy"
+                  onClick={copyLink}
+                  aria-label="Copiar link"
+                >
+                  <Copy size={16} aria-hidden />
+                </button>
+              </Tooltip>
             </div>
           </div>
         </section>
@@ -225,9 +229,7 @@ export function InviteGroupModal({ open, grupo, onClose, onCopyCode, isAdmin, on
               return (
                 <div key={membro.id} className="group-invite-modal__member">
                   <div className="group-invite-modal__member-leading">
-                    {isAdmin ? (
-                      <Crown size={13} className="group-invite-modal__member-crown" aria-hidden />
-                    ) : null}
+                    {isAdmin ? <Crown size={13} className="group-invite-modal__member-crown" aria-hidden /> : null}
                     <Avatar name={displayNome} src={membro.urlAvatar} size="sm" fallback="color" />
                   </div>
                   <span className="group-invite-modal__member-name">{displayNome}</span>

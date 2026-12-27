@@ -1,6 +1,7 @@
-import { MessageSquarePlus, Pencil, Trash2 } from 'lucide-react'
+import { MessageCircle, MessageSquare, MessageSquarePlus, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
 import { agruparConversas } from '@/utils/chatbotUtils.js'
 
@@ -10,7 +11,13 @@ export function ConversationList({ conversas, carregando, ativaId, onSelecionar,
 
   return (
     <nav className="chat-conversations" aria-label="Conversas">
-      <Button fullWidth leftIcon={<MessageSquarePlus size={18} />} onClick={onNova}>
+      <div className="chat-conversations__head">
+        <h2>Conversas</h2>
+        <Tooltip content="As conversas ficam salvas por 30 dias sem atividade" position="bottom">
+          <span>30 dias</span>
+        </Tooltip>
+      </div>
+      <Button variant="secondary" fullWidth leftIcon={<MessageSquarePlus size={18} />} onClick={onNova}>
         Nova conversa
       </Button>
 
@@ -23,7 +30,10 @@ export function ConversationList({ conversas, carregando, ativaId, onSelecionar,
 
       {!carregando && conversas.length === 0 ? (
         <p className="chat-muted chat-conversations__empty">
-          Suas conversas aparecem aqui e ficam salvas por 30 dias sem atividade.
+          <span className="chat-conversations__empty-icon" aria-hidden>
+            <MessageCircle size={18} />
+          </span>
+          <span>Suas conversas aparecem aqui e ficam salvas por 30 dias sem atividade.</span>
         </p>
       ) : null}
 
@@ -36,18 +46,24 @@ export function ConversationList({ conversas, carregando, ativaId, onSelecionar,
                 key={conversa.id}
                 className={`chat-conversations__item${conversa.id === ativaId ? ' chat-conversations__item--active' : ''}`}
               >
-                <button
-                  type="button"
-                  className="chat-conversations__title"
-                  onClick={() => onSelecionar(conversa.id)}
-                  aria-current={conversa.id === ativaId ? 'true' : undefined}
-                >
-                  {conversa.titulo}
-                </button>
+                <Tooltip content={conversa.titulo} position="right" bare>
+                  <button
+                    type="button"
+                    className="chat-conversations__title"
+                    onClick={() => onSelecionar(conversa.id)}
+                    aria-current={conversa.id === ativaId ? 'true' : undefined}
+                  >
+                    <span className="chat-conversations__icon" aria-hidden>
+                      <MessageSquare size={16} />
+                    </span>
+                    <span>{conversa.titulo}</span>
+                  </button>
+                </Tooltip>
                 <span className="chat-conversations__tools">
                   <IconButton
                     variant="ghost"
                     size="sm"
+                    tooltip="Renomear conversa"
                     ariaLabel={`Renomear conversa ${conversa.titulo}`}
                     icon={<Pencil size={14} />}
                     onClick={() => onRenomear(conversa)}
@@ -55,6 +71,7 @@ export function ConversationList({ conversas, carregando, ativaId, onSelecionar,
                   <IconButton
                     variant="ghost"
                     size="sm"
+                    tooltip="Excluir conversa"
                     ariaLabel={`Excluir conversa ${conversa.titulo}`}
                     icon={<Trash2 size={14} />}
                     onClick={() => onExcluir(conversa)}

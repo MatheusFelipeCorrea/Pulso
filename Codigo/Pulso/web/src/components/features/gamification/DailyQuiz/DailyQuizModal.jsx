@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { ArrowRight, Check, Lightbulb, X } from 'lucide-react'
 import { useDailyQuiz } from '../../../../hooks/useDailyQuiz.js'
 import { useContadorAnimado, useReducedMotion } from '../../../../utils/gamification/motion.js'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { EloEmblem } from '../EloEmblem/EloEmblem.jsx'
 import { Confetti } from './Confetti.jsx'
 
@@ -270,15 +271,17 @@ export function DailyQuizModal({ isOpen, onClose, onConcluido }) {
             Quiz do dia
           </h2>
           <span className="pulso-quiz__selo">+XP</span>
-          <button
-            type="button"
-            className="pulso-quiz__fechar"
-            onClick={onClose}
-            aria-label="Fechar quiz"
-            data-quiz-action
-          >
-            <X size={20} />
-          </button>
+          <Tooltip content="Fechar quiz" position="left">
+            <button
+              type="button"
+              className="pulso-quiz__fechar"
+              onClick={onClose}
+              aria-label="Fechar quiz"
+              data-quiz-action
+            >
+              <X size={20} />
+            </button>
+          </Tooltip>
         </header>
 
         <div className="pulso-quiz__corpo">

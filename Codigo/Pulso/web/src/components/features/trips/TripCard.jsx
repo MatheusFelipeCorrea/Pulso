@@ -195,22 +195,26 @@ export function TripCard({ viagem, catalogMap = {}, onDetails, onEdit, onDelete 
       </aside>
 
       <div className="trip-card__actions">
-        <button
-          type="button"
-          className="trip-card__action-btn trip-card__action-btn--edit"
-          aria-label={`Editar viagem ${destinationLabel}`}
-          onClick={() => onEdit?.(viagem)}
-        >
-          <Pencil size={15} />
-        </button>
-        <button
-          type="button"
-          className="trip-card__action-btn trip-card__action-btn--delete"
-          aria-label={`Excluir viagem ${destinationLabel}`}
-          onClick={() => onDelete?.(viagem)}
-        >
-          <Trash2 size={15} />
-        </button>
+        <Tooltip content="Editar viagem">
+          <button
+            type="button"
+            className="trip-card__action-btn trip-card__action-btn--edit"
+            aria-label={`Editar viagem ${destinationLabel}`}
+            onClick={() => onEdit?.(viagem)}
+          >
+            <Pencil size={15} />
+          </button>
+        </Tooltip>
+        <Tooltip content="Excluir viagem">
+          <button
+            type="button"
+            className="trip-card__action-btn trip-card__action-btn--delete"
+            aria-label={`Excluir viagem ${destinationLabel}`}
+            onClick={() => onDelete?.(viagem)}
+          >
+            <Trash2 size={15} />
+          </button>
+        </Tooltip>
       </div>
     </article>
   )

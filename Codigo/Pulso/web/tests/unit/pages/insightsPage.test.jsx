@@ -193,11 +193,22 @@ describe('InsightsPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Insights' })).toBeInTheDocument()
     await waitFor(() => expect(insightService.obterPainel).toHaveBeenCalledWith({ mes: '2026-12' }, expect.anything()))
     expect(await screen.findByText('Seu mês pede atenção.')).toBeInTheDocument()
-    expect(screen.getByText('Você recebeu mais, mas ainda gasta acima do que entra.')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Você recebeu mais, mas ainda gasta acima do que entra. O primeiro passo: crie um limite para Moradia.'
+      )
+    ).toBeInTheDocument()
+    expect(screen.getByText(/A cada R\$ 100 que entraram/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Para onde o dinheiro foi' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Gastos que pesam e passam despercebidos' })).toBeInTheDocument()
     expect(screen.getByText('Gerado com IA')).toBeInTheDocument()
     expect(screen.getByText('O orçamento de Lazer passou do limite (782% usado).')).toBeInTheDocument()
     expect(screen.getByText(/Possível exagero em Lazer/)).toBeInTheDocument()
     expect(screen.getByText('Academia Smart Fit')).toBeInTheDocument()
+    expect(screen.getByRole('article', { name: 'Cenário Otimista' })).toBeInTheDocument()
+    expect(screen.getByRole('article', { name: 'Cenário Ritmo atual' })).toBeInTheDocument()
+    expect(screen.getByRole('article', { name: 'Cenário Pessimista' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Previsão do mês/ })).toBeInTheDocument()
   })
 
   it('usa o mês da URL e mostra o selo "por regras" quando a IA não foi usada', async () => {

@@ -20,7 +20,7 @@ const { deslocarMes } = require('./insightDates');
  * os textos por regras (RN-182, RN-185).
  */
 
-const VERSAO_PAYLOAD = 1;
+const VERSAO_PAYLOAD = 2;
 const MAX_SUGESTOES = 6;
 const MAX_ALERTAS = 8;
 const MAX_TEXTO = 600;
@@ -46,7 +46,7 @@ REGRAS:
 - O título e o texto de cada sugestão precisam combinar com a ação descrita em "acao" (ex.: criar limite, criar meta, criar lembrete).
 Responda APENAS com um objeto JSON neste formato:
 {
-  "resumo": "até 3 frases resumindo o mês",
+  "resumo": "até 2 frases: o que mudou no mês e o primeiro passo. Não repita os totais de receitas, despesas e saldo, que já aparecem no painel",
   "scoreComentario": "1 frase sobre a saúde financeira",
   "comentariosCategorias": { "<nome exato da categoria>": "1 frase curta" },
   "sugestoes": { "<chave exata>": { "titulo": "até 70 caracteres", "texto": "até 2 frases" } },
@@ -208,6 +208,11 @@ const calcularPainelBase = async (usuarioId, mes, { hoje = todayInTimezone() } =
     const economiaMensal = acionaveis.reduce((acc, s) => acc + (s.economiaMensal ?? 0), 0);
     const impactoMetas = calcularImpactoMetas(contexto, aportes, economiaMensal);
 
+    const rendaReferencia =
+        contexto.resumo.receitas > 0 ? contexto.resumo.receitas : contexto.perfil.rendaMensalPlanejada ?? 0;
+    const gastoTotalRecursos = Object.values(contexto.recursos.gastoNoMes).reduce((acc, valor) => acc + valor, 0);
+    const round2 = (n) => Math.round(Number(n) * 100) / 100;
+
     const painel = {
         versao: VERSAO_PAYLOAD,
         mes,
@@ -216,7 +221,29 @@ const calcularPainelBase = async (usuarioId, mes, { hoje = todayInTimezone() } =
         geradoEm: new Date().toISOString(),
         resumo: { ...contexto.resumo, texto: regras.resumoMensal },
         serie: contexto.serie,
-        categorias: contexto.categorias.map((c) => ({ ...c, comentario: regras.comentarios[c.nome] })),
+        categorias: contexto.categorias.map((c) => ({
+            ...c,
+            comentario: regras.comentarios[c.nome],
+            percentualDaRenda: rendaReferencia > 0 ? round2((c.atual / rendaReferencia) * 100) : null,
+        })),
+        renda: {
+            referencia: round2(rendaReferencia),
+            fonte: contexto.resumo.receitas > 0 ? 'receitas' : rendaReferencia > 0 ? 'planejada' : 'nenhuma',
+            planejada: contexto.perfil.rendaMensalPlanejada,
+            gastoSobreRenda: rendaReferencia > 0 ? round2((contexto.resumo.despesas / rendaReferencia) * 100) : null,
+        },
+        estabelecimentos: contexto.estabelecimentos.map((e) => ({
+            ...e,
+            percentualDaRenda: rendaReferencia > 0 ? round2((e.total / rendaReferencia) * 100) : null,
+            percentualDoMes: contexto.resumo.despesas > 0 ? round2((e.total / contexto.resumo.despesas) * 100) : 0,
+        })),
+        destinos: Object.entries(contexto.recursos.gastoNoMes)
+            .map(([recurso, valor]) => ({
+                recurso,
+                valor,
+                percentual: gastoTotalRecursos > 0 ? round2((valor / gastoTotalRecursos) * 100) : 0,
+            }))
+            .sort((a, b) => b.valor - a.valor),
         score: { ...analise.score, comentario: regras.scoreComentario },
         projecoes: analise.projecoes,
         alertas: analise.alertas.slice(0, MAX_ALERTAS),

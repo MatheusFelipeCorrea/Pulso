@@ -13,6 +13,7 @@ const MES_ATUAL = todayInTimezone().slice(0, 7);
 const painel = (extra = {}) => ({
     mes: MES_ATUAL,
     semDados: false,
+    versao: 2,
     sugestoes: [
         { chave: 'ORCAMENTO:c1', tipo: 'ORCAMENTO', titulo: 'A', texto: 'a', acao: {} },
         { chave: 'META:RESERVA', tipo: 'META', titulo: 'B', texto: 'b', acao: {} },
@@ -71,6 +72,13 @@ describe('insightPanelService', () => {
                 expect.objectContaining({ chave: 'ORCAMENTO:c1', status: 'APLICADA', referenciaId: 'cat-1' }),
                 expect.objectContaining({ chave: 'META:RESERVA', status: 'PENDENTE', referenciaId: null }),
             ]);
+        });
+
+        it('painel antigo sem o recorte de renda é refeito no acesso seguinte', async () => {
+            prisma.insightMensal.findUnique.mockResolvedValue(registro(painel({ versao: 1 })));
+            await obterPainel('usuario-1');
+
+            expect(gerarPainel).toHaveBeenCalledTimes(1);
         });
 
         it('painel guardado sem dados é refeito no acesso seguinte', async () => {

@@ -8,6 +8,7 @@ export function PredictiveAlerts({ alertas = [] }) {
       title="Alertas"
       subtitle="O que merece atenção agora"
       icon={<BellRing size={18} />}
+      tone={alertas.length ? 'amber' : 'success'}
       className="insights-area--alerts"
     >
       {alertas.length === 0 ? (

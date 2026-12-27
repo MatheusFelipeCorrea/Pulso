@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { BotMessageSquare, RefreshCw, Sparkles, Wand2 } from 'lucide-react'
 import { useInsights } from '@/hooks/useInsights.js'
+import { useInsightsPairHeight } from '@/hooks/useInsightsPairHeight.js'
 import { Badge } from '@/design-system/components/data-display/Badge/Badge.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
@@ -10,7 +11,6 @@ import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import { InsightsMonthNav } from '@/components/features/insights/InsightsMonthNav.jsx'
 import { HealthScoreCard } from '@/components/features/insights/HealthScoreCard/HealthScoreCard.jsx'
-import { MonthlySummary } from '@/components/features/insights/MonthlySummary/MonthlySummary.jsx'
 import { CategoryComparison } from '@/components/features/insights/CategoryComparison/CategoryComparison.jsx'
 import { PredictiveAlerts } from '@/components/features/insights/PredictiveAlerts/PredictiveAlerts.jsx'
 import { SuggestionsList } from '@/components/features/insights/SuggestionsList/SuggestionsList.jsx'
@@ -18,6 +18,11 @@ import { ForecastCard } from '@/components/features/insights/ForecastCard.jsx'
 import { ProjectionsCard } from '@/components/features/insights/ProjectionsCard.jsx'
 import { AnomaliesCard } from '@/components/features/insights/AnomaliesCard.jsx'
 import { GoalImpactCard } from '@/components/features/insights/GoalImpactCard.jsx'
+import { MonthSeriesCard } from '@/components/features/insights/MonthSeriesCard.jsx'
+import { IncomeHero } from '@/components/features/insights/IncomeHero.jsx'
+import { SpendingMap } from '@/components/features/insights/SpendingMap.jsx'
+import { DestinationsCard } from '@/components/features/insights/DestinationsCard.jsx'
+import { BottlenecksCard } from '@/components/features/insights/BottlenecksCard.jsx'
 import { PERGUNTA_CONTEUDOS, rotuloMes } from '@/utils/insightUtils.js'
 
 const formatarAtualizacao = (iso) => {
@@ -47,11 +52,14 @@ function OrigemBadge({ geradoPor }) {
 
 function InsightsSkeleton() {
   return (
-    <div className="insights-grid" aria-hidden>
-      <Skeleton variant="card" height={320} className="insights-area--score" />
-      <Skeleton variant="card" height={320} className="insights-area--summary" />
-      <Skeleton variant="card" height={200} className="insights-area--alerts" />
-      <Skeleton variant="card" height={200} className="insights-area--suggestions" />
+    <div className="insights-conteudo" aria-hidden>
+      <Skeleton variant="card" height={280} />
+      <Skeleton variant="card" height={120} />
+      <div className="insights-grid">
+        <Skeleton variant="card" height={280} />
+        <Skeleton variant="card" height={280} />
+      </div>
+      <Skeleton variant="card" height={240} />
     </div>
   )
 }
@@ -76,6 +84,7 @@ export default function InsightsPage() {
 
   const ocupado = loading || regenerando
   const semDados = Boolean(painel?.semDados)
+  useInsightsPairHeight(Boolean(painel && !semDados))
   const somenteLeitura = painel ? !painel.mesAtual : false
   const atualizadoEm = formatarAtualizacao(painel?.atualizadoEm)
 
@@ -103,19 +112,23 @@ export default function InsightsPage() {
       <header className="insights-page__header">
         <div className="insights-page__intro">
           <h1>Insights</h1>
-          <p>{painel ? `Seu ${rotuloMes(mes)} em perspectiva` : 'Entenda para onde o seu dinheiro está indo'}</p>
+          <p>
+            {painel ? `O que a sua renda sustentou em ${rotuloMes(mes)}` : 'Entenda para onde a sua renda está indo'}
+          </p>
         </div>
         <div className="insights-page__actions">
           <InsightsMonthNav mes={mes} onChange={setMes} disabled={regenerando} />
-          <Button
-            variant="outline"
-            leftIcon={<RefreshCw size={16} />}
-            onClick={aoRegenerar}
-            loading={regenerando}
-            disabled={loading || Boolean(error)}
-          >
-            Regenerar
-          </Button>
+          <Tooltip content="Gera de novo a leitura deste mês com os seus dados atuais" position="bottom">
+            <Button
+              variant="outline"
+              leftIcon={<RefreshCw size={16} />}
+              onClick={aoRegenerar}
+              loading={regenerando}
+              disabled={loading || Boolean(error)}
+            >
+              Regenerar
+            </Button>
+          </Tooltip>
         </div>
       </header>
 
@@ -148,24 +161,62 @@ export default function InsightsPage() {
       ) : null}
 
       {painel && !semDados ? (
-        <div className={`insights-grid${loading || regenerando ? ' insights-grid--refreshing' : ''}`}>
-          <HealthScoreCard score={painel.score} pontos={pontosScore} />
-          <MonthlySummary resumo={painel.resumo} />
-          {painel.mesAtual ? <ForecastCard previsao={painel.previsao} /> : null}
-          <PredictiveAlerts alertas={painel.alertas} />
-          <SuggestionsList
-            sugestoes={painel.sugestoes}
-            somenteLeitura={somenteLeitura}
-            processando={processando}
-            onAplicar={aoAplicar}
-            onDispensar={aoDispensar}
-          />
-          <GoalImpactCard impacto={painel.impactoMetas} />
-          <CategoryComparison categorias={painel.categorias} />
-          <ProjectionsCard projecoes={painel.projecoes} />
-          <AnomaliesCard anomalias={painel.anomalias} assinaturas={painel.assinaturas} />
+        <div className={`insights-conteudo${loading || regenerando ? ' insights-conteudo--refreshing' : ''}`}>
+          <IncomeHero painel={painel} pontos={pontosScore} />
 
-          <section className="insights-card insights-cta insights-area--cta" aria-labelledby="insights-cta-titulo">
+          <section className="insights-bloco" aria-labelledby="insights-bloco-destinos">
+            <h2 id="insights-bloco-destinos" className="insights-bloco__titulo">
+              Para onde o dinheiro foi
+            </h2>
+            <div className="insights-grid">
+              <SpendingMap painel={painel} />
+              <DestinationsCard estabelecimentos={painel.estabelecimentos} destinos={painel.destinos} />
+            </div>
+          </section>
+
+          <section className="insights-bloco" aria-labelledby="insights-bloco-peso">
+            <h2 id="insights-bloco-peso" className="insights-bloco__titulo">
+              O que está pesando
+            </h2>
+            <div className="insights-grid">
+              <BottlenecksCard painel={painel} />
+              <AnomaliesCard anomalias={painel.anomalias} assinaturas={painel.assinaturas} />
+            </div>
+            <PredictiveAlerts alertas={painel.alertas} />
+          </section>
+
+          <section className="insights-bloco" aria-labelledby="insights-bloco-acoes">
+            <h2 id="insights-bloco-acoes" className="insights-bloco__titulo">
+              O que dá para fazer agora
+            </h2>
+            <SuggestionsList
+              sugestoes={painel.sugestoes}
+              somenteLeitura={somenteLeitura}
+              processando={processando}
+              onAplicar={aoAplicar}
+              onDispensar={aoDispensar}
+            />
+            <GoalImpactCard impacto={painel.impactoMetas} />
+          </section>
+
+          <section className="insights-bloco" aria-labelledby="insights-bloco-ritmo">
+            <h2 id="insights-bloco-ritmo" className="insights-bloco__titulo">
+              Ritmo e fechamento
+            </h2>
+            <MonthSeriesCard serie={painel.serie} mes={painel.mes} />
+            {painel.mesAtual ? <ForecastCard previsao={painel.previsao} /> : null}
+            <HealthScoreCard score={painel.score} pontos={pontosScore} />
+          </section>
+
+          <section className="insights-bloco" aria-labelledby="insights-bloco-olhar">
+            <h2 id="insights-bloco-olhar" className="insights-bloco__titulo">
+              Comparar e projetar
+            </h2>
+            <CategoryComparison categorias={painel.categorias} />
+            <ProjectionsCard projecoes={painel.projecoes} />
+          </section>
+
+          <section className="insights-card insights-cta" aria-labelledby="insights-cta-titulo">
             <span className="insights-cta__icon" aria-hidden>
               <BotMessageSquare size={22} />
             </span>

@@ -2,20 +2,31 @@ import { Bot, Wand2 } from 'lucide-react'
 import { Badge } from '@/design-system/components/data-display/Badge/Badge.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { horaDaMensagem } from '@/utils/chatbotUtils.js'
+import { renderizarMarkdown } from '@/utils/chatMarkdown.jsx'
 import { TransactionPreviewCard } from '../cards/TransactionPreviewCard.jsx'
 import { ActionPreviewCard } from '../cards/ActionPreviewCard.jsx'
 import { DebtSummaryCard } from '../cards/DebtSummaryCard.jsx'
 import { SimulationCard } from '../cards/SimulationCard.jsx'
 import { VideoSuggestions } from '../cards/VideoSuggestions.jsx'
 
-/** Uma mensagem do chat. O texto é sempre renderizado como texto puro (nunca HTML). */
-export function ChatMessage({ mensagem, processando, desfazivel, onConfirmarLancamentos, onDescartar, onDesfazer, onConfirmarAcao }) {
+/** Uma mensagem do chat. O texto do assistente interpreta um Markdown curto; nada vira HTML. */
+export function ChatMessage({
+  mensagem,
+  processando,
+  desfazivel,
+  onConfirmarLancamentos,
+  onDescartar,
+  onDesfazer,
+  onConfirmarAcao,
+}) {
   const doUsuario = mensagem.papel === 'user'
   const meta = mensagem.metadados
   const ocupado = processando === mensagem.id
 
   return (
-    <li className={`chat-message chat-message--${doUsuario ? 'user' : 'assistant'}${meta?.tipo === 'recusa' ? ' chat-message--refusal' : ''}`}>
+    <li
+      className={`chat-message chat-message--${doUsuario ? 'user' : 'assistant'}${meta?.tipo === 'recusa' ? ' chat-message--refusal' : ''}`}
+    >
       {doUsuario ? null : (
         <span className="chat-message__avatar" aria-hidden>
           <Bot size={18} />
@@ -23,7 +34,11 @@ export function ChatMessage({ mensagem, processando, desfazivel, onConfirmarLanc
       )}
       <div className="chat-message__content">
         <div className={`chat-bubble${mensagem.temporaria ? ' chat-bubble--pending' : ''}`}>
-          <p className="chat-bubble__text">{mensagem.conteudo}</p>
+          {doUsuario ? (
+            <p className="chat-bubble__text">{mensagem.conteudo}</p>
+          ) : (
+            <div className="chat-bubble__text chat-bubble__text--md">{renderizarMarkdown(mensagem.conteudo)}</div>
+          )}
         </div>
 
         {meta?.tipo === 'lancamentos' ? (
@@ -37,7 +52,12 @@ export function ChatMessage({ mensagem, processando, desfazivel, onConfirmarLanc
           />
         ) : null}
         {meta?.tipo === 'aporte' || meta?.tipo === 'lembrete' ? (
-          <ActionPreviewCard mensagem={mensagem} ocupado={ocupado} onConfirmar={onConfirmarAcao} onDescartar={onDescartar} />
+          <ActionPreviewCard
+            mensagem={mensagem}
+            ocupado={ocupado}
+            onConfirmar={onConfirmarAcao}
+            onDescartar={onDescartar}
+          />
         ) : null}
         {meta?.tipo === 'consulta' ? <DebtSummaryCard dividas={meta.dividas} /> : null}
         {meta?.tipo === 'simulacao' ? <SimulationCard simulacao={meta.simulacao} /> : null}

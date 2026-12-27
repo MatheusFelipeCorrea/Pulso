@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Info, CheckCircle, AlertTriangle, XCircle, X } from 'lucide-react'
 import { cn } from '../../../utils/cn.js'
+import { Tooltip } from '../../data-display/Tooltip/Tooltip.jsx'
 
 /**
  * Alert - Alerta inline
- * 
+ *
  * Diferente de Toast (que é flutuante), Alert aparece no fluxo da página.
- * 
+ *
  * Conforme protótipo:
  * - 4 tipos: info, success, warning, error
  * - Barra colorida à esquerda (4px)
@@ -16,7 +17,7 @@ import { cn } from '../../../utils/cn.js'
  * - Botão X opcional (dismissible)
  * - Padding: 16px
  * - Border-radius: 12px
- * 
+ *
  * @component
  * @example
  * ```jsx
@@ -25,15 +26,7 @@ import { cn } from '../../../utils/cn.js'
  * <Alert type="info" message="Esta é uma mensagem informativa" />
  * ```
  */
-export const Alert = ({
-  type = 'info',
-  title,
-  message,
-  dismissible = false,
-  onDismiss,
-  className,
-  ...rest
-}) => {
+export const Alert = ({ type = 'info', title, message, dismissible = false, onDismiss, className, ...rest }) => {
   const [isVisible, setIsVisible] = useState(true)
 
   // ============================================================
@@ -84,14 +77,7 @@ export const Alert = ({
   return (
     <div
       role="alert"
-      className={cn(
-        'flex items-start gap-3 w-full',
-        'rounded-xl p-4',
-        'border-l-4',
-        borderColor,
-        bgColor,
-        className
-      )}
+      className={cn('flex items-start gap-3 w-full', 'rounded-xl p-4', 'border-l-4', borderColor, bgColor, className)}
       {...rest}
     >
       {/* Ícone */}
@@ -101,25 +87,21 @@ export const Alert = ({
 
       {/* Conteúdo */}
       <div className="flex-1 min-w-0">
-        {title && (
-          <h4 className="text-base font-semibold text-[var(--ds-color-text)] mb-1">
-            {title}
-          </h4>
-        )}
-        <p className="text-sm text-[var(--ds-color-text-secondary)] leading-relaxed">
-          {message}
-        </p>
+        {title && <h4 className="text-base font-semibold text-[var(--ds-color-text)] mb-1">{title}</h4>}
+        <p className="text-sm text-[var(--ds-color-text-secondary)] leading-relaxed">{message}</p>
       </div>
 
       {/* Botão fechar (se dismissible) */}
       {dismissible && (
-        <button
-          onClick={handleDismiss}
-          className="flex-shrink-0 w-6 h-6 rounded flex items-center justify-center text-[var(--ds-color-text-secondary)] hover:text-[var(--ds-color-text)] hover:bg-[var(--ds-color-hover)] transition-colors"
-          aria-label="Fechar alerta"
-        >
-          <X size={18} />
-        </button>
+        <Tooltip content="Fechar" position="left" bare>
+          <button
+            onClick={handleDismiss}
+            className="flex-shrink-0 w-6 h-6 rounded flex items-center justify-center text-[var(--ds-color-text-secondary)] hover:text-[var(--ds-color-text)] hover:bg-[var(--ds-color-hover)] transition-colors"
+            aria-label="Fechar alerta"
+          >
+            <X size={18} />
+          </button>
+        </Tooltip>
       )}
     </div>
   )

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { MonthPicker } from '@/design-system/components/pickers/MonthPicker/MonthPicker.jsx'
 import { monthPickerParaPeriodo, periodoAtual, periodoParaMonthPicker } from '@/utils/transactionRecurrence.js'
 import { mesMinimo, somarMes } from '@/utils/insightUtils.js'
@@ -16,15 +17,15 @@ export function InsightsMonthNav({ mes, onChange, disabled = false }) {
 
   return (
     <nav className="insights-month-nav" aria-label="Mês dos insights">
-      <button
-        type="button"
-        className="insights-month-nav__arrow"
-        onClick={() => onChange(somarMes(mes, -1))}
-        disabled={disabled || mes <= minimo}
-        aria-label="Mês anterior"
-      >
-        <ChevronLeft size={18} />
-      </button>
+      <Tooltip content="Mês anterior" position="bottom">
+        <button
+          type="button"
+          className="insights-month-nav__arrow insights-month-nav__arrow--prev"
+          onClick={() => onChange(somarMes(mes, -1))}
+          disabled={disabled || mes <= minimo}
+          aria-label="Mês anterior"
+        ><ChevronLeft size={18} aria-hidden /></button>
+      </Tooltip>
       <MonthPicker
         className="insights-month-nav__picker"
         value={periodoParaMonthPicker(mes)}
@@ -34,15 +35,15 @@ export function InsightsMonthNav({ mes, onChange, disabled = false }) {
         monthDisplay="compact"
         disabled={disabled}
       />
-      <button
-        type="button"
-        className="insights-month-nav__arrow"
-        onClick={() => onChange(somarMes(mes, 1))}
-        disabled={disabled || mes >= atual}
-        aria-label="Próximo mês"
-      >
-        <ChevronRight size={18} />
-      </button>
+      <Tooltip content="Próximo mês" position="bottom">
+        <button
+          type="button"
+          className="insights-month-nav__arrow insights-month-nav__arrow--next"
+          onClick={() => onChange(somarMes(mes, 1))}
+          disabled={disabled || mes >= atual}
+          aria-label="Próximo mês"
+        ><ChevronRight size={18} aria-hidden /></button>
+      </Tooltip>
     </nav>
   )
 }

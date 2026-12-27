@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, ImagePlus, Loader2, Search, X } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { getCategoryIconConfig } from '@/utils/purchasePlanningUtils.js'
@@ -98,24 +99,17 @@ export function PurchaseItemImagePicker({
           }}
         >
           {displayUrl ? (
-            <img
-              src={displayUrl}
-              alt=""
-              onError={() => setPreviewError(true)}
-            />
+            <img src={displayUrl} alt="" onError={() => setPreviewError(true)} />
           ) : (
             resolveBadgeIcon(categoryConfig.icon, { size: 36 })
           )}
         </div>
         {(file || imagemUrl) && !buscando ? (
-          <button
-            type="button"
-            className="pp-image-picker__clear"
-            aria-label="Remover imagem"
-            onClick={handleClear}
-          >
-            <X size={14} aria-hidden />
-          </button>
+          <Tooltip content="Remover imagem" position="left">
+            <button type="button" className="pp-image-picker__clear" aria-label="Remover imagem" onClick={handleClear}>
+              <X size={14} aria-hidden />
+            </button>
+          </Tooltip>
         ) : null}
         {buscando ? (
           <span className="pp-image-picker__loading" aria-live="polite">

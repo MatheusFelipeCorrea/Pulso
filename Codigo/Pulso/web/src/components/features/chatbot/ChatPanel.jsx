@@ -7,7 +7,14 @@ import { ChatInput } from './ChatInput/ChatInput.jsx'
  * flutuante e no lançamento rápido do Dashboard. `onMudouDados` avisa quando um lançamento foi
  * registrado ou desfeito, para a tela de fundo recarregar.
  */
-export function ChatPanel({ chat, onMudouDados, textoInicial = '', placeholder, apenasUltimaTroca = false, semCupom = false }) {
+export function ChatPanel({
+  chat,
+  onMudouDados,
+  textoInicial = '',
+  placeholder,
+  apenasUltimaTroca = false,
+  semCupom = false,
+}) {
   const toast = useToast()
 
   const avisarErro = (resultado) => {
@@ -49,6 +56,11 @@ export function ChatPanel({ chat, onMudouDados, textoInicial = '', placeholder, 
 
   return (
     <div className="chat-panel">
+      <div className="chat-aura" aria-hidden>
+        <span className="chat-aura__blob chat-aura__blob--a" />
+        <span className="chat-aura__blob chat-aura__blob--b" />
+        <span className="chat-aura__blob chat-aura__blob--c" />
+      </div>
       <ChatWindow
         mensagens={chat.mensagens}
         carregando={chat.carregandoMensagens}

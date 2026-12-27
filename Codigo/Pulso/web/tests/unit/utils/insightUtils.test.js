@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   diaMes,
+  fraseDaRenda,
+  leituraDoMes,
   mensagemDeErro,
   mesDaUrl,
   mesMinimo,
+  percentualDaRenda,
+  rendaDoPainel,
   rotuloMes,
   somarMes,
   textoVariacao,
@@ -52,6 +56,38 @@ describe('insightUtils', () => {
     expect(textoVariacao(0)).toBe('igual ao mês anterior')
     expect(textoVariacao(16)).toBe('16% a mais que no mês anterior')
     expect(textoVariacao(-35.6)).toBe('36% a menos que no mês anterior')
+  })
+
+  it('usa a renda do painel e cai nas receitas quando o recorte antigo não veio', () => {
+    expect(rendaDoPainel({ renda: { referencia: 4000, fonte: 'receitas', gastoSobreRenda: 80 } })).toMatchObject({
+      valor: 4000,
+      gastoSobreRenda: 80,
+    })
+    expect(rendaDoPainel({ resumo: { receitas: 2000, despesas: 1000 } })).toMatchObject({
+      valor: 2000,
+      gastoSobreRenda: 50,
+    })
+    expect(percentualDaRenda(500, 2000)).toBe(25)
+  })
+
+  it('explica o mês em relação à renda', () => {
+    expect(fraseDaRenda({ renda: 4170.8, despesas: 8681.45, saldo: -4510.65 })).toMatch(/saíram R\$ 208/)
+    expect(fraseDaRenda({ renda: 0, despesas: 10, saldo: -10 })).toMatch(/Ainda não há renda/)
+  })
+
+  it('encurta a leitura e não repete os totais do topo', () => {
+    const painel = {
+      resumo: {
+        texto:
+          'Até agora, suas despesas somam R$ 8.681,45, superando suas receitas de R$ 4.170,80. O saldo atual está negativo em R$ 4.510,65. As despesas estão menores que no mês passado, mas ainda exigem cautela.',
+        variacaoDespesas: -35,
+      },
+      categorias: [{ nome: 'Moradia', atual: 1300 }],
+      sugestoes: [{ titulo: 'Crie um limite para Moradia' }],
+    }
+    expect(leituraDoMes(painel)).toBe(
+      'As despesas estão menores que no mês passado, mas ainda exigem cautela. O primeiro passo: crie um limite para Moradia.'
+    )
   })
 
   it('traduz o erro da API e o freio de requisições', () => {

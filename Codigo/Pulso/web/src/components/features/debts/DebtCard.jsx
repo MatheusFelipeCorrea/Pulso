@@ -134,6 +134,7 @@ export function DebtCard({ divida, onView, onEdit, onSettle, onDelete, onPayment
               <IconButton
                 variant="ghost"
                 size="sm"
+                tooltip={false}
                 className="debts-card__toolbar-btn debts-card__view"
                 ariaLabel={`Ver detalhes de ${nomePessoa}`}
                 icon={<Eye size={15} />}
@@ -146,6 +147,7 @@ export function DebtCard({ divida, onView, onEdit, onSettle, onDelete, onPayment
                   <IconButton
                     variant="ghost"
                     size="sm"
+                    tooltip={false}
                     className="debts-card__toolbar-btn debts-card__pay-btn"
                     ariaLabel={`Registrar pagamento de ${nomePessoa}`}
                     icon={<Banknote size={15} />}
@@ -156,6 +158,7 @@ export function DebtCard({ divida, onView, onEdit, onSettle, onDelete, onPayment
                   <IconButton
                     variant="ghost"
                     size="sm"
+                    tooltip={false}
                     className="debts-card__toolbar-btn debts-card__edit"
                     ariaLabel={`Editar empréstimo de ${nomePessoa}`}
                     icon={<Pencil size={14} />}
@@ -166,6 +169,7 @@ export function DebtCard({ divida, onView, onEdit, onSettle, onDelete, onPayment
                   <IconButton
                     variant="ghost"
                     size="sm"
+                    tooltip={false}
                     className="debts-card__toolbar-btn debts-card__delete"
                     ariaLabel={`Excluir empréstimo de ${nomePessoa}`}
                     icon={<Trash2 size={14} />}

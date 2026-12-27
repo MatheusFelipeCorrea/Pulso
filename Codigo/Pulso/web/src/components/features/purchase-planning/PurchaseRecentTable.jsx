@@ -41,6 +41,7 @@ export function PurchaseRecentTable({ comprados = [], onViewDetails }) {
                   <IconButton
                     variant="ghost"
                     size="sm"
+                    tooltip={false}
                     ariaLabel={`Ver histórico de ${capitalizeNomeItem(item.nome)}`}
                     icon={<Eye size={15} />}
                     onClick={() => onViewDetails?.(item)}

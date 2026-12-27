@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { Menu, Moon, Sun, X } from 'lucide-react'
 import { PulsoBrand } from '@/components/features/auth/PulsoBrand'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { useTheme } from '@/design-system/hooks/useTheme.js'
 import { NAV_LINKS } from './landingData.js'
 
@@ -49,12 +50,7 @@ export function PublicHeader({ activeAuth = null }) {
           {link.label}
         </button>
       ) : (
-        <Link
-          key={link.id}
-          to={`/#${link.id}`}
-          className="landing-header__nav-link"
-          onClick={() => onNavigate?.()}
-        >
+        <Link key={link.id} to={`/#${link.id}`} className="landing-header__nav-link" onClick={() => onNavigate?.()}>
           {link.label}
         </Link>
       )
@@ -82,24 +78,28 @@ export function PublicHeader({ activeAuth = null }) {
 
         <div className="landing-header__actions">
           <div className="landing-theme-toggle" role="group" aria-label="Tema da interface">
-            <button
-              type="button"
-              className={`landing-theme-toggle__option${theme === 'light' ? ' landing-theme-toggle__option--active' : ''}`}
-              onClick={() => setThemePreference('light')}
-              aria-label="Modo claro"
-              aria-pressed={theme === 'light'}
-            >
-              <Sun size={16} strokeWidth={2} />
-            </button>
-            <button
-              type="button"
-              className={`landing-theme-toggle__option${theme === 'dark' ? ' landing-theme-toggle__option--active' : ''}`}
-              onClick={() => setThemePreference('dark')}
-              aria-label="Modo escuro"
-              aria-pressed={theme === 'dark'}
-            >
-              <Moon size={16} strokeWidth={2} />
-            </button>
+            <Tooltip content="Modo claro" position="bottom">
+              <button
+                type="button"
+                className={`landing-theme-toggle__option${theme === 'light' ? ' landing-theme-toggle__option--active' : ''}`}
+                onClick={() => setThemePreference('light')}
+                aria-label="Modo claro"
+                aria-pressed={theme === 'light'}
+              >
+                <Sun size={16} strokeWidth={2} />
+              </button>
+            </Tooltip>
+            <Tooltip content="Modo escuro" position="bottom">
+              <button
+                type="button"
+                className={`landing-theme-toggle__option${theme === 'dark' ? ' landing-theme-toggle__option--active' : ''}`}
+                onClick={() => setThemePreference('dark')}
+                aria-label="Modo escuro"
+                aria-pressed={theme === 'dark'}
+              >
+                <Moon size={16} strokeWidth={2} />
+              </button>
+            </Tooltip>
           </div>
 
           {renderLogin()}
@@ -116,16 +116,18 @@ export function PublicHeader({ activeAuth = null }) {
             </Link>
           )}
 
-          <button
-            type="button"
-            className="landing-header__menu-toggle"
-            aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
-            aria-expanded={menuOpen}
-            aria-controls={MOBILE_MENU_ID}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
-          </button>
+          <Tooltip content={menuOpen ? 'Fechar menu' : 'Abrir menu'} position="bottom">
+            <button
+              type="button"
+              className="landing-header__menu-toggle"
+              aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={menuOpen}
+              aria-controls={MOBILE_MENU_ID}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
+            </button>
+          </Tooltip>
         </div>
       </div>
 

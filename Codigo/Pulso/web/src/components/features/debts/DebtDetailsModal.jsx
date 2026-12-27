@@ -63,7 +63,14 @@ export function DebtDetailsModal({ open, onClose, divida, onDeletePayment, delet
             </div>
           </div>
           <Tooltip content="Fechar" position="left" delay={120}>
-            <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
+            <IconButton
+              variant="ghost"
+              size="sm"
+              tooltip={false}
+              ariaLabel="Fechar"
+              icon={<X size={18} />}
+              onClick={onClose}
+            />
           </Tooltip>
         </header>
 
@@ -151,6 +158,7 @@ export function DebtDetailsModal({ open, onClose, divida, onDeletePayment, delet
                         <IconButton
                           variant="ghost"
                           size="sm"
+                          tooltip={false}
                           className="debt-details__timeline-remove"
                           ariaLabel="Remover pagamento"
                           icon={<Trash2 size={14} />}

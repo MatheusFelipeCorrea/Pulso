@@ -2213,28 +2213,28 @@ input:focus-visible + .ds-radio-circle {
 
 .ds-tooltip[data-position='top']::after {
   bottom: -5px;
-  left: calc(50% - 4px);
+  left: var(--ds-tooltip-arrow-x, calc(50% - 4px));
   border-top: 0;
   border-left: 0;
 }
 
 .ds-tooltip[data-position='bottom']::after {
   top: -5px;
-  left: calc(50% - 4px);
+  left: var(--ds-tooltip-arrow-x, calc(50% - 4px));
   border-right: 0;
   border-bottom: 0;
 }
 
 .ds-tooltip[data-position='left']::after {
   right: -5px;
-  top: calc(50% - 4px);
+  top: var(--ds-tooltip-arrow-y, calc(50% - 4px));
   border-bottom: 0;
   border-left: 0;
 }
 
 .ds-tooltip[data-position='right']::after {
   left: -5px;
-  top: calc(50% - 4px);
+  top: var(--ds-tooltip-arrow-y, calc(50% - 4px));
   border-top: 0;
   border-right: 0;
 }

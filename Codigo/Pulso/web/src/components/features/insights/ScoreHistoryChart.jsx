@@ -37,7 +37,7 @@ export function ScoreHistoryChart({ pontos = [] }) {
 
   return (
     <div className="insights-score-history" role="img" aria-label={`Evolução do score nos últimos 30 dias. ${resumo}`}>
-      <ResponsiveContainer width="100%" height={150}>
+      <ResponsiveContainer width="100%" height={96}>
         <LineChart data={dados} margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
           <CartesianGrid stroke={palette.grid} strokeDasharray="3 3" vertical={false} />
           <XAxis

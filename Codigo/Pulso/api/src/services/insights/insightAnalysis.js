@@ -175,17 +175,6 @@ const comentarioCategoriaPorRegras = (categoria) => {
 
 const textosPorRegras = (contexto, { score, projecoes }) => {
     const { resumo } = contexto;
-    const partes = [
-        `Você recebeu ${brl(resumo.receitas)} e gastou ${brl(resumo.despesas)}, saldo de ${brl(resumo.saldo)}.`,
-    ];
-    if (resumo.variacaoDespesas != null) {
-        partes.push(
-            `As despesas ${resumo.variacaoDespesas >= 0 ? 'subiram' : 'caíram'} ${pct(resumo.variacaoDespesas)} em relação ao mês anterior.`
-        );
-    }
-    const maior = contexto.categorias[0];
-    if (maior?.atual > 0) partes.push(`A maior categoria foi ${maior.nome} (${brl(maior.atual)}).`);
-
     const sugestoes = [];
     for (const categoria of contexto.categorias) {
         if (sugestoes.length >= 3) break;
@@ -211,8 +200,25 @@ const textosPorRegras = (contexto, { score, projecoes }) => {
         });
     }
 
+    const partes = [];
+    if (resumo.variacaoDespesas != null) {
+        partes.push(
+            `As despesas ${resumo.variacaoDespesas >= 0 ? 'subiram' : 'caíram'} ${pct(resumo.variacaoDespesas)} em relação ao mês anterior.`
+        );
+    } else if (resumo.despesas > resumo.receitas) {
+        partes.push('Os gastos passaram do que entrou neste mês.');
+    } else {
+        partes.push('Os gastos deste mês ainda cabem no que entrou.');
+    }
+    const maior = contexto.categorias[0];
+    if (maior?.atual > 0) partes.push(`O maior peso foi ${maior.nome}.`);
+    if (sugestoes[0]?.titulo) {
+        const passo = sugestoes[0].titulo;
+        partes.push(`O primeiro passo: ${passo.charAt(0).toLowerCase()}${passo.slice(1)}.`);
+    }
+
     return {
-        resumoMensal: partes.join(' '),
+        resumoMensal: partes.slice(0, 3).join(' '),
         comentarios: Object.fromEntries(contexto.categorias.map((c) => [c.nome, comentarioCategoriaPorRegras(c)])),
         sugestoes,
         scoreComentario: score.mensagem,

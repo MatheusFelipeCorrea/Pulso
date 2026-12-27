@@ -3,6 +3,7 @@ import { MessageCircle, Send } from 'lucide-react'
 import { GroupDetailSectionTitle } from './GroupDetailSectionTitle.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
 import { formatGroupChatTimestamp } from '@/utils/groupDetailUtils.js'
 import { formatGrupoMembroDisplayNome } from '@/utils/groupFormat.js'
@@ -120,14 +121,16 @@ export function GroupDetailChatCard({
             disabled={sending}
           />
         </div>
-        <button
-          type="submit"
-          className="group-detail-chat__send"
-          aria-label="Enviar mensagem"
-          disabled={sending || !draft.trim()}
-        >
-          <Send size={16} aria-hidden />
-        </button>
+        <Tooltip content="Enviar mensagem" position="top">
+          <button
+            type="submit"
+            className="group-detail-chat__send"
+            aria-label="Enviar mensagem"
+            disabled={sending || !draft.trim()}
+          >
+            <Send size={16} aria-hidden />
+          </button>
+        </Tooltip>
       </form>
     </section>
   )

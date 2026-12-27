@@ -86,6 +86,92 @@ export const LINK_TIPO_SUGESTAO = {
 
 export const PERGUNTA_CONTEUDOS = 'Quais conteúdos de educação financeira você me recomenda?'
 
+const round1 = (n) => Math.round(Number(n) * 10) / 10
+
+/** Renda de referência do mês: o que entrou, ou a renda planejada quando ainda não houve receita. */
+export function rendaDoPainel(painel) {
+  if (painel?.renda?.referencia > 0) {
+    return {
+      valor: Number(painel.renda.referencia),
+      fonte: painel.renda.fonte ?? 'receitas',
+      gastoSobreRenda: painel.renda.gastoSobreRenda,
+    }
+  }
+  const receitas = Number(painel?.resumo?.receitas) || 0
+  const despesas = Number(painel?.resumo?.despesas) || 0
+  if (receitas <= 0) return { valor: 0, fonte: 'nenhuma', gastoSobreRenda: null }
+  return { valor: receitas, fonte: 'receitas', gastoSobreRenda: round1((despesas / receitas) * 100) }
+}
+
+export function percentualDaRenda(valor, renda) {
+  if (!(renda > 0) || valor == null) return null
+  return round1((Number(valor) / renda) * 100)
+}
+
+export function textoPercentual(valor) {
+  if (valor == null || Number.isNaN(Number(valor))) return '—'
+  return `${Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
+}
+
+/** Frase amigável: quanto da renda o mês já consumiu. */
+export function fraseDaRenda({ renda, despesas, saldo }) {
+  if (!(renda > 0)) return 'Ainda não há renda registrada neste mês para comparar com os gastos.'
+  const porCem = Math.round((Number(despesas) / renda) * 100)
+  if (Number(saldo) < 0) {
+    return `A cada R$ 100 que entraram, saíram R$ ${porCem}. Os gastos passaram da renda.`
+  }
+  if (porCem >= 90) return `A cada R$ 100 que entraram, R$ ${porCem} já foram para gastos. Sobrou pouco fôlego.`
+  if (porCem >= 70) return `A cada R$ 100 que entraram, R$ ${porCem} foram para gastos. Dá para olhar onde apertar.`
+  return `A cada R$ 100 que entraram, R$ ${porCem} foram para gastos. Ainda sobra espaço na renda.`
+}
+
+const FRASE_DE_TOTAIS =
+  /recebeu R\$|gastou R\$|despesas somam|receitas de R\$|saldo (atual |de |está)|saldo negativo em R\$/i
+
+const frasesDe = (texto) =>
+  String(texto ?? '')
+    .split(/(?<=[.!?])\s+/)
+    .map((frase) => frase.trim())
+    .filter(Boolean)
+
+const minuscula = (texto) => {
+  const valor = String(texto ?? '').trim()
+  if (!valor) return ''
+  return valor.charAt(0).toLowerCase() + valor.slice(1)
+}
+
+/**
+ * Leitura curta do mês: tira os totais que o topo já mostra e, se faltar,
+ * aponta o primeiro passo. Painéis antigos da IA continuam legíveis.
+ */
+export function leituraDoMes(painel) {
+  const original = String(painel?.resumo?.texto ?? '').trim()
+  const uteis = frasesDe(original).filter((frase) => !FRASE_DE_TOTAIS.test(frase))
+  const passo = painel?.sugestoes?.find((item) => item?.titulo)?.titulo
+  const acao = passo ? `O primeiro passo: ${minuscula(passo)}.` : ''
+
+  if (uteis.length) {
+    const base = uteis.slice(0, 2).join(' ')
+    if (acao && !/primeiro passo|segure |crie |olhe |reduza /i.test(base)) return `${base} ${acao}`
+    return base
+  }
+
+  const partes = []
+  const variacao = painel?.resumo?.variacaoDespesas
+  if (variacao != null) {
+    const n = Math.abs(Math.round(Number(variacao)))
+    partes.push(
+      n === 0
+        ? 'As despesas ficaram iguais às do mês anterior.'
+        : `As despesas ${Number(variacao) > 0 ? 'subiram' : 'caíram'} ${n}% em relação ao mês anterior.`
+    )
+  }
+  const maior = painel?.categorias?.[0]
+  if (maior?.nome && Number(maior.atual) > 0) partes.push(`O maior peso foi ${maior.nome}.`)
+  if (acao) partes.push(acao)
+  return partes.slice(0, 2).join(' ') || original
+}
+
 /** Mensagem do erro da API (ou a padrão), com texto próprio para o freio de 5/min. */
 export function mensagemDeErro(erro, padrao) {
   if (erro?.response?.status === 429) return 'Muitas tentativas seguidas. Aguarde um minuto e tente de novo.'

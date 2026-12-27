@@ -1,29 +1,12 @@
 import { forwardRef, useId, useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { cn } from '../../../utils/cn.js'
-import {
-  inputWrapperVariants,
-  inputLabelVariants,
-  inputHelperVariants,
-} from '../shared/inputField.styles.jsx'
+import { inputWrapperVariants, inputLabelVariants, inputHelperVariants } from '../shared/inputField.styles.jsx'
+import { Tooltip } from '../../data-display/Tooltip/Tooltip.jsx'
 
 /** InputNumber — stepper numérico (− valor +), 160×44px */
 export const InputNumber = forwardRef(
-  (
-    {
-      label,
-      value = 0,
-      onChange,
-      min,
-      max,
-      step = 1,
-      error,
-      disabled = false,
-      id: idProp,
-      className,
-    },
-    ref
-  ) => {
+  ({ label, value = 0, onChange, min, max, step = 1, error, disabled = false, id: idProp, className }, ref) => {
     const generatedId = useId()
     const inputId = idProp ?? generatedId
     const errorId = `${inputId}-error`
@@ -68,17 +51,19 @@ export const InputNumber = forwardRef(
             hasError ? 'border-[var(--ds-color-danger)]' : 'border-[var(--ds-color-input-border)]'
           )}
         >
-          <button
-            type="button"
-            disabled={disabled || atMin}
-            className={stepBtnClass('minus', atMin)}
-            onMouseEnter={() => setHoverSide('minus')}
-            onMouseLeave={() => setHoverSide(null)}
-            onClick={() => !disabled && !atMin && onChange?.(clamp(value - step))}
-            aria-label="Diminuir"
-          >
-            <Minus size={16} />
-          </button>
+          <Tooltip content="Diminuir" position="top" bare>
+            <button
+              type="button"
+              disabled={disabled || atMin}
+              className={stepBtnClass('minus', atMin)}
+              onMouseEnter={() => setHoverSide('minus')}
+              onMouseLeave={() => setHoverSide(null)}
+              onClick={() => !disabled && !atMin && onChange?.(clamp(value - step))}
+              aria-label="Diminuir"
+            >
+              <Minus size={16} />
+            </button>
+          </Tooltip>
 
           <input
             ref={ref}
@@ -98,17 +83,19 @@ export const InputNumber = forwardRef(
             )}
           />
 
-          <button
-            type="button"
-            disabled={disabled || atMax}
-            className={stepBtnClass('plus', atMax)}
-            onMouseEnter={() => setHoverSide('plus')}
-            onMouseLeave={() => setHoverSide(null)}
-            onClick={() => !disabled && !atMax && onChange?.(clamp(value + step))}
-            aria-label="Aumentar"
-          >
-            <Plus size={16} />
-          </button>
+          <Tooltip content="Aumentar" position="top" bare>
+            <button
+              type="button"
+              disabled={disabled || atMax}
+              className={stepBtnClass('plus', atMax)}
+              onMouseEnter={() => setHoverSide('plus')}
+              onMouseLeave={() => setHoverSide(null)}
+              onClick={() => !disabled && !atMax && onChange?.(clamp(value + step))}
+              aria-label="Aumentar"
+            >
+              <Plus size={16} />
+            </button>
+          </Tooltip>
         </div>
 
         {hasError && (

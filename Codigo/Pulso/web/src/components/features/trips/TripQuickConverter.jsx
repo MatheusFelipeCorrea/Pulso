@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Info } from 'lucide-react'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { buildCurrencySelectOptions } from '@/components/features/trips/CurrencyFlag.jsx'
 import * as moedaService from '@/services/moedaService.js'
@@ -34,8 +35,7 @@ function convertAmount(valor, de, para, ratesMap) {
   const valorConvertido = para === 'BRL' ? valorEmBrl : valorEmBrl / ratePara
   const taxa = para === 'BRL' ? rateDe : rateDe / ratePara
 
-  const updatedAt =
-    ratesMap[para]?.updatedAt ?? ratesMap[de]?.updatedAt ?? new Date().toISOString()
+  const updatedAt = ratesMap[para]?.updatedAt ?? ratesMap[de]?.updatedAt ?? new Date().toISOString()
 
   return {
     de,
@@ -118,10 +118,7 @@ export function TripQuickConverter({ catalog = [], favoritas = [], ratesUpdatedA
     ensureRates()
   }, [ensureRates])
 
-  const resultado = useMemo(
-    () => convertAmount(valor, de, para, ratesMap),
-    [valor, de, para, ratesMap]
-  )
+  const resultado = useMemo(() => convertAmount(valor, de, para, ratesMap), [valor, de, para, ratesMap])
 
   const targetCurrency = catalog.find((item) => item.code === para)
   const cotacaoLabel = useMemo(() => {
@@ -158,32 +155,22 @@ export function TripQuickConverter({ catalog = [], favoritas = [], ratesUpdatedA
         <div className="trips-converter__side">
           <span className="trips-converter__label">Você envia</span>
           <div className="trips-converter__money">
-            <InputMoney
-              value={valor}
-              onChange={setValor}
-              size="large"
-              placeholder="0,00"
-            />
+            <InputMoney value={valor} onChange={setValor} size="large" placeholder="0,00" />
           </div>
           <Select value={de} onChange={setDe} options={options} />
         </div>
 
-        <button
-          type="button"
-          className="trips-converter__swap"
-          aria-label="Inverter moedas"
-          onClick={handleSwap}
-        >
-          <ArrowRight size={16} />
-        </button>
+        <Tooltip content="Inverter moedas" position="top">
+          <button type="button" className="trips-converter__swap" aria-label="Inverter moedas" onClick={handleSwap}>
+            <ArrowRight size={16} />
+          </button>
+        </Tooltip>
 
         <div className="trips-converter__side trips-converter__side--result">
           <span className="trips-converter__label">Você recebe</span>
           <Select value={para} onChange={setPara} options={targetOptions} />
           <div className="trips-converter__result-box" aria-live="polite">
-            <strong
-              className={`trips-converter__amount${hasAmount ? '' : ' trips-converter__amount--empty'}`}
-            >
+            <strong className={`trips-converter__amount${hasAmount ? '' : ' trips-converter__amount--empty'}`}>
               {loadingRates ? '...' : `${targetCurrency?.symbol ?? ''} ${convertedAmount}`}
             </strong>
           </div>

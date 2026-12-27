@@ -3,23 +3,13 @@ import { addMonths, format, parseISO, subMonths } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Tooltip as DsTooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { MonthPicker } from '@/design-system/components/pickers/MonthPicker/MonthPicker.jsx'
 import { useTheme } from '@/design-system/hooks/useTheme.js'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
-import {
-  monthPickerParaPeriodo,
-  periodoParaMonthPicker,
-} from '@/utils/transactionRecurrence.js'
+import { monthPickerParaPeriodo, periodoParaMonthPicker } from '@/utils/transactionRecurrence.js'
 
 const CHART_THEME = {
   light: {
@@ -52,7 +42,6 @@ export function currentDashboardPeriodo() {
   return `${y}-${m}`
 }
 
-
 function formatDiaLabel(dia) {
   try {
     return format(parseISO(`${dia}T12:00:00`), 'd/M', { locale: ptBR })
@@ -76,9 +65,7 @@ function formatAxisCurrency(value) {
   const abs = Math.abs(n)
   if (abs >= 1000) {
     const k = abs / 1000
-    const formatted = Number.isInteger(k)
-      ? String(k)
-      : k.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+    const formatted = Number.isInteger(k) ? String(k) : k.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
     return `R$\u00A0${formatted}k`
   }
 
@@ -136,9 +123,10 @@ function IncomeExpenseTooltip({ active, payload, label, isWeekly }) {
   const receitas = Number(payload.find((p) => p.dataKey === 'receitas')?.value ?? 0)
   const despesas = Number(payload.find((p) => p.dataKey === 'despesas')?.value ?? 0)
 
-  const titulo = isWeekly && point?.diaFim
-    ? `${formatDiaTooltip(point.dia)} – ${formatDiaTooltip(point.diaFim)}`
-    : formatDiaTooltip(label)
+  const titulo =
+    isWeekly && point?.diaFim
+      ? `${formatDiaTooltip(point.dia)} – ${formatDiaTooltip(point.diaFim)}`
+      : formatDiaTooltip(label)
 
   return (
     <div className="dashboard-flow-chart__tooltip">
@@ -161,31 +149,29 @@ function DashboardChartMonthNav({ periodo, onChangePeriodo, disabled }) {
 
   const goPrev = () => {
     const prev = subMonths(monthDate, 1)
-    onChangePeriodo?.(
-      monthPickerParaPeriodo({ year: prev.getFullYear(), month: prev.getMonth() + 1 })
-    )
+    onChangePeriodo?.(monthPickerParaPeriodo({ year: prev.getFullYear(), month: prev.getMonth() + 1 }))
   }
 
   const goNext = () => {
     if (isCurrentMonth) return
     const next = addMonths(monthDate, 1)
-    onChangePeriodo?.(
-      monthPickerParaPeriodo({ year: next.getFullYear(), month: next.getMonth() + 1 })
-    )
+    onChangePeriodo?.(monthPickerParaPeriodo({ year: next.getFullYear(), month: next.getMonth() + 1 }))
   }
 
   return (
     <div className="dashboard-flow-chart__period-controls">
       <nav className="dashboard-flow-chart__month-bar" aria-label="Período do gráfico">
-        <button
-          type="button"
-          className="dashboard-flow-chart__month-arrow"
-          onClick={goPrev}
-          disabled={disabled}
-          aria-label="Mês anterior"
-        >
-          <ChevronLeft size={18} strokeWidth={2} />
-        </button>
+        <DsTooltip content="Mês anterior" position="bottom">
+          <button
+            type="button"
+            className="dashboard-flow-chart__month-arrow dashboard-flow-chart__month-arrow--prev"
+            onClick={goPrev}
+            disabled={disabled}
+            aria-label="Mês anterior"
+          >
+            <ChevronLeft size={18} strokeWidth={2} />
+          </button>
+        </DsTooltip>
 
         <MonthPicker
           className="dashboard-flow-chart__month-picker"
@@ -196,15 +182,17 @@ function DashboardChartMonthNav({ periodo, onChangePeriodo, disabled }) {
           disabled={disabled}
         />
 
-        <button
-          type="button"
-          className="dashboard-flow-chart__month-arrow"
-          onClick={goNext}
-          disabled={disabled || isCurrentMonth}
-          aria-label="Próximo mês"
-        >
-          <ChevronRight size={18} strokeWidth={2} />
-        </button>
+        <DsTooltip content="Próximo mês" position="bottom">
+          <button
+            type="button"
+            className="dashboard-flow-chart__month-arrow dashboard-flow-chart__month-arrow--next"
+            onClick={goNext}
+            disabled={disabled || isCurrentMonth}
+            aria-label="Próximo mês"
+          >
+            <ChevronRight size={18} strokeWidth={2} />
+          </button>
+        </DsTooltip>
       </nav>
     </div>
   )
@@ -234,11 +222,7 @@ export function DashboardIncomeExpenseChart({ data, loading, periodo, onChangePe
           <h2 className="dashboard-flow-chart__title">Receitas x Despesas</h2>
 
           <div className="dashboard-flow-chart__actions">
-            <DashboardChartMonthNav
-              periodo={periodo}
-              onChangePeriodo={onChangePeriodo}
-              disabled={loading}
-            />
+            <DashboardChartMonthNav periodo={periodo} onChangePeriodo={onChangePeriodo} disabled={loading} />
 
             <Link to={`/reports?periodo=mes&mes=${periodo}`} className="dashboard-card__link">
               Ver relatório
@@ -361,9 +345,7 @@ export function DashboardIncomeExpenseChart({ data, loading, periodo, onChangePe
               Despesas
             </span>
           </div>
-          {isWeekly ? (
-            <span className="dashboard-flow-chart__hint">Totais agrupados por semana</span>
-          ) : null}
+          {isWeekly ? <span className="dashboard-flow-chart__hint">Totais agrupados por semana</span> : null}
         </div>
       ) : null}
     </section>

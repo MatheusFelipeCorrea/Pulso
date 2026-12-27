@@ -1,5 +1,8 @@
+import { useMemo } from 'react'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Scale } from 'lucide-react'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { CHART_TOOLTIP_PROPS, useReportChartPalette } from '@/components/features/reports/reportChartTheme.js'
 import { InsightCard } from '../InsightCard.jsx'
 
 const tomDaVariacao = (variacao) => {
@@ -9,56 +12,116 @@ const tomDaVariacao = (variacao) => {
   return 'neutral'
 }
 
+const compacto = (valor) => {
+  const n = Number(valor) || 0
+  if (Math.abs(n) >= 1000) {
+    return `${(n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
+  }
+  return n.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
+}
+
+function CategoriaTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null
+  const ponto = payload[0].payload
+  return (
+    <div className="reports-chart-tooltip">
+      <span className="reports-chart-tooltip__title">{ponto.nome}</span>
+      <div className="reports-chart-tooltip__row reports-chart-tooltip__row--balance">
+        <span>Neste mês</span>
+        <strong>{formatCurrency(ponto.atual)}</strong>
+      </div>
+      <div className="reports-chart-tooltip__row">
+        <span>Sua média</span>
+        <strong>{formatCurrency(ponto.media)}</strong>
+      </div>
+    </div>
+  )
+}
+
 /** "Você vs você mesmo": cada categoria contra a média dos 3 meses anteriores. */
 export function CategoryComparison({ categorias = [] }) {
-  const lista = categorias.filter((c) => c.atual > 0)
+  const palette = useReportChartPalette()
+  const lista = categorias.filter((c) => c.atual > 0).slice(0, 6)
+  const dados = useMemo(
+    () =>
+      lista.map((c) => ({
+        nome: c.nome,
+        eixo: c.nome.length > 12 ? `${c.nome.slice(0, 11)}…` : c.nome,
+        atual: Number(c.atual) || 0,
+        media: Number(c.mediaAnteriores) || 0,
+        variacao: c.variacaoMedia,
+      })),
+    [lista]
+  )
+  const resumo = dados
+    .map((d) => `${d.nome}: neste mês ${formatCurrency(d.atual)}, média ${formatCurrency(d.media)}`)
+    .join('; ')
+
   return (
     <InsightCard
-      title="Você vs você mesmo"
-      subtitle="Cada categoria contra a sua média dos 3 meses anteriores"
+      title="Este mês contra a sua média"
+      subtitle="Cada categoria comparada com os 3 meses anteriores"
       icon={<Scale size={18} />}
+      tone="primary"
       className="insights-area--categories"
     >
       {lista.length === 0 ? (
         <p className="insights-muted">Sem gastos por categoria neste mês.</p>
       ) : (
-        <ul className="insights-categories">
-          {lista.map((c) => {
-            const maximo = Math.max(c.atual, c.mediaAnteriores, 1)
-            const tom = tomDaVariacao(c.variacaoMedia)
-            return (
-              <li key={c.categoriaId ?? c.nome} className="insights-category">
-                <div className="insights-category__head">
-                  <strong>{c.nome}</strong>
+        <>
+          <div
+            className="insights-cat-chart"
+            role="img"
+            aria-label={`Gastos por categoria neste mês contra a média. ${resumo}`}
+          >
+            <ResponsiveContainer width="100%" height={Math.max(168, dados.length * 26)}>
+              <BarChart data={dados} layout="vertical" margin={{ top: 4, right: 8, bottom: 0, left: 4 }} barGap={2}>
+                <CartesianGrid stroke={palette.grid} strokeDasharray="3 3" horizontal={false} />
+                <XAxis
+                  type="number"
+                  tick={{ fill: palette.tick, fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={compacto}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="eixo"
+                  width={78}
+                  tick={{ fill: palette.tick, fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip content={<CategoriaTooltip />} cursor={{ fill: palette.cursor }} {...CHART_TOOLTIP_PROPS} />
+                <Bar dataKey="atual" name="Neste mês" fill={palette.balance} radius={[0, 6, 6, 0]} maxBarSize={10} />
+                <Bar dataKey="media" name="Sua média" fill={palette.zero} radius={[0, 6, 6, 0]} maxBarSize={10} />
+              </BarChart>
+            </ResponsiveContainer>
+            <div className="insights-serie__legend">
+              <span>
+                <i className="insights-serie__dot insights-serie__dot--now" /> Neste mês
+              </span>
+              <span>
+                <i className="insights-serie__dot insights-serie__dot--avg" /> Sua média
+              </span>
+            </div>
+          </div>
+          <ul className="insights-variacoes insights-variacoes--chips">
+            {lista.map((c) => {
+              const tom = tomDaVariacao(c.variacaoMedia)
+              return (
+                <li key={c.categoriaId ?? c.nome}>
+                  <span>{c.nome}</span>
                   <span className={`insights-category__badge insights-category__badge--${tom}`}>
                     {c.variacaoMedia == null
                       ? 'Novo'
                       : `${c.variacaoMedia > 0 ? '+' : ''}${Math.round(c.variacaoMedia)}%`}
                   </span>
-                </div>
-                <div className="insights-category__bars" aria-hidden>
-                  <span
-                    className="insights-category__bar insights-category__bar--now"
-                    style={{ width: `${(c.atual / maximo) * 100}%` }}
-                  />
-                  <span
-                    className="insights-category__bar insights-category__bar--avg"
-                    style={{ width: `${(c.mediaAnteriores / maximo) * 100}%` }}
-                  />
-                </div>
-                <div className="insights-category__values">
-                  <span>
-                    Neste mês <strong>{formatCurrency(c.atual)}</strong>
-                  </span>
-                  <span>
-                    Sua média <strong>{formatCurrency(c.mediaAnteriores)}</strong>
-                  </span>
-                </div>
-                {c.comentario ? <p className="insights-category__comment">{c.comentario}</p> : null}
-              </li>
-            )
-          })}
-        </ul>
+                </li>
+              )
+            })}
+          </ul>
+        </>
       )}
     </InsightCard>
   )

@@ -41,8 +41,9 @@ describe('insightGenerationService', () => {
             const { painel } = await calcularPainelBase('usuario-1', MES, { hoje: HOJE });
 
             expect(aiProviderRouter.gerar).not.toHaveBeenCalled();
-            expect(painel).toMatchObject({ semDados: false, mes: MES, mesAtual: true, versao: 1 });
-            expect(painel.resumo.texto).toMatch(/Você recebeu/);
+            expect(painel).toMatchObject({ semDados: false, mes: MES, mesAtual: true, versao: 2 });
+            expect(painel.resumo.texto).toMatch(/despesas|maior peso|primeiro passo/i);
+            expect(painel.resumo.texto).not.toMatch(/Você recebeu/);
             expect(painel.score.comentario).toBeTruthy();
             expect(painel.projecoes.cenarios).toHaveLength(3);
             expect(painel.previsao).toMatchObject({ diasRestantes: 16 });
@@ -51,6 +52,11 @@ describe('insightGenerationService', () => {
             expect(painel.impactoMetas.metas[0]).toMatchObject({ nome: 'Viagem' });
             expect(painel.sugestoes.length).toBeLessThanOrEqual(6);
             expect(painel.sugestoes[0]).toMatchObject({ chave: expect.stringMatching(/^[A-Z]+:/), acao: expect.any(Object) });
+            expect(painel.renda).toMatchObject({ fonte: 'receitas', referencia: 5000 });
+            expect(painel.renda.gastoSobreRenda).toBeGreaterThan(0);
+            expect(painel.estabelecimentos[0]).toMatchObject({ nome: 'Aluguel', total: 1500 });
+            expect(painel.destinos[0]).toMatchObject({ recurso: 'DINHEIRO' });
+            expect(painel.categorias[0].percentualDaRenda).toBeGreaterThan(0);
         });
 
         it('sem metas não consulta aportes', async () => {
@@ -112,7 +118,7 @@ describe('insightGenerationService', () => {
 
             expect(geradoPor).toBe('ia');
             expect(painel.resumo.texto).not.toMatch(/99\.999/);
-            expect(painel.resumo.texto).toMatch(/Você recebeu/);
+            expect(painel.resumo.texto).toMatch(/despesas|maior peso|primeiro passo/i);
             expect(painel.score.comentario).toBe('Tudo certo por aqui.');
         });
 

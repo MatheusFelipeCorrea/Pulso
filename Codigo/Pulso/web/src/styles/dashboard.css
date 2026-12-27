@@ -401,11 +401,17 @@
   z-index: 2;
 }
 
+.dashboard-flow-chart__month-bar > span {
+  display: inline-flex;
+  align-self: stretch;
+}
+
 .dashboard-flow-chart__month-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 36px;
+  height: 100%;
   flex-shrink: 0;
   padding: 0;
   border: none;
@@ -415,12 +421,12 @@
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.dashboard-flow-chart__month-bar > .dashboard-flow-chart__month-arrow:first-child {
+.dashboard-flow-chart__month-arrow--prev {
   border-right: 1px solid var(--ds-color-border);
   border-radius: var(--ds-radius-lg) 0 0 var(--ds-radius-lg);
 }
 
-.dashboard-flow-chart__month-bar > .dashboard-flow-chart__month-arrow:last-child {
+.dashboard-flow-chart__month-arrow--next {
   border-left: 1px solid var(--ds-color-border);
   border-radius: 0 var(--ds-radius-lg) var(--ds-radius-lg) 0;
 }

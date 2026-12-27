@@ -78,8 +78,9 @@ export function SuggestionsList({
   return (
     <InsightCard
       title="Sugestões"
-      subtitle="Ideias práticas com base no seu mês"
+      subtitle="Ações para os gastos que mais pesaram neste mês"
       icon={<Lightbulb size={18} />}
+      tone="primary"
       className="insights-area--suggestions"
     >
       {sugestoes.length === 0 ? (

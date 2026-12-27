@@ -74,7 +74,10 @@ const obterPainel = async (usuarioId, mesQuery) => {
         where: { usuarioId_mesReferencia: { usuarioId, mesReferencia: mesReferenciaDate(mes) } },
     });
     // Mês sem movimento pode ter ganhado dados depois do primeiro acesso: reavalia.
-    if (existente && !existente.payload?.semDados) return montarResposta(usuarioId, mes, existente);
+    // Painel antigo (sem o recorte de renda e destinos) também é refeito no próximo acesso.
+    if (existente && !existente.payload?.semDados && existente.payload?.versao === 2) {
+        return montarResposta(usuarioId, mes, existente);
+    }
     const registro = await gerarESalvar(usuarioId, mes);
     return montarResposta(usuarioId, mes, registro);
 };

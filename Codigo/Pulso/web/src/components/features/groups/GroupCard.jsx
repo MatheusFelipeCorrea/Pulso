@@ -1,5 +1,6 @@
 import { Copy, LogOut, Trash2, UserPlus } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { AvatarGroup } from '@/design-system/components/data-display/Avatar/AvatarGroup.jsx'
 import { PulsoBadgeByKind } from '@/components/badges/PulsoBadge.jsx'
 import { badgeKindFromPapelGrupo } from '@/components/badges/enumMappers.js'
@@ -29,9 +30,7 @@ export function GroupCard({ grupo, onOpen, onInvite, onCopyCode, onDelete, onLea
       <div className="group-card__body">
         <div className="group-card__header">
           <h3 className="group-card__title">{grupo.nome}</h3>
-          {grupo.descricao ? (
-            <p className="group-card__description">{grupo.descricao}</p>
-          ) : null}
+          {grupo.descricao ? <p className="group-card__description">{grupo.descricao}</p> : null}
         </div>
 
         <div className="group-card__details">
@@ -50,14 +49,16 @@ export function GroupCard({ grupo, onOpen, onInvite, onCopyCode, onDelete, onLea
             <span className="group-card__detail-label">Código de convite</span>
             <div className="group-card__detail-value group-card__detail-value--code">
               <code>{grupo.codigoConvite}</code>
-              <button
-                type="button"
-                className="group-card__copy-btn"
-                aria-label="Copiar código de convite"
-                onClick={() => onCopyCode?.(grupo.codigoConvite)}
-              >
-                <Copy size={14} aria-hidden />
-              </button>
+              <Tooltip content="Copiar código de convite" position="top">
+                <button
+                  type="button"
+                  className="group-card__copy-btn"
+                  aria-label="Copiar código de convite"
+                  onClick={() => onCopyCode?.(grupo.codigoConvite)}
+                >
+                  <Copy size={14} aria-hidden />
+                </button>
+              </Tooltip>
             </div>
           </div>
 

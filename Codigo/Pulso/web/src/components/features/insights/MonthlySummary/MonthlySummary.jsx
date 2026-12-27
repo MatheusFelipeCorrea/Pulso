@@ -18,11 +18,17 @@ function Indicador({ rotulo, valor, variacao, tom, icone }) {
   )
 }
 
-/** Receitas, despesas e saldo do mês, com a leitura em texto (IA ou regras). */
+/** Receitas, despesas e saldo do mês. A leitura em texto fica no bloco de análise. */
 export function MonthlySummary({ resumo }) {
   if (!resumo) return null
   return (
-    <InsightCard title="Resumo do mês" icon={<FileText size={18} />} className="insights-area--summary">
+    <InsightCard
+      title="Números do mês"
+      subtitle="Receitas, despesas e saldo usados na análise"
+      icon={<FileText size={18} />}
+      tone="primary"
+      className="insights-area--summary"
+    >
       <div className="insights-kpis">
         <Indicador
           rotulo="Receitas"
@@ -45,7 +51,6 @@ export function MonthlySummary({ resumo }) {
           icone={<Wallet size={18} />}
         />
       </div>
-      <p className="insights-text">{resumo.texto}</p>
     </InsightCard>
   )
 }
