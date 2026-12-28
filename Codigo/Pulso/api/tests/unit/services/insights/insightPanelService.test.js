@@ -2,7 +2,7 @@ jest.mock('../../../../src/config/database', () => ({
     insightMensal: { findUnique: jest.fn(), upsert: jest.fn() },
     insightAcao: { findMany: jest.fn() },
 }));
-jest.mock('../../../../src/services/insights/insightGenerationService', () => ({ gerarPainel: jest.fn() }));
+jest.mock('../../../../src/services/insights/insightGenerationService', () => ({ gerarPainel: jest.fn(), VERSAO_PAYLOAD: 3 }));
 
 const prisma = require('../../../../src/config/database');
 const { gerarPainel } = require('../../../../src/services/insights/insightGenerationService');
@@ -13,7 +13,7 @@ const MES_ATUAL = todayInTimezone().slice(0, 7);
 const painel = (extra = {}) => ({
     mes: MES_ATUAL,
     semDados: false,
-    versao: 2,
+    versao: 3,
     sugestoes: [
         { chave: 'ORCAMENTO:c1', tipo: 'ORCAMENTO', titulo: 'A', texto: 'a', acao: {} },
         { chave: 'META:RESERVA', tipo: 'META', titulo: 'B', texto: 'b', acao: {} },
@@ -79,6 +79,19 @@ describe('insightPanelService', () => {
             await obterPainel('usuario-1');
 
             expect(gerarPainel).toHaveBeenCalledTimes(1);
+        });
+
+        it('painel gerado durante o mês é refeito depois da virada (DEV-1-07)', async () => {
+            const { deslocarMes } = require('../../../../src/services/insights/insightDates');
+            const anterior = deslocarMes(MES_ATUAL, -1);
+            prisma.insightMensal.findUnique.mockResolvedValue(registro(painel({ mes: anterior, mesAtual: true })));
+            await obterPainel('usuario-1', anterior);
+            expect(gerarPainel).toHaveBeenCalledWith('usuario-1', anterior);
+
+            gerarPainel.mockClear();
+            prisma.insightMensal.findUnique.mockResolvedValue(registro(painel({ mes: anterior, mesAtual: false })));
+            await obterPainel('usuario-1', anterior);
+            expect(gerarPainel).not.toHaveBeenCalled();
         });
 
         it('painel guardado sem dados é refeito no acesso seguinte', async () => {

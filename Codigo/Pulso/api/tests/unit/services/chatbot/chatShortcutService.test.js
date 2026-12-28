@@ -35,6 +35,7 @@ describe('chatShortcutService (RF-221)', () => {
         );
         expect(lista).toHaveLength(MAX_ATALHOS);
         expect(lista[0].id).toBe('saldo');
+        expect(lista.map((a) => a.id)).toEqual(expect.arrayContaining(['orcamento', 'beneficios', 'metas', 'dividas']));
         expect(Object.keys(lista[0]).sort()).toEqual(['id', 'mensagem', 'rotulo']);
     });
 });

@@ -22,7 +22,8 @@ Given um mês ainda sem painel
 When o usuário abre o painel
 Then ele é gerado, guardado e devolvido sem provedor nem modelo
 And no acesso seguinte o painel guardado é usado, com o status das sugestões mesclado; painel guardado sem dados é refeito
-- **Evidência:** `insightPanelService.test.js` › "primeiro acesso gera e guarda; não expõe provedor nem modelo", "segundo acesso usa o painel guardado e mescla o status das sugestões", "painel guardado sem dados é refeito no acesso seguinte", "painel sem dados volta sem consultar ações"
+And painel gerado enquanto o mês era corrente é refeito depois da virada
+- **Evidência:** `insightPanelService.test.js` › "primeiro acesso gera e guarda; não expõe provedor nem modelo", "segundo acesso usa o painel guardado e mescla o status das sugestões", "painel guardado sem dados é refeito no acesso seguinte", "painel gerado durante o mês é refeito depois da virada", "painel sem dados volta sem consultar ações"
 
 ### Scenario 4: Regenerar sem limite mensal
 Given um painel já gerado
@@ -34,7 +35,8 @@ Then o painel é sempre gerado de novo e cliques simultâneos no mesmo mês comp
 Given um usuário
 When ele regenera 6 vezes no mesmo minuto
 Then as 5 primeiras respondem `200` e a sexta `429`
-- **Evidência:** `insightRoutes.test.js` › "POST /regenerar tem freio de 5 por minuto e depois responde 429"
+And `GET /api/insights` e as rotas de sugestões têm freio de 30 por minuto por usuário
+- **Evidência:** `insightRoutes.test.js` › "POST /regenerar tem freio de 5 por minuto e depois responde 429", "GET / e sugestões têm freio de 30 por minuto"
 
 ### Scenario 6: Histórico do score
 Given registros em `historico_score`
@@ -54,7 +56,8 @@ Given um evento `MENSAL` na fila
 When o consumidor processa
 Then gera o painel e cria a notificação `INSIGHT_IA` "Seus insights de <mês> estão prontos" com link `/insights?mes=YYYY-MM`
 And não repete quando já avisou, não notifica mês sem dados e ignora eventos sem usuário ou de tipo desconhecido
-- **Evidência:** `aiInsightsConsumer.test.js` › "formata o nome do mês", "MENSAL gera o painel e avisa o usuário com link para o mês", "MENSAL não repete quando já foi avisado…", "ignora eventos sem usuário ou de tipo desconhecido"; `events.test.js` › "evento de insights sem tipo conhecido é ignorado"
+And dois disparos simultâneos do mesmo período criam uma única notificação
+- **Evidência:** `aiInsightsConsumer.test.js` › "formata o nome do mês", "MENSAL gera o painel e avisa o usuário com link para o mês", "MENSAL não repete quando já foi avisado…", "ignora eventos sem usuário ou de tipo desconhecido"; `insightWeeklyService.test.js` › "dois disparos simultâneos geram uma única notificação"; `events.test.js` › "evento de insights sem tipo conhecido é ignorado"
 
 ### Scenario 9: Score diário
 Given usuários com transação nos últimos 90 dias

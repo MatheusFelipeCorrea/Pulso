@@ -21,14 +21,14 @@ const enviarMensagemSchema = z.object({
 });
 
 const confirmarLancamentosSchema = z.object({
-    body: z.object({
+    body: z.strictObject({
         conversaId: id,
         mensagemId: id,
         previaIds: z.array(z.string().trim().min(1).max(20)).min(1).max(5).optional(),
     }),
 });
 
-const mensagemAlvoSchema = z.object({ body: z.object({ conversaId: id, mensagemId: id }) });
+const mensagemAlvoSchema = z.object({ body: z.strictObject({ conversaId: id, mensagemId: id }) });
 
 module.exports = {
     idParamSchema,

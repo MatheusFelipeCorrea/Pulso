@@ -18,4 +18,7 @@ const chatbotMessageRateLimit = criarLimite(20, 'Muitas mensagens seguidas. Agua
 /** Leitura de cupom por foto: 5 por minuto (visão é mais cara). */
 const chatbotReceiptRateLimit = criarLimite(5, 'Muitas fotos seguidas. Aguarde um minuto e tente novamente.');
 
-module.exports = { chatbotMessageRateLimit, chatbotReceiptRateLimit };
+/** Confirmar, descartar, desfazer e atalhos: 30 por minuto (DEV-1-21). */
+const chatbotActionRateLimit = criarLimite(30, 'Muitas ações seguidas. Aguarde um minuto e tente novamente.');
+
+module.exports = { chatbotMessageRateLimit, chatbotReceiptRateLimit, chatbotActionRateLimit };

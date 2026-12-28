@@ -105,7 +105,7 @@ export function PurchaseItemImagePicker({
           )}
         </div>
         {(file || imagemUrl) && !buscando ? (
-          <Tooltip content="Remover imagem" position="left">
+          <Tooltip content="Remover imagem" position="left" bare>
             <button type="button" className="pp-image-picker__clear" aria-label="Remover imagem" onClick={handleClear}>
               <X size={14} aria-hidden />
             </button>

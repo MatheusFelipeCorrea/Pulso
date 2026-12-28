@@ -5,7 +5,7 @@ import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { ROTULO_TIPO_SUGESTAO } from '@/utils/insightUtils.js'
 
 /** Confirmação do "Aplicar sugestão": mostra exatamente o que será criado antes de criar. */
-export function ApplySuggestionModal({ sugestao, loading = false, erro = null, onConfirm, onClose }) {
+export function ApplySuggestionModal({ sugestao, loading = false, disabled = false, erro = null, onConfirm, onClose }) {
   const aberto = Boolean(sugestao)
   return (
     <Modal isOpen={aberto} onClose={loading ? undefined : onClose} size="md" className="insights-modal">
@@ -45,7 +45,7 @@ export function ApplySuggestionModal({ sugestao, loading = false, erro = null, o
             <Button variant="outline" onClick={onClose} disabled={loading}>
               Cancelar
             </Button>
-            <Button onClick={() => onConfirm(sugestao)} loading={loading}>
+            <Button onClick={() => onConfirm(sugestao)} loading={loading} disabled={disabled}>
               Confirmar
             </Button>
           </footer>

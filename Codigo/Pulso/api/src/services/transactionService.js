@@ -352,7 +352,12 @@ const criarTransacao = async (usuarioId, dados) => {
 
     const completa = await transactionRepository.buscarPorId(transacao.id, usuarioId);
 
-    await notificarTransacaoRegistrada(usuarioId, completa, categoria);
+    // DEV-1-02: a transação já foi gravada; falhar aqui faria o cliente repetir e duplicar.
+    try {
+        await notificarTransacaoRegistrada(usuarioId, completa, categoria);
+    } catch (error) {
+        logger.warn(`Falha ao notificar transação registrada: ${error.message}`);
+    }
     // await gamificationService.processarAposTransacao(usuarioId, streak.antes, streak.depois);
     await gamificacaoEventos.aposTransacaoCriada(usuarioId, transacao.id);
     // await insightService.tentarGerarInsightAposTransacao(usuarioId); // desligado na Fase 4 (RN-125)

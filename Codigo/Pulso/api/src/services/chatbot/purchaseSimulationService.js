@@ -90,7 +90,7 @@ const validarCompra = ({ valor, parcelas, jurosMensal }) => {
 const baseDoContexto = (contexto) => {
     const base = baseDaProjecao(contexto);
     const renda = base.receitaMedia > 0 ? base.receitaMedia : Number(contexto.perfil?.rendaMensalPlanejada ?? 0);
-    return { sobraMensal: round2(base.receitaMedia - base.despesaMedia), rendaMensal: round2(renda) };
+    return { sobraMensal: round2(renda - base.despesaMedia), rendaMensal: round2(renda) };
 };
 
 module.exports = { simularCompra, textoDaSimulacao, validarCompra, baseDoContexto, parcelaDe, MAX_PARCELAS };

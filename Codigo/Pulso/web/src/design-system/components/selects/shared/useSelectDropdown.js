@@ -26,12 +26,18 @@ export function useSelectDropdown(disabled = false) {
   }, [isOpen, close])
 
   useEffect(() => {
+    if (!isOpen) return undefined
+
+    // Capture on window runs before the Modal's bubble listener on document.
     const onKey = (e) => {
-      if (e.key === 'Escape') close()
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      close()
     }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [close])
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [isOpen, close])
 
   const toggle = () => {
     if (!disabled) setIsOpen((o) => !o)

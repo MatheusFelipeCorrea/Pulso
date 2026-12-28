@@ -1,12 +1,12 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { MonthPicker } from '@/design-system/components/pickers/MonthPicker/MonthPicker.jsx'
-import { monthPickerParaPeriodo, periodoAtual, periodoParaMonthPicker } from '@/utils/transactionRecurrence.js'
-import { mesMinimo, somarMes } from '@/utils/insightUtils.js'
+import { monthPickerParaPeriodo, periodoParaMonthPicker } from '@/utils/transactionRecurrence.js'
+import { mesAtual, mesMinimo, somarMes } from '@/utils/insightUtils.js'
 
 /** Seletor de mês dos insights: setas + MonthPicker, de 12 meses atrás até o mês atual. */
 export function InsightsMonthNav({ mes, onChange, disabled = false }) {
-  const atual = periodoAtual()
+  const atual = mesAtual()
   const minimo = mesMinimo(atual)
   const anoMinimo = Number(minimo.slice(0, 4))
 

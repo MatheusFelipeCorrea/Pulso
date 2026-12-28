@@ -59,6 +59,23 @@ describe('SegmentedControl', () => {
     await user.hover(screen.getByRole('radio', { name: 'A' }))
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Explicação de A')
   })
+
+  it('mantém a opção habilitada com dica como filha direta do grupo', () => {
+    render(
+      <SegmentedControl
+        aria-label="Saldo"
+        options={[
+          { value: 'a', label: 'A', tooltip: 'Explicação de A' },
+          { value: 'b', label: 'B', tooltip: 'Indisponível', disabled: true },
+        ]}
+        value="a"
+        onChange={() => {}}
+      />
+    )
+    const grupo = screen.getByRole('radiogroup', { name: 'Saldo' })
+    expect(screen.getByRole('radio', { name: 'A' }).parentElement).toBe(grupo)
+    expect(screen.getByRole('radio', { name: 'B' }).parentElement).toHaveClass('ds-segmented__tooltip')
+  })
 })
 
 describe('TruncatedText', () => {

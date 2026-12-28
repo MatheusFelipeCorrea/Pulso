@@ -7,8 +7,8 @@
 ### Scenario 1: Série, resumo e comparativos por categoria
 Given transações dos últimos meses
 When o contexto do mês é agregado
-Then há uma série de 6 meses, o resumo do mês com variação contra o anterior e cada categoria comparada ao mês anterior e à média dos 3 meses anteriores (até 8 categorias)
-- **Evidência:** `insightContextService.test.js` › "monta a série de 6 meses, o resumo e os comparativos por categoria"
+Then há uma série de 6 meses, o resumo do mês com variação contra o anterior e cada categoria comparada ao mês anterior e à média dos meses anteriores com movimento, no máximo 3 (até 8 categorias)
+- **Evidência:** `insightContextService.test.js` › "monta a série de 6 meses, o resumo e os comparativos por categoria", "histórico de um mês com gasto estável não infla a média"
 
 ### Scenario 2: Estabelecimentos e saldos por recurso
 Given despesas com descrição e recursos diferentes
@@ -38,7 +38,8 @@ Then elas entram como "Sem categoria"
 Given um `usuarioId`
 When os dados são carregados
 Then todas as consultas (transações, categorias, orçamento, metas e configuração) filtram por ele
-- **Evidência:** `insightContextService.test.js` › "sempre filtra pelo usuário informado"
+And em mês fechado o saldo acumulado vai só até o fim daquele mês
+- **Evidência:** `insightContextService.test.js` › "sempre filtra pelo usuário informado", "mês fechado limita o saldo ao fim daquele mês"
 
 ### Scenario 7: Orçamento com erro
 Given que a leitura do orçamento falha

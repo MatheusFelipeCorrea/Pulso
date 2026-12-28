@@ -86,12 +86,34 @@
     min-width: 0;
   }
 
-  .insights-month-nav__picker .ds-picker-dropdown,
-  .dashboard-flow-chart__month-picker .ds-picker-dropdown {
+  .insights-month-nav__picker .ds-picker-dropdown {
     left: 0;
     right: auto;
     margin-left: 0;
     width: min(336px, calc(100vw - 24px));
+    min-width: 0;
+    padding: 14px;
+  }
+
+  /* Anchor the dashboard month dropdown to the full-width actions row. */
+  .dashboard-flow-chart__actions {
+    position: relative;
+    z-index: 2;
+  }
+
+  .dashboard-flow-chart__month-bar,
+  .dashboard-flow-chart__month-picker,
+  .dashboard-flow-chart__month-picker > .relative {
+    position: static;
+  }
+
+  .dashboard-flow-chart__month-picker .ds-picker-dropdown {
+    top: calc(38px + 0.25rem);
+    left: 0;
+    right: auto;
+    margin-left: 0;
+    box-sizing: border-box;
+    width: min(336px, 100%);
     min-width: 0;
     padding: 14px;
   }
@@ -195,8 +217,11 @@
     grid-area: bar;
   }
 
-  .budget-category-row__amounts {
+  .budget-category-row__amounts-wrap {
     grid-area: amounts;
+  }
+
+  .budget-category-row__amounts {
     text-align: left;
   }
 
@@ -268,7 +293,7 @@
   }
 
   .group-contribution-modal__members li {
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   }
 
   .group-detail-goal__aportes li {
@@ -322,6 +347,7 @@
   }
 
   .ach-detalhe__texto {
+    flex-basis: 100%;
     min-width: 0;
   }
 
@@ -341,5 +367,12 @@
 
   .auth-card {
     padding: 1.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-flow-chart__month-picker .ds-picker-dropdown {
+    right: 0;
+    margin-inline: auto;
   }
 }

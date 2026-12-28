@@ -13,7 +13,8 @@ router.get('/', (req, res) => {
         message: '💜 Pulso API rodando!',
         broker: messaging.getStatus(),
         websocket: { status: websocket.status, conexoes: websocket.clients },
-        ia: aiProviderRouter.obterEstatisticas(),
+        // DEV-1-23: rota pública informa só se a IA está configurada.
+        ia: { configurado: aiProviderRouter.estaConfigurado() },
     });
 });
 

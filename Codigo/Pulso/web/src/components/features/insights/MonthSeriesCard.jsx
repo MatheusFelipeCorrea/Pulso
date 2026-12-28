@@ -4,7 +4,7 @@ import { ChartColumn } from 'lucide-react'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { CHART_TOOLTIP_PROPS, useReportChartPalette } from '@/components/features/reports/reportChartTheme.js'
 import { InsightCard } from './InsightCard.jsx'
-import { nomeDoMes } from '@/utils/insightUtils.js'
+import { nomeDoMes, rotuloMes } from '@/utils/insightUtils.js'
 
 function SerieTooltip({ active, payload }) {
   if (!active || !payload?.length) return null
@@ -52,6 +52,13 @@ export function MonthSeriesCard({ serie = [], mes }) {
 
   if (!temMovimento) return null
 
+  const resumo = dados
+    .map(
+      (item) =>
+        `${rotuloMes(item.mes)}: receitas ${formatCurrency(item.receitas)}, despesas ${formatCurrency(item.despesas)}`
+    )
+    .join('; ')
+
   return (
     <InsightCard
       title="Últimos meses"
@@ -60,7 +67,7 @@ export function MonthSeriesCard({ serie = [], mes }) {
       tone="primary"
       className="insights-area--serie"
     >
-      <div className="insights-serie" role="img" aria-label="Receitas e despesas dos últimos meses">
+      <div className="insights-serie" role="img" aria-label={`Receitas e despesas dos últimos meses. ${resumo}`}>
         <ResponsiveContainer width="100%" height={148}>
           <BarChart data={dados} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barGap={4}>
             <CartesianGrid stroke={palette.grid} strokeDasharray="3 3" vertical={false} />

@@ -79,7 +79,23 @@ describe('quickAddParser (PULSO-TASK-271/276)', () => {
             expect(ignorados).toBe(2);
         });
 
+        it('não confunde data com valor (DEV-1-08)', () => {
+            expect(ler('dia 10 gastei 50 no mercado').itens).toEqual([
+                expect.objectContaining({ valor: 50, descricao: 'Mercado', data: '2026-12-10' }),
+            ]);
+            expect(ler('gastei 50 no mercado, dia 10').itens).toEqual([
+                expect.objectContaining({ valor: 50, descricao: 'Mercado', data: '2026-12-10' }),
+            ]);
+        });
+
+        it('o primeiro verbo define o tipo e o benefício fica no item (DEV-1-08)', () => {
+            expect(ler('paguei 100 de salário da diarista').itens[0].tipo).toBe('DESPESA');
+            expect(ler('gastei 30 no almoço no VR e 20 no uber').itens.map((i) => i.recurso)).toEqual(['VR', 'DINHEIRO']);
+            expect(ler('gastei 2 mil no aluguel').itens[0]).toMatchObject({ valor: 2000, descricao: 'Aluguel' });
+        });
+
         it.each([
+            ['quanto gastei nos últimos 7 dias'],
             ['quanto gastei com alimentação este mês?'],
             ['qual meu saldo'],
             ['gastei muito esse mês'],
@@ -107,6 +123,14 @@ describe('quickAddParser (PULSO-TASK-271/276)', () => {
         it('"12 vezes" e "parcelas"', () => {
             expect(interpretarSimulacao('simula compra de 1200 em 12 parcelas')).toMatchObject({ valor: 1200, parcelas: 12 });
             expect(interpretarSimulacao('posso parcelar 900 em 3 vezes')).toMatchObject({ valor: 900, parcelas: 3 });
+        });
+
+        it('escolhe o valor certo da compra (DEV-1-05)', () => {
+            expect(interpretarSimulacao('posso comprar um iPhone 15 de 5000 em 10x?')).toMatchObject({ valor: 5000, parcelas: 10 });
+            expect(interpretarSimulacao('posso comprar uma moto de 15 mil?').valor).toBe(15000);
+            expect(interpretarSimulacao('posso pagar o aluguel dia 10?').valor).toBeNull();
+            expect(interpretarSimulacao('posso comprar uma tv de 2000 com 2% de desconto?')).toMatchObject({ valor: 2000, jurosMensal: 0 });
+            expect(interpretarSimulacao('posso comprar galaxy 24 256?').valor).toBeNull();
         });
 
         it('devolve valor nulo quando a frase não traz valor', () => {

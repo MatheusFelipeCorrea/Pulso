@@ -5,6 +5,7 @@ import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip
 export function BudgetTruncatedLabel({
   text,
   className,
+  wrapperClassName,
   as: Tag = 'span',
   position = 'top',
 }) {
@@ -42,7 +43,7 @@ export function BudgetTruncatedLabel({
       position={position}
       fullWidth
       disabled={!isTruncated}
-      wrapperClassName="budget-truncated-label-wrap min-w-0 w-full"
+      wrapperClassName={cn('budget-truncated-label-wrap min-w-0 w-full', wrapperClassName)}
     >
       <Tag
         ref={ref}

@@ -1,7 +1,7 @@
 const prisma = require('../../config/database');
 const AppError = require('../../utils/appError');
 const { todayInTimezone } = require('../../utils/dateTimezone');
-const { gerarPainel } = require('./insightGenerationService');
+const { gerarPainel, VERSAO_PAYLOAD } = require('./insightGenerationService');
 const { deslocarMes } = require('./insightDates');
 
 /**
@@ -40,7 +40,8 @@ const montarResposta = async (usuarioId, mes, registro) => {
     }
     const acoes = await statusDasAcoes(usuarioId, mes);
     const sugestoes = (payload.sugestoes ?? []).map((sugestao) => {
-        const feita = acoes.get(sugestao.chave);
+        const registroAcao = acoes.get(sugestao.chave);
+        const feita = registroAcao?.status === 'APLICANDO' ? null : registroAcao;
         return { ...sugestao, status: feita?.status ?? 'PENDENTE', referenciaId: feita?.referenciaId ?? null };
     });
     return {
@@ -75,7 +76,9 @@ const obterPainel = async (usuarioId, mesQuery) => {
     });
     // Mês sem movimento pode ter ganhado dados depois do primeiro acesso: reavalia.
     // Painel antigo (sem o recorte de renda e destinos) também é refeito no próximo acesso.
-    if (existente && !existente.payload?.semDados && existente.payload?.versao === 2) {
+    // DEV-1-07: painel gerado durante o mês é refeito depois que o mês fecha.
+    const virouOMes = Boolean(existente?.payload?.mesAtual) && mes !== todayInTimezone().slice(0, 7);
+    if (existente && !existente.payload?.semDados && !virouOMes && existente.payload?.versao === VERSAO_PAYLOAD) {
         return montarResposta(usuarioId, mes, existente);
     }
     const registro = await gerarESalvar(usuarioId, mes);

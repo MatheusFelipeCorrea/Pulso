@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   diaMes,
+  faixaDoScore,
   fraseDaRenda,
   leituraDoMes,
   mensagemDeErro,
+  mesAtual,
   mesDaUrl,
   mesMinimo,
   percentualDaRenda,
@@ -16,6 +18,21 @@ import {
 
 // PULSO-FEAT-075/116: helpers da tela de Insights.
 describe('insightUtils', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('calcula o mês atual no fuso de São Paulo', () => {
+    // 01:00 UTC de 1º de janeiro ainda é 31 de dezembro em São Paulo.
+    const virada = new Date('2027-01-01T01:00:00.000Z')
+    expect(mesAtual(virada)).toBe('2026-12')
+    expect(mesAtual(new Date('2027-01-01T03:00:00.000Z'))).toBe('2027-01')
+
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(virada)
+    expect(mesDaUrl(null)).toBe('2026-12')
+    expect(mesDaUrl('2027-01')).toBe('2026-12')
+    expect(mesMinimo()).toBe('2025-12')
+  })
+
   it('soma meses atravessando o ano', () => {
     expect(somarMes('2026-12', 1)).toBe('2027-01')
     expect(somarMes('2026-01', -1)).toBe('2025-12')
@@ -49,6 +66,18 @@ describe('insightUtils', () => {
     expect(varianteDoScore(85)).toBe('success')
     expect(varianteDoScore(55)).toBe('warning')
     expect(varianteDoScore(20)).toBe('danger')
+
+    expect(varianteDoScore(81)).toBe('success')
+    expect(varianteDoScore(80)).toBe('good')
+    expect(varianteDoScore(61)).toBe('good')
+    expect(varianteDoScore(60)).toBe('warning')
+    expect(varianteDoScore(41)).toBe('warning')
+    expect(varianteDoScore(40)).toBe('danger')
+
+    expect(faixaDoScore(81)).toMatchObject({ rotulo: 'Excelente', cor: '#22C55E' })
+    expect(faixaDoScore(61)).toMatchObject({ rotulo: 'Bom', cor: '#84CC16' })
+    expect(faixaDoScore(41)).toMatchObject({ rotulo: 'Regular', cor: '#F59E0B' })
+    expect(faixaDoScore(40)).toMatchObject({ rotulo: 'Atenção', cor: '#EF4444' })
   })
 
   it('descreve a variação em relação ao mês anterior', () => {
@@ -73,6 +102,26 @@ describe('insightUtils', () => {
   it('explica o mês em relação à renda', () => {
     expect(fraseDaRenda({ renda: 4170.8, despesas: 8681.45, saldo: -4510.65 })).toMatch(/saíram R\$ 208/)
     expect(fraseDaRenda({ renda: 0, despesas: 10, saldo: -10 })).toMatch(/Ainda não há renda/)
+  })
+
+  it('compara os gastos com a renda planejada mesmo com saldo negativo', () => {
+    const frase = fraseDaRenda({ renda: 5000, despesas: 500, saldo: -500 })
+    expect(frase).toMatch(/R\$ 10 foram para gastos/)
+    expect(frase).not.toMatch(/passaram da renda/)
+    expect(fraseDaRenda({ renda: 5000, despesas: 5000 })).not.toMatch(/passaram da renda/)
+  })
+
+  it('aponta como primeiro passo a primeira sugestão pendente', () => {
+    const painel = {
+      resumo: { texto: 'O mês pede cautela.' },
+      sugestoes: [
+        { titulo: 'Crie um limite', status: 'APLICADA' },
+        { titulo: 'Revise Lazer', status: 'DISPENSADA' },
+        { titulo: 'Guarde na reserva', status: 'PENDENTE' },
+      ],
+    }
+    expect(leituraDoMes(painel)).toBe('O mês pede cautela. O primeiro passo: guarde na reserva.')
+    expect(leituraDoMes({ ...painel, sugestoes: painel.sugestoes.slice(0, 2) })).toBe('O mês pede cautela.')
   })
 
   it('encurta a leitura e não repete os totais do topo', () => {

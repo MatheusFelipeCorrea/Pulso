@@ -156,9 +156,13 @@ const montarAlertas = (contexto, projecoes) => {
             tipo: 'SALDO_NEGATIVO',
             severidade: 'alta',
             texto:
-                projecoes.diasAteNegativo === 0
+                projecoes.saldoInicial < 0
                     ? 'Seu saldo já está negativo no ritmo atual de gastos.'
-                    : `No ritmo atual, seu saldo fica negativo em cerca de ${projecoes.diasAteNegativo} dias.`,
+                    : projecoes.saldoInicial === 0
+                      ? 'Seu saldo está zerado e, no ritmo atual, fica negativo.'
+                      : projecoes.diasAteNegativo === 0
+                        ? 'No ritmo atual, seu saldo fica negativo em menos de um dia.'
+                        : `No ritmo atual, seu saldo fica negativo em cerca de ${projecoes.diasAteNegativo} dias.`,
         });
     }
 
@@ -181,6 +185,7 @@ const textosPorRegras = (contexto, { score, projecoes }) => {
         if (categoria.variacaoMedia != null && categoria.variacaoMedia >= 15 && categoria.atual > 0) {
             const excesso = round2(categoria.atual - categoria.mediaAnteriores);
             sugestoes.push({
+                categoria: categoria.nome,
                 titulo: `Segure ${categoria.nome}`,
                 descricao: `Voltar à sua média em ${categoria.nome} libera cerca de ${brl(excesso)} por mês.`,
             });
@@ -195,6 +200,7 @@ const textosPorRegras = (contexto, { score, projecoes }) => {
     }
     if (projecoes.cenarios[1].saldoMensal > 0 && contexto.metas.length === 0) {
         sugestoes.push({
+            tema: 'meta',
             titulo: 'Dê um destino para a sobra',
             descricao: `Você tem sobrado em média ${brl(projecoes.cenarios[1].saldoMensal)} por mês. Que tal criar uma meta?`,
         });

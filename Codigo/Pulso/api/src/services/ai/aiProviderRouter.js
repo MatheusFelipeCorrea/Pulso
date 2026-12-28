@@ -71,18 +71,20 @@ const montarTentativas = (agora, { comImagem = false } = {}) => {
     return tentativas;
 };
 
+const chaveInvalida400 = (error) => error.status === 400 && /API_KEY_INVALID|API key not valid|API key expired/i.test(error.message ?? '');
+
 const colocarEmDescanso = (tentativa, error) => {
     if (tentativa.provedor !== 'gemini') return;
     if (error.status === 429) {
         estado.descansoAte.set(tentativa.chave, Date.now() + DESCANSO_429_MS);
-    } else if (error.status === 401 || error.status === 403) {
+    } else if (error.status === 401 || error.status === 403 || chaveInvalida400(error)) {
         estado.descansoAte.set(tentativa.chave, Date.now() + DESCANSO_CHAVE_INVALIDA_MS);
     }
 };
 
-const executarComTimeout = async (tentativa, opcoes) => {
+const executarComTimeout = async (tentativa, opcoes, limite = timeoutMs()) => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs());
+    const timer = setTimeout(() => controller.abort(), limite);
     try {
         return await tentativa.executar({
             ...opcoes,
@@ -91,9 +93,12 @@ const executarComTimeout = async (tentativa, opcoes) => {
             signal: controller.signal,
         });
     } catch (error) {
-        if (error instanceof AiProviderError) throw error;
-        const mensagem = error?.name === 'AbortError' ? 'tempo esgotado' : redigir(error?.message, todosOsSegredos());
-        throw new AiProviderError(`${tentativa.rotulo}: ${mensagem}`, { provedor: tentativa.provedor, status: 0 });
+        const esgotado = controller.signal.aborted || error?.name === 'AbortError';
+        if (error instanceof AiProviderError && !esgotado) throw error;
+        const mensagem = esgotado ? 'tempo esgotado' : redigir(error?.message, todosOsSegredos());
+        throw Object.assign(new AiProviderError(`${tentativa.rotulo}: ${mensagem}`, { provedor: tentativa.provedor, status: 0 }), {
+            tempoEsgotado: esgotado,
+        });
     } finally {
         clearTimeout(timer);
     }
@@ -134,10 +139,19 @@ const gerar = async ({
     const opcoes = { sistema, mensagens: normalizarMensagens(mensagens), json, temperatura, maxTokens, imagem };
     const tentativas = montarTentativas(Date.now(), { comImagem: Boolean(imagem) });
     const falhas = [];
+    // DEV-1-23: orçamento total de duas tentativas cheias; timeout no Gemini pula as outras chaves.
+    const prazo = Date.now() + timeoutMs() * 2;
+    let pularGemini = false;
 
     for (const tentativa of tentativas) {
+        if (pularGemini && tentativa.provedor === 'gemini') continue;
+        const restante = prazo - Date.now();
+        if (restante <= 0) {
+            falhas.push('orçamento de tempo esgotado');
+            break;
+        }
         try {
-            const resultado = await executarComTimeout(tentativa, opcoes);
+            const resultado = await executarComTimeout(tentativa, opcoes, Math.min(timeoutMs(), restante));
             const texto = String(resultado.texto ?? '').trim();
             if (!texto) {
                 throw new AiProviderError(`${tentativa.rotulo}: resposta vazia`, { provedor: tentativa.provedor });
@@ -154,6 +168,7 @@ const gerar = async ({
         } catch (error) {
             estado.estatisticas[tentativa.provedor].falha += 1;
             colocarEmDescanso(tentativa, error);
+            if (error.tempoEsgotado && tentativa.provedor === 'gemini') pularGemini = true;
             falhas.push(redigir(error.message, todosOsSegredos()));
         }
     }

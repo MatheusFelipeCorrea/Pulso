@@ -3,7 +3,7 @@ import { useLayoutEffect } from 'react'
 const DESKTOP = '(min-width: 1001px)'
 
 /** Nos pares do desktop, os dois cards ficam na altura do menor; o outro rola por dentro. */
-export function useInsightsPairHeight(ativo) {
+export function useInsightsPairHeight(ativo, painel) {
   useLayoutEffect(() => {
     if (!ativo) return undefined
     const root = document.querySelector('.insights-page')
@@ -45,5 +45,5 @@ export function useInsightsPairHeight(ativo) {
         card.style.alignSelf = ''
       })
     }
-  }, [ativo])
+  }, [ativo, painel])
 }

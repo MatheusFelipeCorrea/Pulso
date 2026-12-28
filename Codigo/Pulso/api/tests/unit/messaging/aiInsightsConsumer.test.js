@@ -3,11 +3,12 @@ jest.mock('../../../src/services/insights/insightPanelService', () => ({ gerarES
 jest.mock('../../../src/services/insights/insightWeeklyService', () => ({
     enviarResumoSemanal: jest.fn(),
     jaEnviado: jest.fn(),
+    enviarUmaVez: jest.fn(),
 }));
 
 const notificationService = require('../../../src/services/notificationService');
 const { gerarESalvar } = require('../../../src/services/insights/insightPanelService');
-const { enviarResumoSemanal, jaEnviado } = require('../../../src/services/insights/insightWeeklyService');
+const { enviarResumoSemanal, jaEnviado, enviarUmaVez } = require('../../../src/services/insights/insightWeeklyService');
 const { handleAiInsightsEvent, nomeDoMes } = require('../../../src/messaging/consumers/aiInsightsConsumer');
 
 const registro = (payload, geradoPor = 'ia') => ({ payload, geradoPor });
@@ -15,6 +16,7 @@ const registro = (payload, geradoPor = 'ia') => ({ payload, geradoPor });
 describe('aiInsightsConsumer', () => {
     beforeEach(() => {
         jaEnviado.mockResolvedValue(null);
+        enviarUmaVez.mockImplementation(async (usuarioId, chave, enviar) => ((await jaEnviado(usuarioId, chave)) ? null : enviar()));
         notificationService.criarNotificacao.mockResolvedValue({ id: 'n1' });
     });
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { History, MessageCircle } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
@@ -18,10 +18,17 @@ const limparPergunta = (valor) =>
 
 export default function ChatbotPage() {
   const toast = useToast()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   // A pergunta vem de um link (ex.: "Pedir ao assistente" nos Insights): só preenche a caixa, quem envia é o usuário.
-  const perguntaDaUrl = limparPergunta(searchParams.get('pergunta'))
+  const [perguntaDaUrl] = useState(() => limparPergunta(searchParams.get('pergunta')))
   const chat = useChatbot()
+
+  useEffect(() => {
+    if (!searchParams.has('pergunta')) return
+    const restantes = new URLSearchParams(searchParams)
+    restantes.delete('pergunta')
+    setSearchParams(restantes, { replace: true })
+  }, [searchParams, setSearchParams])
 
   const [listaAberta, setListaAberta] = useState(false)
   const [renomeando, setRenomeando] = useState(null)
@@ -103,7 +110,7 @@ export default function ChatbotPage() {
         </aside>
 
         <section className="chatbot-page__chat" aria-label="Chat">
-          <ChatPanel chat={chat} textoInicial={perguntaDaUrl} />
+          <ChatPanel chat={chat} textoInicial={chat.chave === 0 ? perguntaDaUrl : ''} />
         </section>
       </div>
 

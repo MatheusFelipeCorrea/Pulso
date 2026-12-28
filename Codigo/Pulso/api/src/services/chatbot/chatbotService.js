@@ -11,7 +11,7 @@ const quickAddService = require('./quickAddService');
 const educationService = require('./educationService');
 const receiptService = require('./receiptService');
 const { atalhosDoPerfil } = require('./chatShortcutService');
-const { interpretarLancamentos, interpretarSimulacao, normalizar } = require('./quickAddParser');
+const { interpretarLancamentos, interpretarSimulacao, normalizar, lerValor } = require('./quickAddParser');
 const { simularCompra, textoDaSimulacao, validarCompra, baseDoContexto } = require('./purchaseSimulationService');
 const { RECUSA_FIXA, montarSistema, pareceInjecao, limparTextoIa } = require('./chatPrompt');
 const { mapMensagem, mapConversa } = require('./chatMessageMapper');
@@ -31,29 +31,40 @@ const MSG_NUMEROS_INSEGUROS =
 const brl = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 const textoCurto = z.string().trim().max(1500);
-const opcional = (schema) => schema.nullish();
+const opcional = (schema) => schema.nullish().catch(null);
+// DEV-1-14: campo ausente vira pergunta do servidor; "1.200" é lido como 1200.
+const numero = z
+    .unknown()
+    .optional()
+    .transform((valor) => {
+        if (typeof valor === 'number') return Number.isFinite(valor) ? valor : null;
+        if (typeof valor !== 'string') return null;
+        const limpo = valor.replace(/r\$|%/gi, '').trim();
+        return limpo ? lerValor(limpo) : null;
+    });
+const campoTexto = z
+    .unknown()
+    .optional()
+    .transform((valor) => (typeof valor === 'string' ? valor : null));
 const respostaIaSchema = z.object({
     tipo: z.enum(['resposta', 'lancamento', 'aporte', 'lembrete', 'divida', 'simulacao', 'conteudo', 'recusa']),
-    texto: textoCurto.optional().default(''),
-    lancamentos: z
-        .array(
+    texto: textoCurto.nullish().transform((valor) => valor ?? ''),
+    lancamentos: opcional(
+        z.array(
             z.object({
-                tipo: z.string(),
-                valor: z.coerce.number(),
-                descricao: opcional(z.string()),
-                data: opcional(z.string()),
-                categoria: opcional(z.string()),
-                recurso: opcional(z.string()),
+                tipo: campoTexto,
+                valor: numero,
+                descricao: campoTexto,
+                data: campoTexto,
+                categoria: campoTexto,
+                recurso: campoTexto,
             })
         )
-        .max(10)
-        .optional(),
-    aporte: opcional(z.object({ meta: opcional(z.string()), valor: z.coerce.number() })),
-    lembrete: opcional(z.object({ titulo: z.string(), data: opcional(z.string()), valor: opcional(z.coerce.number()) })),
-    divida: opcional(z.object({ pessoa: opcional(z.string()), direcao: opcional(z.string()) })),
-    simulacao: opcional(
-        z.object({ valor: opcional(z.coerce.number()), parcelas: opcional(z.coerce.number()), jurosMensal: opcional(z.coerce.number()) })
     ),
+    aporte: opcional(z.object({ meta: campoTexto, valor: numero })),
+    lembrete: opcional(z.object({ titulo: campoTexto, data: campoTexto, valor: numero })),
+    divida: opcional(z.object({ pessoa: campoTexto, direcao: campoTexto })),
+    simulacao: opcional(z.object({ valor: numero, parcelas: numero, jurosMensal: numero })),
 });
 
 const resposta = (texto, metadados = {}) => ({ texto, metadados: { tipo: 'resposta', ...metadados } });
@@ -147,19 +158,21 @@ const aplicarRespostaDaIa = async (usuarioId, ia, textoUsuario, contexto, hoje) 
     if (ia.tipo === 'recusa') return { texto: RECUSA_FIXA, metadados: { tipo: 'recusa' } };
 
     if (ia.tipo === 'lancamento') {
-        let rascunhos = ia.lancamentos ?? [];
+        let rascunhos = (ia.lancamentos ?? []).map((item) => ({ ...item, tipo: String(item.tipo ?? '').toUpperCase() }));
         let ignorados = 0;
         if (rascunhos.length > 5) {
             ignorados = rascunhos.length - 5;
             rascunhos = rascunhos.slice(0, 5);
         }
-        if (!rascunhos.length) rascunhos = interpretarLancamentos(textoUsuario, { hoje }).itens;
-        const { previas } = await quickAddService.montarPrevias(usuarioId, rascunhos, { hoje });
+        if (!rascunhos.length) ({ itens: rascunhos, ignorados } = interpretarLancamentos(textoUsuario, { hoje }));
+        const { previas, avisos = [] } = await quickAddService.montarPrevias(usuarioId, rascunhos, { hoje });
         if (!previas.length) {
-            return resposta(limparTextoIa(ia.texto) || 'Qual foi o valor e o que foi? Por exemplo: "gastei 45 no almoço".');
+            // DEV-1-04: sem prévia, a pergunta é sempre a do servidor.
+            return resposta('Qual foi o valor e o que foi? Por exemplo: "gastei 45 no almoço".');
         }
         // Texto montado pelo servidor: o valor mostrado é exatamente o da prévia.
-        return { texto: quickAddService.textoDasPrevias(previas, ignorados), metadados: { tipo: 'lancamentos', previas } };
+        const aviso = avisos.length ? ` Ignorei ${avisos.length} lançamento(s) que não consegui entender.` : '';
+        return { texto: `${quickAddService.textoDasPrevias(previas, ignorados)}${aviso}`, metadados: { tipo: 'lancamentos', previas } };
     }
 
     if (ia.tipo === 'aporte') {
@@ -188,7 +201,7 @@ const aplicarRespostaDaIa = async (usuarioId, ia, textoUsuario, contexto, hoje) 
 
     if (ia.tipo === 'simulacao') {
         const local = interpretarSimulacao(textoUsuario);
-        return respostaDeSimulacao(local?.valor ? local : { ...ia.simulacao }, contexto);
+        return respostaDeSimulacao(local?.valor ? local : { ...(ia.simulacao ?? {}) }, contexto);
     }
 
     // "resposta" (e "conteudo" sem pedido explícito do usuário, RN-179): só texto, conferido contra os números.
@@ -207,10 +220,21 @@ const aplicarRespostaDaIa = async (usuarioId, ia, textoUsuario, contexto, hoje) 
     return resposta(texto);
 };
 
+/** DEV-1-11: tentativas recusadas não voltam para a IA pelo histórico. */
+const historicoSeguro = (historico) =>
+    historico
+        .filter((m, i) => {
+            if (m.papel === 'assistant') return m.conteudo !== RECUSA_FIXA;
+            if (pareceInjecao(m.conteudo)) return false;
+            const seguinte = historico[i + 1];
+            return !(seguinte?.papel === 'assistant' && seguinte.conteudo === RECUSA_FIXA);
+        })
+        .map((m) => ({ papel: m.papel, conteudo: m.conteudo }));
+
 const chamarIa = async (contexto, historico, textoUsuario) => {
     const { dados } = await aiProviderRouter.gerar({
         sistema: montarSistema(contexto),
-        mensagens: [...historico.map((m) => ({ papel: m.papel, conteudo: m.conteudo })), { papel: 'user', conteudo: textoUsuario }],
+        mensagens: [...historicoSeguro(historico), { papel: 'user', conteudo: textoUsuario }],
         json: true,
         temperatura: 0.2,
         maxTokens: 900,
@@ -229,7 +253,7 @@ const decidirResposta = async (usuarioId, textoUsuario, historico, { hoje }) => 
 
     // Conteúdos: a trava é do servidor e só dispara com pedido explícito (RN-179).
     if (educationService.pediuConteudo(textoUsuario)) {
-        const sugestoes = await educationService.sugerir(contexto);
+        const sugestoes = await educationService.sugerir(contexto, educationService.temasDoPedido(textoUsuario));
         const texto = sugestoes.videos.length
             ? 'Separei alguns vídeos de educação financeira com base nos seus gastos:'
             : 'Separei algumas buscas de educação financeira com base nos seus gastos:';

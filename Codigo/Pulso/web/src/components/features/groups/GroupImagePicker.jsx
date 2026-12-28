@@ -75,7 +75,7 @@ export function GroupImagePicker({
       <div className="group-image-picker__preview-wrap">
         <GroupThumbnail nome={nome} src={displayUrl} size={size} className="group-image-picker__preview" />
         {file ? (
-          <Tooltip content="Remover imagem" position="left">
+          <Tooltip content="Remover imagem" position="left" bare>
             <button
               type="button"
               className="group-image-picker__clear"

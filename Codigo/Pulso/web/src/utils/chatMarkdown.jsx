@@ -7,8 +7,9 @@ const MARCAS = [
   { tipo: 'codigo', regex: /`([^`\n]+)`/ },
   { tipo: 'negrito', regex: /\*\*([^*\n]+)\*\*/ },
   { tipo: 'negrito', regex: /__([^_\n]+)__/ },
-  { tipo: 'negrito', regex: /(?<!\*)\*([^*\n]+)\*(?!\*)/ },
-  { tipo: 'italico', regex: /(?<!_)_([^_\n]+)_(?!_)/ },
+  // Marcas simples só valem nas bordas de palavra: `PAG*Jose` e `conta_luz_casa` ficam literais.
+  { tipo: 'negrito', regex: /(?<![\p{L}\p{N}_*])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?![\p{L}\p{N}_*])/u },
+  { tipo: 'italico', regex: /(?<![\p{L}\p{N}_])_([^_\s](?:[^_\n]*[^_\s])?)_(?![\p{L}\p{N}_])/u },
 ]
 
 function primeiraMarca(texto) {
@@ -81,7 +82,7 @@ export function renderizarMarkdown(texto) {
     const chave = `l-${blocos.length}`
     const Tag = lista.ordenada ? 'ol' : 'ul'
     blocos.push(
-      <Tag key={chave} className="chat-md__list">
+      <Tag key={chave} className="chat-md__list" start={lista.ordenada ? lista.inicio : undefined}>
         {lista.itens.map((item, indice) => (
           <li key={`${chave}-${indice}`}>{renderInline(item, `${chave}-${indice}`)}</li>
         ))}
@@ -94,10 +95,11 @@ export function renderizarMarkdown(texto) {
     const item = itemDeLista(linha)
     if (item) {
       fecharParagrafo()
-      const ordenada = /^\s*\d+\.\s+/.test(linha)
+      const numero = linha.match(/^\s*(\d+)\.\s+/)
+      const ordenada = Boolean(numero)
       if (!lista || lista.ordenada !== ordenada) {
         fecharLista()
-        lista = { ordenada, itens: [] }
+        lista = { ordenada, inicio: ordenada ? Number(numero[1]) : undefined, itens: [] }
       }
       lista.itens.push(item)
       continue

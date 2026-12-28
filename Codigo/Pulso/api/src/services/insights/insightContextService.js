@@ -73,12 +73,15 @@ const agregarContexto = ({ mes, hoje, transacoesPeriodo, transacoesSaldo, catego
     const atual = serie[serie.length - 1];
     const anterior = serie[serie.length - 2];
     const mesesMedia = meses.slice(-1 - MESES_MEDIA, -1);
+    // DEV-1-16: a média considera só os meses em que o usuário já tinha movimento.
+    const primeiroComMovimento = meses.find((m) => porMes[m].receitas > 0 || porMes[m].despesas > 0);
+    const mesesDaMedia = Math.max(mesesMedia.filter((m) => primeiroComMovimento && m >= primeiroComMovimento).length, 1);
 
     const comparacaoCategorias = Object.entries(categoriaPorMes)
         .map(([categoriaId, valores]) => {
             const valorAtual = round2(valores[mes] ?? 0);
             const valorAnterior = round2(valores[anterior.mes] ?? 0);
-            const mediaAnteriores = round2(mesesMedia.reduce((acc, m) => acc + (valores[m] ?? 0), 0) / MESES_MEDIA);
+            const mediaAnteriores = round2(mesesMedia.reduce((acc, m) => acc + (valores[m] ?? 0), 0) / mesesDaMedia);
             return {
                 categoriaId: categoriaId === 'sem-categoria' ? null : categoriaId,
                 nome: nomeCategoria[categoriaId] ?? 'Sem categoria',
@@ -177,7 +180,8 @@ const carregarDados = async (usuarioId, mes, { hoje = todayInTimezone() } = {}) 
             select: { data: true, tipo: true, valor: true, recurso: true, categoriaId: true, descricao: true },
         }),
         prisma.transacao.findMany({
-            where: { usuarioId },
+            // DEV-1-18: em mês fechado, o saldo é o do fim daquele mês.
+            where: mes < hoje.slice(0, 7) ? { usuarioId, data: { lte: fim } } : { usuarioId },
             select: { tipo: true, recurso: true, recursoDestino: true, valor: true },
         }),
         prisma.categoria.findMany({ where: { usuarioId }, select: { id: true, nome: true } }),

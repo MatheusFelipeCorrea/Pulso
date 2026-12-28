@@ -118,6 +118,7 @@ export const Tooltip = ({
 
   const showTooltip = useCallback(() => {
     if (disabled || !content) return
+    clearTimeout(timeoutRef.current)
     timeoutRef.current = setTimeout(() => {
       updateAnchor()
       setVisible(true)
@@ -130,6 +131,8 @@ export const Tooltip = ({
     setAnchor(null)
     setPlaced(null)
   }, [])
+
+  useEffect(() => () => clearTimeout(timeoutRef.current), [])
 
   useEffect(() => {
     if (!visible) return undefined

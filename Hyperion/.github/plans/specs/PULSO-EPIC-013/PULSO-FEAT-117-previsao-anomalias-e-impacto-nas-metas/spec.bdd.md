@@ -9,7 +9,8 @@ Given despesas com a mesma descrição (sem acento, números e pontuação) em 3
 When as assinaturas são detectadas
 Then cada uma traz valor médio, dia de cobrança, última cobrança, próxima prevista e custo anual
 And compras frequentes (3+ lançamentos no mesmo mês) e valores instáveis ficam de fora
-- **Evidência:** `insightExtras.test.js` › "normaliza descrições sem acento, números e pontuação", "lista despesas repetidas por 3+ meses seguidos com valor estável", "ignora compras frequentes…"
+And duas cobranças no mês somam o `valorNoMes`
+- **Evidência:** `insightExtras.test.js` › "normaliza descrições sem acento, números e pontuação", "lista despesas repetidas por 3+ meses seguidos com valor estável", "ignora compras frequentes…", "três cobranças no mês descartam a assinatura e duas somam o valor do mês"
 
 ### Scenario 2: Próxima cobrança
 Given o mês corrente
@@ -22,7 +23,8 @@ Given o mês e o histórico
 When as anomalias são detectadas
 Then aponta categoria acima do padrão, gasto atípico e possível duplicidade, sempre com "possível" e no máximo 5 itens
 And mês dentro do padrão não tem anomalia; duplicidade não vale para assinaturas nem valores muito baixos
-- **Evidência:** `insightExtras.test.js` › "aponta categoria acima do padrão, gasto atípico e possível duplicidade", 'usa sempre a linguagem de "possível"…', "não reporta nada num mês dentro do padrão", "duplicidade não vale para assinaturas nem valores muito baixos"
+And categoria fora do top 8 aparece com o nome, não como "Sem categoria"
+- **Evidência:** `insightExtras.test.js` › "aponta categoria acima do padrão, gasto atípico e possível duplicidade", 'usa sempre a linguagem de "possível"…', "não reporta nada num mês dentro do padrão", "duplicidade não vale para assinaturas nem valores muito baixos", "anomalia fora do top 8 mostra o nome da categoria"
 
 ### Scenario 4: Previsão de fechamento
 Given o mês em andamento com dados

@@ -83,6 +83,7 @@ const detectarAssinaturas = (transacoes, { mes, hoje, mesAtual }) => {
     const itens = [];
     for (const grupo of grupos.values()) {
         // Um a dois lançamentos por mês: mais que isso é compra frequente, não assinatura.
+        if ((grupo.porMes.get(mes)?.length ?? 0) > 2) continue;
         const mesesValidos = [...grupo.porMes.entries()].filter(([, lista]) => lista.length <= 2);
         const porMesValido = new Map(mesesValidos);
         const fim = porMesValido.has(mes) ? mes : mesAtual ? deslocarMes(mes, -1) : mes;
@@ -116,7 +117,7 @@ const detectarAssinaturas = (transacoes, { mes, hoje, mesAtual }) => {
             diaCobranca,
             ultimaCobranca: grupo.ultimaDia,
             jaCobradaNoMes,
-            valorNoMes: jaCobradaNoMes ? round2(media(porMesValido.get(mes).map((tx) => tx.valor))) : 0,
+            valorNoMes: jaCobradaNoMes ? round2(porMesValido.get(mes).reduce((acc, tx) => acc + tx.valor, 0)) : 0,
             proximaPrevista,
             custoAnual: round2(valorMedio * 12),
         });
@@ -127,7 +128,7 @@ const detectarAssinaturas = (transacoes, { mes, hoje, mesAtual }) => {
     return { itens: lista, totalMensal: round2(lista.reduce((acc, i) => acc + i.valorMedio, 0)) };
 };
 
-const detectarAnomalias = (contexto, transacoes, assinaturas = { itens: [] }) => {
+const detectarAnomalias = (contexto, transacoes, assinaturas = { itens: [] }, categorias = []) => {
     const despesas = despesasComData(transacoes);
     const mesesAnteriores = contexto.serie.map((m) => m.mes).filter((m) => m < contexto.mes);
     const nomesAssinatura = new Set(assinaturas.itens.map((i) => i.chave));
@@ -141,7 +142,10 @@ const detectarAnomalias = (contexto, transacoes, assinaturas = { itens: [] }) =>
         totaisPorCategoria[categoria] ??= {};
         totaisPorCategoria[categoria][mesTx] = (totaisPorCategoria[categoria][mesTx] ?? 0) + tx.valor;
     }
-    const nomePorId = Object.fromEntries(contexto.categorias.map((c) => [c.categoriaId ?? 'sem-categoria', c.nome]));
+    const nomePorId = {
+        ...Object.fromEntries((categorias ?? []).map((c) => [c.id, c.nome])),
+        ...Object.fromEntries(contexto.categorias.map((c) => [c.categoriaId ?? 'sem-categoria', c.nome])),
+    };
     for (const [categoria, porMes] of Object.entries(totaisPorCategoria)) {
         const historico = mesesAnteriores.map((m) => porMes[m] ?? 0).filter((v) => v > 0);
         const atual = porMes[contexto.mes] ?? 0;

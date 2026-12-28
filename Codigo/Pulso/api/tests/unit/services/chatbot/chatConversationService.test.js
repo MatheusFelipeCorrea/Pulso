@@ -1,6 +1,6 @@
 jest.mock('../../../../src/config/database', () => ({
     conversaChat: { findMany: jest.fn(), findFirst: jest.fn(), count: jest.fn(), create: jest.fn(), update: jest.fn(), delete: jest.fn() },
-    mensagemChat: { findMany: jest.fn(), findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
+    mensagemChat: { findMany: jest.fn(), findFirst: jest.fn(), create: jest.fn(), update: jest.fn(), updateMany: jest.fn() },
 }));
 
 const prisma = require('../../../../src/config/database');
@@ -17,7 +17,8 @@ describe('chatConversationService (PULSO-TASK-270, RN-130)', () => {
             expect(service.tituloDaMensagem('')).toBe('Nova conversa');
             const longo = service.tituloDaMensagem('quero entender para onde foi todo o meu dinheiro nos últimos meses e como economizar');
             expect(longo.endsWith('…')).toBe(true);
-            expect(longo.length).toBeLessThanOrEqual(61);
+            expect(longo.length).toBeLessThanOrEqual(60);
+            expect(service.tituloDaMensagem('a'.repeat(80)).length).toBe(60);
         });
     });
 
@@ -63,10 +64,12 @@ describe('chatConversationService (PULSO-TASK-270, RN-130)', () => {
     describe('mensagens', () => {
         it('lista as da conversa do usuário em ordem cronológica', async () => {
             prisma.conversaChat.findFirst.mockResolvedValue(conversa);
-            prisma.mensagemChat.findMany.mockResolvedValue([{ id: 'm1', conversaId: 'c1', papel: 'user', conteudo: 'oi', metadados: null, criadoEm: agora }]);
+            const m1 = { id: 'm1', conversaId: 'c1', papel: 'user', conteudo: 'oi', metadados: null, criadoEm: agora };
+            prisma.mensagemChat.findMany.mockResolvedValue([{ ...m1, id: 'm2' }, m1]);
             const mensagens = await service.listarMensagens('u1', 'c1');
-            expect(prisma.mensagemChat.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { usuarioId: 'u1', conversaId: 'c1' }, orderBy: { criadoEm: 'asc' } }));
+            expect(prisma.mensagemChat.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { usuarioId: 'u1', conversaId: 'c1' }, orderBy: { criadoEm: 'desc' } }));
             expect(mensagens[0]).toMatchObject({ id: 'm1', papel: 'user', metadados: null });
+            expect(mensagens[1].id).toBe('m2');
         });
 
         it('últimas mensagens voltam da mais antiga para a mais nova', async () => {
@@ -102,6 +105,16 @@ describe('chatConversationService (PULSO-TASK-270, RN-130)', () => {
             prisma.mensagemChat.update.mockResolvedValue({ id: 'm1' });
             await service.atualizarMetadados('m1', { a: 1 });
             expect(prisma.mensagemChat.update).toHaveBeenCalledWith({ where: { id: 'm1' }, data: { metadados: { a: 1 } } });
+        });
+
+        it('reserva metadados só se continuarem iguais', async () => {
+            prisma.mensagemChat.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+            expect(await service.reservarMetadados('m1', { a: 1 }, { a: 2 })).toBe(true);
+            expect(prisma.mensagemChat.updateMany).toHaveBeenCalledWith({
+                where: { id: 'm1', metadados: { equals: { a: 1 } } },
+                data: { metadados: { a: 2 } },
+            });
+            expect(await service.reservarMetadados('m1', null, { a: 2 })).toBe(false);
         });
     });
 

@@ -39,7 +39,8 @@ Then aparecem `META_VENCIDA` e `META_ATRASADA`
 Given despesas acima das receitas e saldo que fica negativo em até 90 dias
 When os alertas são montados
 Then aparecem `DESPESAS_MAIORES` e `SALDO_NEGATIVO`
-- **Evidência:** `insightAnalysis.test.js` › "avisa despesas maiores que receitas e saldo negativo próximo"
+And o alerta de saldo distingue saldo já negativo, saldo zerado e menos de um dia no ritmo atual
+- **Evidência:** `insightAnalysis.test.js` › "avisa despesas maiores que receitas e saldo negativo próximo", "distingue saldo %d no alerta de saldo negativo"
 
 ### Scenario 7: VA acabando no ritmo atual
 Given o mês em andamento e gasto de VA

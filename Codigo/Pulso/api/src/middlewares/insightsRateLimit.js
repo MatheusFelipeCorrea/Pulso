@@ -13,4 +13,17 @@ const insightsRegenerateRateLimit = rateLimit({
     },
 });
 
-module.exports = { insightsRegenerateRateLimit };
+/** DEV-1-21: freio para abrir painéis e mexer em sugestões. */
+const insightsRateLimit = rateLimit({
+    windowMs: 60 * 1000,
+    max: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => req.user?.id ?? ipKeyGenerator(req.ip),
+    message: {
+        status: 'error',
+        message: 'Muitas requisições seguidas. Aguarde um minuto e tente novamente.',
+    },
+});
+
+module.exports = { insightsRegenerateRateLimit, insightsRateLimit };

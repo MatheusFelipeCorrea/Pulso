@@ -22,7 +22,8 @@ And a lista é agrupada em Hoje, Ontem, Últimos 7 dias e Mais antigas, sem grup
 Given a URL `/chatbot?pergunta=Me indique conteúdos`
 When a tela abre
 Then a caixa vem preenchida e nada é enviado até o usuário enviar
-- **Evidência:** `chatbotPage.test.jsx` › "preenche a caixa com a pergunta da URL sem enviar"
+And o parâmetro é consumido uma vez e não volta a preencher o campo ao trocar de conversa
+- **Evidência:** `chatbotPage.test.jsx` › "preenche a caixa com a pergunta da URL sem enviar", "consome a pergunta da URL uma vez e não a repete em outras conversas"
 
 ### Scenario 4: Falha no envio
 Given o envio falha com `429`
@@ -53,9 +54,9 @@ Then aparecem os cartões "Dívidas em aberto", "Simulação de compra" e os ví
 - **Evidência:** `chatbotPage.test.jsx` › "exibe dívidas, simulação e conteúdos como cartões; links abrem em nova aba"
 
 ### Scenario 8: Assistente flutuante
-Given uma tela autenticada como `/budget`
+Given o Dashboard autenticado
 When o usuário clica "Abrir assistente", conversa e clica "Fechar assistente"
 Then o painel "Assistente Pulso" abre, responde e fecha mantendo o botão
 And antes da primeira abertura nenhuma chamada à API é feita
-And o painel tem "Abrir em tela cheia" para `/chatbot`, e o botão não aparece na própria `/chatbot`
-- **Evidência:** `chatbotFloating.test.jsx` › "não chama a API enquanto o assistente nunca foi aberto", "abre o painel, conversa e fecha mantendo o botão", "tem link para a tela cheia e some na própria tela do assistente"
+And o painel tem "Abrir em tela cheia" para `/chatbot`, e o botão aparece só em `/dashboard`
+- **Evidência:** `chatbotFloating.test.jsx` › "não chama a API enquanto o assistente nunca foi aberto", "abre o painel, conversa e fecha mantendo o botão", "tem link para a tela cheia e só aparece no dashboard"

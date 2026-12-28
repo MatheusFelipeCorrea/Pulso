@@ -6,7 +6,7 @@ const MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: MAX_BYTES, files: 1 },
+    limits: { fileSize: MAX_BYTES, files: 1, fields: 2, fieldSize: 256, parts: 3 },
     fileFilter: (_req, file, cb) => {
         if (MIMES.has(file.mimetype)) {
             cb(null, true);
@@ -29,6 +29,10 @@ const handleReceiptUpload = (req, res, next) => {
         }
         if (err.code === 'LIMIT_FILE_SIZE') {
             next(new AppError('A foto deve ter no máximo 5 MB', 400));
+            return;
+        }
+        if (err instanceof multer.MulterError) {
+            next(new AppError('Envie apenas uma foto do cupom', 400));
             return;
         }
         next(err);

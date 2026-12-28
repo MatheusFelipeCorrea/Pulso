@@ -11,7 +11,7 @@ Then o servidor monta vídeos ou links sem chamar a IA e responde "Separei algun
 - **Evidência:** `educationService.test.js` › "reconhece %j"; `chatbotService.test.js` › "pedido de conteúdo monta vídeos/links no servidor sem chamar a IA (RN-179)"
 
 ### Scenario 2: Sem pedido, sem conteúdo
-Given uma pergunta comum ("quanto gastei este mês?", "qual meu saldo", "como está meu orçamento?")
+Given uma pergunta comum ("quanto gastei este mês?", "qual meu saldo", "como está meu orçamento?", "gastei 200 no curso de inglês", "comprei um livro de 50")
 When o chat responde
 Then a resposta não traz vídeos nem links, mesmo que a IA devolva o tipo `conteudo`
 And links escritos pela IA no texto são removidos
@@ -21,8 +21,9 @@ And links escritos pela IA no texto são removidos
 Given o perfil do usuário
 When os temas são definidos
 Then entram saldo negativo, orçamento estourado, "como economizar em <maior categoria>", metas e VA/VR, sempre com "educação financeira para iniciantes"
-And perfil vazio cai só no tema geral; no máximo 3 temas
-- **Evidência:** `educationService.test.js` › "usa saldo negativo, orçamento estourado, maior categoria, metas e VA/VR", "perfil vazio cai no tema geral", "filtra temas proibidos vindos da IA e limita a 3 temas"
+And o tema citado no próprio pedido ("sobre orçamento") vem antes dos temas do perfil; perfil vazio cai só no tema geral; no máximo 3 temas
+And o vídeo devolvido pelo YouTube é filtrado pelo título e canal
+- **Evidência:** `educationService.test.js` › "usa saldo negativo, orçamento estourado, maior categoria, metas e VA/VR", "perfil vazio cai no tema geral", "filtra temas proibidos vindos da IA e limita a 3 temas", "usa o tema do pedido e descarta vídeo proibido"
 
 ### Scenario 4: Temas proibidos
 Given temas como "bitcoin para iniciantes", "como ganhar com apostas", "day trade com alavancagem" ou "ficar rico rápido"

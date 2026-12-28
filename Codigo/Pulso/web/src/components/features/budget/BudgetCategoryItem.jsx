@@ -31,7 +31,12 @@ export function BudgetCategoryItem({ categoria }) {
         </div>
       </div>
 
-      <BudgetTruncatedLabel text={amounts} className="budget-category-row__amounts" as="span" />
+      <BudgetTruncatedLabel
+        text={amounts}
+        className="budget-category-row__amounts"
+        wrapperClassName="budget-category-row__amounts-wrap"
+        as="span"
+      />
 
       <div className="budget-category-row__pct">{formatPercentualCategoria(percentual)}</div>
 

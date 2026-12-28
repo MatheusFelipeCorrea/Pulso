@@ -33,6 +33,7 @@ export function ChatWindow({
   erro,
   enviando,
   processando,
+  processandoIds,
   atalhos,
   onAtalho,
   onConfirmarLancamentos,
@@ -52,7 +53,7 @@ export function ChatWindow({
       return
     }
     fimRef.current?.scrollIntoView?.({ block: 'end' })
-  }, [mensagens.length, enviando, processando, visiveis.length])
+  }, [mensagens.length, enviando, processando, processandoIds, visiveis.length])
 
   if (carregando) {
     return (
@@ -81,6 +82,7 @@ export function ChatWindow({
               key={mensagem.id}
               mensagem={mensagem}
               processando={processando}
+              processandoIds={processandoIds}
               desfazivel={mensagem.id === desfazivelId}
               onConfirmarLancamentos={onConfirmarLancamentos}
               onDescartar={onDescartar}

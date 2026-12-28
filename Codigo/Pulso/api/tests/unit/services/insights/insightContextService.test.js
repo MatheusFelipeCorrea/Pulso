@@ -10,7 +10,7 @@ const prisma = require('../../../../src/config/database');
 const budgetService = require('../../../../src/services/budgetService');
 const metaRepository = require('../../../../src/repositories/metaRepository');
 const { montarContexto, carregarDados, deslocarMes, listaDeMeses } = require('../../../../src/services/insights/insightContextService');
-const { HOJE, MES, CATEGORIAS, contextoPadrao, META_VIAGEM, transacoesPadrao } = require('../../../helpers/insightFixtures');
+const { HOJE, MES, CATEGORIAS, contextoPadrao, META_VIAGEM, transacoesPadrao, tx } = require('../../../helpers/insightFixtures');
 
 describe('insightContextService', () => {
     describe('agregarContexto', () => {
@@ -49,6 +49,13 @@ describe('insightContextService', () => {
             expect(JSON.stringify(contexto)).not.toMatch(/email|senha|token/i);
         });
 
+        it('histórico de um mês com gasto estável não infla a média (DEV-1-16)', () => {
+            const contexto = contextoPadrao({
+                transacoesPeriodo: [tx('2026-11-10', 'DESPESA', 300, 'Mercado', 'c-ali'), tx('2026-12-10', 'DESPESA', 300, 'Mercado', 'c-ali')],
+            });
+            expect(contexto.categorias[0]).toMatchObject({ mediaAnteriores: 300, variacaoMedia: 0 });
+        });
+
         it('mês fechado considera todos os dias e usuário sem movimento fica sem dados', () => {
             const fechado = contextoPadrao({ mes: '2026-11' });
             expect(fechado).toMatchObject({ mesAtual: false, diasDecorridos: 30 });
@@ -83,6 +90,13 @@ describe('insightContextService', () => {
             expect(prisma.categoria.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { usuarioId: 'usuario-1' } }));
             expect(budgetService.obterStatusOrcamento).toHaveBeenCalledWith('usuario-1', { mes: MES });
             expect(metaRepository.listarPorUsuario).toHaveBeenCalledWith('usuario-1', { status: 'ATIVA' }, { pagina: 1, limite: 10 });
+        });
+
+        it('mês fechado limita o saldo ao fim daquele mês (DEV-1-18)', async () => {
+            await carregarDados('usuario-1', '2026-11', { hoje: HOJE });
+            const saldo = prisma.transacao.findMany.mock.calls.find(([args]) => args.where.data?.lte && !args.where.data?.gte);
+            expect(saldo[0].where).toMatchObject({ usuarioId: 'usuario-1' });
+            expect(saldo[0].where.data.lte).toBeInstanceOf(Date);
         });
 
         it('orçamento com erro não derruba o contexto', async () => {

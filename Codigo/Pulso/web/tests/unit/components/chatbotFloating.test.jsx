@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { ThemeProvider } from '@/components/ThemeProvider.jsx'
@@ -175,6 +175,111 @@ describe('QuickAddModal', () => {
       expect(chatbotService.enviarMensagem).toHaveBeenCalledWith({ conversaId: 'c5', mensagem: 'gastei 45' })
     )
     expect(chatbotService.criarConversa).not.toHaveBeenCalled()
+  })
+
+  it('espera a lista carregar antes de enviar e reaproveita a conversa existente', async () => {
+    let liberar
+    chatbotService.listarConversas.mockReturnValue(new Promise((resolve) => (liberar = resolve)))
+    chatbotService.enviarMensagem.mockResolvedValue({
+      conversa: conversa('c5', 'Lançamentos rápidos'),
+      mensagemUsuario: usuario,
+      resposta,
+    })
+    renderModal()
+    await userEvent.type(await screen.findByLabelText('Mensagem para o assistente'), 'gastei 45{Enter}')
+    expect(chatbotService.enviarMensagem).not.toHaveBeenCalled()
+
+    await act(async () => liberar([conversa('c5', 'Lançamentos rápidos')]))
+    await waitFor(() =>
+      expect(chatbotService.enviarMensagem).toHaveBeenCalledWith({ conversaId: 'c5', mensagem: 'gastei 45' })
+    )
+    expect(chatbotService.criarConversa).not.toHaveBeenCalled()
+  })
+
+  it('cria uma única conversa fixa para envios seguidos de texto e cupom', async () => {
+    let liberar
+    chatbotService.criarConversa.mockReturnValue(new Promise((resolve) => (liberar = resolve)))
+    const troca = { conversa: conversa('c9', 'Lançamentos rápidos'), mensagemUsuario: usuario, resposta }
+    chatbotService.enviarMensagem.mockResolvedValue(troca)
+    chatbotService.enviarCupom.mockResolvedValue(troca)
+    renderModal()
+
+    const campo = await screen.findByLabelText('Mensagem para o assistente')
+    await userEvent.type(campo, 'gastei 45{Enter}')
+    await userEvent.type(campo, 'gastei 20{Enter}')
+    const foto = new File(['x'], 'cupom.png', { type: 'image/png' })
+    fireEvent.change(screen.getByLabelText('Foto do cupom'), { target: { files: [foto] } })
+
+    await act(async () => liberar(conversa('c9', 'Lançamentos rápidos')))
+    await waitFor(() => expect(chatbotService.enviarMensagem).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(chatbotService.enviarCupom).toHaveBeenCalledWith({ arquivo: foto, conversaId: 'c9' }))
+    expect(chatbotService.criarConversa).toHaveBeenCalledTimes(1)
+    chatbotService.enviarMensagem.mock.calls.forEach(([dados]) => expect(dados.conversaId).toBe('c9'))
+  })
+
+  it('usa a conversa fixa quando o cupom é a primeira ação', async () => {
+    chatbotService.criarConversa.mockResolvedValue(conversa('c9', 'Lançamentos rápidos'))
+    chatbotService.enviarCupom.mockResolvedValue({
+      conversa: conversa('c9', 'Lançamentos rápidos'),
+      mensagemUsuario: usuario,
+      resposta,
+    })
+    renderModal()
+    await userEvent.upload(await screen.findByLabelText('Foto do cupom'), new File(['x'], 'cupom.png', { type: 'image/png' }))
+    await waitFor(() =>
+      expect(chatbotService.enviarCupom).toHaveBeenCalledWith({ arquivo: expect.any(File), conversaId: 'c9' })
+    )
+    expect(chatbotService.criarConversa).toHaveBeenCalledWith({ titulo: 'Lançamentos rápidos' })
+  })
+
+  it('segue numa conversa comum quando não consegue criar a conversa fixa', async () => {
+    chatbotService.criarConversa.mockRejectedValue(new Error('falhou'))
+    chatbotService.enviarMensagem.mockResolvedValue({
+      conversa: conversa('c7', 'gastei 45'),
+      mensagemUsuario: usuario,
+      resposta,
+    })
+    renderModal()
+    const campo = await screen.findByLabelText('Mensagem para o assistente')
+    await userEvent.type(campo, 'gastei 45{Enter}')
+    await waitFor(() =>
+      expect(chatbotService.enviarMensagem).toHaveBeenCalledWith({ conversaId: null, mensagem: 'gastei 45' })
+    )
+    await screen.findByRole('button', { name: 'Confirmar' })
+    await userEvent.type(campo, 'gastei 10{Enter}')
+    await waitFor(() =>
+      expect(chatbotService.enviarMensagem).toHaveBeenLastCalledWith({ conversaId: 'c7', mensagem: 'gastei 10' })
+    )
+    expect(chatbotService.criarConversa).toHaveBeenCalledTimes(1)
+  })
+
+  it('avisa o Dashboard depois de confirmar um aporte', async () => {
+    const onMudouDados = vi.fn()
+    const aporte = {
+      ...resposta,
+      conteudo: 'Vou guardar R$ 200,00. Confirma?',
+      metadados: { tipo: 'aporte', acao: { tipo: 'APORTE', status: 'PENDENTE', metaNome: 'Viagem', valor: 200 } },
+    }
+    chatbotService.criarConversa.mockResolvedValue(conversa('c9', 'Lançamentos rápidos'))
+    chatbotService.enviarMensagem.mockResolvedValue({
+      conversa: conversa('c9', 'Lançamentos rápidos'),
+      mensagemUsuario: usuario,
+      resposta: aporte,
+    })
+    chatbotService.confirmarAcao
+      .mockRejectedValueOnce(new Error('falhou'))
+      .mockResolvedValueOnce({
+        mensagem: { ...aporte, metadados: { tipo: 'aporte', acao: { ...aporte.metadados.acao, status: 'CONFIRMADA' } } },
+      })
+    renderModal({ onMudouDados })
+    await userEvent.type(await screen.findByLabelText('Mensagem para o assistente'), 'guardar 200{Enter}')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Confirmar' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalled())
+    expect(onMudouDados).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+    await waitFor(() => expect(onMudouDados).toHaveBeenCalledTimes(1))
   })
 
   it('não monta nada (nem chama a API) enquanto está fechado', () => {

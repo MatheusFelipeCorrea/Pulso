@@ -134,8 +134,9 @@ describe('Rotas do chatbot', () => {
         });
 
         it('não aceita valores no corpo (só ids) e valida os ids', async () => {
-            const res = await request(app).post('/api/chatbot/lancamentos').set('Authorization', bearer).send({ conversaId: 'c1', mensagemId: 'm2', valor: 99999, previaIds: [] });
+            const res = await request(app).post('/api/chatbot/lancamentos').set('Authorization', bearer).send({ conversaId: 'c1', mensagemId: 'm2', valor: 99999 });
             expect(res.status).toBe(400);
+            expect((await request(app).post('/api/chatbot/acoes/confirmar').set('Authorization', bearer).send({ conversaId: 'c1', mensagemId: 'm2', valor: 1 })).status).toBe(400);
             expect((await request(app).post('/api/chatbot/lancamentos').set('Authorization', bearer).send({ conversaId: 'c1' })).status).toBe(400);
             expect(quickAddService.confirmarPrevias).not.toHaveBeenCalled();
         });
@@ -208,6 +209,32 @@ describe('Rotas do chatbot', () => {
             const res = await request(app).post('/api/chatbot/cupom').set('Authorization', bearer);
             expect(res.status).toBe(400);
         });
+
+        it('duas fotos respondem 400 e a 6ª foto no minuto responde 429', async () => {
+            const outro = `Bearer ${signAccessToken({ ...USUARIO, id: 'usuario-cupom' })}`;
+            const duplo = await request(app)
+                .post('/api/chatbot/cupom')
+                .set('Authorization', outro)
+                .attach('imagem', PNG, { filename: 'a.png', contentType: 'image/png' })
+                .attach('imagem', PNG, { filename: 'b.png', contentType: 'image/png' });
+            expect(duplo.status).toBe(400);
+            let ultimo;
+            for (let i = 0; i < 5; i += 1) {
+                ultimo = await request(app)
+                    .post('/api/chatbot/cupom')
+                    .set('Authorization', outro)
+                    .attach('imagem', PNG, { filename: 'c.png', contentType: 'image/png' });
+            }
+            expect(ultimo.status).toBe(429);
+            expect(ultimo.body.message).toContain('Muitas fotos');
+        });
+    });
+
+    it('atalhos têm freio por usuário', async () => {
+        const outro = `Bearer ${signAccessToken({ ...USUARIO, id: 'usuario-atalhos' })}`;
+        let ultimo;
+        for (let i = 0; i < 31; i += 1) ultimo = await request(app).get('/api/chatbot/atalhos').set('Authorization', outro);
+        expect(ultimo.status).toBe(429);
     });
 
     describe('limite de mensagens (20/min)', () => {

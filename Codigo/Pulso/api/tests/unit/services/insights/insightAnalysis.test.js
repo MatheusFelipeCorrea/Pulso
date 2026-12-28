@@ -96,6 +96,16 @@ describe('insightAnalysis', () => {
             expect(montarAlertas(apertada, calcularProjecoes(apertada)).map((a) => a.tipo)).toContain('META_ATRASADA');
         });
 
+        it.each([
+            [-10, /já está negativo/],
+            [0, /zerado/],
+            [5, /menos de um dia/],
+        ])('distingue saldo %d no alerta de saldo negativo (DEV-1-20)', (saldoInicial, esperado) => {
+            const contexto = contextoPadrao();
+            const alertas = montarAlertas(contexto, { ...calcularProjecoes(contexto), saldoInicial, diasAteNegativo: 0 });
+            expect(alertas.find((a) => a.tipo === 'SALDO_NEGATIVO').texto).toMatch(esperado);
+        });
+
         it('avisa despesas maiores que receitas e saldo negativo próximo', () => {
             const contexto = contextoPadrao({
                 transacoesPeriodo: [tx('2026-12-05', 'RECEITA', 100, 'Extra'), tx('2026-12-06', 'DESPESA', 900, 'Aluguel', 'c-mor')],

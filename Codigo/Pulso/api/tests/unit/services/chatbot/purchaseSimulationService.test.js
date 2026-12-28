@@ -111,8 +111,8 @@ describe('purchaseSimulationService (PULSO-TASK-278)', () => {
         });
 
         it('sem receita usa a renda planejada do perfil', () => {
-            expect(baseDoContexto(contexto(0, 0, { perfil: { rendaMensalPlanejada: 2500 } }))).toEqual({
-                sobraMensal: 0,
+            expect(baseDoContexto(contexto(0, 1000, { perfil: { rendaMensalPlanejada: 2500 } }))).toEqual({
+                sobraMensal: 1500,
                 rendaMensal: 2500,
             });
         });

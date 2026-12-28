@@ -47,6 +47,12 @@ const upsert = async (
         include: includeCategoria,
     });
 
+const criar = async ({ usuarioId, categoriaId, mesReferencia, limiteValor }) =>
+    prisma.orcamento.create({
+        data: { usuarioId, categoriaId, mesReferencia, limiteValor, rolloverAtivo: false, valorRollover: 0 },
+        include: includeCategoria,
+    });
+
 const deletarForaDaLista = async (usuarioId, mesReferencia, categoriaIds, client = prisma) => {
     const where = {
         usuarioId,
@@ -125,6 +131,7 @@ module.exports = {
     buscarPorId,
     contarPorUsuarioEMes,
     upsert,
+    criar,
     deletarForaDaLista,
     deletar,
     buscarUsuariosComOrcamentoNoMes,

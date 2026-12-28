@@ -36,7 +36,7 @@ export function IncomeHero({ painel, pontos = [] }) {
       <div className="insights-renda__copy">
         <p className="insights-renda__kicker">Sua renda neste mês</p>
         <h2 id="insights-renda-titulo">
-          {fraseDaRenda({ renda: renda.valor, despesas: resumo.despesas, saldo: resumo.saldo })}
+          {fraseDaRenda({ renda: renda.valor, despesas: resumo.despesas })}
         </h2>
         {maior && maiorPct != null ? (
           <p className="insights-renda__lead">

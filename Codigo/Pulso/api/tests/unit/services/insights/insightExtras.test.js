@@ -57,6 +57,14 @@ describe('insightExtras', () => {
             expect(spotify.proximaPrevista).toBe('2026-12-28');
         });
 
+        it('três cobranças no mês descartam a assinatura e duas somam o valor do mês (DEV-1-17)', () => {
+            const base = ['2026-09', '2026-10', '2026-11'].map((m) => tx(`${m}-10`, 'DESPESA', 30, 'Streaming'));
+            const opcoes = { mes: MES, hoje: HOJE, mesAtual: true };
+            const tres = ['01', '02', '03'].map((d) => tx(`${MES}-${d}`, 'DESPESA', 30, 'Streaming'));
+            expect(detectarAssinaturas([...base, ...tres], opcoes).itens).toHaveLength(0);
+            expect(detectarAssinaturas([...base, ...tres.slice(0, 2)], opcoes).itens[0].valorNoMes).toBe(60);
+        });
+
         it('mês fechado não tem próxima cobrança', () => {
             const { itens } = detectarAssinaturas(transacoesPadrao(), { mes: '2026-11', hoje: HOJE, mesAtual: false });
             expect(itens[0].proximaPrevista).toBeNull();
@@ -84,6 +92,19 @@ describe('insightExtras', () => {
             const contexto = contextoPadrao({ transacoesPeriodo: semAlta });
 
             expect(detectarAnomalias(contexto, semAlta, assinaturasDoPadrao())).toEqual([]);
+        });
+
+        it('anomalia fora do top 8 mostra o nome da categoria (DEV-1-17)', () => {
+            const categorias = Array.from({ length: 9 }, (_, i) => ({ id: `c${i}`, nome: `Categoria ${i}` }));
+            const lista = [];
+            for (const mes of ['2026-09', '2026-10', '2026-11']) lista.push(tx(`${mes}-10`, 'DESPESA', 20, 'Pet shop', 'c8'));
+            for (let i = 0; i < 8; i += 1) lista.push(tx('2026-12-05', 'DESPESA', 1000, `Loja ${i}`, `c${i}`));
+            lista.push(tx('2026-12-06', 'DESPESA', 200, 'Pet shop', 'c8'));
+            const contexto = contextoPadrao({ transacoesPeriodo: lista, categorias });
+
+            expect(contexto.categorias.some((c) => c.categoriaId === 'c8')).toBe(false);
+            const anomalias = detectarAnomalias(contexto, lista, { itens: [] }, categorias);
+            expect(anomalias.find((a) => a.tipo === 'CATEGORIA_ACIMA').categoria).toBe('Categoria 8');
         });
 
         it('duplicidade não vale para assinaturas nem valores muito baixos', () => {

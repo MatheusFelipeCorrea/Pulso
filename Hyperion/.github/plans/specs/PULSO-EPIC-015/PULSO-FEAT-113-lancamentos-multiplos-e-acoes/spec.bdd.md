@@ -22,7 +22,8 @@ Given uma mensagem com duas prévias pendentes
 When o usuário clica "Confirmar 2 lançamentos"
 Then as pendentes são gravadas; um item que falha não impede os outros e aparece como aviso (ex.: "Data futura")
 And a API aceita `previaIds` para confirmar só as escolhidas; erro inesperado vira "Não foi possível registrar este lançamento"
-- **Evidência:** `quickAddService.test.js` › "confirma só as prévias escolhidas", "falha em um lançamento não impede os outros e é reportada", "erro inesperado vira mensagem genérica (sem vazar detalhe)"; `chatbotPage.test.jsx` › "mostra falhas parciais ao confirmar vários lançamentos"
+And a data da prévia é gravada no mesmo dia em São Paulo; uma segunda confirmação em paralelo responde `409`
+- **Evidência:** `quickAddService.test.js` › "confirma só as prévias escolhidas", "falha em um lançamento não impede os outros e é reportada", "erro inesperado vira mensagem genérica (sem vazar detalhe)", "grava a data no mesmo dia em São Paulo", "duplo clique: a segunda confirmação em paralelo é recusada"; `chatbotPage.test.jsx` › "mostra falhas parciais ao confirmar vários lançamentos"
 
 ### Scenario 4: Desfazer o último lançamento
 Given lançamentos confirmados pelo chat há menos de 24 h

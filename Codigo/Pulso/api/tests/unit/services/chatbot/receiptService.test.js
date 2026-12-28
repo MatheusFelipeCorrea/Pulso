@@ -19,7 +19,7 @@ const iaLe = (dados) => aiProviderRouter.gerar.mockResolvedValue({ texto: '', da
 describe('receiptService (PULSO-TASK-281, RN-184)', () => {
     beforeEach(() => {
         quickAddService.montarPrevias.mockResolvedValue({ previas: [{ id: 'p1', valor: 87.9 }], avisos: [] });
-        quickAddService.textoDasPrevias.mockReturnValue('Despesa de R$ 87,90 (Mercado X).');
+        quickAddService.textoDasPrevias.mockReturnValue('Entendi: Despesa de R$ 87,90 (Mercado X).');
     });
 
     describe('detectarTipoDaImagem (pelos bytes, não pelo Content-Type)', () => {
@@ -89,6 +89,7 @@ describe('receiptService (PULSO-TASK-281, RN-184)', () => {
             ['data inválida', { valor: 10, data: '31/02/2026' }],
             ['data futura distante', { valor: 10, data: '2027-03-01' }],
             ['data muito antiga', { valor: 10, data: '2020-01-01' }],
+            ['data com mais de 366 dias', { valor: 10, data: '2025-11-01' }],
             ['formato fora do esperado', { valor: 'abc' }],
         ])('devolve 422 quando %s', async (_nome, dados) => {
             iaLe(dados);

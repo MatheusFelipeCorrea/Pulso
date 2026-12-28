@@ -1577,6 +1577,12 @@ input:focus-visible + .ds-radio-circle {
   width: 100%;
 }
 
+/* Only disabled options keep this wrapper; mirror the option's sizing. */
+.ds-segmented > .ds-segmented__tooltip {
+  flex-shrink: 0;
+  min-width: auto;
+}
+
 .ds-segmented--full > .ds-segmented__option,
 .ds-segmented--full > .ds-segmented__tooltip {
   flex: 1 1 0;

@@ -79,21 +79,56 @@ const jaEnviado = (usuarioId, chave) =>
         select: { id: true },
     });
 
+const RESERVA_AVISO_MS = 10 * 60 * 1000;
+
+/**
+ * DEV-1-22: a chave única de `insights_acoes` garante um único aviso por usuário e período,
+ * mesmo com dois disparos simultâneos do job.
+ */
+const enviarUmaVez = async (usuarioId, chave, enviar) => {
+    if (await jaEnviado(usuarioId, chave)) return null;
+
+    const periodo = chave.split(':')[1].slice(0, 7);
+    const reserva = { usuarioId, mesReferencia: new Date(`${periodo}-01T00:00:00.000Z`), chave: `AVISO:${chave}` };
+    try {
+        await prisma.insightAcao.create({ data: { ...reserva, tipo: 'AVISO', status: 'ENVIANDO' } });
+    } catch (error) {
+        if (error?.code !== 'P2002') throw error;
+        const { count } = await prisma.insightAcao.updateMany({
+            where: { ...reserva, status: 'ENVIANDO', criadoEm: { lt: new Date(Date.now() - RESERVA_AVISO_MS) } },
+            data: { criadoEm: new Date() },
+        });
+        if (!count) return null;
+    }
+
+    let notificacao = null;
+    try {
+        notificacao = await enviar();
+    } finally {
+        if (notificacao) {
+            await prisma.insightAcao.updateMany({ where: reserva, data: { status: 'ENVIADO', referenciaId: notificacao.id ?? null } });
+        } else {
+            await prisma.insightAcao.deleteMany({ where: { ...reserva, status: 'ENVIANDO' } });
+        }
+    }
+    return notificacao;
+};
+
 /** Cria a notificação semanal, uma por semana. Devolve `null` se não havia o que resumir ou já foi enviada. */
 const enviarResumoSemanal = async (usuarioId, { hoje = todayInTimezone() } = {}) => {
     const chave = `semanal:${segundaDaSemana(hoje)}`;
-    if (await jaEnviado(usuarioId, chave)) return null;
+    return enviarUmaVez(usuarioId, chave, async () => {
+        const resumo = await montarResumoSemanal(usuarioId, { hoje });
+        if (!resumo) return null;
 
-    const resumo = await montarResumoSemanal(usuarioId, { hoje });
-    if (!resumo) return null;
-
-    return notificationService.criarNotificacao(usuarioId, {
-        tipo: 'INSIGHT_IA',
-        titulo: 'Resumo da sua semana',
-        mensagem: resumo.texto,
-        linkAcao: '/insights',
-        metadados: { chave, periodo: 'semanal', geradoPor: 'regras', inicio: resumo.inicio, fim: resumo.fim },
+        return notificationService.criarNotificacao(usuarioId, {
+            tipo: 'INSIGHT_IA',
+            titulo: 'Resumo da sua semana',
+            mensagem: resumo.texto.slice(0, 500),
+            linkAcao: '/insights',
+            metadados: { chave, periodo: 'semanal', geradoPor: 'regras', inicio: resumo.inicio, fim: resumo.fim },
+        });
     });
 };
 
-module.exports = { montarResumoSemanal, enviarResumoSemanal, segundaDaSemana, somarDias, diaDaSemana, jaEnviado };
+module.exports = { montarResumoSemanal, enviarResumoSemanal, segundaDaSemana, somarDias, diaDaSemana, jaEnviado, enviarUmaVez };

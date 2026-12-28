@@ -9,10 +9,14 @@ import { DebtSummaryCard } from '../cards/DebtSummaryCard.jsx'
 import { SimulationCard } from '../cards/SimulationCard.jsx'
 import { VideoSuggestions } from '../cards/VideoSuggestions.jsx'
 
+// Prévias montadas pelo servidor trazem descrições do usuário: vão como texto literal.
+const TIPOS_DE_PREVIA = new Set(['lancamentos', 'aporte', 'lembrete'])
+
 /** Uma mensagem do chat. O texto do assistente interpreta um Markdown curto; nada vira HTML. */
 export function ChatMessage({
   mensagem,
   processando,
+  processandoIds,
   desfazivel,
   onConfirmarLancamentos,
   onDescartar,
@@ -21,7 +25,8 @@ export function ChatMessage({
 }) {
   const doUsuario = mensagem.papel === 'user'
   const meta = mensagem.metadados
-  const ocupado = processando === mensagem.id
+  const ocupado = processando === mensagem.id || Boolean(processandoIds?.has(mensagem.id))
+  const textoLiteral = doUsuario || TIPOS_DE_PREVIA.has(meta?.tipo)
 
   return (
     <li
@@ -34,7 +39,7 @@ export function ChatMessage({
       )}
       <div className="chat-message__content">
         <div className={`chat-bubble${mensagem.temporaria ? ' chat-bubble--pending' : ''}`}>
-          {doUsuario ? (
+          {textoLiteral ? (
             <p className="chat-bubble__text">{mensagem.conteudo}</p>
           ) : (
             <div className="chat-bubble__text chat-bubble__text--md">{renderizarMarkdown(mensagem.conteudo)}</div>

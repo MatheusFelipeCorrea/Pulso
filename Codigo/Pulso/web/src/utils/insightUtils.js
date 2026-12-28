@@ -1,5 +1,3 @@
-import { periodoAtual } from '@/utils/transactionRecurrence.js'
-
 /** O painel guarda até 12 meses para trás (mesma janela da API). */
 export const INSIGHTS_MESES_PARA_TRAS = 12
 
@@ -20,6 +18,18 @@ const MESES = [
 
 export const MES_VALIDO = /^\d{4}-(0[1-9]|1[0-2])$/
 
+const formatadorMes = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Sao_Paulo',
+  year: 'numeric',
+  month: '2-digit',
+})
+
+/** Mês atual (`YYYY-MM`) no fuso de São Paulo, o mesmo que a API usa. */
+export function mesAtual(agora = new Date()) {
+  const partes = Object.fromEntries(formatadorMes.formatToParts(agora).map(({ type, value }) => [type, value]))
+  return `${partes.year}-${partes.month}`
+}
+
 /** Soma (ou subtrai) meses a um `YYYY-MM`. */
 export function somarMes(mes, passo) {
   const [ano, m] = mes.split('-').map(Number)
@@ -38,12 +48,12 @@ export function nomeDoMes(mes) {
 }
 
 /** Primeiro mês navegável (12 meses antes do atual). */
-export function mesMinimo(hoje = periodoAtual()) {
+export function mesMinimo(hoje = mesAtual()) {
   return somarMes(hoje, -INSIGHTS_MESES_PARA_TRAS)
 }
 
 /** Mês vindo da URL, se válido e dentro da janela; senão o mês atual. */
-export function mesDaUrl(valor, hoje = periodoAtual()) {
+export function mesDaUrl(valor, hoje = mesAtual()) {
   if (!valor || !MES_VALIDO.test(valor)) return hoje
   if (valor > hoje || valor < mesMinimo(hoje)) return hoje
   return valor
@@ -58,9 +68,22 @@ export function diaMes(iso) {
 
 /** Faixas do score (mesmas do Dashboard). */
 export function varianteDoScore(score) {
-  if (score >= 70) return 'success'
-  if (score >= 40) return 'warning'
-  return 'danger'
+  if (score >= 81) return 'success'
+  if (score >= 61) return 'good'
+  if (score <= 40) return 'danger'
+  return 'warning'
+}
+
+const FAIXAS_DO_SCORE = {
+  success: { rotulo: 'Excelente', cor: '#22C55E', tom: 'success' },
+  good: { rotulo: 'Bom', cor: '#84CC16', tom: 'success' },
+  warning: { rotulo: 'Regular', cor: '#F59E0B', tom: 'amber' },
+  danger: { rotulo: 'Atenção', cor: '#EF4444', tom: 'danger' },
+}
+
+/** Rótulo e cor do score, iguais aos do Dashboard. */
+export function faixaDoScore(score) {
+  return FAIXAS_DO_SCORE[varianteDoScore(score)]
 }
 
 export function textoVariacao(percentual) {
@@ -114,10 +137,10 @@ export function textoPercentual(valor) {
 }
 
 /** Frase amigável: quanto da renda o mês já consumiu. */
-export function fraseDaRenda({ renda, despesas, saldo }) {
+export function fraseDaRenda({ renda, despesas }) {
   if (!(renda > 0)) return 'Ainda não há renda registrada neste mês para comparar com os gastos.'
   const porCem = Math.round((Number(despesas) / renda) * 100)
-  if (Number(saldo) < 0) {
+  if (Number(despesas) > Number(renda)) {
     return `A cada R$ 100 que entraram, saíram R$ ${porCem}. Os gastos passaram da renda.`
   }
   if (porCem >= 90) return `A cada R$ 100 que entraram, R$ ${porCem} já foram para gastos. Sobrou pouco fôlego.`
@@ -147,7 +170,7 @@ const minuscula = (texto) => {
 export function leituraDoMes(painel) {
   const original = String(painel?.resumo?.texto ?? '').trim()
   const uteis = frasesDe(original).filter((frase) => !FRASE_DE_TOTAIS.test(frase))
-  const passo = painel?.sugestoes?.find((item) => item?.titulo)?.titulo
+  const passo = painel?.sugestoes?.find((item) => item?.titulo && (item.status ?? 'PENDENTE') === 'PENDENTE')?.titulo
   const acao = passo ? `O primeiro passo: ${minuscula(passo)}.` : ''
 
   if (uteis.length) {

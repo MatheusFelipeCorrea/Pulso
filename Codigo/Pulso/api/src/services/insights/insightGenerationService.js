@@ -2,7 +2,7 @@ const { z } = require('zod');
 const prisma = require('../../config/database');
 const logger = require('../../utils/logger');
 const aiProviderRouter = require('../ai/aiProviderRouter');
-const { todayInTimezone } = require('../../utils/dateTimezone');
+const { todayInTimezone, monthRangeInTimezone } = require('../../utils/dateTimezone');
 const { carregarDados, agregarContexto } = require('./insightContextService');
 const { analisar, textosPorRegras } = require('./insightAnalysis');
 const {
@@ -11,6 +11,7 @@ const {
     preverFechamento,
     calcularImpactoMetas,
     montarSugestoesAcionaveis,
+    slug,
 } = require('./insightExtras');
 const { deslocarMes } = require('./insightDates');
 
@@ -20,7 +21,8 @@ const { deslocarMes } = require('./insightDates');
  * os textos por regras (RN-182, RN-185).
  */
 
-const VERSAO_PAYLOAD = 2;
+// const VERSAO_PAYLOAD = 2; // 3: correções do code review da Sprint-10
+const VERSAO_PAYLOAD = 3;
 const MAX_SUGESTOES = 6;
 const MAX_ALERTAS = 8;
 const MAX_TEXTO = 600;
@@ -74,16 +76,39 @@ const coletarNumeros = (valor, saida = new Set()) => {
     return saida;
 };
 
-const valoresEmReais = (texto) =>
-    [...String(texto).matchAll(/R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/g)].map((m) =>
-        Number(m[1].replace(/\./g, '').replace(',', '.'))
-    );
+// DEV-1-04: aceita "R$ 1500", sinal, markdown, "mil" e "9999 reais".
+const NUMERO_REAIS = String.raw`(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?!\d)`;
+const ESCALA_REAIS = String.raw`(\s*(?:mil|milh[õo]es|milh[ãa]o|k)\b)?`;
+const REAIS_PREFIXO = new RegExp(String.raw`R\$\s*[-−–]?\s*${NUMERO_REAIS}${ESCALA_REAIS}`, 'gi');
+const REAIS_SUFIXO = new RegExp(String.raw`${NUMERO_REAIS}${ESCALA_REAIS}\s*(?:de\s+)?(?:reais|real)\b`, 'gi');
+
+const lerReais = (numero, escala) => {
+    let limpo = numero;
+    if (limpo.includes(',')) limpo = limpo.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(?:\.\d{3})+$/.test(limpo)) limpo = limpo.replace(/\./g, '');
+    const fator = !escala ? 1 : /milh/i.test(escala) ? 1_000_000 : 1000;
+    return Math.round(Number(limpo) * fator * 100) / 100;
+};
+
+const valoresEmReais = (texto) => {
+    const limpo = String(texto).replace(/[*_`~]/g, '');
+    const valores = [];
+    const resto = limpo.replace(REAIS_PREFIXO, (_, numero, escala) => {
+        valores.push(lerReais(numero, escala));
+        return ' ';
+    });
+    for (const m of resto.matchAll(REAIS_SUFIXO)) valores.push(lerReais(m[1], m[2]));
+    return valores;
+};
 
 /** `true` quando todo valor em reais do texto existe no painel (tolerando arredondamento). */
 const textoUsaSoNumerosDoPainel = (texto, permitidos) =>
     valoresEmReais(texto).every((valor) =>
         [...permitidos].some((permitido) => Math.abs(permitido - valor) <= 0.51)
     );
+
+/** Chave sem ids internos que a IA devolve em "sugestoes". */
+const chaveOpaca = (indice) => `s${indice + 1}`;
 
 /** Visão enxuta e sem ids do painel que vai para a IA. */
 const montarEntradaIa = (contexto, painel) => ({
@@ -105,7 +130,9 @@ const montarEntradaIa = (contexto, painel) => ({
     anomalias: painel.anomalias.map((a) => a.texto),
     assinaturas: painel.assinaturas.itens.map((a) => ({ nome: a.nome, valorMedio: a.valorMedio, custoAnual: a.custoAnual })),
     metas: contexto.metas.map((m) => ({ nome: m.nome, percentual: m.percentual, mesesRestantes: m.mesesRestantes })),
-    sugestoesParaRedigir: painel.sugestoes.filter((s) => s.acao).map((s) => ({ chave: s.chave, tipo: s.tipo, acao: s.acao.resumo, base: s.texto })),
+    sugestoesParaRedigir: painel.sugestoes
+        .filter((s) => s.acao)
+        .map((s, i) => ({ chave: chaveOpaca(i), tipo: s.tipo, acao: s.acao.resumo, base: s.texto })),
 });
 
 const pedirTextosParaIa = async (contexto, painel) => {
@@ -121,6 +148,9 @@ const pedirTextosParaIa = async (contexto, painel) => {
     if (!validado.success) throw new Error('Resposta da IA fora do formato esperado');
     return { textos: validado.data, provedor: resposta.provedor, modelo: resposta.modelo };
 };
+
+/** DEV-1-19: chave da dica vem do título, para o status não passar para outra dica. */
+const chaveGeral = (origem, titulo, indice) => `GERAL:${origem}-${slug(titulo) || indice + 1}`;
 
 /** Aplica os textos da IA por cima dos de regras, campo a campo, descartando o que citar valores inventados. */
 const mesclarTextos = (painel, textosIa) => {
@@ -148,8 +178,8 @@ const mesclarTextos = (painel, textosIa) => {
             usouIa = true;
         }
     }
-    for (const sugestao of painel.sugestoes) {
-        const escrita = textosIa.sugestoes?.[sugestao.chave];
+    for (const [i, sugestao] of painel.sugestoes.filter((s) => s.acao).entries()) {
+        const escrita = textosIa.sugestoes?.[chaveOpaca(i)];
         if (!escrita) continue; // chaves que a IA inventar são ignoradas
         const titulo = aceito(escrita.titulo);
         const texto = aceito(escrita.texto);
@@ -161,9 +191,11 @@ const mesclarTextos = (painel, textosIa) => {
         .map((d) => ({ titulo: aceito(d.titulo), texto: aceito(d.texto) }))
         .filter((d) => d.titulo && d.texto);
     if (dicas.length && painel.sugestoes.length < MAX_SUGESTOES) {
-        dicas.slice(0, MAX_SUGESTOES - painel.sugestoes.length).forEach((d, i) =>
-            painel.sugestoes.push({ chave: `GERAL:ia-${i + 1}`, tipo: 'GERAL', titulo: d.titulo.slice(0, 100), texto: d.texto, economiaMensal: 0, acao: null })
-        );
+        dicas.slice(0, MAX_SUGESTOES - painel.sugestoes.length).forEach((d, i) => {
+            const chave = chaveGeral('ia', d.titulo, i);
+            if (painel.sugestoes.some((s) => s.chave === chave)) return;
+            painel.sugestoes.push({ chave, tipo: 'GERAL', titulo: d.titulo.slice(0, 100), texto: d.texto, economiaMensal: 0, acao: null });
+        });
         usouIa = true;
     }
     return usouIa;
@@ -181,28 +213,39 @@ const painelVazio = (contexto) => ({
 const calcularPainelBase = async (usuarioId, mes, { hoje = todayInTimezone() } = {}) => {
     const dados = await carregarDados(usuarioId, mes, { hoje });
     const contexto = agregarContexto(dados);
-    if (!contexto.temDados) return { dados, contexto, painel: painelVazio(contexto) };
+    // DEV-1-25: mês fechado sem movimento é vazio; no começo do mês corrente o histórico ainda sustenta o painel.
+    const mesVazio = contexto.resumo.receitas <= 0 && contexto.resumo.despesas <= 0;
+    if (!contexto.temDados || (mesVazio && !contexto.mesAtual)) return { dados, contexto, painel: painelVazio(contexto) };
 
-    const inicioAportes = new Date(`${deslocarMes(mes, -2)}-01T00:00:00.000Z`);
+    const [anoIni, mesIni] = deslocarMes(mes, -2).split('-').map(Number);
+    const [anoFim, mesFim] = mes.split('-').map(Number);
+    const inicioAportes = monthRangeInTimezone(anoIni, mesIni).inicio;
+    const fimAportes = monthRangeInTimezone(anoFim, mesFim).fim;
     const aportes = dados.metas.length
         ? await prisma.aporteMeta.findMany({
-              where: { metaId: { in: dados.metas.map((m) => m.id) }, data: { gte: inicioAportes } },
+              where: { metaId: { in: dados.metas.map((m) => m.id) }, data: { gte: inicioAportes, lte: fimAportes } },
               select: { metaId: true, valor: true, data: true },
           })
         : [];
 
     const analise = analisar(contexto);
     const assinaturas = detectarAssinaturas(dados.transacoesPeriodo, { mes, hoje, mesAtual: contexto.mesAtual });
-    const anomalias = detectarAnomalias(contexto, dados.transacoesPeriodo, assinaturas);
+    const anomalias = detectarAnomalias(contexto, dados.transacoesPeriodo, assinaturas, dados.categorias);
     const previsao = preverFechamento(contexto, assinaturas);
     const sobraMedia = Math.round((analise.projecoes.base.receitaMedia - analise.projecoes.base.despesaMedia) * 100) / 100;
     const acionaveis = montarSugestoesAcionaveis(contexto, assinaturas, { sobraMedia, hojeIso: hoje });
 
     const regras = textosPorRegras(contexto, analise);
     const sugestoes = [...acionaveis];
+    const cobertas = new Set(acionaveis.filter((s) => s.tipo === 'ORCAMENTO').map((s) => s.acao.params.categoriaNome));
+    const temMeta = acionaveis.some((s) => s.tipo === 'META');
     for (const [i, dica] of regras.sugestoes.entries()) {
         if (sugestoes.length >= MAX_SUGESTOES) break;
-        sugestoes.push({ chave: `GERAL:regra-${i + 1}`, tipo: 'GERAL', titulo: dica.titulo, texto: dica.descricao, economiaMensal: 0, acao: null });
+        if (dica.categoria && cobertas.has(dica.categoria)) continue;
+        if (dica.tema === 'meta' && temMeta) continue;
+        const chave = chaveGeral('regra', dica.titulo, i);
+        if (sugestoes.some((s) => s.chave === chave)) continue;
+        sugestoes.push({ chave, tipo: 'GERAL', titulo: dica.titulo, texto: dica.descricao, economiaMensal: 0, acao: null });
     }
 
     const economiaMensal = acionaveis.reduce((acc, s) => acc + (s.economiaMensal ?? 0), 0);

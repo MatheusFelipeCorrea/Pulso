@@ -71,7 +71,7 @@ export const SegmentedControl = ({
           </button>
         )
         return option.tooltip ? (
-          <Tooltip key={option.value} content={option.tooltip} wrapperClassName="ds-segmented__tooltip">
+          <Tooltip key={option.value} content={option.tooltip} wrapperClassName="ds-segmented__tooltip" bare>
             {botao}
           </Tooltip>
         ) : (

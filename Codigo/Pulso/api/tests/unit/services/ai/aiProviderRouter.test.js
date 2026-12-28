@@ -142,6 +142,29 @@ describe('aiProviderRouter (PULSO-TASK-141)', () => {
         expect(fetchMock.mock.calls.map(chaveUsada)).toEqual(['chave-a-111', 'chave-b-222', 'chave-b-222']);
     });
 
+    it('timeout na primeira chave vai direto ao OpenRouter (DEV-1-23)', async () => {
+        fetchMock
+            .mockRejectedValueOnce(Object.assign(new Error('aborted'), { name: 'AbortError' }))
+            .mockResolvedValueOnce(respostaOpenRouter('{"ok":true}'));
+
+        const resultado = await router.gerar({ mensagens: [{ papel: 'user', conteudo: 'a' }] });
+
+        expect(resultado.provedor).toBe('openrouter');
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('chave inválida com 400 API_KEY_INVALID também descansa', async () => {
+        fetchMock
+            .mockResolvedValueOnce(erroHttp(400, { error: { message: 'Bad key', details: [{ reason: 'API_KEY_INVALID' }] } }))
+            .mockResolvedValueOnce(respostaGemini('{"ok":true}'))
+            .mockResolvedValueOnce(respostaGemini('{"ok":true}'));
+
+        await router.gerar({ mensagens: [{ papel: 'user', conteudo: 'a' }] });
+        await router.gerar({ mensagens: [{ papel: 'user', conteudo: 'b' }] });
+
+        expect(fetchMock.mock.calls.map(chaveUsada)).toEqual(['chave-a-111', 'chave-b-222', 'chave-b-222']);
+    });
+
     it('resposta vazia ou sem JSON conta como falha e tenta o próximo provedor', async () => {
         fetchMock
             .mockResolvedValueOnce(respostaGemini(''))
@@ -251,7 +274,7 @@ describe('extrairJson', () => {
         expect(extrairJson(texto)).toEqual(esperado);
     });
 
-    it.each([[''], ['sem json'], ['{quebrado'], ['[1,2]'], [null]])('devolve null para %j', (texto) => {
+    it.each([[''], ['sem json'], ['{quebrado'], ['[1,2]'], ['[{"a":1}]'], ['```json\n[{"a":1}]\n```'], [null]])('devolve null para %j', (texto) => {
         expect(extrairJson(texto)).toBeNull();
     });
 });

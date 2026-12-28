@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation, useNavigationType } from 'react-router-dom'
 import { ThemeProvider } from '@/components/ThemeProvider.jsx'
 import ChatbotPage from '@/pages/ChatbotPage.jsx'
 import * as chatbotService from '@/services/chatbotService.js'
@@ -47,11 +47,36 @@ const previa = (extra = {}) => ({
   ...extra,
 })
 
+function LocalizacaoAtual() {
+  const { pathname, search } = useLocation()
+  const tipo = useNavigationType()
+  return (
+    <output data-testid="location" data-tipo={tipo}>
+      {pathname + search}
+    </output>
+  )
+}
+
+const adiada = () => {
+  let resolver
+  const promessa = new Promise((resolve) => {
+    resolver = resolve
+  })
+  return { promessa, resolver }
+}
+
+const lembrete = (id = 'm2') =>
+  mensagem(id, 'assistant', 'Vou criar o lembrete Conta de luz. Confirma?', {
+    tipo: 'lembrete',
+    acao: { tipo: 'LEMBRETE', status: 'PENDENTE', titulo: 'Conta de luz', dataVencimento: '2026-12-30', valor: 120 },
+  })
+
 const renderPagina = (url = '/chatbot') =>
   render(
     <ThemeProvider>
       <MemoryRouter initialEntries={[url]}>
         <ChatbotPage />
+        <LocalizacaoAtual />
       </MemoryRouter>
     </ThemeProvider>
   )
@@ -122,6 +147,88 @@ describe('ChatbotPage', () => {
     await screen.findByRole('heading', { name: 'Como posso ajudar?' })
     expect(caixa()).toHaveValue('Me indique conteúdos')
     expect(chatbotService.enviarMensagem).not.toHaveBeenCalled()
+  })
+
+  it('consome a pergunta da URL uma vez e não a repete em outras conversas', async () => {
+    renderPagina('/chatbot?pergunta=Me%20indique%20conte%C3%BAdos')
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/chatbot$/))
+    expect(screen.getByTestId('location')).toHaveAttribute('data-tipo', 'REPLACE')
+    expect(caixa()).toHaveValue('Me indique conteúdos')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Meu saldo' }))
+    await screen.findByText('Seu saldo é R$ 1.500,50.')
+    expect(caixa()).toHaveValue('')
+  })
+
+  it('não mistura a resposta de uma conversa com outra aberta durante o envio', async () => {
+    chatbotService.listarConversas.mockResolvedValue([conversa('c1', 'Meu saldo'), conversa('c2', 'Gastos')])
+    chatbotService.listarMensagens.mockImplementation(async (id) => ({
+      conversa: conversa(id, id),
+      mensagens: [mensagem(`m-${id}`, 'assistant', `Histórico de ${id}`, null, { conversaId: id })],
+    }))
+    const envio = adiada()
+    chatbotService.enviarMensagem.mockReturnValueOnce(envio.promessa)
+    renderPagina()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Meu saldo' }))
+    await screen.findByText('Histórico de c1')
+    await userEvent.type(caixa(), 'oi{Enter}')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Gastos' }))
+    await screen.findByText('Histórico de c2')
+    await act(async () =>
+      envio.resolver({
+        conversa: conversa('c1', 'Meu saldo atualizado'),
+        mensagemUsuario: mensagem('u1', 'user', 'oi'),
+        resposta: mensagem('r1', 'assistant', 'Resposta de c1'),
+      })
+    )
+
+    expect(screen.queryByText('Resposta de c1')).not.toBeInTheDocument()
+    expect(screen.getByText('Histórico de c2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Meu saldo atualizado' })).toBeInTheDocument()
+
+    chatbotService.enviarMensagem.mockResolvedValueOnce({
+      conversa: conversa('c2', 'Gastos'),
+      mensagemUsuario: mensagem('u2', 'user', 'e agora?', null, { conversaId: 'c2' }),
+      resposta: mensagem('r2', 'assistant', 'Resposta de c2', null, { conversaId: 'c2' }),
+    })
+    await userEvent.type(caixa(), 'e agora?{Enter}')
+    expect(chatbotService.enviarMensagem).toHaveBeenLastCalledWith({ conversaId: 'c2', mensagem: 'e agora?' })
+    expect(await screen.findByText('Resposta de c2')).toBeInTheDocument()
+  })
+
+  it('desabilita a caixa enquanto as mensagens da conversa carregam', async () => {
+    const carga = adiada()
+    chatbotService.listarMensagens.mockReturnValueOnce(carga.promessa)
+    renderPagina()
+    await userEvent.click(await screen.findByRole('button', { name: 'Meu saldo' }))
+    expect(caixa()).toBeDisabled()
+    await act(async () => carga.resolver({ conversa: conversa('c1', 'Meu saldo'), mensagens: [] }))
+    expect(caixa()).toBeEnabled()
+  })
+
+  it('limpa o carregamento ao excluir a conversa que estava abrindo', async () => {
+    chatbotService.listarMensagens.mockReturnValueOnce(new Promise(() => {}))
+    chatbotService.excluirConversa.mockResolvedValue()
+    renderPagina()
+    await userEvent.click(await screen.findByRole('button', { name: 'Meu saldo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Excluir conversa Meu saldo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Excluir' }))
+    expect(await screen.findByRole('heading', { name: 'Como posso ajudar?' })).toBeInTheDocument()
+    expect(caixa()).toBeEnabled()
+  })
+
+  it('limpa o erro ao excluir a conversa que não abriu', async () => {
+    chatbotService.listarMensagens.mockRejectedValueOnce({ response: { status: 404, data: { message: 'Sumiu' } } })
+    chatbotService.excluirConversa.mockResolvedValue()
+    renderPagina()
+    await userEvent.click(await screen.findByRole('button', { name: 'Meu saldo' }))
+    await screen.findByText('Sumiu')
+    await userEvent.click(screen.getByRole('button', { name: 'Excluir conversa Meu saldo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Excluir' }))
+    expect(await screen.findByRole('heading', { name: 'Como posso ajudar?' })).toBeInTheDocument()
+    expect(caixa()).toBeEnabled()
   })
 
   it('devolve o texto à caixa e avisa quando o envio falha', async () => {
@@ -236,6 +343,93 @@ describe('ChatbotPage', () => {
     expect(chatbotService.confirmarAcao).toHaveBeenCalledWith({ conversaId: 'c1', mensagemId: 'm2' })
     expect(await screen.findByText('Registrado')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ver metas' })).toHaveAttribute('href', '/goals')
+  })
+
+  it('confirma um lembrete proposto pelo assistente', async () => {
+    const proposta = lembrete()
+    chatbotService.enviarMensagem.mockResolvedValue({
+      conversa: conversa('c1', 'x'),
+      mensagemUsuario: mensagem('m1', 'user', 'me lembre da conta de luz'),
+      resposta: proposta,
+    })
+    chatbotService.confirmarAcao.mockResolvedValue({
+      mensagem: { ...proposta, metadados: { tipo: 'lembrete', acao: { ...proposta.metadados.acao, status: 'CONFIRMADA' } } },
+    })
+    renderPagina()
+    await screen.findByRole('heading', { name: 'Como posso ajudar?' })
+    await userEvent.type(caixa(), 'luz{Enter}')
+
+    const cartao = await screen.findByLabelText('Ação sugerida')
+    expect(cartao).toHaveTextContent('Lembrete "Conta de luz" para 30/12/2026')
+    expect(chatbotService.confirmarAcao).not.toHaveBeenCalled()
+
+    await userEvent.click(within(cartao).getByRole('button', { name: 'Confirmar' }))
+    expect(chatbotService.confirmarAcao).toHaveBeenCalledWith({ conversaId: 'c1', mensagemId: 'm2' })
+    expect(await screen.findByText('Registrado')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver calendário' })).toHaveAttribute('href', '/calendar')
+  })
+
+  it('mantém o carregamento de cada ação quando duas são confirmadas ao mesmo tempo', async () => {
+    const primeira = lembrete('a1')
+    const segunda = lembrete('a2')
+    chatbotService.listarMensagens.mockResolvedValue({ conversa: conversa('c1', 'Meu saldo'), mensagens: [primeira, segunda] })
+    const um = adiada()
+    const dois = adiada()
+    chatbotService.confirmarAcao.mockReturnValueOnce(um.promessa).mockReturnValueOnce(dois.promessa)
+    renderPagina()
+    await userEvent.click(await screen.findByRole('button', { name: 'Meu saldo' }))
+
+    const [cartaoUm, cartaoDois] = await screen.findAllByLabelText('Ação sugerida')
+    await userEvent.click(within(cartaoUm).getByRole('button', { name: 'Confirmar' }))
+    await userEvent.click(within(cartaoDois).getByRole('button', { name: 'Confirmar' }))
+    expect(within(cartaoUm).getByRole('button', { name: 'Cancelar' })).toBeDisabled()
+    expect(within(cartaoDois).getByRole('button', { name: 'Cancelar' })).toBeDisabled()
+
+    await act(async () =>
+      dois.resolver({ mensagem: { ...segunda, metadados: { tipo: 'lembrete', acao: { ...segunda.metadados.acao, status: 'CONFIRMADA' } } } })
+    )
+    expect(within(cartaoUm).getByRole('button', { name: 'Cancelar' })).toBeDisabled()
+
+    await act(async () =>
+      um.resolver({ mensagem: { ...primeira, metadados: { tipo: 'lembrete', acao: { ...primeira.metadados.acao, status: 'CONFIRMADA' } } } })
+    )
+    expect(await screen.findAllByText('Registrado')).toHaveLength(2)
+  })
+
+  it('mostra o texto das prévias sem interpretar Markdown', async () => {
+    const texto = 'Entendi: Despesa de R$ 45,00 (*Loja* _Centro_).'
+    chatbotService.listarMensagens.mockResolvedValue({
+      conversa: conversa('c1', 'Meu saldo'),
+      mensagens: [
+        mensagem('p1', 'assistant', texto, { tipo: 'lancamentos', previas: [previa()] }),
+        mensagem('p2', 'assistant', 'Aporte em *Viagem*', { tipo: 'aporte', acao: { tipo: 'APORTE', status: 'PENDENTE', metaNome: 'Viagem', valor: 10 } }),
+        { ...lembrete('p3'), conteudo: 'Lembrete _Luz_' },
+      ],
+    })
+    const { container } = renderPagina()
+    await userEvent.click(await screen.findByRole('button', { name: 'Meu saldo' }))
+    expect(await screen.findByText(texto)).toBeInTheDocument()
+    expect(screen.getByText('Aporte em *Viagem*')).toBeInTheDocument()
+    expect(screen.getByText('Lembrete _Luz_')).toBeInTheDocument()
+    expect(container.querySelector('.chat-bubble strong, .chat-bubble em')).toBeNull()
+  })
+
+  it('mostra a simulação sem base apenas com o veredito', async () => {
+    chatbotService.listarMensagens.mockResolvedValue({
+      conversa: conversa('c1', 'Meu saldo'),
+      mensagens: [
+        mensagem('m2', 'assistant', 'Preciso de pelo menos um mês de receitas e despesas.', {
+          tipo: 'simulacao',
+          simulacao: { veredito: 'SEM_BASE', parcelas: 1, parcela: 500, valor: 500, total: 500, jurosTotal: 0, sobraMensal: 0, rendaMensal: 0, comprometimento: null, percentualDaSobra: null },
+        }),
+      ],
+    })
+    renderPagina()
+    await userEvent.click(await screen.findByRole('button', { name: 'Meu saldo' }))
+    const cartao = await screen.findByLabelText('Simulação de compra')
+    expect(cartao).toHaveTextContent('Sem dados suficientes')
+    expect(within(cartao).queryByText('Sobra mensal')).not.toBeInTheDocument()
+    expect(within(cartao).queryByText('Total')).not.toBeInTheDocument()
   })
 
   it('exibe dívidas, simulação e conteúdos como cartões; links abrem em nova aba', async () => {

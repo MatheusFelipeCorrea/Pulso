@@ -1,12 +1,7 @@
 import { Check, HeartPulse, X } from 'lucide-react'
 import { InsightCard } from '../InsightCard.jsx'
 import { ScoreHistoryChart } from '../ScoreHistoryChart.jsx'
-
-const faixaDoScore = (score) => {
-  if (score < 40) return { rotulo: 'Atenção', cor: 'var(--ds-color-danger)' }
-  if (score < 70) return { rotulo: 'Regular', cor: 'var(--ds-color-warning)' }
-  return { rotulo: 'Saudável', cor: 'var(--ds-color-success)' }
-}
+import { faixaDoScore } from '@/utils/insightUtils.js'
 
 /** Score de saúde financeira (0–100), o que pesa nele e a evolução dos últimos 30 dias. */
 export function HealthScoreCard({ score, pontos = [] }) {
@@ -20,7 +15,7 @@ export function HealthScoreCard({ score, pontos = [] }) {
       title="Saúde financeira"
       subtitle={`${positivos} de ${score.checklist.length} indicadores positivos`}
       icon={<HeartPulse size={18} />}
-      tone={valor >= 70 ? 'success' : valor >= 40 ? 'amber' : 'danger'}
+      tone={faixa.tom}
       className="insights-area--score"
       actions={
         <span className="insights-score__badge" style={{ '--insights-gauge': faixa.cor }}>
@@ -52,7 +47,10 @@ export function HealthScoreCard({ score, pontos = [] }) {
                 className={`insights-checklist__item insights-checklist__item--${item.ok ? 'ok' : 'no'}`}
               >
                 {item.ok ? <Check size={14} aria-hidden /> : <X size={14} aria-hidden />}
-                <span>{item.texto}</span>
+                <span>
+                  <span className="sr-only">{item.ok ? 'Cumprido: ' : 'Pendente: '}</span>
+                  {item.texto}
+                </span>
               </li>
             ))}
           </ul>

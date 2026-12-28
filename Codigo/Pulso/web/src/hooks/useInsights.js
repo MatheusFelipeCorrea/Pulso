@@ -74,9 +74,12 @@ export function useInsights() {
     }
   }, [mes])
 
-  const atualizarSugestao = useCallback((chave, resposta) => {
+  const mesDoPainel = painel?.mes
+
+  // A resposta pode chegar depois de o usuário trocar de mês: só mexe no painel de origem.
+  const atualizarSugestao = useCallback((mesAlvo, chave, resposta) => {
     setPainel((atual) =>
-      atual
+      atual && atual.mes === mesAlvo
         ? {
             ...atual,
             sugestoes: atual.sugestoes.map((s) =>
@@ -91,8 +94,8 @@ export function useInsights() {
     async (chave) => {
       setProcessando(chave)
       try {
-        const resposta = await insightService.aplicarSugestao({ mes, chave })
-        atualizarSugestao(chave, resposta)
+        const resposta = await insightService.aplicarSugestao({ mes: mesDoPainel, chave })
+        atualizarSugestao(mesDoPainel, chave, resposta)
         return { ok: true, resposta }
       } catch (err) {
         return {
@@ -104,15 +107,15 @@ export function useInsights() {
         setProcessando(null)
       }
     },
-    [mes, atualizarSugestao]
+    [mesDoPainel, atualizarSugestao]
   )
 
   const dispensarSugestao = useCallback(
     async (chave) => {
       setProcessando(chave)
       try {
-        const resposta = await insightService.dispensarSugestao({ mes, chave })
-        atualizarSugestao(chave, resposta)
+        const resposta = await insightService.dispensarSugestao({ mes: mesDoPainel, chave })
+        atualizarSugestao(mesDoPainel, chave, resposta)
         return { ok: true }
       } catch (err) {
         return { ok: false, erro: mensagemDeErro(err, 'Não foi possível dispensar a sugestão.') }
@@ -120,7 +123,7 @@ export function useInsights() {
         setProcessando(null)
       }
     },
-    [mes, atualizarSugestao]
+    [mesDoPainel, atualizarSugestao]
   )
 
   return {

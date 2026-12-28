@@ -47,7 +47,9 @@ export function ChatPanel({
 
   const aoConfirmarAcao = async (mensagem) => {
     const resultado = avisarErro(await chat.confirmarAcao(mensagem))
-    if (resultado.ok) toast.success('Pronto! Ação confirmada.')
+    if (!resultado.ok) return
+    toast.success('Pronto! Ação confirmada.')
+    onMudouDados?.()
   }
 
   const aoDescartar = async (mensagem) => {
@@ -67,6 +69,7 @@ export function ChatPanel({
         erro={chat.erro}
         enviando={chat.enviando}
         processando={chat.processando}
+        processandoIds={chat.processandoIds}
         atalhos={chat.atalhos}
         apenasUltimaTroca={apenasUltimaTroca}
         onAtalho={aoAtalho}
@@ -81,7 +84,7 @@ export function ChatPanel({
         onEnviar={aoEnviar}
         onCupom={semCupom ? undefined : aoEnviarCupom}
         enviando={chat.enviando}
-        disabled={Boolean(chat.erro)}
+        disabled={Boolean(chat.erro) || Boolean(chat.carregandoMensagens)}
         textoInicial={textoInicial}
         placeholder={placeholder}
       />

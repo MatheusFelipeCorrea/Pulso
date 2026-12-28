@@ -8,7 +8,8 @@ const { sugerirCategoria } = require('../categorySuggestionService');
 const { validarRecursoCategoria } = require('../../utils/recursoCategoriaRules');
 const { dataValida, addDaysToDateOnly } = require('./chatDates');
 const { normalizar } = require('./quickAddParser');
-const chatConversationService = require('./chatConversationService');
+const { parseVencimentoDate } = require('../../utils/dateTimezone');
+const { comMensagemTravada } = require('./chatLock');
 const { mapMensagem, HORAS_DESFAZER } = require('./chatMessageMapper');
 
 /**
@@ -21,9 +22,6 @@ const MAX_VALOR = 10_000_000;
 const MAX_DIAS_PARA_TRAS = 366;
 const RECURSOS = ['DINHEIRO', 'VA', 'VR', 'VT', 'POUPANCA'];
 
-const JANELA_BUSCA_LOTE_MS = 7 * 24 * 3600 * 1000;
-
-const emConfirmacao = new Set();
 
 const rascunhoSchema = z.object({
     tipo: z.enum(['DESPESA', 'RECEITA']),
@@ -140,20 +138,19 @@ const marcarPrevias = (previas, ids, status) =>
     previas.map((p) => (ids.has(p.id) && p.status === 'PENDENTE' ? { ...p, status } : p));
 
 /** Confirma uma, várias ou todas as prévias pendentes de uma mensagem. */
-const confirmarPrevias = async (usuarioId, { conversaId, mensagemId, previaIds }) => {
-    const mensagem = await chatConversationService.buscarMensagemDoAssistente(usuarioId, conversaId, mensagemId);
-    const metadados = mensagem.metadados ?? {};
-    if (!Array.isArray(metadados.previas)) throw new AppError('Esta mensagem não tem lançamentos para confirmar', 404);
+const confirmarPrevias = (usuarioId, { conversaId, mensagemId, previaIds }) =>
+    comMensagemTravada(usuarioId, { conversaId, mensagemId }, 'Estes lançamentos já estão sendo confirmados', async (mensagem, trava) => {
+        const metadados = mensagem.metadados ?? {};
+        if (!Array.isArray(metadados.previas)) throw new AppError('Esta mensagem não tem lançamentos para confirmar', 404);
 
-    if (emConfirmacao.has(mensagem.id)) throw new AppError('Estes lançamentos já estão sendo confirmados', 409);
-    emConfirmacao.add(mensagem.id);
-    try {
         const alvo = previaIds?.length ? new Set(previaIds) : null;
         const pendentes = metadados.previas.filter((p) => p.status === 'PENDENTE' && (!alvo || alvo.has(p.id)));
         if (!pendentes.length) throw new AppError('Não há lançamentos pendentes para confirmar', 409);
 
+        await trava.reservar();
         const previas = [...metadados.previas];
-        const transacaoIds = [...(metadados.lote?.transacaoIds ?? [])];
+        const anteriores = metadados.lote?.desfeito ? [] : (metadados.lote?.transacaoIds ?? []);
+        const transacaoIds = [...anteriores];
         const falhas = [];
 
         for (const previa of pendentes) {
@@ -166,9 +163,11 @@ const confirmarPrevias = async (usuarioId, { conversaId, mensagemId, previaIds }
                     recurso: previa.recurso,
                     valor: previa.valor,
                     descricao: previa.descricao,
-                    data: previa.data,
+                    // data: previa.data, // DEV-1-01: 'YYYY-MM-DD' virava o dia anterior em São Paulo
+                    data: parseVencimentoDate(previa.data),
                     recorrente: false,
                 });
+                trava.marcarEscrita();
                 previas[indice] = { ...previa, status: 'CONFIRMADA' };
                 transacaoIds.push(criada.id);
             } catch (error) {
@@ -177,75 +176,77 @@ const confirmarPrevias = async (usuarioId, { conversaId, mensagemId, previaIds }
             }
         }
 
-        const criados = transacaoIds.length - (metadados.lote?.transacaoIds?.length ?? 0);
+        const criados = transacaoIds.length - anteriores.length;
         const novos = {
             ...metadados,
             previas,
             ...(criados > 0 ? { lote: { transacaoIds, confirmadoEm: new Date().toISOString(), desfeito: false } } : {}),
         };
-        const atualizada = await chatConversationService.atualizarMetadados(mensagem.id, novos);
+        const atualizada = await trava.salvar(novos);
         return { criados, falhas, mensagem: mapMensagem(atualizada) };
-    } finally {
-        emConfirmacao.delete(mensagem.id);
-    }
-};
+    });
 
 /** Descarta as prévias pendentes (lançamentos ou ação) de uma mensagem. */
-const descartarPrevias = async (usuarioId, { conversaId, mensagemId }) => {
-    const mensagem = await chatConversationService.buscarMensagemDoAssistente(usuarioId, conversaId, mensagemId);
-    const metadados = mensagem.metadados ?? {};
-    const novos = { ...metadados };
-    if (Array.isArray(metadados.previas)) {
-        novos.previas = marcarPrevias(metadados.previas, new Set(metadados.previas.map((p) => p.id)), 'DESCARTADA');
-    }
-    if (metadados.acao?.status === 'PENDENTE') novos.acao = { ...metadados.acao, status: 'DESCARTADA' };
-    const atualizada = await chatConversationService.atualizarMetadados(mensagem.id, novos);
-    return { mensagem: mapMensagem(atualizada) };
-};
+const descartarPrevias = (usuarioId, { conversaId, mensagemId }) =>
+    comMensagemTravada(usuarioId, { conversaId, mensagemId }, 'Esta mensagem está sendo processada', async (mensagem, trava) => {
+        const metadados = mensagem.metadados ?? {};
+        if (mensagem.metadados) await trava.reservar();
+        const novos = { ...metadados };
+        if (Array.isArray(metadados.previas)) {
+            novos.previas = marcarPrevias(metadados.previas, new Set(metadados.previas.map((p) => p.id)), 'DESCARTADA');
+        }
+        if (metadados.acao?.status === 'PENDENTE') novos.acao = { ...metadados.acao, status: 'DESCARTADA' };
+        const atualizada = await trava.salvar(novos);
+        return { mensagem: mapMensagem(atualizada) };
+    });
 
 /**
  * Desfaz o ÚLTIMO lote criado pelo chat: do próprio usuário, em até 24 h e ainda não desfeito (RN-183).
  */
-const desfazerUltimoLote = async (usuarioId, { conversaId, mensagemId }, { agora = new Date() } = {}) => {
-    const alvo = await chatConversationService.buscarMensagemDoAssistente(usuarioId, conversaId, mensagemId);
-    const lote = alvo.metadados?.lote;
-    if (!lote?.transacaoIds?.length) throw new AppError('Esta mensagem não tem lançamentos para desfazer', 404);
-    if (lote.desfeito) throw new AppError('Estes lançamentos já foram desfeitos', 409);
+const desfazerUltimoLote = (usuarioId, { conversaId, mensagemId }, { agora = new Date() } = {}) =>
+    comMensagemTravada(usuarioId, { conversaId, mensagemId }, 'Estes lançamentos já estão sendo processados', async (alvo, trava) => {
+        const lote = alvo.metadados?.lote;
+        if (!lote?.transacaoIds?.length) throw new AppError('Esta mensagem não tem lançamentos para desfazer', 404);
+        if (lote.desfeito) throw new AppError('Estes lançamentos já foram desfeitos', 409);
 
-    const limite = new Date(new Date(lote.confirmadoEm).getTime() + HORAS_DESFAZER * 3600 * 1000);
-    if (agora > limite) throw new AppError(`O prazo de ${HORAS_DESFAZER} horas para desfazer terminou`, 409);
+        const limite = new Date(new Date(lote.confirmadoEm).getTime() + HORAS_DESFAZER * 3600 * 1000);
+        if (agora > limite) throw new AppError(`O prazo de ${HORAS_DESFAZER} horas para desfazer terminou`, 409);
 
-    const recentes = await prisma.mensagemChat.findMany({
-        where: { usuarioId, papel: 'assistant', criadoEm: { gte: new Date(agora.getTime() - JANELA_BUSCA_LOTE_MS) } },
-        orderBy: { criadoEm: 'desc' },
-        take: 500,
-        select: { id: true, metadados: true },
-    });
-    const ultimo = recentes
-        .filter((m) => m.metadados?.lote?.confirmadoEm && !m.metadados.lote.desfeito)
-        .sort((a, b) => new Date(b.metadados.lote.confirmadoEm) - new Date(a.metadados.lote.confirmadoEm))[0];
-    if (!ultimo || ultimo.id !== alvo.id) {
-        throw new AppError('Só é possível desfazer o último lançamento feito pelo chat', 409);
-    }
-
-    let removidas = 0;
-    for (const transacaoId of lote.transacaoIds) {
-        try {
-            await transactionService.excluirTransacao(usuarioId, transacaoId);
-            removidas += 1;
-        } catch (error) {
-            if (error.statusCode !== 404) throw error; // já tinha sido excluída por outra tela
+        // DEV-1-09: procura pelo horário da confirmação e conta também lotes já desfeitos.
+        const recentes = await prisma.mensagemChat.findMany({
+            where: {
+                usuarioId,
+                papel: 'assistant',
+                metadados: { path: ['lote', 'confirmadoEm'], gte: new Date(lote.confirmadoEm).toISOString() },
+            },
+            select: { id: true, metadados: true },
+        });
+        const ultimo = recentes
+            .filter((m) => m.metadados?.lote?.confirmadoEm)
+            .sort((a, b) => new Date(b.metadados.lote.confirmadoEm) - new Date(a.metadados.lote.confirmadoEm))[0];
+        if (!ultimo || ultimo.id !== alvo.id) {
+            throw new AppError('Só é possível desfazer o último lançamento feito pelo chat', 409);
         }
-    }
 
-    const previas = (alvo.metadados.previas ?? []).map((p) => (p.status === 'CONFIRMADA' ? { ...p, status: 'DESFEITA' } : p));
-    const atualizada = await chatConversationService.atualizarMetadados(alvo.id, {
-        ...alvo.metadados,
-        previas,
-        lote: { ...lote, desfeito: true },
+        await trava.reservar();
+        let removidas = 0;
+        for (const transacaoId of lote.transacaoIds) {
+            try {
+                await transactionService.excluirTransacao(usuarioId, transacaoId);
+                removidas += 1;
+            } catch (error) {
+                if (error.statusCode !== 404) throw error; // já tinha sido excluída por outra tela
+            }
+        }
+
+        const previas = (alvo.metadados.previas ?? []).map((p) => (p.status === 'CONFIRMADA' ? { ...p, status: 'DESFEITA' } : p));
+        const atualizada = await trava.salvar({
+            ...alvo.metadados,
+            previas,
+            lote: { ...lote, desfeito: true },
+        });
+        return { removidas, mensagem: mapMensagem(atualizada) };
     });
-    return { removidas, mensagem: mapMensagem(atualizada) };
-};
 
 module.exports = {
     montarPrevias,
@@ -255,3 +256,4 @@ module.exports = {
     desfazerUltimoLote,
     acharCategoria,
 };
+

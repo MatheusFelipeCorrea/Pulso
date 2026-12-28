@@ -75,6 +75,15 @@ describe('Rotas de insights', () => {
         expect(respostas).toEqual([200, 200, 200, 200, 200, 429]);
     });
 
+    it('GET / e sugestões têm freio de 30 por minuto (DEV-1-21)', async () => {
+        const token = `Bearer ${signAccessToken({ id: 'usuario-freio-get', email: 'g@pulso.test', nome: 'G' })}`;
+        for (let i = 0; i < 30; i += 1) {
+            await request(app).get('/api/insights').set('Authorization', token).expect(200);
+        }
+        const res = await request(app).post('/api/insights/sugestoes/dispensar').set('Authorization', token).send({ mes: '2026-12', chave: 'META:RESERVA' });
+        expect(res.status).toBe(429);
+    });
+
     it('sugestões: valida mês e chave e usa o usuário do token', async () => {
         const corpo = { mes: '2026-12', chave: 'ORCAMENTO:cat-1' };
         await request(app).post('/api/insights/sugestoes/aplicar').set('Authorization', bearer).send(corpo).expect(200);

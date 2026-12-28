@@ -30,7 +30,8 @@ export function useChatbot({ comLista = true } = {}) {
   const [carregandoMensagens, setCarregandoMensagens] = useState(false)
   const [erro, setErro] = useState(null)
   const [enviando, setEnviando] = useState(false)
-  const [processando, setProcessando] = useState(null)
+  const [processandoIds, setProcessandoIds] = useState(() => new Set())
+  const processando = processandoIds.size ? [...processandoIds].at(-1) : null
   const [atalhos, setAtalhos] = useState([])
   // Muda ao abrir outra conversa ou iniciar uma nova: a tela usa para limpar o rascunho da caixa de texto.
   const [chave, setChave] = useState(0)
@@ -92,22 +93,26 @@ export function useChatbot({ comLista = true } = {}) {
     setConversaId(id)
   }, [])
 
-  const aplicarResposta = useCallback((temporaria, dados) => {
+  // Se o usuário trocou de conversa enquanto esperava, só o histórico é atualizado.
+  const aplicarResposta = useCallback((temporaria, dados, origem) => {
+    setConversas((atual) => subirConversa(atual, dados.conversa))
+    if (origem !== abertura.current) return
+    conversaRef.current = dados.conversa.id
     setConversaId(dados.conversa.id)
     setMensagens((atual) => [...atual.filter((m) => m.id !== temporaria.id), dados.mensagemUsuario, dados.resposta])
-    setConversas((atual) => subirConversa(atual, dados.conversa))
   }, [])
 
   const enviar = useCallback(
     async (texto) => {
       const conteudo = String(texto ?? '').trim()
       if (!conteudo) return { ok: false, erro: 'Escreva uma mensagem.' }
+      const origem = abertura.current
       const temporaria = mensagemTemporaria(conteudo)
       setMensagens((atual) => [...atual, temporaria])
       setEnviando(true)
       try {
         const dados = await chatbotService.enviarMensagem({ conversaId: conversaRef.current, mensagem: conteudo })
-        aplicarResposta(temporaria, dados)
+        aplicarResposta(temporaria, dados, origem)
         return { ok: true, resposta: dados.resposta }
       } catch (err) {
         setMensagens((atual) => atual.filter((m) => m.id !== temporaria.id))
@@ -123,12 +128,13 @@ export function useChatbot({ comLista = true } = {}) {
     async (arquivo) => {
       const invalido = validarFoto(arquivo)
       if (invalido) return { ok: false, erro: invalido }
+      const origem = abertura.current
       const temporaria = mensagemTemporaria('📷 Lendo o cupom…')
       setMensagens((atual) => [...atual, temporaria])
       setEnviando(true)
       try {
         const dados = await chatbotService.enviarCupom({ arquivo, conversaId: conversaRef.current })
-        aplicarResposta(temporaria, dados)
+        aplicarResposta(temporaria, dados, origem)
         return { ok: true, resposta: dados.resposta }
       } catch (err) {
         setMensagens((atual) => atual.filter((m) => m.id !== temporaria.id))
@@ -146,7 +152,7 @@ export function useChatbot({ comLista = true } = {}) {
 
   const executar = useCallback(
     async (mensagem, chamada, erroPadrao) => {
-      setProcessando(mensagem.id)
+      setProcessandoIds((atual) => new Set(atual).add(mensagem.id))
       try {
         const resultado = await chamada({ conversaId: mensagem.conversaId, mensagemId: mensagem.id })
         substituirMensagem(resultado.mensagem)
@@ -154,7 +160,11 @@ export function useChatbot({ comLista = true } = {}) {
       } catch (err) {
         return { ok: false, erro: mensagemDeErro(err, erroPadrao) }
       } finally {
-        setProcessando(null)
+        setProcessandoIds((atual) => {
+          const proximo = new Set(atual)
+          proximo.delete(mensagem.id)
+          return proximo
+        })
       }
     },
     [substituirMensagem]
@@ -189,17 +199,12 @@ export function useChatbot({ comLista = true } = {}) {
     try {
       await chatbotService.excluirConversa(id)
       setConversas((atual) => atual.filter((c) => c.id !== id))
-      if (conversaRef.current === id) {
-        abertura.current += 1
-        setChave((n) => n + 1)
-        setConversaId(null)
-        setMensagens([])
-      }
+      if (conversaRef.current === id) novaConversa()
       return { ok: true }
     } catch (err) {
       return { ok: false, erro: mensagemDeErro(err, 'Não foi possível excluir a conversa.') }
     }
-  }, [])
+  }, [novaConversa])
 
   const renomear = useCallback(async (id, titulo) => {
     try {
@@ -220,6 +225,7 @@ export function useChatbot({ comLista = true } = {}) {
     erro,
     enviando,
     processando,
+    processandoIds,
     atalhos,
     chave,
     selecionar,

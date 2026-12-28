@@ -160,7 +160,7 @@ export function TripQuickConverter({ catalog = [], favoritas = [], ratesUpdatedA
           <Select value={de} onChange={setDe} options={options} />
         </div>
 
-        <Tooltip content="Inverter moedas" position="top">
+        <Tooltip content="Inverter moedas" position="top" bare>
           <button type="button" className="trips-converter__swap" aria-label="Inverter moedas" onClick={handleSwap}>
             <ArrowRight size={16} />
           </button>

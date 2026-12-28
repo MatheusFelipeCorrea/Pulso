@@ -4,7 +4,7 @@ jest.mock('../../../../src/providers/youtubeProvider', () => ({
 }));
 
 const youtubeProvider = require('../../../../src/providers/youtubeProvider');
-const { pediuConteudo, temaPermitido, temasDoPerfil, sugerir } = require('../../../../src/services/chatbot/educationService');
+const { pediuConteudo, temasDoPedido, temaPermitido, temasDoPerfil, sugerir } = require('../../../../src/services/chatbot/educationService');
 
 const contexto = (sobrescrever = {}) => ({
     resumo: { receitas: 3000, despesas: 2000, saldo: 1000 },
@@ -32,6 +32,10 @@ describe('educationService (PULSO-TASK-273, RN-179)', () => {
             ['me recomenda um canal'],
             ['sugira um livro'],
             ['Educação Financeira para iniciantes'],
+            ['Quais conteúdos de educação financeira você me recomenda?'],
+            ['Me indique conteúdos de educação financeira'],
+            ['Quais conteúdos de educação financeira você me recomenda?'],
+            ['Me indique um vídeo sobre orçamento'],
         ])('reconhece %j', (mensagem) => {
             expect(pediuConteudo(mensagem)).toBe(true);
         });
@@ -41,6 +45,9 @@ describe('educationService (PULSO-TASK-273, RN-179)', () => {
             ['gastei 45 no almoço'],
             ['qual meu saldo'],
             ['como está meu orçamento?'],
+            ['gastei 200 no curso de inglês'],
+            ['comprei um livro de 50'],
+            ['o que você recomenda para economizar?'],
             [''],
         ])('não dispara em %j', (mensagem) => {
             expect(pediuConteudo(mensagem)).toBe(false);
@@ -121,6 +128,17 @@ describe('educationService (PULSO-TASK-273, RN-179)', () => {
             expect(temas).toHaveLength(3);
             expect(temas.join(' ')).not.toMatch(/bitcoin|apostas/);
             expect(temas.slice(0, 2)).toEqual(['tema bom um', 'tema bom dois']);
+        });
+
+        it('usa o tema do pedido e descarta vídeo proibido', async () => {
+            expect(temasDoPedido('me indica um vídeo sobre orçamento?')).toEqual(['orçamento']);
+            expect(temasDoPedido('Me indique conteúdos de educação financeira')).toEqual([]);
+            youtubeProvider.buscarVideos.mockResolvedValue([
+                { id: 'x', titulo: 'Bitcoin vai explodir', canal: 'C' },
+                { id: 'y', titulo: 'Orçamento simples', canal: 'D' },
+            ]);
+            const resultado = await sugerir(contexto());
+            expect(resultado.videos.map((v) => v.id)).toEqual(['y']);
         });
 
         it('remove links de dentro do tema da IA', async () => {

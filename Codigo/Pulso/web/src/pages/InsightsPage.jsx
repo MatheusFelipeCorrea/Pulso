@@ -84,8 +84,9 @@ export default function InsightsPage() {
 
   const ocupado = loading || regenerando
   const semDados = Boolean(painel?.semDados)
-  useInsightsPairHeight(Boolean(painel && !semDados))
+  useInsightsPairHeight(Boolean(painel && !semDados), painel)
   const somenteLeitura = painel ? !painel.mesAtual : false
+  const acoesBloqueadas = ocupado || painel?.mes !== mes
   const atualizadoEm = formatarAtualizacao(painel?.atualizadoEm)
 
   const aoRegenerar = async () => {
@@ -192,6 +193,7 @@ export default function InsightsPage() {
             <SuggestionsList
               sugestoes={painel.sugestoes}
               somenteLeitura={somenteLeitura}
+              desabilitada={acoesBloqueadas}
               processando={processando}
               onAplicar={aoAplicar}
               onDispensar={aoDispensar}

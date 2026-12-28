@@ -13,7 +13,8 @@ const { dataValida, addDaysToDateOnly, diffDias } = require('./chatDates');
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_VALOR = 1_000_000;
-const MAX_ANOS_PARA_TRAS = 2;
+// const MAX_ANOS_PARA_TRAS = 2; // DEV-1-13: acima de 366 dias a prévia trocava a data por hoje
+const MAX_DIAS_PARA_TRAS = 366;
 
 const TIPOS = [
     { mime: 'image/jpeg', confere: (b) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
@@ -88,7 +89,7 @@ const lerCupom = async (usuarioId, arquivo, { hoje }) => {
         if (!dataValida(lido.data.data)) throw naoConsegui();
         data = lido.data.data;
         if (diffDias(hoje, data) > 1) throw naoConsegui(); // data futura distante
-        if (data < addDaysToDateOnly(hoje, -365 * MAX_ANOS_PARA_TRAS)) throw naoConsegui();
+        if (data < addDaysToDateOnly(hoje, -MAX_DIAS_PARA_TRAS)) throw naoConsegui();
         if (data > hoje) data = hoje;
     }
 
@@ -98,7 +99,7 @@ const lerCupom = async (usuarioId, arquivo, { hoje }) => {
         { hoje }
     );
     if (!previas.length) throw naoConsegui();
-    return { previas, texto: `Li o cupom: ${quickAddService.textoDasPrevias(previas)}` };
+    return { previas, texto: `Li o cupom: ${quickAddService.textoDasPrevias(previas).replace(/^Entendi:\s*/, '')}` };
 };
 
 module.exports = { lerCupom, detectarTipoDaImagem, MAX_BYTES };

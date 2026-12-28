@@ -18,6 +18,8 @@ const lerErro = async (response, segredos) => {
     try {
         const json = JSON.parse(detalhe);
         mensagem = json?.error?.message ?? json?.message ?? detalhe;
+        const motivo = Array.isArray(json?.error?.details) ? json.error.details.find((d) => d?.reason)?.reason : null;
+        if (motivo && !String(mensagem).includes(motivo)) mensagem = `${motivo}: ${mensagem}`;
     } catch {
         // corpo não é JSON
     }

@@ -56,6 +56,7 @@ function Sugestao({ sugestao, somenteLeitura, bloqueada, onAplicar, onDispensar 
 export function SuggestionsList({
   sugestoes = [],
   somenteLeitura = false,
+  desabilitada = false,
   processando = null,
   onAplicar,
   onDispensar,
@@ -69,6 +70,7 @@ export function SuggestionsList({
   }
 
   const confirmar = async (sugestao) => {
+    if (desabilitada || somenteLeitura) return
     setErro(null)
     const resultado = await onAplicar(sugestao)
     if (resultado?.ok) fechar()
@@ -92,7 +94,7 @@ export function SuggestionsList({
               key={s.chave}
               sugestao={s}
               somenteLeitura={somenteLeitura}
-              bloqueada={processando != null}
+              bloqueada={desabilitada || processando != null}
               onAplicar={setAlvo}
               onDispensar={(item) => onDispensar(item)}
             />
@@ -102,6 +104,7 @@ export function SuggestionsList({
       <ApplySuggestionModal
         sugestao={alvo}
         loading={processando != null && processando === alvo?.chave}
+        disabled={desabilitada || somenteLeitura}
         erro={erro}
         onConfirm={confirmar}
         onClose={fechar}

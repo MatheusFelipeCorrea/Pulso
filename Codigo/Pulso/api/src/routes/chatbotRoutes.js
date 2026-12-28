@@ -2,7 +2,7 @@ const express = require('express');
 const chatbotController = require('../controllers/chatbotController');
 const authMiddleware = require('../middlewares/authMiddleware');
 const validateMiddleware = require('../middlewares/validateMiddleware');
-const { chatbotMessageRateLimit, chatbotReceiptRateLimit } = require('../middlewares/chatbotRateLimit');
+const { chatbotMessageRateLimit, chatbotReceiptRateLimit, chatbotActionRateLimit } = require('../middlewares/chatbotRateLimit');
 const { handleReceiptUpload } = require('../middlewares/chatbotReceiptUploadMiddleware');
 const {
     idParamSchema,
@@ -26,11 +26,11 @@ router.delete('/conversas/:id', validateMiddleware(idParamSchema), chatbotContro
 router.post('/mensagens', chatbotMessageRateLimit, validateMiddleware(enviarMensagemSchema), chatbotController.enviarMensagem);
 router.post('/cupom', chatbotReceiptRateLimit, handleReceiptUpload, chatbotController.enviarCupom);
 
-router.post('/lancamentos', validateMiddleware(confirmarLancamentosSchema), chatbotController.confirmarLancamentos);
-router.post('/lancamentos/desfazer', validateMiddleware(mensagemAlvoSchema), chatbotController.desfazerLancamentos);
-router.post('/acoes/confirmar', validateMiddleware(mensagemAlvoSchema), chatbotController.confirmarAcao);
-router.post('/acoes/descartar', validateMiddleware(mensagemAlvoSchema), chatbotController.descartar);
+router.post('/lancamentos', chatbotActionRateLimit, validateMiddleware(confirmarLancamentosSchema), chatbotController.confirmarLancamentos);
+router.post('/lancamentos/desfazer', chatbotActionRateLimit, validateMiddleware(mensagemAlvoSchema), chatbotController.desfazerLancamentos);
+router.post('/acoes/confirmar', chatbotActionRateLimit, validateMiddleware(mensagemAlvoSchema), chatbotController.confirmarAcao);
+router.post('/acoes/descartar', chatbotActionRateLimit, validateMiddleware(mensagemAlvoSchema), chatbotController.descartar);
 
-router.get('/atalhos', chatbotController.listarAtalhos);
+router.get('/atalhos', chatbotActionRateLimit, chatbotController.listarAtalhos);
 
 module.exports = router;

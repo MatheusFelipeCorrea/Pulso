@@ -7,14 +7,15 @@
 ### Scenario 1: Painel do mês atual
 Given um usuário com movimento no mês
 When ele abre `/insights`
-Then o painel do mês atual é buscado e a tela mostra o título "Insights", o score, o resumo, os alertas, as anomalias, as assinaturas e o selo "Gerado com IA"
-- **Evidência:** `insightsPage.test.jsx` › "busca o painel do mês atual e mostra score, resumo e selo de IA"
+Then o painel do mês atual é buscado e a tela mostra o título "Insights", o recorte da renda, o score, o resumo, os destinos da renda, os últimos meses, os alertas, as anomalias, as assinaturas, o impacto nas metas e o selo "Gerado com IA"
+- **Evidência:** `insightsPage.test.jsx` › "busca o painel do mês atual e mostra score, resumo e selo de IA", "mostra os cards do painel: renda, destinos, últimos meses e impacto nas metas"
 
 ### Scenario 2: Mês da URL e selo por regras
 Given a URL `/insights?mes=2026-11` e um painel com `geradoPor: "regras"`
 When a tela carrega
 Then o painel de novembro é buscado e o selo mostra "Gerado por regras"
-- **Evidência:** `insightsPage.test.jsx` › 'usa o mês da URL e mostra o selo "por regras" quando a IA não foi usada'
+And um mês fechado não mostra a previsão guardada enquanto o mês ainda era corrente
+- **Evidência:** `insightsPage.test.jsx` › 'usa o mês da URL e mostra o selo "por regras" quando a IA não foi usada', "não mostra a previsão guardada em um mês fechado"
 
 ### Scenario 3: Regenerar
 Given o painel carregado
@@ -44,5 +45,6 @@ Then "Pedir ao assistente" aponta para `/chatbot?pergunta=…`
 ### Scenario 7: Utilitários de exibição
 Given meses, scores e variações
 When os formatadores são usados
-Then somam meses atravessando o ano, formatam "dezembro de 2026" e "05/12", classificam o score nas faixas do Dashboard (≥70, ≥40) e descrevem a variação contra o mês anterior
-- **Evidência:** `insightUtils.test.js` › "soma meses atravessando o ano", "formata o rótulo do mês", "formata dia/mês", "classifica o score nas mesmas faixas do Dashboard", "descreve a variação em relação ao mês anterior"
+Then somam meses atravessando o ano, formatam "dezembro de 2026" e "05/12", classificam o score nas faixas do Dashboard (≥81 Excelente, ≥61 Bom, ≥41 Regular, ≤40 Atenção) e descrevem a variação contra o mês anterior
+And o mês corrente é calculado em `America/Sao_Paulo`
+- **Evidência:** `insightUtils.test.js` › "soma meses atravessando o ano", "formata o rótulo do mês", "formata dia/mês", "classifica o score nas mesmas faixas do Dashboard", "descreve a variação em relação ao mês anterior"; `insightsPage.test.jsx` › "colore o score com as mesmas faixas do Dashboard", "anuncia o estado do checklist e os valores dos últimos meses"

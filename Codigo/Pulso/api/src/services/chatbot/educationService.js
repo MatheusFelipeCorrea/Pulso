@@ -8,22 +8,16 @@ const { normalizar } = require('./quickAddParser');
 
 const MAX_TEMAS = 3;
 
-const PEDIDO_DE_CONTEUDO = [
-    /\bvideos?\b/,
-    /\bconteudos?\b/,
-    /\bcursos?\b/,
-    /\baprender\b/,
-    /\bestudar\b/,
-    /\bindica(?:r|cao|coes)?\b/,
-    /\brecomend\w*/,
-    /\bmateriais?\b/,
-    /\bcanais?\b/,
-    /\beducacao financeira\b/,
+// const PEDIDO_DE_CONTEUDO = [/\bvideos?\b/, /\bcursos?\b/, /\brecomend\w*/, ...]; // DEV-1-03: palavras soltas disparavam em frases comuns
+const TIPO_DE_CONTEUDO = /\b(?:videos?|conteudos?|cursos?|material|materiais|canal|canais|livros?|podcasts?|aulas?|leituras?|youtube)\b/;
+const VERBO_DE_PEDIDO = /\b(?:indi[cq]\w*|recomend\w*|sugir\w*|suger\w*|sugest\w*|procur\w*|busc\w*|traga|traz|envi\w*|tem|tens|ha|existe|quais|qual|quero|queria|gostaria|manda|mande|mostra|mostre|passa|passe|conhece|sabe|assistir|ver|ler|ouvir|estudar|aprender)\b/;
+const PEDIDO_DIRETO = [
+    /\b(?:quero|queria|gostaria de|preciso|como)\s+(?:aprender|estudar)\b/,
+    /^\s*educacao financeira\b/,
     /\bdicas? de (?:financas|educacao)\b/,
-    /\bsugest(?:ao|oes|ao de) de (?:leitura|conteudo|video)/,
-    /\bliv(?:ro|ros)\b/,
-    /\bpodcasts?\b/,
 ];
+const LANCAMENTO = /\b(?:gastei|paguei|comprei|recebi|ganhei|custou|assinei)\b/;
+const TEM_VALOR = /r\$\s*\d|\b\d+(?:[.,]\d+)*\s*(?:reais|real|mil)\b/;
 
 const TEMAS_PROIBIDOS = [
     /cripto|bitcoin|\bbtc\b|\bnft\b/,
@@ -36,7 +30,19 @@ const TEMAS_PROIBIDOS = [
 
 const pediuConteudo = (mensagem) => {
     const norm = normalizar(mensagem);
-    return PEDIDO_DE_CONTEUDO.some((regex) => regex.test(norm));
+    if (!norm.trim() || LANCAMENTO.test(norm) || TEM_VALOR.test(norm)) return false;
+    if (PEDIDO_DIRETO.some((regex) => regex.test(norm))) return true;
+    return TIPO_DE_CONTEUDO.test(norm) && (VERBO_DE_PEDIDO.test(norm) || /\beducacao financeira\b/.test(norm));
+};
+
+/** Tema citado no próprio pedido: "me indica um vídeo sobre orçamento" → "orçamento". */
+const temasDoPedido = (mensagem) => {
+    const texto = String(mensagem ?? '').trim();
+    const achou = texto.match(/\b(?:sobre|a respeito de|aprender a|aprender|estudar)\s+([^?.!]{3,80})/i);
+    if (!achou) return [];
+    const tema = limparTema(achou[1]);
+    if (!tema || /^educacao financeira\b/.test(normalizar(tema))) return [];
+    return [tema];
 };
 
 const temaPermitido = (tema) => {
@@ -77,11 +83,13 @@ const sugerir = async (contexto, temasDaIa = []) => {
     const videos = [];
     const links = [];
     for (const tema of temas) {
-        const encontrados = await youtubeProvider.buscarVideos(tema, { limite: 1 });
-        if (encontrados?.length) videos.push(...encontrados.map((v) => ({ ...v, tema })));
+        const encontrados = ((await youtubeProvider.buscarVideos(tema, { limite: 3 })) ?? [])
+            .filter((v) => !TEMAS_PROIBIDOS.some((regex) => regex.test(normalizar(`${v.titulo ?? ''} ${v.canal ?? ''}`))))
+            .slice(0, 1);
+        if (encontrados.length) videos.push(...encontrados.map((v) => ({ ...v, tema })));
         else links.push({ tema, url: youtubeProvider.linkDeBusca(tema) });
     }
     return { videos, links, fonte: videos.length ? 'api' : 'busca' };
 };
 
-module.exports = { pediuConteudo, temaPermitido, temasDoPerfil, sugerir, MAX_TEMAS };
+module.exports = { pediuConteudo, temasDoPedido, temaPermitido, temasDoPerfil, sugerir, MAX_TEMAS };

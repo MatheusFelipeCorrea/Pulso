@@ -31,8 +31,13 @@ export const ROTULO_VEREDITO = {
 }
 
 export function mensagemDeErro(erro, padrao) {
-  if (erro?.response?.status === 429) return 'Muitas mensagens seguidas. Aguarde um minuto e tente de novo.'
-  return erro?.response?.data?.message ?? padrao
+  const mensagem = erro?.response?.data?.message
+  if (erro?.response?.status === 429) {
+    return typeof mensagem === 'string' && mensagem.trim()
+      ? mensagem
+      : 'Muitas mensagens seguidas. Aguarde um minuto e tente de novo.'
+  }
+  return mensagem ?? padrao
 }
 
 const inicioDoDia = (data) => new Date(data.getFullYear(), data.getMonth(), data.getDate())

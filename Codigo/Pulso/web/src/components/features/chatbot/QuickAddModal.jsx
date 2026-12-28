@@ -1,10 +1,10 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { X, Zap } from 'lucide-react'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { useChatbot } from '@/hooks/useChatbot.js'
 import * as chatbotService from '@/services/chatbotService.js'
-import { TITULO_LANCAMENTO_RAPIDO } from '@/utils/chatbotUtils.js'
+import { TITULO_LANCAMENTO_RAPIDO, validarFoto } from '@/utils/chatbotUtils.js'
 import { ChatPanel } from './ChatPanel.jsx'
 
 /**
@@ -16,31 +16,46 @@ function Conteudo({ onMudouDados, onFechar }) {
   const chat = useChatbot({ comLista: false })
   const { usarConversa } = chat
 
-  // Reaproveita a conversa de lançamentos rápidos se já existir; senão ela nasce no primeiro envio.
-  useEffect(() => {
-    let cancelado = false
-    chatbotService
-      .listarConversas()
-      .then((conversas) => {
-        const existente = conversas.find((c) => c.titulo === TITULO_LANCAMENTO_RAPIDO)
-        if (existente && !cancelado) usarConversa(existente.id)
-      })
-      .catch(() => {})
-    return () => {
-      cancelado = true
-    }
-  }, [usarConversa])
+  const buscaRef = useRef(null)
+  const conversaFixaRef = useRef(null)
 
-  const aoEnviar = async (texto) => {
-    if (!chat.conversaId) {
+  // Reaproveita a conversa de lançamentos rápidos se já existir; senão ela nasce no primeiro envio.
+  const buscarExistente = useCallback(() => {
+    buscaRef.current ??= chatbotService
+      .listarConversas()
+      .then((conversas) => conversas.find((c) => c.titulo === TITULO_LANCAMENTO_RAPIDO)?.id ?? null)
+      .catch(() => null)
+    return buscaRef.current
+  }, [])
+
+  useEffect(() => {
+    buscarExistente()
+  }, [buscarExistente])
+
+  // Uma única promessa para texto e cupom, para envios seguidos não criarem conversas duplicadas.
+  const garantirConversa = () => {
+    conversaFixaRef.current ??= (async () => {
       try {
-        const nova = await chatbotService.criarConversa({ titulo: TITULO_LANCAMENTO_RAPIDO })
-        usarConversa(nova.id)
+        const id =
+          (await buscarExistente()) ?? (await chatbotService.criarConversa({ titulo: TITULO_LANCAMENTO_RAPIDO })).id
+        usarConversa(id)
+        return id
       } catch {
         // Sem a conversa fixa, o envio cria uma conversa comum: não bloqueia o lançamento.
+        return null
       }
-    }
+    })()
+    return conversaFixaRef.current
+  }
+
+  const aoEnviar = async (texto) => {
+    if (String(texto ?? '').trim()) await garantirConversa()
     return chat.enviar(texto)
+  }
+
+  const aoEnviarCupom = async (arquivo) => {
+    if (!validarFoto(arquivo)) await garantirConversa()
+    return chat.enviarCupom(arquivo)
   }
 
   return (
@@ -55,7 +70,7 @@ function Conteudo({ onMudouDados, onFechar }) {
         Escreva como falaria: &quot;gastei 45 no almoço&quot; ou &quot;recebi 1500 de salário&quot;. Você confere antes de registrar.
       </p>
       <ChatPanel
-        chat={{ ...chat, enviar: aoEnviar }}
+        chat={{ ...chat, enviar: aoEnviar, enviarCupom: aoEnviarCupom }}
         onMudouDados={onMudouDados}
         apenasUltimaTroca
         placeholder='Ex.: gastei 45 no almoço'

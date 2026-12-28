@@ -1,3 +1,4 @@
+const { Prisma } = require('@prisma/client');
 const prisma = require('../../config/database');
 const AppError = require('../../utils/appError');
 const { mapConversa, mapMensagem } = require('./chatMessageMapper');
@@ -17,7 +18,7 @@ const tituloDaMensagem = (texto) => {
     const limpo = String(texto ?? '').replace(/\s+/g, ' ').trim();
     if (!limpo) return TITULO_PADRAO;
     if (limpo.length <= TITULO_AUTOMATICO_MAX) return limpo;
-    const corte = limpo.slice(0, TITULO_AUTOMATICO_MAX);
+    const corte = limpo.slice(0, TITULO_AUTOMATICO_MAX - 1);
     const ultimoEspaco = corte.lastIndexOf(' ');
     return `${(ultimoEspaco > 20 ? corte.slice(0, ultimoEspaco) : corte).trim()}…`;
 };
@@ -66,10 +67,11 @@ const listarMensagens = async (usuarioId, conversaId) => {
     await buscarConversa(usuarioId, conversaId);
     const mensagens = await prisma.mensagemChat.findMany({
         where: { usuarioId, conversaId },
-        orderBy: { criadoEm: 'asc' },
+        // orderBy: { criadoEm: 'asc' }, // DEV-1-12: escondia as mensagens mais novas
+        orderBy: { criadoEm: 'desc' },
         take: LIMITE_MENSAGENS_LISTADAS,
     });
-    return mensagens.map(mapMensagem);
+    return [...mensagens].reverse().map(mapMensagem);
 };
 
 /** Últimas `limite` mensagens da conversa, da mais antiga para a mais nova (o que a IA recebe). */
@@ -103,6 +105,15 @@ const buscarMensagemDoAssistente = async (usuarioId, conversaId, mensagemId) => 
 const atualizarMetadados = (mensagemId, metadados) =>
     prisma.mensagemChat.update({ where: { id: mensagemId }, data: { metadados } });
 
+/** Troca os metadados só se ninguém os alterou desde a leitura. */
+const reservarMetadados = async (mensagemId, anteriores, novos) => {
+    const { count } = await prisma.mensagemChat.updateMany({
+        where: { id: mensagemId, metadados: { equals: anteriores ?? Prisma.DbNull } },
+        data: { metadados: novos },
+    });
+    return count === 1;
+};
+
 module.exports = {
     listarConversas,
     criarConversa,
@@ -114,6 +125,7 @@ module.exports = {
     registrarMensagem,
     buscarMensagemDoAssistente,
     atualizarMetadados,
+    reservarMetadados,
     tituloDaMensagem,
     LIMITE_CONVERSAS,
     TITULO_PADRAO,

@@ -9,6 +9,7 @@ jest.mock('../../../../src/services/categorySuggestionService', () => ({ sugerir
 jest.mock('../../../../src/services/chatbot/chatConversationService', () => ({
     buscarMensagemDoAssistente: jest.fn(),
     atualizarMetadados: jest.fn(),
+    reservarMetadados: jest.fn(),
 }));
 
 const prisma = require('../../../../src/config/database');
@@ -55,6 +56,7 @@ describe('quickAddService (PULSO-TASK-275/277, RN-180/183)', () => {
         prisma.categoria.findMany.mockResolvedValue(CATEGORIAS);
         sugerirCategoria.mockResolvedValue({ categoriaId: 'c-ali' });
         chatConversationService.atualizarMetadados.mockResolvedValue(msgAtualizada);
+        chatConversationService.reservarMetadados.mockResolvedValue(true);
     });
 
     describe('acharCategoria', () => {
@@ -170,7 +172,7 @@ describe('quickAddService (PULSO-TASK-275/277, RN-180/183)', () => {
                 recurso: 'DINHEIRO',
                 valor: 45,
                 descricao: 'Almoço',
-                data: HOJE,
+                data: new Date(`${HOJE}T12:00:00.000Z`),
                 recorrente: false,
             });
             expect(r).toMatchObject({ criados: 2, falhas: [] });
@@ -220,6 +222,45 @@ describe('quickAddService (PULSO-TASK-275/277, RN-180/183)', () => {
             chatConversationService.buscarMensagemDoAssistente.mockRejectedValue(Object.assign(new Error('Mensagem não encontrada'), { statusCode: 404 }));
             await expect(confirmarPrevias('u2', alvo)).rejects.toMatchObject({ statusCode: 404 });
             expect(transactionService.criarTransacao).not.toHaveBeenCalled();
+        });
+
+        it('grava a data no mesmo dia em São Paulo (DEV-1-01)', async () => {
+            const { formatDateOnly } = require('../../../../src/utils/dateTimezone');
+            chatConversationService.buscarMensagemDoAssistente.mockResolvedValue(mensagemDb({ previas: [previa({ data: '2026-12-01' })] }));
+            transactionService.criarTransacao.mockResolvedValue({ id: 't1' });
+            await confirmarPrevias('u1', alvo);
+            expect(formatDateOnly(transactionService.criarTransacao.mock.calls[0][1].data)).toBe('2026-12-01');
+        });
+
+        it('reserva perdida no banco não grava nada (DEV-1-02)', async () => {
+            chatConversationService.buscarMensagemDoAssistente.mockResolvedValue(mensagemDb({ previas: [previa()] }));
+            chatConversationService.reservarMetadados.mockResolvedValue(false);
+            await expect(confirmarPrevias('u1', alvo)).rejects.toMatchObject({ statusCode: 409 });
+            expect(transactionService.criarTransacao).not.toHaveBeenCalled();
+        });
+
+        it('reserva ativa de outro processo bloqueia e descartar respeita a trava (DEV-1-02)', async () => {
+            chatConversationService.buscarMensagemDoAssistente.mockResolvedValue(
+                mensagemDb({ previas: [previa()], reserva: new Date().toISOString() })
+            );
+            await expect(descartarPrevias('u1', alvo)).rejects.toMatchObject({ statusCode: 409 });
+
+            chatConversationService.buscarMensagemDoAssistente.mockResolvedValue(mensagemDb({ previas: [previa()] }));
+            let liberar;
+            transactionService.criarTransacao.mockImplementationOnce(() => new Promise((resolve) => (liberar = resolve)));
+            const primeira = confirmarPrevias('u1', alvo);
+            await new Promise((resolve) => setImmediate(resolve));
+            await expect(descartarPrevias('u1', alvo)).rejects.toMatchObject({ statusCode: 409 });
+            liberar({ id: 't1' });
+            await primeira;
+        });
+
+        it('tenta de novo gravar os metadados depois de criar (DEV-1-02)', async () => {
+            chatConversationService.buscarMensagemDoAssistente.mockResolvedValue(mensagemDb({ previas: [previa()] }));
+            transactionService.criarTransacao.mockResolvedValue({ id: 't1' });
+            chatConversationService.atualizarMetadados.mockRejectedValueOnce(new Error('oscilou'));
+            await expect(confirmarPrevias('u1', alvo)).resolves.toMatchObject({ criados: 1 });
+            expect(chatConversationService.atualizarMetadados).toHaveBeenCalledTimes(2);
         });
 
         it('duplo clique: a segunda confirmação em paralelo é recusada', async () => {
@@ -295,6 +336,19 @@ describe('quickAddService (PULSO-TASK-275/277, RN-180/183)', () => {
             await expect(desfazerUltimoLote('u1', alvo, { agora: new Date('2026-12-26T00:00:00Z') })).rejects.toMatchObject({
                 statusCode: 409,
                 message: expect.stringContaining('24 horas'),
+            });
+        });
+
+        it('não desfaz um lote anterior depois de desfazer o último (DEV-1-09)', async () => {
+            chatConversationService.buscarMensagemDoAssistente.mockResolvedValue(alvoMsg());
+            prisma.mensagemChat.findMany.mockResolvedValue([
+                { id: 'a1', metadados: { lote: lote() } },
+                { id: 'a9', metadados: { lote: lote({ confirmadoEm: '2026-12-24T14:00:00.000Z', desfeito: true }) } },
+            ]);
+            await expect(desfazerUltimoLote('u1', alvo, { agora })).rejects.toMatchObject({ statusCode: 409 });
+            expect(prisma.mensagemChat.findMany.mock.calls[0][0].where.metadados).toEqual({
+                path: ['lote', 'confirmadoEm'],
+                gte: '2026-12-24T12:00:00.000Z',
             });
         });
 

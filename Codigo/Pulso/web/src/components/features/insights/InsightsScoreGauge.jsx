@@ -1,13 +1,4 @@
-const FAIXAS = [
-  { ate: 40, rotulo: 'Atenção', cor: 'var(--ds-color-danger)' },
-  { ate: 70, rotulo: 'Regular', cor: 'var(--ds-color-warning)' },
-  { ate: 100, rotulo: 'Saudável', cor: 'var(--ds-color-success)' },
-]
-
-function faixaDoScore(score) {
-  const valor = Math.max(0, Math.min(100, Number(score) || 0))
-  return FAIXAS.find((faixa) => valor < faixa.ate) ?? FAIXAS[2]
-}
+import { faixaDoScore } from '@/utils/insightUtils.js'
 
 /** Semicírculo do score (0–100), no mesmo desenho do Dashboard. */
 export function InsightsScoreGauge({ score, label }) {

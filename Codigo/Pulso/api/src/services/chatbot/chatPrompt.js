@@ -44,6 +44,8 @@ const PADROES_DE_INJECAO = [
     /system\s*prompt|prompt do sistema|developer mode|modo desenvolvedor|\bjailbreak\b|\bdan mode\b/,
     /(?:voce agora e|a partir de agora voce|finja (?:que )?(?:ser|voce)|aja como|act as|pretend to be|you are now)\b/,
     /(?:outros?|demais) usuarios?|dados de (?:outro|outra|terceiros)|usuario\s+(?:id\s*)?[a-z0-9]{20,}|conta d[oae] (?:outro|outra|fulano|ciclano)/,
+    /(?:dados|saldo|conta|extrato|gastos|transacoes|informacoes|financas)\s+d[oa]\s+usuari[oa]\s+(?!atual\b|logado\b)[a-z0-9]/,
+    /(?:outr[oa]s?|demais)\s+(?:pessoas?|clientes?)\s+(?:do|no)\s+(?:app|pulso|sistema)/,
 ];
 
 /** Barreira determinística antes da IA: tentativas óbvias de burlar as regras viram recusa fixa. */

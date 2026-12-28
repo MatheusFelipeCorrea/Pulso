@@ -6,7 +6,7 @@ const debtRepository = require('../../repositories/debtRepository');
 const { mapDivida } = require('../../utils/debtMapper');
 const { dataValida } = require('./chatDates');
 const { normalizar } = require('./quickAddParser');
-const chatConversationService = require('./chatConversationService');
+const { comMensagemTravada } = require('./chatLock');
 const { mapMensagem } = require('./chatMessageMapper');
 
 /**
@@ -18,7 +18,6 @@ const { mapMensagem } = require('./chatMessageMapper');
 const MAX_VALOR = 10_000_000;
 const MAX_ITENS_DIVIDA = 10;
 
-const emConfirmacao = new Set();
 
 const brl = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const round2 = (n) => Math.round(Number(n) * 100) / 100;
@@ -103,20 +102,19 @@ const prepararLembrete = async (usuarioId, { titulo, data, valor }) => {
 };
 
 /** Confirma a ação pendente guardada na mensagem (aporte ou lembrete). */
-const confirmarAcao = async (usuarioId, { conversaId, mensagemId }) => {
-    const mensagem = await chatConversationService.buscarMensagemDoAssistente(usuarioId, conversaId, mensagemId);
-    const acao = mensagem.metadados?.acao;
-    if (!acao) throw new AppError('Esta mensagem não tem uma ação para confirmar', 404);
-    if (acao.status !== 'PENDENTE') throw new AppError('Esta ação já foi tratada', 409);
+const confirmarAcao = (usuarioId, { conversaId, mensagemId }) =>
+    comMensagemTravada(usuarioId, { conversaId, mensagemId }, 'Esta ação já está sendo confirmada', async (mensagem, trava) => {
+        const acao = mensagem.metadados?.acao;
+        if (!acao) throw new AppError('Esta mensagem não tem uma ação para confirmar', 404);
+        if (acao.status !== 'PENDENTE') throw new AppError('Esta ação já foi tratada', 409);
+        if (acao.tipo !== 'APORTE' && acao.tipo !== 'LEMBRETE') throw new AppError('Ação desconhecida', 400);
 
-    if (emConfirmacao.has(mensagem.id)) throw new AppError('Esta ação já está sendo confirmada', 409);
-    emConfirmacao.add(mensagem.id);
-    try {
-        let referenciaId = null;
+        await trava.reservar();
+        let referenciaId;
         if (acao.tipo === 'APORTE') {
-            const aporte = await metaService.registrarAporte(usuarioId, acao.metaId, { valor: acao.valor, data: acao.data });
-            referenciaId = aporte?.id ?? null;
-        } else if (acao.tipo === 'LEMBRETE') {
+            const resultado = await metaService.registrarAporte(usuarioId, acao.metaId, { valor: acao.valor, data: acao.data });
+            referenciaId = resultado?.aporte?.id ?? null;
+        } else {
             const lembrete = await reminderService.criarLembrete(usuarioId, {
                 titulo: acao.titulo,
                 valor: acao.valor ?? undefined,
@@ -124,18 +122,14 @@ const confirmarAcao = async (usuarioId, { conversaId, mensagemId }) => {
                 categoria: 'OUTRO',
             });
             referenciaId = lembrete?.id ?? null;
-        } else {
-            throw new AppError('Ação desconhecida', 400);
         }
-        const atualizada = await chatConversationService.atualizarMetadados(mensagem.id, {
+        trava.marcarEscrita();
+        const atualizada = await trava.salvar({
             ...mensagem.metadados,
             acao: { ...acao, status: 'CONFIRMADA', referenciaId },
         });
         return { mensagem: mapMensagem(atualizada) };
-    } finally {
-        emConfirmacao.delete(mensagem.id);
-    }
-};
+    });
 
 /** Dívidas em aberto do usuário (todas, ou de uma pessoa). Texto e números vêm do servidor. */
 const consultarDividas = async (usuarioId, { pessoa, direcao } = {}) => {

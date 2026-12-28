@@ -100,5 +100,11 @@ describe('chatbotUtils', () => {
       expect(mensagemDeErro({ response: { status: 400, data: { message: 'Ruim' } } }, 'x')).toBe('Ruim')
       expect(mensagemDeErro(new Error('rede'), 'Padrão')).toBe('Padrão')
     })
+
+    it('prefere a mensagem da API no 429', () => {
+      const limite = { response: { status: 429, data: { message: 'Limite de fotos atingido.' } } }
+      expect(mensagemDeErro(limite, 'x')).toBe('Limite de fotos atingido.')
+      expect(mensagemDeErro({ response: { status: 429, data: { message: '' } } }, 'x')).toMatch(/Aguarde um minuto/)
+    })
   })
 })

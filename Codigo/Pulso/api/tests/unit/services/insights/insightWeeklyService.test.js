@@ -1,6 +1,7 @@
 jest.mock('../../../../src/config/database', () => ({
     transacao: { findMany: jest.fn() },
     notificacao: { findFirst: jest.fn() },
+    insightAcao: { create: jest.fn(), updateMany: jest.fn(), deleteMany: jest.fn() },
 }));
 jest.mock('../../../../src/services/budgetService', () => ({ obterStatusOrcamento: jest.fn() }));
 jest.mock('../../../../src/services/notificationService', () => ({ criarNotificacao: jest.fn() }));
@@ -29,6 +30,37 @@ describe('insightWeeklyService', () => {
         budgetService.obterStatusOrcamento.mockResolvedValue({ categorias: [] });
         prisma.notificacao.findFirst.mockResolvedValue(null);
         notificationService.criarNotificacao.mockResolvedValue({ id: 'n1' });
+        const reservas = new Map();
+        prisma.insightAcao.create.mockImplementation(async ({ data }) => {
+            if (reservas.has(data.chave)) throw Object.assign(new Error('dup'), { code: 'P2002' });
+            reservas.set(data.chave, data.status);
+        });
+        prisma.insightAcao.updateMany.mockImplementation(async ({ where, data }) => {
+            if (where.criadoEm || !reservas.has(where.chave)) return { count: 0 };
+            reservas.set(where.chave, data.status);
+            return { count: 1 };
+        });
+        prisma.insightAcao.deleteMany.mockImplementation(async ({ where }) => ({ count: reservas.delete(where.chave) ? 1 : 0 }));
+    });
+
+    it('dois disparos simultâneos geram uma única notificação (DEV-1-22)', async () => {
+        prisma.transacao.findMany.mockReset();
+        prisma.transacao.findMany.mockResolvedValue([despesa(100, 'Lazer')]);
+        const resultados = await Promise.all([
+            enviarResumoSemanal('u1', { hoje: HOJE }),
+            enviarResumoSemanal('u1', { hoje: HOJE }),
+        ]);
+
+        expect(notificationService.criarNotificacao).toHaveBeenCalledTimes(1);
+        expect(resultados.filter(Boolean)).toHaveLength(1);
+    });
+
+    it('falha ao notificar libera a reserva para nova tentativa', async () => {
+        prisma.transacao.findMany.mockReset();
+        prisma.transacao.findMany.mockResolvedValue([despesa(100, 'Lazer')]);
+        notificationService.criarNotificacao.mockRejectedValueOnce(new Error('fora'));
+        await expect(enviarResumoSemanal('u1', { hoje: HOJE })).rejects.toThrow('fora');
+        await expect(enviarResumoSemanal('u1', { hoje: HOJE })).resolves.toEqual({ id: 'n1' });
     });
 
     it('calcula datas da semana', () => {

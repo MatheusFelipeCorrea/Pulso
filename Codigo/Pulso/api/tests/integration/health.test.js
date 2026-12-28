@@ -32,19 +32,12 @@ describe('GET /api/health', () => {
         expect(res.body.websocket).toEqual({ status: 'up', conexoes: 3 });
     });
 
-    it('mostra o estado da IA só com contagens, sem expor chaves', async () => {
+    it('informa só se a IA está configurada, sem contagens de uso', async () => {
         messaging.getStatus.mockReturnValue('up');
         getSocketStatus.mockReturnValue({ status: 'up', clients: 0 });
 
         const res = await request(app).get('/api/health');
 
-        expect(res.body.ia).toEqual(
-            expect.objectContaining({
-                configurado: expect.any(Boolean),
-                chavesGemini: expect.any(Number),
-                openRouter: expect.any(Boolean),
-                uso: expect.any(Object),
-            })
-        );
+        expect(res.body.ia).toEqual({ configurado: expect.any(Boolean) });
     });
 });

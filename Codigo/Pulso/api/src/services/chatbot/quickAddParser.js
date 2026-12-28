@@ -18,8 +18,11 @@ const VERBOS_DESPESA = /\b(gastei|paguei|comprei|gasto|despesa|saiu|custou|pago|
 const VERBOS_RECEITA = /\b(recebi|ganhei|entrou|caiu|recebimento|receita|salario|vendi|rendeu)\b/;
 
 const VALOR = /(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?!\d)/;
+const VALOR_COM_ESCALA = /(r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?!\d)(\s*(?:mil|k)\b)?(\s*(?:reais|real|contos?)\b)?/gi;
+const PERGUNTA = /^\s*(?:quanto|quantos|quantas|qual|quais|como|onde|quando|por que|porque|o que|me (?:mostra|mostre|diga|diz)|mostr[ae])\b/;
+const NAO_VALOR = /\bdia\s+\d{1,2}\b|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b|\b\d+\s*(?:dias?|semanas?|mes(?:es)?|anos?|horas?)\b|\b\d+(?:[.,]\d+)?\s*%/gi;
 
-const PALAVRAS_DE_LIGACAO = new Set(['no', 'na', 'nos', 'nas', 'de', 'do', 'da', 'dos', 'das', 'em', 'com', 'pra', 'para', 'o', 'a', 'um', 'uma', 'por', 'foi', 'era']);
+const PALAVRAS_DE_LIGACAO = new Set(['no', 'na', 'nos', 'nas', 'de', 'do', 'da', 'dos', 'das', 'em', 'com', 'pra', 'para', 'o', 'a', 'um', 'uma', 'por', 'foi', 'era', 'e']);
 
 /** "1.500,50" → 1500.5 · "32,90" → 32.9 · "45" → 45 · "1.500" → 1500. */
 const lerValor = (texto) => {
@@ -31,6 +34,41 @@ const lerValor = (texto) => {
     }
     const numero = Number(limpo);
     return Number.isFinite(numero) ? Math.round(numero * 100) / 100 : null;
+};
+
+/** Números que podem ser dinheiro, sem datas, prazos e percentuais. */
+const candidatosDeValor = (texto) => {
+    const limpo = String(texto ?? '').replace(NAO_VALOR, (trecho) => ' '.repeat(trecho.length));
+    return [...limpo.matchAll(VALOR_COM_ESCALA)]
+        .map((m) => {
+            const base = lerValor(m[2]);
+            const escala = m[3] ? 1000 : 1;
+            return {
+                valor: base == null ? null : Math.round(base * escala * 100) / 100,
+                indice: m.index,
+                explicito: Boolean(m[1] || m[3] || m[4]),
+                antes: normalizar(limpo.slice(0, m.index)),
+            };
+        })
+        .filter((c) => c.valor != null && c.valor > 0);
+};
+
+const escolherValor = (texto) => {
+    const candidatos = candidatosDeValor(texto);
+    if (!candidatos.length) return null;
+    const explicito = candidatos.find((c) => c.explicito);
+    if (explicito) return explicito;
+    const aposVerbo = candidatos.find((c) => /\b(?:gastei|paguei|comprei|recebi|ganhei|custou|saiu|entrou|caiu|vendi|investi|torrei|rendeu)\s*$/.test(c.antes));
+    return aposVerbo ?? candidatos[0];
+};
+
+const tipoDoTrecho = (norm) => {
+    const despesa = norm.search(VERBOS_DESPESA);
+    const receita = norm.search(VERBOS_RECEITA);
+    if (despesa < 0 && receita < 0) return null;
+    if (receita < 0) return 'DESPESA';
+    if (despesa < 0) return 'RECEITA';
+    return despesa < receita ? 'DESPESA' : 'RECEITA';
 };
 
 const detectarRecurso = (norm) => {
@@ -60,8 +98,9 @@ const detectarData = (norm, hoje) => {
 
 const limparDescricao = (original) => {
     let texto = original
+        .replace(/\bdia\s+\d{1,2}\b/gi, ' ')
         .replace(/r\$\s*/gi, ' ')
-        .replace(new RegExp(VALOR.source, 'i'), ' ')
+        .replace(new RegExp(`${VALOR.source}(?:\\s*(?:mil|k)\\b)?`, 'i'), ' ')
         .replace(/\b(reais|real|conto|contos)\b/gi, ' ');
     texto = texto
         .replace(VERBOS_DESPESA, ' ')
@@ -94,39 +133,42 @@ const dividirEmTrechos = (texto) =>
 const interpretarLancamentos = (mensagem, { hoje }) => {
     const texto = String(mensagem ?? '').trim();
     const norm = normalizar(texto);
-    if (!texto || texto.includes('?')) return { itens: [], ignorados: 0 };
+    if (!texto || texto.includes('?') || PERGUNTA.test(norm)) return { itens: [], ignorados: 0 };
     if (!VERBOS_DESPESA.test(norm) && !VERBOS_RECEITA.test(norm)) return { itens: [], ignorados: 0 };
 
     const dataGeral = detectarData(norm, hoje);
-    const recursoGeral = detectarRecurso(norm);
     const brutos = [];
     let tipoAnterior = null;
+    let recursoInicial = 'DINHEIRO';
 
     for (const trecho of dividirEmTrechos(texto)) {
         const normTrecho = normalizar(trecho);
-        const achou = trecho.match(new RegExp(VALOR.source, 'i'));
+        const achou = escolherValor(trecho);
         if (!achou) {
             // Sem valor: continuação da descrição do item anterior ("pizza e bebida").
-            if (brutos.length) brutos[brutos.length - 1].extra.push(trecho);
+            const recursoDoTrecho = detectarRecurso(normTrecho);
+            if (brutos.length) {
+                const anterior = brutos[brutos.length - 1];
+                anterior.extra.push(trecho);
+                if (recursoDoTrecho !== 'DINHEIRO' && anterior.recurso === 'DINHEIRO') anterior.recurso = recursoDoTrecho;
+                if (/\b(ontem|anteontem|dia\s+\d{1,2})\b/.test(normTrecho)) anterior.data = detectarData(normTrecho, hoje);
+            } else if (recursoDoTrecho !== 'DINHEIRO') {
+                recursoInicial = recursoDoTrecho;
+            }
             continue;
         }
-        const valor = lerValor(achou[1]);
-        if (!valor || valor <= 0) continue;
 
-        let tipo = null;
-        if (VERBOS_RECEITA.test(normTrecho)) tipo = 'RECEITA';
-        else if (VERBOS_DESPESA.test(normTrecho)) tipo = 'DESPESA';
-        tipo = tipo ?? tipoAnterior ?? (VERBOS_RECEITA.test(norm) && !VERBOS_DESPESA.test(norm) ? 'RECEITA' : 'DESPESA');
+        const tipo = tipoDoTrecho(normTrecho) ?? tipoAnterior ?? tipoDoTrecho(norm) ?? 'DESPESA';
         tipoAnterior = tipo;
 
         const recursoDoTrecho = detectarRecurso(normTrecho);
         brutos.push({
             tipo,
-            valor,
+            valor: achou.valor,
             trecho,
             extra: [],
-            recurso: recursoDoTrecho !== 'DINHEIRO' ? recursoDoTrecho : recursoGeral,
-            data: /\b(ontem|anteontem|dia \d{1,2})\b/.test(normTrecho) ? detectarData(normTrecho, hoje) : dataGeral,
+            recurso: recursoDoTrecho !== 'DINHEIRO' ? recursoDoTrecho : recursoInicial,
+            data: /\b(ontem|anteontem|dia\s+\d{1,2})\b/.test(normTrecho) ? detectarData(normTrecho, hoje) : dataGeral,
         });
     }
 
@@ -154,20 +196,26 @@ const interpretarSimulacao = (mensagem) => {
 
     let resto = String(mensagem);
     let jurosMensal = 0;
-    const juros = resto.match(/(\d+(?:[.,]\d+)?)\s*%/);
-    if (juros) {
-        jurosMensal = Number(juros[1].replace(',', '.'));
-        resto = resto.replace(juros[0], ' ');
-    }
+    const falaDeJuros = /\bjuros?\b|\btaxa\b|\ba\.m\b|\bao mes\b/.test(norm);
+    resto = resto.replace(/(\d+(?:[.,]\d+)?)\s*%/g, (trecho, numero, indice) => {
+        const depois = normalizar(resto.slice(indice + trecho.length, indice + trecho.length + 20));
+        const antes = normalizar(resto.slice(Math.max(0, indice - 20), indice));
+        const desconto = /^\s*(?:de\s+)?(?:desconto|off)/.test(depois) || /desconto\s*(?:de)?\s*$/.test(antes);
+        if (falaDeJuros && !desconto && !jurosMensal) jurosMensal = Number(numero.replace(',', '.'));
+        return ' ';
+    });
     let parcelas = 1;
     const parcelado = resto.match(/(\d{1,3})\s*(?:x\b|vezes|parcelas?)/i);
     if (parcelado) {
         parcelas = Number(parcelado[1]);
         resto = resto.replace(parcelado[0], ' ');
     }
-    const achou = resto.match(new RegExp(VALOR.source, 'i'));
-    const valor = achou ? lerValor(achou[1]) : null;
-    return { valor, parcelas, jurosMensal };
+    const candidatos = candidatosDeValor(resto);
+    const escolhido =
+        candidatos.find((c) => c.explicito) ??
+        [...candidatos].reverse().find((c) => /\b(?:de|por|custa|custando|valor|vale|preco)\s*$/.test(c.antes)) ??
+        (candidatos.length === 1 ? candidatos[0] : null);
+    return { valor: escolhido?.valor ?? null, parcelas, jurosMensal };
 };
 
 module.exports = { interpretarLancamentos, interpretarSimulacao, lerValor, normalizar, MAX_ITENS };

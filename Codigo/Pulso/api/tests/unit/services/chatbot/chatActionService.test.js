@@ -6,6 +6,7 @@ jest.mock('../../../../src/utils/debtMapper', () => ({ mapDivida: jest.fn() }));
 jest.mock('../../../../src/services/chatbot/chatConversationService', () => ({
     buscarMensagemDoAssistente: jest.fn(),
     atualizarMetadados: jest.fn(),
+    reservarMetadados: jest.fn(),
 }));
 
 const prisma = require('../../../../src/config/database');
@@ -104,13 +105,16 @@ describe('chatActionService (PULSO-TASK-279, RN-183)', () => {
         const mensagem = (acao, extra = {}) => ({ id: 'a1', metadados: { tipo: 'aporte', acao }, ...extra });
         const atualizada = { id: 'a1', conversaId: 'c1', papel: 'assistant', conteudo: 'x', criadoEm: new Date(), metadados: { acao: { status: 'CONFIRMADA' } } };
 
-        beforeEach(() => chatConversationService.atualizarMetadados.mockResolvedValue(atualizada));
+        beforeEach(() => {
+            chatConversationService.atualizarMetadados.mockResolvedValue(atualizada);
+            chatConversationService.reservarMetadados.mockResolvedValue(true);
+        });
 
         it('registra o aporte com os valores guardados no servidor', async () => {
             chatConversationService.buscarMensagemDoAssistente.mockResolvedValue(
                 mensagem({ tipo: 'APORTE', status: 'PENDENTE', metaId: 'm1', valor: 200, data: HOJE })
             );
-            metaService.registrarAporte.mockResolvedValue({ id: 'ap1' });
+            metaService.registrarAporte.mockResolvedValue({ meta: { id: 'm1' }, aporte: { id: 'ap1' } });
             const r = await confirmarAcao('u1', { conversaId: 'c1', mensagemId: 'a1' });
             expect(metaService.registrarAporte).toHaveBeenCalledWith('u1', 'm1', { valor: 200, data: HOJE });
             expect(chatConversationService.atualizarMetadados).toHaveBeenCalledWith(

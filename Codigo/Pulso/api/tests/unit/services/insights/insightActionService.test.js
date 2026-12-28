@@ -1,7 +1,8 @@
 jest.mock('../../../../src/config/database', () => ({
-    insightAcao: { findUnique: jest.fn(), upsert: jest.fn() },
+    insightAcao: { findUnique: jest.fn(), create: jest.fn(), updateMany: jest.fn(), deleteMany: jest.fn() },
+    insightMensal: { findUnique: jest.fn() },
 }));
-jest.mock('../../../../src/services/budgetService', () => ({ obterStatusOrcamento: jest.fn(), salvarOrcamentos: jest.fn() }));
+jest.mock('../../../../src/services/budgetService', () => ({ obterStatusOrcamento: jest.fn(), adicionarOrcamento: jest.fn() }));
 jest.mock('../../../../src/services/metaService', () => ({ criarMeta: jest.fn() }));
 jest.mock('../../../../src/services/reminderService', () => ({ criarLembrete: jest.fn() }));
 jest.mock('../../../../src/services/insights/insightGenerationService', () => ({ calcularPainelBase: jest.fn() }));
@@ -12,9 +13,11 @@ const metaService = require('../../../../src/services/metaService');
 const reminderService = require('../../../../src/services/reminderService');
 const { calcularPainelBase } = require('../../../../src/services/insights/insightGenerationService');
 const { aplicarSugestao, dispensarSugestao } = require('../../../../src/services/insights/insightActionService');
+const { deslocarMes } = require('../../../../src/services/insights/insightDates');
 const { todayInTimezone } = require('../../../../src/utils/dateTimezone');
 
 const MES = todayInTimezone().slice(0, 7);
+const VENCIMENTO = `${deslocarMes(MES, 1)}-12`;
 
 const ORCAMENTO = {
     chave: 'ORCAMENTO:c-ali',
@@ -29,45 +32,66 @@ const META = {
 const LEMBRETE = {
     chave: 'LEMBRETE:netflix',
     tipo: 'LEMBRETE',
-    acao: { tipo: 'LEMBRETE', resumo: 'x', params: { titulo: 'Revisar assinatura Netflix', dataVencimento: '2027-01-12', valor: 39.9 } },
+    acao: { tipo: 'LEMBRETE', resumo: 'x', params: { titulo: 'Revisar assinatura Netflix', dataVencimento: VENCIMENTO, valor: 39.9 } },
 };
+const DICA = { chave: 'GERAL:regra-1', tipo: 'GERAL', acao: null };
+
+const guardarPainel = (sugestoes) => prisma.insightMensal.findUnique.mockResolvedValue({ payload: { semDados: false, sugestoes } });
 
 describe('insightActionService', () => {
+    let acoes;
+
     beforeEach(() => {
-        prisma.insightAcao.findUnique.mockResolvedValue(null);
-        prisma.insightAcao.upsert.mockResolvedValue({});
-        calcularPainelBase.mockResolvedValue({ painel: { semDados: false }, acionaveis: [ORCAMENTO, META, LEMBRETE] });
+        acoes = new Map();
+        prisma.insightAcao.findUnique.mockImplementation(async ({ where }) => {
+            const linha = acoes.get(where.usuarioId_mesReferencia_chave.chave);
+            return linha ? { ...linha } : null;
+        });
+        prisma.insightAcao.create.mockImplementation(async ({ data }) => {
+            if (acoes.has(data.chave)) throw Object.assign(new Error('dup'), { code: 'P2002' });
+            acoes.set(data.chave, { referenciaId: null, criadoEm: new Date(), ...data });
+            return data;
+        });
+        prisma.insightAcao.updateMany.mockImplementation(async ({ where, data }) => {
+            const linha = acoes.get(where.chave);
+            if (!linha || linha.status !== where.status) return { count: 0 };
+            acoes.set(where.chave, { ...linha, ...data });
+            return { count: 1 };
+        });
+        prisma.insightAcao.deleteMany.mockImplementation(async ({ where }) => {
+            if (acoes.get(where.chave)?.status !== where.status) return { count: 0 };
+            acoes.delete(where.chave);
+            return { count: 1 };
+        });
+        guardarPainel([ORCAMENTO, META, LEMBRETE, DICA]);
+        calcularPainelBase.mockResolvedValue({ painel: { semDados: false }, contexto: { orcamento: [], metas: [] }, acionaveis: [] });
         budgetService.obterStatusOrcamento.mockResolvedValue({
             categorias: [{ categoriaId: 'c-laz', limiteValor: 200, rolloverAtivo: true }],
         });
-        budgetService.salvarOrcamentos.mockResolvedValue({});
+        budgetService.adicionarOrcamento.mockResolvedValue({});
         metaService.criarMeta.mockResolvedValue({ id: 'meta-nova' });
         reminderService.criarLembrete.mockResolvedValue({ id: 'lembrete-novo' });
     });
 
     describe('aplicarSugestao', () => {
-        it('orçamento: mantém os limites que já existem e acrescenta o novo', async () => {
+        it('orçamento: grava só o limite novo com o valor exibido no painel', async () => {
             const resposta = await aplicarSugestao('usuario-1', { mes: MES, chave: ORCAMENTO.chave });
 
-            expect(budgetService.salvarOrcamentos).toHaveBeenCalledWith('usuario-1', {
+            expect(budgetService.adicionarOrcamento).toHaveBeenCalledWith('usuario-1', {
                 mesReferencia: `${MES}-01`,
-                limites: [
-                    { categoriaId: 'c-laz', limiteValor: 200, rolloverAtivo: true },
-                    { categoriaId: 'c-ali', limiteValor: 400, rolloverAtivo: false },
-                ],
+                categoriaId: 'c-ali',
+                limiteValor: 400,
             });
             expect(resposta).toEqual({ status: 'APLICADA', tipo: 'ORCAMENTO', referenciaId: 'c-ali', jaAplicada: false });
-            expect(prisma.insightAcao.upsert).toHaveBeenCalledWith(
-                expect.objectContaining({ create: expect.objectContaining({ chave: ORCAMENTO.chave, status: 'APLICADA', referenciaId: 'c-ali' }) })
-            );
+            expect(acoes.get(ORCAMENTO.chave)).toMatchObject({ status: 'APLICADA', referenciaId: 'c-ali' });
         });
 
         it('orçamento: recusa quando a categoria já ganhou limite nesse meio tempo', async () => {
             budgetService.obterStatusOrcamento.mockResolvedValue({ categorias: [{ categoriaId: 'c-ali', limiteValor: 500 }] });
 
             await expect(aplicarSugestao('usuario-1', { mes: MES, chave: ORCAMENTO.chave })).rejects.toMatchObject({ statusCode: 409 });
-            expect(budgetService.salvarOrcamentos).not.toHaveBeenCalled();
-            expect(prisma.insightAcao.upsert).not.toHaveBeenCalled();
+            expect(budgetService.adicionarOrcamento).not.toHaveBeenCalled();
+            expect(acoes.size).toBe(0);
         });
 
         it('meta: cria com prazo futuro de 12 meses e descrição de origem', async () => {
@@ -80,20 +104,20 @@ describe('insightActionService', () => {
             expect(resposta).toMatchObject({ status: 'APLICADA', tipo: 'META', referenciaId: 'meta-nova' });
         });
 
-        it('lembrete: cria com os parâmetros calculados pelo servidor', async () => {
+        it('lembrete: cria com os parâmetros guardados pelo servidor', async () => {
             const resposta = await aplicarSugestao('usuario-1', { mes: MES, chave: LEMBRETE.chave });
 
             expect(reminderService.criarLembrete).toHaveBeenCalledWith('usuario-1', {
                 titulo: 'Revisar assinatura Netflix',
                 valor: 39.9,
-                dataVencimento: '2027-01-12',
+                dataVencimento: VENCIMENTO,
                 categoria: 'OUTRO',
             });
             expect(resposta.referenciaId).toBe('lembrete-novo');
         });
 
         it('é idempotente: já aplicada devolve o resultado anterior sem criar de novo', async () => {
-            prisma.insightAcao.findUnique.mockResolvedValue({ status: 'APLICADA', tipo: 'META', referenciaId: 'meta-antiga' });
+            acoes.set(META.chave, { status: 'APLICADA', tipo: 'META', referenciaId: 'meta-antiga' });
             const resposta = await aplicarSugestao('usuario-1', { mes: MES, chave: META.chave });
 
             expect(resposta).toEqual({ status: 'APLICADA', tipo: 'META', referenciaId: 'meta-antiga', jaAplicada: true });
@@ -101,34 +125,61 @@ describe('insightActionService', () => {
             expect(metaService.criarMeta).not.toHaveBeenCalled();
         });
 
+        it('duas aplicações simultâneas criam uma única meta (DEV-1-06)', async () => {
+            const respostas = await Promise.all([
+                aplicarSugestao('usuario-1', { mes: MES, chave: META.chave }),
+                aplicarSugestao('usuario-1', { mes: MES, chave: META.chave }),
+            ]);
+
+            expect(metaService.criarMeta).toHaveBeenCalledTimes(1);
+            expect(respostas.map((r) => r.jaAplicada)).toEqual([false, true]);
+        });
+
+        it('reserva feita por outra instância impede a criação', async () => {
+            acoes.set(META.chave, { status: 'APLICANDO', tipo: 'META', criadoEm: new Date() });
+            await expect(aplicarSugestao('usuario-1', { mes: MES, chave: META.chave })).rejects.toMatchObject({ statusCode: 409 });
+            expect(metaService.criarMeta).not.toHaveBeenCalled();
+        });
+
+        it('falha ao criar libera a reserva', async () => {
+            metaService.criarMeta.mockRejectedValueOnce(new Error('falhou'));
+            await expect(aplicarSugestao('usuario-1', { mes: MES, chave: META.chave })).rejects.toThrow('falhou');
+            expect(acoes.has(META.chave)).toBe(false);
+        });
+
         it('sugestão dispensada ainda pode ser aplicada depois', async () => {
-            prisma.insightAcao.findUnique.mockResolvedValue({ status: 'DISPENSADA', tipo: 'META', referenciaId: null });
+            acoes.set(META.chave, { status: 'DISPENSADA', tipo: 'META', referenciaId: null });
             await aplicarSugestao('usuario-1', { mes: MES, chave: META.chave });
 
             expect(metaService.criarMeta).toHaveBeenCalled();
+            expect(acoes.get(META.chave).status).toBe('APLICADA');
         });
 
-        it('chave que não existe mais, painel sem dados ou chave sem ação resultam em 404', async () => {
+        it('chave que não existe, painel sem dados ou chave sem ação resultam em 404', async () => {
             await expect(aplicarSugestao('usuario-1', { mes: MES, chave: 'ORCAMENTO:outra' })).rejects.toMatchObject({ statusCode: 404 });
+            await expect(aplicarSugestao('usuario-1', { mes: MES, chave: DICA.chave })).rejects.toMatchObject({ statusCode: 404 });
 
             calcularPainelBase.mockResolvedValue({ painel: { semDados: true } });
             await expect(aplicarSugestao('usuario-1', { mes: MES, chave: ORCAMENTO.chave })).rejects.toMatchObject({ statusCode: 404 });
+        });
 
-            calcularPainelBase.mockResolvedValue({ painel: { semDados: false }, acionaveis: [{ chave: 'GERAL:dica', tipo: 'GERAL', acao: null }] });
-            await expect(aplicarSugestao('usuario-1', { mes: MES, chave: 'GERAL:dica' })).rejects.toMatchObject({ statusCode: 404 });
+        it('revalida pré-condições de meta e lembrete (DEV-1-15)', async () => {
+            calcularPainelBase.mockResolvedValue({ painel: { semDados: false }, contexto: { orcamento: [], metas: [{ nome: 'Minha reserva' }] } });
+            await expect(aplicarSugestao('usuario-1', { mes: MES, chave: META.chave })).rejects.toMatchObject({ statusCode: 404 });
+
+            guardarPainel([{ ...LEMBRETE, acao: { ...LEMBRETE.acao, params: { ...LEMBRETE.acao.params, dataVencimento: '2020-01-01' } } }]);
+            await expect(aplicarSugestao('usuario-1', { mes: MES, chave: LEMBRETE.chave })).rejects.toMatchObject({ statusCode: 404 });
         });
 
         it('valida chave e mês', async () => {
             await expect(aplicarSugestao('usuario-1', { mes: MES, chave: 'DROP TABLE' })).rejects.toMatchObject({ statusCode: 400 });
             await expect(aplicarSugestao('usuario-1', { mes: MES, chave: undefined })).rejects.toMatchObject({ statusCode: 400 });
             await expect(aplicarSugestao('usuario-1', { mes: '2099-01', chave: META.chave })).rejects.toMatchObject({ statusCode: 400 });
+            await expect(aplicarSugestao('usuario-1', { mes: deslocarMes(MES, -1), chave: META.chave })).rejects.toMatchObject({ statusCode: 400 });
         });
 
         it('tipo de ação desconhecido é recusado', async () => {
-            calcularPainelBase.mockResolvedValue({
-                painel: { semDados: false },
-                acionaveis: [{ chave: 'META:RESERVA', tipo: 'META', acao: { tipo: 'OUTRA', params: {} } }],
-            });
+            guardarPainel([{ chave: 'META:RESERVA', tipo: 'META', acao: { tipo: 'OUTRA', params: {} } }]);
 
             await expect(aplicarSugestao('usuario-1', { mes: MES, chave: META.chave })).rejects.toMatchObject({ statusCode: 400 });
         });
@@ -136,20 +187,31 @@ describe('insightActionService', () => {
 
     describe('dispensarSugestao', () => {
         it('marca como dispensada', async () => {
-            const resposta = await dispensarSugestao('usuario-1', { mes: MES, chave: 'GERAL:regra-1' });
+            const resposta = await dispensarSugestao('usuario-1', { mes: MES, chave: DICA.chave });
 
             expect(resposta).toEqual({ status: 'DISPENSADA', tipo: 'GERAL', referenciaId: null });
-            expect(prisma.insightAcao.upsert).toHaveBeenCalledWith(
-                expect.objectContaining({ create: expect.objectContaining({ tipo: 'GERAL', status: 'DISPENSADA' }) })
-            );
+            expect(acoes.get(DICA.chave)).toMatchObject({ tipo: 'GERAL', status: 'DISPENSADA' });
+        });
+
+        it('chave fora do painel guardado responde 404 (DEV-1-21)', async () => {
+            await expect(dispensarSugestao('usuario-1', { mes: MES, chave: 'GERAL:inventada' })).rejects.toMatchObject({ statusCode: 404 });
+            expect(acoes.size).toBe(0);
         });
 
         it('não desfaz uma sugestão já aplicada', async () => {
-            prisma.insightAcao.findUnique.mockResolvedValue({ status: 'APLICADA', tipo: 'META', referenciaId: 'meta-1' });
+            acoes.set(META.chave, { status: 'APLICADA', tipo: 'META', referenciaId: 'meta-1' });
             const resposta = await dispensarSugestao('usuario-1', { mes: MES, chave: META.chave });
 
             expect(resposta).toMatchObject({ status: 'APLICADA', referenciaId: 'meta-1' });
-            expect(prisma.insightAcao.upsert).not.toHaveBeenCalled();
+            expect(prisma.insightAcao.create).not.toHaveBeenCalled();
+        });
+
+        it('dispensar junto com aplicar não sobrescreve APLICADA', async () => {
+            await Promise.all([
+                aplicarSugestao('usuario-1', { mes: MES, chave: META.chave }),
+                dispensarSugestao('usuario-1', { mes: MES, chave: META.chave }),
+            ]);
+            expect(acoes.get(META.chave).status).toBe('APLICADA');
         });
     });
 });

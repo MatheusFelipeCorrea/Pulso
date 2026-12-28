@@ -41,7 +41,7 @@ describe('insightGenerationService', () => {
             const { painel } = await calcularPainelBase('usuario-1', MES, { hoje: HOJE });
 
             expect(aiProviderRouter.gerar).not.toHaveBeenCalled();
-            expect(painel).toMatchObject({ semDados: false, mes: MES, mesAtual: true, versao: 2 });
+            expect(painel).toMatchObject({ semDados: false, mes: MES, mesAtual: true, versao: 3 });
             expect(painel.resumo.texto).toMatch(/despesas|maior peso|primeiro passo/i);
             expect(painel.resumo.texto).not.toMatch(/Você recebeu/);
             expect(painel.score.comentario).toBeTruthy();
@@ -64,6 +64,21 @@ describe('insightGenerationService', () => {
             await calcularPainelBase('usuario-1', MES, { hoje: HOJE });
 
             expect(prisma.aporteMeta.findMany).not.toHaveBeenCalled();
+        });
+
+        it('limita aportes ao mês, não repete dicas e usa chave estável', async () => {
+            const { painel } = await calcularPainelBase('usuario-1', MES, { hoje: HOJE });
+            expect(prisma.aporteMeta.findMany.mock.calls[0][0].where.data.lte).toBeInstanceOf(Date);
+            const gerais = painel.sugestoes.filter((s) => s.tipo === 'GERAL');
+            expect(gerais.map((s) => s.titulo)).not.toContain('Segure Alimentação');
+            gerais.forEach((s) => expect(s.chave).toMatch(/^GERAL:regra-[a-z]/));
+        });
+
+        it('mês fechado sem movimento é vazio mesmo com histórico', async () => {
+            const antigas = transacoesPadrao().filter((t) => !new Date(t.data).toISOString().startsWith(MES));
+            carregarDados.mockResolvedValue(dadosPadrao({ transacoesPeriodo: antigas, hoje: '2027-01-10' }));
+            const { painel } = await calcularPainelBase('usuario-1', MES, { hoje: '2027-01-10' });
+            expect(painel.semDados).toBe(true);
         });
 
         it('sem movimento devolve painel vazio', async () => {
@@ -90,7 +105,7 @@ describe('insightGenerationService', () => {
                     resumo: 'Você recebeu R$ 5.000,00 e gastou R$ 2.314,90 até agora.',
                     scoreComentario: 'Sua saúde financeira está razoável.',
                     comentariosCategorias: { Alimentação: 'Alimentação subiu bastante.' },
-                    sugestoes: { 'ORCAMENTO:c-ali': { titulo: 'Limite para Alimentação', texto: 'Um limite de R$ 400,00 ajuda.' } },
+                    sugestoes: { s1: { titulo: 'Limite para Alimentação', texto: 'Um limite de R$ 400,00 ajuda.' } },
                     dicas: [{ titulo: 'Dica extra', texto: 'Compare preços antes de comprar.' }],
                 })
             );
@@ -100,9 +115,8 @@ describe('insightGenerationService', () => {
 
             expect(resultado).toMatchObject({ geradoPor: 'ia', provedor: 'gemini', modelo: 'gemini-teste' });
             expect(chamada).toMatchObject({ json: true, finalidade: 'insights' });
-            // Só a chave da sugestão carrega o id da categoria (a IA precisa devolvê-la); nada mais de ids.
-            expect(chamada.mensagens[0].conteudo).not.toMatch(/meta-1|usuario-1|c-mor|c-laz/);
-            expect(chamada.mensagens[0].conteudo.match(/c-ali/g)).toHaveLength(1);
+            expect(chamada.mensagens[0].conteudo).not.toMatch(/meta-1|usuario-1|c-mor|c-laz|c-ali/);
+            expect(JSON.parse(chamada.mensagens[0].conteudo).sugestoesParaRedigir[0].chave).toBe('s1');
             expect(painel.resumo.texto).toBe('Você recebeu R$ 5.000,00 e gastou R$ 2.314,90 até agora.');
             expect(painel.score.comentario).toBe('Sua saúde financeira está razoável.');
             expect(painel.categorias.find((c) => c.nome === 'Alimentação').comentario).toBe('Alimentação subiu bastante.');
@@ -169,6 +183,16 @@ describe('insightGenerationService', () => {
             expect(textoUsaSoNumerosDoPainel('Sobrou R$ 12,50 e R$ 300', permitidos)).toBe(true);
             expect(textoUsaSoNumerosDoPainel('Sobrou R$ 1.000,00', permitidos)).toBe(false);
             expect(textoUsaSoNumerosDoPainel('Sem dinheiro citado', permitidos)).toBe(true);
+        });
+
+        it('confere formatos alternativos de valor (DEV-1-04)', () => {
+            const permitidos = coletarNumeros({ a: 1500, b: 150 });
+            expect(textoUsaSoNumerosDoPainel('Aluguel de R$ 1500', permitidos)).toBe(true);
+            expect(textoUsaSoNumerosDoPainel('Saldo de R$ -150,00', permitidos)).toBe(true);
+            expect(textoUsaSoNumerosDoPainel('R$ 1,5 mil', permitidos)).toBe(true);
+            for (const texto of ['R$ **9999**', '9999 reais', 'R$ -500', 'R$ 2 mil', '**R$ 700**']) {
+                expect(textoUsaSoNumerosDoPainel(texto, permitidos)).toBe(false);
+            }
         });
     });
 });

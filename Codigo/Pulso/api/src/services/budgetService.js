@@ -185,6 +185,21 @@ const salvarOrcamentos = async (usuarioId, body) => {
     };
 };
 
+/** Cria um único orçamento sem regravar os demais do mês (DEV-1-06). */
+const adicionarOrcamento = async (usuarioId, { mesReferencia: mesBody, categoriaId, limiteValor }) => {
+    const mesReferencia = mesReferenciaFromBody(mesBody);
+    await validarCategoriasDoUsuario(usuarioId, [categoriaId]);
+    let orcamento;
+    try {
+        orcamento = await budgetRepository.criar({ usuarioId, categoriaId, mesReferencia, limiteValor });
+    } catch (error) {
+        if (error?.code === 'P2002') throw new AppError('Essa categoria já tem orçamento neste mês', 409);
+        throw error;
+    }
+    await gamificacaoEventos.aposEvento(usuarioId, 'ORCAMENTO');
+    return mapOrcamento(orcamento);
+};
+
 const removerOrcamento = async (usuarioId, orcamentoId) => {
     const orcamento = await budgetRepository.buscarPorId(orcamentoId, usuarioId);
     if (!orcamento) {
@@ -328,6 +343,7 @@ module.exports = {
     listarOrcamentos,
     obterStatusOrcamento,
     salvarOrcamentos,
+    adicionarOrcamento,
     removerOrcamento,
     copiarOrcamento,
     verificarLimitesENotificar,
