@@ -1,3 +1,4 @@
+import { parseDateOnly, toDateOnly } from '@/utils/dateOnly.js'
 import { useEffect, useState } from 'react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -146,7 +147,7 @@ export function ExpenseSplitReminderModal({
 
     await onSubmit?.({
       participanteIds: participantesSelecionados.map((p) => p.id),
-      dataVencimento: dataLembrete.toISOString().slice(0, 10),
+      dataVencimento: toDateOnly(dataLembrete),
       repetirCadaDias: repetir ? Number(repetirCadaDias) : null,
       sincronizarGoogle: googleConnected && sincronizarGoogle,
     })
@@ -177,7 +178,7 @@ export function ExpenseSplitReminderModal({
                 {divisao.titulo} — {formatCurrency(divisao.valorTotal)}
               </strong>
               <p className="expense-split-reminder__card-date">
-                <Calendar size={13} aria-hidden /> {formatDate(new Date(divisao.data))}
+                <Calendar size={13} aria-hidden /> {formatDate(parseDateOnly(divisao.data))}
               </p>
             </div>
           </div>

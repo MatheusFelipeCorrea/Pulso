@@ -1,5 +1,7 @@
 import axios from 'axios'
 import { getApiBaseUrl } from '@/utils/apiBaseUrl.js'
+import { hasSessionHint } from '@/utils/sessionHint.js'
+import { saveReturnPath } from '@/utils/returnPath.js'
 
 const api = axios.create({
     baseURL: getApiBaseUrl(),
@@ -35,10 +37,13 @@ const isGuestRoute = () => {
     )
 }
 
-const refreshSession = () => {
+const postRefresh = () => axios.post(`${baseURL}/auth/refresh`, {}, { withCredentials: true })
+
+/** Um refresh por vez, também entre abas: reusar o token antigo revoga todas as sessões. */
+export const refreshSession = () => {
     if (!refreshPromise) {
-        refreshPromise = axios
-            .post(`${baseURL}/auth/refresh`, {}, { withCredentials: true })
+        const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined
+        refreshPromise = Promise.resolve(locks ? locks.request('pulso:refresh', postRefresh) : postRefresh())
             .finally(() => {
                 refreshPromise = null
             })
@@ -48,6 +53,7 @@ const refreshSession = () => {
 
 const redirectToLogin = () => {
     if (isGuestRoute()) return
+    saveReturnPath(`${window.location.pathname}${window.location.search ?? ''}`)
     window.location.href = '/login'
 }
 
@@ -65,7 +71,8 @@ api.interceptors.response.use(
             requestUrl.includes('/auth/reset-password') ||
             requestUrl.includes('/auth/oauth/exchange') ||
             isRefreshRequest ||
-            isSessionProbeRequest
+            // visitante sem sessão anterior: o /me não tenta refresh
+            (isSessionProbeRequest && !hasSessionHint())
 
         if (
             error.response?.status === 401 &&
@@ -78,7 +85,8 @@ api.interceptors.response.use(
                 await refreshSession()
                 return api(originalRequest)
             } catch (refreshError) {
-                redirectToLogin()
+                // no bootstrap quem decide é a rota: a homepage não pode pular para o login
+                if (!isSessionProbeRequest) redirectToLogin()
                 return Promise.reject(refreshError)
             }
         }

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { ArrowDown, ArrowLeftRight, ArrowUp, Bot, List } from 'lucide-react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -106,8 +107,10 @@ export function CalendarInsightCard({ resumo, loading, monthDate }) {
 
       <div className="calendar-insight__ai-slot">
         <p className="calendar-insight__ai-placeholder">
-          <strong>Insights com IA em breve.</strong> Aqui você verá um resumo automático dos seus
-          hábitos financeiros do mês. Por enquanto, acompanhe os números abaixo.
+          <Link to="/insights">
+            <strong>Ver os insights do mês</strong>
+          </Link>
+          : para onde o dinheiro foi e o que dá para ajustar.
         </p>
       </div>
 

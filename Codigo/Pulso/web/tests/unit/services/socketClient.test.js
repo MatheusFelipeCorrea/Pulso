@@ -6,7 +6,7 @@ const ioMock = vi.hoisted(() => vi.fn())
 const apiPost = vi.hoisted(() => vi.fn())
 
 vi.mock('socket.io-client', () => ({ io: ioMock }))
-vi.mock('@/services/api.js', () => ({ default: { post: apiPost } }))
+vi.mock('@/services/api.js', () => ({ default: { post: apiPost }, refreshSession: apiPost }))
 
 const createStubSocket = () => {
   const handlers = {}
@@ -79,7 +79,7 @@ describe('services/socketClient', () => {
     await vi.waitFor(() => expect(stub.connect).toHaveBeenCalledTimes(1))
 
     expect(apiPost).toHaveBeenCalledTimes(1)
-    expect(apiPost).toHaveBeenCalledWith('/auth/refresh')
+    expect(apiPost).toHaveBeenCalledWith()
   })
 
   it('ignora erros de rede sem tentar renovar a sessão', async () => {

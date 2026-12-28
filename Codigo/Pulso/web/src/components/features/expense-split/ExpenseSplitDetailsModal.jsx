@@ -1,4 +1,5 @@
 import { format, parseISO } from 'date-fns'
+import { parseDateOnly } from '@/utils/dateOnly.js'
 import { ptBR } from 'date-fns/locale'
 import {
   Check,
@@ -92,7 +93,7 @@ export function ExpenseSplitDetailsModal({ open, onClose, divisao, onDesfazerPag
             <Wallet size={15} aria-hidden />
             <div>
               <span>Data da despesa</span>
-              <strong>{formatTimelineDate(divisao.data)}</strong>
+              <strong>{format(parseDateOnly(divisao.data), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</strong>
             </div>
           </section>
 
