@@ -89,7 +89,6 @@ Valem sobre os objetivos e as features abaixo quando houver conflito:
 ## 🚫 Fora de escopo
 
 - **Chatbot** (RF-049–053, RN-121–124/129–130) — épico separado: **PULSO-EPIC-015**
-- Revisão semanal guiada (RF-144) — evolução futura
 
 ## 🔗 Sub-issues
 
@@ -115,5 +114,4 @@ Valem sobre os objetivos e as features abaixo quando houver conflito:
 - Ampliado em 24/12/2026 com mais 3 features e 5 tasks (RF-223–227, RN-185–187)
 
 ### ⏳ Pendente
-- RF-144 (revisão semanal guiada), evolução futura
 - Entrega da Sprint-10 concluída; o card de acompanhamento das fases que faltam é o PULSO-EPIC-017

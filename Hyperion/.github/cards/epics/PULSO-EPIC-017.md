@@ -54,7 +54,6 @@ Decisão do PO em 24/12/2026: a Fase 4 desta rodada ficou só em roteador + Insi
 | 10 | Perfil e Configurações | RF-073 a RF-075, RF-077, RF-103, RF-104, RF-145 a RF-149. `/profile` e `/settings` ainda abrem a tela em desenvolvimento. RF-076 (tema) e RF-078 (interruptor da gamificação) já estão entregues |
 | 19 | Onboarding | RF-151 a RF-154 |
 | 20 | Importação: aprendizado de categoria | RF-159 |
-| 06 | Insights | RF-144 (revisão semanal guiada), evolução futura |
 
 > Relatórios e Gamificação saíram desta lista: EPIC-018 e EPIC-019 estão Done. A IA do quiz e do desafio mensal continua desligada, como evolução opcional.
 
@@ -111,6 +110,6 @@ A `main` ainda está no release da Fase 3 ([PR #622](https://github.com/MatheusF
 
 ### ⏳ Pendente
 - Correções do code-review da Sprint-10 (`122988ad`) ainda fora da `dev`
-- Resto da Fase 4: Perfil/Configurações, Onboarding, RF-159 e RF-144 (evolução futura)
+- Resto da Fase 4: Perfil/Configurações, Onboarding, RF-159
 - Fase 5: multimodal e módulos 21 a 25
 - Release para a `main`; mobile adiado

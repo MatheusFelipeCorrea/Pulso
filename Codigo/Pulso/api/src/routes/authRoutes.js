@@ -16,6 +16,7 @@ const {
     authResendVerificationRateLimit,
 } = require('../middlewares/authRateLimit');
 const authService = require('../services/authService');
+const googleLinkService = require('../services/googleLinkService');
 const {
     registerSchema,
     verifyEmailSchema,
@@ -119,7 +120,12 @@ router.get(
     })
 );
 
-router.get('/google/callback', (req, res, next) => {
+router.get('/google/callback', async (req, res, next) => {
+    // O mesmo redirect atende o login e o "conectar Google" do perfil; o state diz qual é
+    if (googleLinkService.ehStateDeVinculo(req.query.state)) {
+        return res.redirect(await googleLinkService.processarRetorno(req.query));
+    }
+
     try {
         ensureGoogleStrategy();
     } catch (error) {

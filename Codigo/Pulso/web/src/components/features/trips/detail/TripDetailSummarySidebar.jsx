@@ -1,3 +1,4 @@
+import { mascararValor } from '@/design-system/utils/valoresOcultos.js'
 import { Shield, Wallet } from 'lucide-react'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
@@ -15,12 +16,15 @@ function formatForeignAmount(value, moeda) {
     return formatCurrency(amount)
   }
 
-  return amount.toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: moeda,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
+  return mascararValor(
+    amount.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: moeda,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }),
+    moeda
+  )
 }
 
 export function TripDetailSummarySidebar({

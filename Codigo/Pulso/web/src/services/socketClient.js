@@ -32,6 +32,16 @@ function handleConnectError(error) {
     })
 }
 
+/** O socket.io não reconecta sozinho quando é o servidor que desconecta (ex.: outra sessão encerrada). */
+function handleDisconnect(reason) {
+  if (reason !== 'io server disconnect') return
+  refreshSession()
+    .then(() => socket?.connect())
+    .catch(() => {
+      /* sessão encerrada: fica desconectado */
+    })
+}
+
 export function getSocket() {
   if (!socket) {
     socket = io(getSocketUrl(), {
@@ -44,6 +54,7 @@ export function getSocket() {
       authRetried = false
     })
     socket.on('connect_error', handleConnectError)
+    socket.on('disconnect', handleDisconnect)
   }
   return socket
 }

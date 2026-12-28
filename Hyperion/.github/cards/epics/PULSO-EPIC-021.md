@@ -87,6 +87,7 @@ A recomendação abaixo é a que os cards assumem.
 - PULSO-FEAT-124 — Modo de uso e receitas fixas
 - PULSO-FEAT-125 — Configurações: preferências e integrações
 - PULSO-FEAT-126 — Zona de perigo: excluir conta e dados
+- PULSO-FEAT-127 — Configurações: notificações, privacidade e ajuda
 
 ## 📋 Resumo
 

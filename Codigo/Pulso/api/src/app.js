@@ -35,6 +35,15 @@ if (!process.env.VERCEL) {
             immutable: true,
         })
     );
+    // O app roda em outra origem (porta): sem isto o helmet impede o navegador de exibir a foto
+    app.use(
+        '/api/uploads/avatares',
+        helmet.crossOriginResourcePolicy({ policy: 'cross-origin' }),
+        express.static(path.join(__dirname, '../uploads/avatares'), {
+            maxAge: '7d',
+            immutable: true,
+        })
+    );
     app.use(
         '/api/uploads/compras',
         express.static(path.join(__dirname, '../uploads/compras'), {

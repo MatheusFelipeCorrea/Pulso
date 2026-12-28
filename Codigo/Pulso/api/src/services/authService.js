@@ -219,7 +219,7 @@ const defaultUserRelations = {
     },
 };
 
-const issueAuthTokens = async (usuario, lembrarMe = false) => {
+const issueAuthTokens = async (usuario, lembrarMe = false, meta = {}) => {
     const accessToken = signAccessToken(usuario);
     const refreshToken = createRefreshTokenValue();
     const refreshExpiresAt = getRefreshTokenExpiry(lembrarMe);
@@ -228,6 +228,8 @@ const issueAuthTokens = async (usuario, lembrarMe = false) => {
         usuarioId: usuario.id,
         token: refreshToken,
         expiraEm: refreshExpiresAt,
+        sessaoId: crypto.randomUUID(),
+        ...meta,
     });
 
     return { accessToken, refreshToken, refreshExpiresAt };
@@ -257,7 +259,7 @@ const formatUserResponse = (usuario) => {
     };
 };
 
-const loginUser = async ({ email, senha, lembrarMe = false }) => {
+const loginUser = async ({ email, senha, lembrarMe = false }, meta) => {
     const identificador = email?.trim();
 
     if (!identificador || !senha) {
@@ -291,7 +293,7 @@ const loginUser = async ({ email, senha, lembrarMe = false }) => {
         );
     }
 
-    const { accessToken, refreshToken, refreshExpiresAt } = await issueAuthTokens(usuario, lembrarMe);
+    const { accessToken, refreshToken, refreshExpiresAt } = await issueAuthTokens(usuario, lembrarMe, meta);
 
     return {
         accessToken,
@@ -301,7 +303,7 @@ const loginUser = async ({ email, senha, lembrarMe = false }) => {
     };
 };
 
-const refreshAccessToken = async (refreshToken) => {
+const refreshAccessToken = async (refreshToken, meta = {}) => {
     const stored = await authRepository.findRefreshToken(refreshToken);
 
     if (!stored) {
@@ -327,12 +329,17 @@ const refreshAccessToken = async (refreshToken) => {
 
     // Rotação: o refresh token apresentado é revogado e substituído por um novo,
     // de uso único, mantendo a mesma janela de expiração original da sessão.
-    await authRepository.revokeRefreshToken(refreshToken);
+    if (!(await authRepository.revokeRefreshToken(refreshToken))) {
+        throw new AppError('Sessão expirada. Faça login novamente.', 401);
+    }
     const novoRefreshToken = createRefreshTokenValue();
     await authRepository.createRefreshToken({
         usuarioId: usuario.id,
         token: novoRefreshToken,
         expiraEm: stored.expiraEm,
+        sessaoId: stored.sessaoId || crypto.randomUUID(),
+        userAgent: meta.userAgent ?? stored.userAgent,
+        ipMascarado: meta.ipMascarado ?? stored.ipMascarado,
     });
 
     return {
@@ -380,7 +387,7 @@ const requestPasswordReset = async (email) => {
         email: maskEmail(normalizedEmail),
     };
 
-    if (!usuario || !usuario.senhaHash || usuario.provedorAuth !== 'EMAIL') {
+    if (!usuario || !usuario.senhaHash) {
         return response;
     }
 
@@ -441,6 +448,7 @@ const resetPassword = async (token, { senha, confirmarSenha }) => {
 
     await authRepository.updateUser(usuario.id, {
         senhaHash,
+        senhaAlteradaEm: new Date(),
         tokenResetSenha: null,
         tokenResetExpira: null,
     });
@@ -474,9 +482,10 @@ const authenticateGoogle = async (profile) => {
     const byEmail = await authRepository.findByEmail(email);
 
     if (byEmail) {
-        if (byEmail.provedorAuth === 'EMAIL') {
+        // Quem tem senha só ganha o Google pelo perfil, confirmando a senha
+        if (byEmail.provedorAuth === 'EMAIL' || byEmail.senhaHash) {
             throw new AppError(
-                'Este email já está cadastrado com senha. Faça login com email e senha ou vincule sua conta depois.',
+                'Este email já está cadastrado com senha. Entre com email e senha e conecte o Google em Meu Perfil.',
                 409
             );
         }
@@ -522,7 +531,7 @@ const buildGoogleCallbackRedirect = async (usuario) => {
     return `${env.FRONTEND_URL}/auth/callback?${params.toString()}`;
 };
 
-const exchangeOAuthSession = async (exchangeToken) => {
+const exchangeOAuthSession = async (exchangeToken, meta) => {
     if (!exchangeToken) {
         throw new AppError('Sessão OAuth inválida.', 400);
     }
@@ -564,7 +573,7 @@ const exchangeOAuthSession = async (exchangeToken) => {
         throw new AppError('Usuário não encontrado.', 404);
     }
 
-    const tokens = await issueAuthTokens(usuario);
+    const tokens = await issueAuthTokens(usuario, false, meta);
 
     return {
         ...tokens,

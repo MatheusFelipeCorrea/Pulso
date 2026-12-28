@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { PulsoBadge } from '@/components/badges/PulsoBadge.jsx'
 import { badgeKindFromModoUso } from '@/components/badges/enumMappers'
@@ -24,6 +25,9 @@ export function UserInfoCard({ collapsed = false }) {
       <div className="sidebar-user__info">
         <p className="sidebar-user__name">{nome}</p>
         <PulsoBadge kind={badgeKind} size="md" className="sidebar-user__badge" />
+        <Link to="/profile" className="sidebar-user__link">
+          Ver perfil
+        </Link>
       </div>
     </div>
   )

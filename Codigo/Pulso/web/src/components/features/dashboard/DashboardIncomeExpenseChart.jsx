@@ -1,3 +1,4 @@
+import { valoresOcultos } from '@/design-system/utils/valoresOcultos.js'
 import { useMemo } from 'react'
 import { addMonths, format, parseISO, subMonths } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -59,6 +60,7 @@ function formatDiaTooltip(dia) {
 }
 
 function formatAxisCurrency(value) {
+  if (valoresOcultos()) return '••••'
   const n = Number(value)
   if (!Number.isFinite(n)) return 'R$\u00A00'
 

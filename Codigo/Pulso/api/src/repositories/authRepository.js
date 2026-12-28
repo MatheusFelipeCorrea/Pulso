@@ -8,12 +8,15 @@ const findByGoogleId = async (googleId) => {
     return prisma.usuario.findUnique({ where: { googleId } });
 };
 
-const createRefreshToken = async ({ usuarioId, token, expiraEm }) => {
+const createRefreshToken = async ({ usuarioId, token, expiraEm, sessaoId, userAgent, ipMascarado }) => {
     return prisma.tokenRenovacao.create({
         data: {
             usuarioId,
             token,
             expiraEm,
+            sessaoId,
+            userAgent,
+            ipMascarado,
         },
     });
 };
@@ -61,13 +64,15 @@ const revokeRefreshToken = async (token) => {
         return null;
     }
 
-    return prisma.tokenRenovacao.update({
-        where: { token },
+    const { count } = await prisma.tokenRenovacao.updateMany({
+        where: { token, revogado: false },
         data: {
             revogado: true,
             revogadoEm: new Date(),
         },
     });
+
+    return count === 1 ? existing : null;
 };
 
 const findByVerificationToken = async (token) => {

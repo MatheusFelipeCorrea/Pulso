@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Medal, Users } from 'lucide-react'
 import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
 import { EloEmblem } from './EloEmblem/EloEmblem.jsx'
@@ -91,7 +92,7 @@ export function RankingCard({ className }) {
               <Linha key={`${linha.posicao}-${linha.nome}-${linha.xp}`} linha={linha} />
             ))}
           </ol>
-          {voce && !voce.noTopo ? (
+          {dados.participa !== false && voce && !voce.noTopo ? (
             <div className="ach-ranking__voce-fora">
               {voce.posicao ? (
                 <ol className="ach-ranking__lista" aria-label="Sua posição">
@@ -111,6 +112,11 @@ export function RankingCard({ className }) {
               <Users size={18} aria-hidden="true" />
               <p>O ranking ainda está começando — chame amigos para o Pulso e dispute o topo.</p>
             </div>
+          ) : null}
+          {dados.participa === false ? (
+            <p className="ach-ranking__nota">
+              Você saiu do ranking. <Link to="/settings/gamificacao">Voltar a participar</Link>
+            </p>
           ) : null}
           <p className="ach-ranking__nota">Só participa quem usa a gamificação · mostramos nome e inicial</p>
         </div>

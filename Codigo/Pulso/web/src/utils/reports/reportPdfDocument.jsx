@@ -16,7 +16,7 @@ const COR = {
   roxoClaro: '#F3EEFF',
 }
 
-const moeda = (valor) => pdfTexto(formatCurrency(Number(valor ?? 0)))
+const moeda = (valor) => pdfTexto(formatCurrency(Number(valor ?? 0), 'pt-BR', 'BRL', { sempreVisivel: true }))
 const percentual = (valor) => pdfTexto(formatPercentual(valor, { sinal: true }))
 
 const s = StyleSheet.create({

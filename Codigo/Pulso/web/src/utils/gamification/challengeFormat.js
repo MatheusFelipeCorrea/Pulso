@@ -1,3 +1,4 @@
+import { mascararValor } from '@/design-system/utils/valoresOcultos.js'
 /** Textos do desafio mensal (PULSO-TASK-264), a partir de `resumo.desafio` da API. */
 
 const MESES = [
@@ -18,7 +19,7 @@ const MESES = [
 export const nomeDoMes = (mes) => MESES[Number(mes) - 1] ?? ''
 
 const numero = (valor) => Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 2 })
-const moeda = (valor) => Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+const moeda = (valor) => mascararValor(Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))
 const plural = (n, singular, pluralForma) => (Number(n) === 1 ? singular : pluralForma)
 
 const FORMATOS = {

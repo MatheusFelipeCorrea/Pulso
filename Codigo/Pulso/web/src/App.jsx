@@ -36,7 +36,8 @@ import ExpenseSplitPage from './pages/ExpenseSplitPage.jsx'
 import ReportsPage from './pages/ReportsPage.jsx'
 import InsightsPage from './pages/InsightsPage.jsx'
 import ChatbotPage from './pages/ChatbotPage.jsx'
-import WeeklyReviewPage from './pages/WeeklyReviewPage.jsx'
+import Profile from './pages/Profile.jsx'
+import SettingsPage from './pages/SettingsPage.jsx'
 
 function App() {
   return (
@@ -94,8 +95,9 @@ function App() {
               <Route path="reports" element={<ReportsPage />} />
               <Route path="insights" element={<InsightsPage />} />
               <Route path="chatbot" element={<ChatbotPage />} />
-              <Route path="weekly-review" element={<WeeklyReviewPage />} />
               <Route path="achievements" element={<AchievementsPage />} />
+              <Route path="profile" element={<Profile />} />
+              <Route path="settings/:secao?" element={<SettingsPage />} />
               {APP_ROUTE_PATHS.filter(
                 (path) =>
                   path !== '/dashboard' &&
@@ -112,8 +114,9 @@ function App() {
                   path !== '/reports' &&
                   path !== '/insights' &&
                   path !== '/chatbot' &&
-                  path !== '/weekly-review' &&
-                  path !== '/achievements'
+                  path !== '/achievements' &&
+                  path !== '/profile' &&
+                  path !== '/settings'
               ).map((path) => (
                 <Route
                   key={path}

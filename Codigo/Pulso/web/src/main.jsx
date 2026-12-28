@@ -33,7 +33,7 @@ import './styles/landing.css'
 import './styles/dashboard.css'
 import './styles/reports.css'
 import './styles/insights.css'
-import './styles/weekly-review.css'
+import './styles/profile.css'
 import './styles/chatbot.css'
 import './styles/responsive.css'
 

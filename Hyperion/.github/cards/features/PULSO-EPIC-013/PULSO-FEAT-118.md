@@ -18,7 +18,7 @@ categories:
 
 # [FEATURE] Resumo semanal por notificação
 
-> **Contexto:** Sprint-10 · Épico PULSO-EPIC-013. Toda segunda-feira o usuário recebe uma notificação curta com o resumo da semana. É diferente da revisão semanal guiada (RF-144), que continua fora do escopo.
+> **Contexto:** Sprint-10 · Épico PULSO-EPIC-013. Toda segunda-feira o usuário recebe uma notificação curta com o resumo da semana.
 
 **Refs:** RF-227 · RN-187
 

@@ -1,3 +1,4 @@
+import { valoresOcultos } from '@/design-system/utils/valoresOcultos.js'
 import { useMemo, useState } from 'react'
 import { formatPercent } from '@/utils/formatPercent.js'
 import { Link } from 'react-router-dom'
@@ -69,6 +70,7 @@ function buildDonutData(categorias) {
 }
 
 function formatDonutCenterTotal(total) {
+  if (valoresOcultos()) return '••••'
   const n = Number(total)
   if (!Number.isFinite(n) || n === 0) return 'R$ 0'
 

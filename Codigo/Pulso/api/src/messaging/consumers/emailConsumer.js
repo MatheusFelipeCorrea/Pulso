@@ -3,6 +3,7 @@ const emailProvider = require('../../providers/emailProvider');
 const TEMPLATES = Object.freeze({
     verification: 'sendVerificationEmail',
     'password-reset': 'sendPasswordResetEmail',
+    'password-changed': 'sendPasswordChangedEmail',
 });
 
 const handleEmailEvent = async ({ template, email, token }) => {

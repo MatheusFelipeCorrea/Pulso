@@ -1,7 +1,18 @@
 const AppError = require('../utils/appError');
 const notificationRepository = require('../repositories/notificationRepository');
+const { categoriaDoTipo } = require('../constants/notificationCategories');
 const { mapNotificacao } = require('../utils/notificationMapper');
 const { emitEventSafely, EVENT_QUEUES } = require('../messaging/events');
+
+/** Falha ao ler a preferência não pode silenciar um aviso: na dúvida, envia. */
+const estaSilenciada = async (usuarioId, tipo) => {
+    try {
+        const desativadas = await notificationRepository.categoriasDesativadas(usuarioId);
+        return Boolean(desativadas?.includes(categoriaDoTipo(tipo)));
+    } catch {
+        return false;
+    }
+};
 
 const listarNotificacoes = async (usuarioId, filtros = {}) => {
     const resultado = await notificationRepository.listar(usuarioId, filtros);
@@ -45,6 +56,8 @@ const criarNotificacao = async (
     usuarioId,
     { tipo, titulo, mensagem, linkAcao = '/budget', metadados = null }
 ) => {
+    if (await estaSilenciada(usuarioId, tipo)) return null;
+
     const notificacao = await notificationRepository.criar({
         usuarioId,
         tipo,
