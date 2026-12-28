@@ -916,3 +916,7 @@
     overscroll-behavior-x: contain;
   }
 }
+
+.budget-summary__progress-fill.is-over {
+  background: var(--ds-color-danger);
+}

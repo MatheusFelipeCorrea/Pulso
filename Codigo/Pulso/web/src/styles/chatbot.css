@@ -1344,3 +1344,49 @@ ol.chat-md__list {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Em repouso o atalho é só o ícone, para cobrir menos o conteúdo */
+.chat-launcher__pill .chat-launcher__fab {
+  gap: 0;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+}
+
+.chat-launcher__pill .chat-launcher__fab span,
+.chat-launcher__pill .chat-launcher__hide {
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+}
+
+.chat-launcher__pill .chat-launcher__hide {
+  border-left-width: 0;
+  padding: 0;
+}
+
+.chat-launcher__pill:hover .chat-launcher__fab,
+.chat-launcher__pill:focus-within .chat-launcher__fab {
+  gap: 8px;
+  width: auto;
+  padding: 0 14px;
+}
+
+.chat-launcher__pill:hover .chat-launcher__fab span,
+.chat-launcher__pill:focus-within .chat-launcher__fab span {
+  width: auto;
+  opacity: 1;
+}
+
+.chat-launcher__pill:hover .chat-launcher__hide,
+.chat-launcher__pill:focus-within .chat-launcher__hide {
+  width: 40px;
+  border-left-width: 1px;
+  opacity: 1;
+}
+
+/* folga para o fim da página não ficar atrás do botão */
+.dashboard-page {
+  padding-bottom: 96px;
+}

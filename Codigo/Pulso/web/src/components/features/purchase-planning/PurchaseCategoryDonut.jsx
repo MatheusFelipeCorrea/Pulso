@@ -1,4 +1,5 @@
 import { CATEGORIA_SEGMENTS } from '@/utils/purchasePlanningUtils.js'
+import { formatPercent } from '@/utils/formatPercent.js'
 
 export function PurchaseCategoryDonut({ categorias = {} }) {
   const values = CATEGORIA_SEGMENTS.map((segment) => ({
@@ -58,7 +59,7 @@ export function PurchaseCategoryDonut({ categorias = {} }) {
             <div key={item.key} className="pp-donut__legend-row">
               <span className="pp-donut__dot" style={{ background: item.color }} />
               <span className="pp-donut__legend-label">{item.label}</span>
-              <strong>{percentual}%</strong>
+              <strong>{formatPercent(percentual)}</strong>
             </div>
           )
         })}

@@ -1,3 +1,4 @@
+import { formatPercent } from '@/utils/formatPercent.js'
 export const PRIORIDADE_LABELS = {
   ALTA: 'Alta',
   MEDIA: 'Média',
@@ -77,7 +78,7 @@ export function formatMesesParaComprar(meses) {
 
 export function formatComprometimentoPercentual(percentual) {
   const value = Number(percentual ?? 0)
-  return `${value.toFixed(1).replace('.0', '')}%`
+  return formatPercent(value)
 }
 
 /** Mesmos limiares usados no backend (api/src/utils/purchasePlanningUtils.js). */

@@ -80,6 +80,7 @@ export const Button = forwardRef(
     return (
       <button
         ref={ref}
+        aria-busy={loading || undefined}
         type={type}
         disabled={isDisabled}
         className={cn(

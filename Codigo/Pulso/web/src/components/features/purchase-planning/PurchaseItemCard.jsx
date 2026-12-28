@@ -1,3 +1,4 @@
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { useState } from 'react'
 import {
   AlertTriangle,
@@ -130,7 +131,11 @@ export function PurchaseItemCard({
             <div className="pp-item-card__simulations-box">
               <ul className="pp-item-card__simulations-list">
                 {item.simulacoes.map((sim) => {
-                  const tone = COMPROMETIMENTO_COLORS[sim.nivel] ?? '#94A3B8'
+                  // parcela maior que a sobra atual não pode parecer aprovada
+                  const naoCabe = Number(sim.parcela) > Number(sobraMensal)
+                  const nivel =
+                    naoCabe && sim.nivel !== COMPROMETIMENTO_NIVEL.ARRISCADO ? COMPROMETIMENTO_NIVEL.ATENCAO : sim.nivel
+                  const tone = COMPROMETIMENTO_COLORS[nivel] ?? '#94A3B8'
                   return (
                     <li key={`${item.id}-${sim.parcelas}`} className="pp-item-card__simulation-row">
                       <span className="pp-item-card__simulation-copy">
@@ -144,9 +149,15 @@ export function PurchaseItemCard({
                           compromete {formatComprometimentoPercentual(sim.percentual)} da renda
                         </span>
                       </span>
-                      <span className="pp-item-card__simulation-icon" style={{ color: tone }}>
-                        <SimulationStatusIcon nivel={sim.nivel} />
-                      </span>
+                      <Tooltip content={naoCabe ? 'A parcela é maior que a sua sobra mensal' : null}>
+                        <span
+                          className="pp-item-card__simulation-icon"
+                          style={{ color: tone }}
+                          aria-label={naoCabe ? 'A parcela é maior que a sua sobra mensal' : undefined}
+                        >
+                          <SimulationStatusIcon nivel={nivel} />
+                        </span>
+                      </Tooltip>
                     </li>
                   )
                 })}

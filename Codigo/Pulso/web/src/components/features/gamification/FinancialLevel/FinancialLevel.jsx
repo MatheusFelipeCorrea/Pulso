@@ -81,7 +81,7 @@ export function FinancialLevel({ xp, estatisticas = [], loading, error, onRetry,
                     value={xp.total - elo.inicio}
                     max={proximo.xp - elo.inicio}
                     size="lg"
-                    label={`${numero(xp.total)} / ${numero(proximo.xp)} XP`}
+                    label={`${numero(xp.total - elo.inicio)} / ${numero(proximo.xp - elo.inicio)} XP nesta divisão`}
                   />
                   <p className="ach-nivel__detalhe">
                     Faltam {numero(faltam)} XP para {proximo.rotulo}

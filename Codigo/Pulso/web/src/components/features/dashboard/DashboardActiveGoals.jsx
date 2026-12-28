@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { formatPercent } from '@/utils/formatPercent.js'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
 import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
@@ -23,7 +24,7 @@ function DashboardGoalCard({ meta }) {
           <h3>{meta.nome}</h3>
           {prazo ? <span className="dashboard-goal-card__deadline">{prazo}</span> : null}
         </div>
-        <span className="dashboard-goal-card__pct">{percentual}%</span>
+        <span className="dashboard-goal-card__pct">{formatPercent(percentual)}</span>
       </div>
 
       <ProgressBar

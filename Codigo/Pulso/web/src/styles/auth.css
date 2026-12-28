@@ -1552,8 +1552,10 @@ body:has(.auth-page) .ds-toast-container {
   background-color: var(--ds-color-button-primary-active) !important;
 }
 
-.auth-card .btn-primary:disabled {
-  opacity: 0.45;
+.auth-card .btn-primary:disabled:not([aria-busy='true']) {
+  background-color: var(--ds-color-surface-elevated) !important;
+  color: var(--ds-color-text-secondary) !important;
+  opacity: 1;
 }
 
 .auth-card-footer {
@@ -1680,4 +1682,14 @@ body:has(.auth-page) .ds-toast-container {
   .auth-card--email-sent {
     padding: 1.5rem 1.5rem 1.25rem;
   }
+}
+
+/* a ilustração do login não pode ser cortada nas bordas */
+.auth-hero--stacked .auth-hero-illustration {
+  max-height: min(12rem, 100%);
+  padding: 4px 8px 16px;
+}
+
+.auth-illus-donut-card {
+  right: 0;
 }

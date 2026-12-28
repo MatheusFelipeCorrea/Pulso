@@ -97,9 +97,9 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <DashboardBudgetAlerts alertas={data?.alertasOrcamento ?? []} periodo={periodo} />
-
       <DashboardBalanceSection saldoTotal={data?.saldoTotal} recursos={data?.recursos ?? []} loading={loading} />
+
+      <DashboardBudgetAlerts alertas={data?.alertasOrcamento ?? []} periodo={periodo} />
 
       <div className="dashboard-page__charts">
         <DashboardIncomeExpenseChart

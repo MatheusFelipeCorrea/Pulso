@@ -1,4 +1,5 @@
 import { BarChart3, DollarSign, Info, PieChart, Target, TrendingUp } from 'lucide-react'
+import { formatPercent } from '@/utils/formatPercent.js'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
@@ -46,7 +47,7 @@ export function GoalSidebar({ resumo, loading }) {
             </span>
             <div className="goals-sidebar__stat-body">
               <dt>Progresso médio</dt>
-              <dd>{Number(resumo?.progressoMedio ?? 0).toFixed(1)}%</dd>
+              <dd>{formatPercent(resumo?.progressoMedio)}</dd>
             </div>
           </div>
           <div className="goals-sidebar__stat">
