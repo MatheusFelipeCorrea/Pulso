@@ -8,6 +8,8 @@ import { useNotificationCount, useNotificationList, useNotificationToasts } from
 import * as notificationService from '@/services/notificationService.js'
 import { resolveNotificationRoute } from '@/utils/notificationRoutes.js'
 
+const JANELA_AGRUPAMENTO_MS = 1200
+
 export function NotificationBell() {
   const navigate = useNavigate()
   const toast = useToast()
@@ -38,14 +40,35 @@ export function NotificationBell() {
     limite: 20,
   })
 
-  const handleNotificationToast = useCallback(({ variant, title, message }) => {
-    const text = message ?? title
-    setLiveMessage(text)
-    if (variant === 'warning') toastRef.current.warning(text)
-    else if (variant === 'error') toastRef.current.error(text)
-    else if (variant === 'success') toastRef.current.success(text)
-    else toastRef.current.info(text)
+  // Várias notificações chegando juntas viram um aviso só, para não cobrir a tela.
+  const filaRef = useRef([])
+  const timerRef = useRef(null)
+
+  const mostrarFila = useCallback(() => {
+    const fila = filaRef.current
+    filaRef.current = []
+    timerRef.current = null
+    if (fila.length === 0) return
+
+    const variante = ['error', 'warning', 'success'].find((v) => fila.some((item) => item.variant === v))
+    const texto =
+      fila.length === 1
+        ? fila[0].text
+        : `${fila.length} novas notificações. Abra o sino para ver.`
+    setLiveMessage(texto)
+    const mostrar = toastRef.current[variante] ?? toastRef.current.info
+    mostrar(texto)
   }, [])
+
+  const handleNotificationToast = useCallback(
+    ({ variant, title, message }) => {
+      filaRef.current.push({ variant, text: message ?? title })
+      if (!timerRef.current) timerRef.current = window.setTimeout(mostrarFila, JANELA_AGRUPAMENTO_MS)
+    },
+    [mostrarFila]
+  )
+
+  useEffect(() => () => window.clearTimeout(timerRef.current), [])
 
   useNotificationToasts({ onToast: handleNotificationToast })
 

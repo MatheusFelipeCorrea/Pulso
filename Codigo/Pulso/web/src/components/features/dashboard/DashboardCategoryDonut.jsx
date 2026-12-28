@@ -171,7 +171,7 @@ function DonutLegendRow({ segment, active, onEnter, onLeave }) {
           background: `color-mix(in srgb, ${segment.cor} 14%, transparent)`,
         }}
       >
-        {formatPercent(segment.percentual, 2)}
+        {formatPercent(segment.percentual)}
       </span>
     </li>
   )
@@ -270,7 +270,7 @@ export function DashboardCategoryDonut({ categorias = [], loading }) {
                 +{restCount} {restCount === 1 ? 'categoria' : 'categorias'}
               </span>
               <strong>{formatCurrency(outros.total)}</strong>
-              <span className="dashboard-donut__outros-pill">{formatPercent(outros.percentual, 2)}</span>
+              <span className="dashboard-donut__outros-pill">{formatPercent(outros.percentual)}</span>
             </div>
           ) : null}
         </div>

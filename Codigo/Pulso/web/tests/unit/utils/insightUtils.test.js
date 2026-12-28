@@ -84,7 +84,7 @@ describe('insightUtils', () => {
     expect(textoVariacao(null)).toBeNull()
     expect(textoVariacao(0)).toBe('igual ao mês anterior')
     expect(textoVariacao(16)).toBe('16% a mais que no mês anterior')
-    expect(textoVariacao(-35.6)).toBe('36% a menos que no mês anterior')
+    expect(textoVariacao(-35.6)).toBe('35,6% a menos que no mês anterior')
   })
 
   it('usa a renda do painel e cai nas receitas quando o recorte antigo não veio', () => {

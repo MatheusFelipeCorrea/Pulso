@@ -38,12 +38,7 @@ export function TripDetailSummarySidebar({
 }) {
   // PULSO-TASK-214 (BUG-19): Number(null) é 0; sem cotação válida o rótulo é "Cotação indisponível".
   const hasRate = rateBid != null && Number.isFinite(Number(rateBid)) && Number(rateBid) > 0
-  const rateLabel =
-    moeda === 'BRL'
-      ? '1 BRL = 1,00 BRL'
-      : hasRate
-        ? `1 ${moeda} = ${formatCurrency(rateBid)}`
-        : 'Cotação indisponível'
+  const rateLabel = hasRate ? `1 ${moeda} = ${formatCurrency(rateBid)}` : 'Cotação indisponível'
 
   const updatedLabel = formatTripRateUpdatedAt(rateUpdatedAt)
 
@@ -57,16 +52,19 @@ export function TripDetailSummarySidebar({
 
         <div className="trip-detail-page__summary-totals">
           <div>
-            <span>Total na moeda ({moeda})</span>
+            <span>{moeda === 'BRL' ? 'Total estimado' : `Total na moeda (${moeda})`}</span>
             <strong className="is-primary">{formatForeignAmount(totalMoeda, moeda)}</strong>
           </div>
-          <div>
-            <span>Total convertido (BRL)</span>
-            <strong className="is-success">{formatCurrency(totalBrl)}</strong>
-          </div>
+          {moeda !== 'BRL' ? (
+            <div>
+              <span>Total convertido (BRL)</span>
+              <strong className="is-success">{formatCurrency(totalBrl)}</strong>
+            </div>
+          ) : null}
         </div>
 
-        <div className="trip-detail-page__rate-block">
+        {moeda !== 'BRL' ? (
+          <div className="trip-detail-page__rate-block">
           <span className="trip-detail-page__rate-label">Cotação utilizada</span>
           <div className="trip-detail-page__rate-row">
             <strong>{rateLabel}</strong>
@@ -75,7 +73,8 @@ export function TripDetailSummarySidebar({
           {updatedLabel ? (
             <span className="trip-detail-page__rate-updated">Atualizado em {updatedLabel}</span>
           ) : null}
-        </div>
+          </div>
+        ) : null}
 
         <TripOriginPicker
           value={tripOriginId}

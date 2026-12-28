@@ -45,7 +45,7 @@ export function MainLayout() {
         {isDesktop ? (
           <header className="main-layout__toolbar">
             <NotificationBell />
-            <UserMenu />
+            <UserMenu compact />
           </header>
         ) : null}
 

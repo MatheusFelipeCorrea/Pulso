@@ -46,22 +46,19 @@ export const NotificationItem = ({
       </div>
 
       <div className="pulso-notification-item__content">
-        <div className="pulso-notification-item__body">
+        <button
+          type="button"
+          className="pulso-notification-item__body"
+          onClick={() => onView?.(notification)}
+        >
           <span className="pulso-notification-item__title">{title}</span>
           <span className="pulso-notification-item__description">
             {notification.description}
           </span>
-        </div>
+        </button>
 
         <div className="pulso-notification-item__footer">
           <div className="pulso-notification-item__actions">
-            <button
-              type="button"
-              className="pulso-notification-item__action pulso-notification-item__action--primary"
-              onClick={() => onView?.(notification)}
-            >
-              Ver
-            </button>
             {!notification.read ? (
               <button
                 type="button"

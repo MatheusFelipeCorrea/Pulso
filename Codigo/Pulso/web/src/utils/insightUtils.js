@@ -1,3 +1,4 @@
+import { formatPercent } from './formatPercent.js'
 /** O painel guarda até 12 meses para trás (mesma janela da API). */
 export const INSIGHTS_MESES_PARA_TRAS = 12
 
@@ -88,9 +89,9 @@ export function faixaDoScore(score) {
 
 export function textoVariacao(percentual) {
   if (percentual == null) return null
-  const valor = Math.abs(Math.round(percentual))
-  if (valor === 0) return 'igual ao mês anterior'
-  return `${valor}% ${percentual > 0 ? 'a mais' : 'a menos'} que no mês anterior`
+  const valor = Math.abs(Number(percentual))
+  if (formatPercent(valor) === '0%') return 'igual ao mês anterior'
+  return `${formatPercent(valor)} ${percentual > 0 ? 'a mais' : 'a menos'} que no mês anterior`
 }
 
 export const ROTULO_TIPO_SUGESTAO = {
@@ -182,11 +183,11 @@ export function leituraDoMes(painel) {
   const partes = []
   const variacao = painel?.resumo?.variacaoDespesas
   if (variacao != null) {
-    const n = Math.abs(Math.round(Number(variacao)))
+    const n = formatPercent(Math.abs(Number(variacao)))
     partes.push(
-      n === 0
+      n === '0%'
         ? 'As despesas ficaram iguais às do mês anterior.'
-        : `As despesas ${Number(variacao) > 0 ? 'subiram' : 'caíram'} ${n}% em relação ao mês anterior.`
+        : `As despesas ${Number(variacao) > 0 ? 'subiram' : 'caíram'} ${n} em relação ao mês anterior.`
     )
   }
   const maior = painel?.categorias?.[0]

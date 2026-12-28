@@ -53,7 +53,7 @@ export function PurchaseCategoryDonut({ categorias = {} }) {
       </div>
 
       <div className="pp-donut__legend">
-        {values.map((item) => {
+        {values.filter((item) => item.total > 0).map((item) => {
           const percentual = sum > 0 ? Math.round((item.total / sum) * 100) : 0
           return (
             <div key={item.key} className="pp-donut__legend-row">

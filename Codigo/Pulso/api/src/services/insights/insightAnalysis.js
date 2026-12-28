@@ -18,6 +18,8 @@ const DIAS_ALERTA_NEGATIVO = 90;
 const round2 = (n) => Math.round(Number(n) * 100) / 100;
 const brl = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const pct = (n) => `${Math.abs(Math.round(n))}%`;
+// Variação com uma casa, igual aos Relatórios e ao Calendário.
+const pctVariacao = (n) => `${Math.abs(Number(n)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 
 /** Mesma fórmula do Dashboard, para os dois mostrarem o mesmo número. */
 const calcularScore = (contexto) =>
@@ -209,7 +211,7 @@ const textosPorRegras = (contexto, { score, projecoes }) => {
     const partes = [];
     if (resumo.variacaoDespesas != null) {
         partes.push(
-            `As despesas ${resumo.variacaoDespesas >= 0 ? 'subiram' : 'caíram'} ${pct(resumo.variacaoDespesas)} em relação ao mês anterior.`
+            `As despesas ${resumo.variacaoDespesas >= 0 ? 'subiram' : 'caíram'} ${pctVariacao(resumo.variacaoDespesas)} em relação ao mês anterior.`
         );
     } else if (resumo.despesas > resumo.receitas) {
         partes.push('Os gastos passaram do que entrou neste mês.');

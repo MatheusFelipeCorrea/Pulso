@@ -185,7 +185,7 @@ const obterVisaoMes = async (usuarioId, query) => {
 
         return {
             tipo: 'percentual',
-            valor: Math.round(((atual - anterior) / Math.abs(anterior)) * 1000) / 10,
+            valor: Math.round(((atual - anterior) / Math.abs(anterior)) * 10000) / 100,
         };
     };
 

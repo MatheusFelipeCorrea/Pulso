@@ -76,24 +76,18 @@ export const FEATURES = [
     title: 'IA Insights',
     description: 'Alertas automáticos sobre seus gastos — como o maior gasto do mês.',
     tone: 'violet',
-    // PULSO-TASK-222 (PRD-07): não há tela de insights no app (rota /insights inexistente).
-    // badge: 'Beta',
-    badge: 'Em breve',
   },
   {
     icon: MessageCircle,
-    title: 'Chatbot',
+    title: 'Assistente',
     description: 'Tire dúvidas sobre suas finanças em linguagem natural.',
     tone: 'pink',
-    badge: 'Em breve',
   },
   {
     icon: Gamepad2,
     title: 'Gamificação',
     description: 'Sequências e conquistas para manter o hábito financeiro.',
     tone: 'orange',
-    // PULSO-TASK-222 (PRD-07): ainda não disponível no app (rota /achievements inexistente).
-    badge: 'Em breve',
   },
   {
     icon: Users,

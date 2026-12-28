@@ -129,7 +129,7 @@ export function CalendarInsightCard({ resumo, loading, monthDate }) {
           tone="red"
         />
         <MetricCell
-          label="Saldo"
+          label="Resultado"
           value={formatCurrency(resumo?.saldo ?? 0)}
           variacao={resumo?.variacaoSaldo}
           tone="purple"

@@ -1390,3 +1390,13 @@ ol.chat-md__list {
 .dashboard-page {
   padding-bottom: 96px;
 }
+
+.chat-launcher__dock {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.chat-launcher--recolhido .chat-launcher__dock:not(:focus-within) {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}

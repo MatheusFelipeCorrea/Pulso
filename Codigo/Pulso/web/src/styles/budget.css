@@ -920,3 +920,7 @@
 .budget-summary__progress-fill.is-over {
   background: var(--ds-color-danger);
 }
+
+.dark .budget-summary__progress-fill.is-over {
+  background: #c62828;
+}

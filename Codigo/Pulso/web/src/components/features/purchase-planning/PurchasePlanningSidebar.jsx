@@ -22,7 +22,9 @@ export function PurchasePlanningSidebar({ resumo, loading }) {
   }
 
   const dicas = resumo?.dicas ?? []
-  const impactoNivel = getComprometimentoNivel(resumo?.mediaImpactoRenda ?? 0)
+  const impactoNivel = getComprometimentoNivel(
+    Number(resumo?.totalImpactoRenda ?? 0) + Number(resumo?.mediaImpactoRenda ?? 0)
+  )
 
   return (
     <aside className="pp-sidebar">
