@@ -31,7 +31,8 @@ const JOBS = Object.freeze([
         queue: JOB_QUEUES.RECURRING_TRANSACTIONS,
         run: runRecurringTransactions,
         schedule: '5 0 * * *',
-        label: '🔄 transações recorrentes (diário 00:05)',
+        timezone: BRT,
+        label: '🔄 transações recorrentes (diário 00:05 BRT)',
     },
     {
         queue: JOB_QUEUES.BUDGET_ALERT,
