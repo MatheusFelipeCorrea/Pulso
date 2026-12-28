@@ -446,7 +446,6 @@ button.pulso-notification-item__body {
 }
 
 button.pulso-notification-item__body:hover .pulso-notification-item__title {
-  text-decoration: underline;
 }
 
 .pulso-notification-item__title {

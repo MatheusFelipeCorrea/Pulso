@@ -102,11 +102,6 @@ a {
   transition: color var(--ds-transition-fast);
 }
 
-a:hover {
-  color: var(--ds-color-primary-dark);
-  text-decoration: underline;
-}
-
 /* ============================================================
    BOTÕES E INPUTS - RESET
    ============================================================ */

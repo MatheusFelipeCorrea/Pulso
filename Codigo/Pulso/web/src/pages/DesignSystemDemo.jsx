@@ -86,16 +86,16 @@ export default function DesignSystemDemo() {
               Biblioteca de componentes UI genéricos e reutilizáveis
             </p>
             <nav className="flex flex-wrap gap-3 mt-4 text-sm">
-              <a href="#botoes" className="text-[var(--ds-color-primary)] hover:underline">
+              <a href="#botoes" className="text-[var(--ds-color-primary)]">
                 Botões
               </a>
-              <a href="#notificacoes" className="text-[var(--ds-color-primary)] hover:underline font-semibold">
+              <a href="#notificacoes" className="text-[var(--ds-color-primary)] font-semibold">
                 Notificações (13 tipos)
               </a>
-              <a href="#spinners" className="text-[var(--ds-color-primary)] hover:underline">
+              <a href="#spinners" className="text-[var(--ds-color-primary)]">
                 Spinners
               </a>
-              <a href="#tooltips" className="text-[var(--ds-color-primary)] hover:underline">
+              <a href="#tooltips" className="text-[var(--ds-color-primary)]">
                 Tooltips
               </a>
             </nav>
