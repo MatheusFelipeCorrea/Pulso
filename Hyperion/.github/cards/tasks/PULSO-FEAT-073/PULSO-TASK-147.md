@@ -1,10 +1,10 @@
 ---
 card_id: "PULSO-TASK-147"
 title: "Backend — sugestões e conteúdo educativo no prompt"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-073"
@@ -45,7 +45,7 @@ Incluir exemplos few-shot no system prompt + schema Zod dos arrays.
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Estilo de sugestão/educação definido
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Embutir no prompt e validar schema
+- Nada

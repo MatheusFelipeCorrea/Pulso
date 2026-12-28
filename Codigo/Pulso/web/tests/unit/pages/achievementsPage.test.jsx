@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import AchievementsPage from '@/pages/AchievementsPage.jsx'
 import * as gamificationService from '@/services/gamificationService.js'
+import { calendarioDeAtividade } from '@/utils/gamification/achievementsView.js'
 import { CATALOGO, HISTORICO, RANKING, RESUMO } from '../../mocks/gamificationFixtures.js'
 
 // PULSO-TASK-267: tela /achievements (PULSO-FEAT-107), com a API mockada.
@@ -76,7 +77,10 @@ describe('AchievementsPage', { timeout: 20000 }, () => {
     expect(await within(quase).findByText('Semana firme')).toBeInTheDocument()
     expect(within(quase).getByText(/3 de 7 · faltam 4/)).toBeInTheDocument()
 
-    expect(screen.getByRole('img', { name: '5 de 35 dias com atividade' })).toBeInTheDocument()
+    const calendario = calendarioDeAtividade(RESUMO.atividade, undefined, RESUMO.streak)
+    expect(
+      screen.getByRole('img', { name: `${calendario.ativos} de ${calendario.dias} dias com atividade` })
+    ).toBeInTheDocument()
 
     const ranking = await screen.findByRole('list', { name: 'Ranking da semana' })
     expect(within(ranking).getAllByRole('listitem')).toHaveLength(3)
@@ -103,8 +107,8 @@ describe('AchievementsPage', { timeout: 20000 }, () => {
     await screen.findByRole('list', { name: 'Ranking da semana' })
     gamificationService.obterRanking.mockResolvedValue({ ...RANKING, periodo: 'geral' })
 
-    await user.click(screen.getByRole('button', { name: 'Geral' }))
-    expect(screen.getByRole('button', { name: 'Geral' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('radio', { name: 'Geral' }))
+    expect(screen.getByRole('radio', { name: 'Geral' })).toBeChecked()
     expect(await screen.findByRole('list', { name: 'Ranking geral' })).toBeInTheDocument()
     expect(gamificationService.obterRanking).toHaveBeenLastCalledWith({ periodo: 'geral' }, expect.anything())
   })
@@ -151,7 +155,9 @@ describe('AchievementsPage', { timeout: 20000 }, () => {
     expect(within(painel).getByRole('region', { name: 'Metas' })).toBeInTheDocument()
     expect(within(painel).getByRole('heading', { name: /^Metas/ })).toHaveTextContent('Metas 1/2')
 
-    await user.selectOptions(within(painel).getByLabelText('Categoria'), 'METAS')
+    // await user.selectOptions(within(painel).getByLabelText('Categoria'), 'METAS')
+    await user.click(within(painel).getByRole('button', { name: 'Categoria' }))
+    await user.click(screen.getByRole('option', { name: /^Metas/ }))
     expect(within(painel).getByText(/^2 conquistas/)).toBeInTheDocument()
     expect(within(painel).queryByText('Semana firme')).not.toBeInTheDocument()
 

@@ -1,0 +1,28 @@
+---
+description: Padrão visual do Pulso para tooltips e controles de formulário no web
+globs: Codigo/Pulso/web/src/**/*.jsx,Codigo/Pulso/web/src/**/*.css
+alwaysApply: false
+---
+
+# Padrão visual do Pulso (web)
+
+Fora de `src/design-system/`, use sempre os componentes do design system. O teste
+`tests/unit/uiStandards.test.js` falha no CI se isso for quebrado.
+
+## Tooltip
+- Referência: tooltips da Divisão de despesas (`ExpenseSplitCard.jsx`) — `<Tooltip content="Texto curto">` puro.
+- Sem `className` nem CSS sobrescrevendo `.ds-tooltip`. Nunca `title=` nativo em elemento HTML.
+- Texto truncado: `TruncatedText` (mostra o tooltip só quando corta).
+- Quando o embrulho quebraria o layout (grid, flex, `<td>`), use `<Tooltip bare>`.
+- Ícone de informação precisa de tooltip e ser focável (`tabIndex={0}`, `role="img"`, `aria-label`).
+- Gráficos (Recharts): conteúdo próprio com tokens `--ds-color-tooltip-*`, `border-radius: 10px`.
+
+## Controles
+- Texto/busca/número/dinheiro: `InputText`, `InputSearch`, `InputNumber`, `InputMoney`; `Textarea`.
+- Escolha em lista: `Select` / `SelectSearch` / `MultiSelect`. Datas: `DatePicker`, `MonthPicker`, `DateRangePicker`.
+- Poucas opções exclusivas (período, modo, tema): `SegmentedControl`. Navegar entre painéis: `Tabs`.
+- Radio: `RadioGroup`/`Radio`; em card com layout próprio, `<input type="radio" className="sr-only">` + `RadioIndicator`.
+- Campo dentro de frase: `<input className="ds-input-inline">`. Campo com layout próprio (ex.: chat):
+  `.ds-input-container` + `<input className="ds-input-field">`.
+- Não redefina borda, raio, altura ou foco de inputs/selects no CSS da feature: altura 2.75rem,
+  `--ds-radius-md`, borda `--ds-color-input-border`, foco com anel de 3px.

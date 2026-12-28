@@ -4,11 +4,7 @@ import { Bell } from 'lucide-react'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import { NotificationPanel } from '@/components/features/dashboard/NotificationPanel/NotificationPanel.jsx'
-import {
-  useNotificationCount,
-  useNotificationList,
-  useNotificationToasts,
-} from '@/hooks/useNotifications.js'
+import { useNotificationCount, useNotificationList, useNotificationToasts } from '@/hooks/useNotifications.js'
 import * as notificationService from '@/services/notificationService.js'
 import { resolveNotificationRoute } from '@/utils/notificationRoutes.js'
 
@@ -145,6 +141,8 @@ export function NotificationBell() {
           ref={triggerRef}
           variant="ghost"
           size="md"
+          tooltip="Notificações"
+          tooltipPosition="bottom"
           ariaLabel={`Notificações${quantidade > 0 ? `, ${quantidade} não lidas` : ''}`}
           aria-expanded={open}
           aria-haspopup="dialog"

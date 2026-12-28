@@ -1,10 +1,10 @@
 ---
 card_id: "PULSO-TASK-152"
 title: "QA — testes de insights inteligentes"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-076"
@@ -47,7 +47,7 @@ Suites unitárias API/Web sem chamada real à Google.
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Matriz de testes definida
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Escrever/expandir suites
+- Nada

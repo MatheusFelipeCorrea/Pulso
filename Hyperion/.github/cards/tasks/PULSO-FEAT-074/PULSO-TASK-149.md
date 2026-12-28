@@ -1,10 +1,10 @@
 ---
 card_id: "PULSO-TASK-149"
 title: "Backend — job mensal e wire no cron"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-074"
@@ -41,7 +41,7 @@ Desacoplar `tentarGerarInsightAposTransacao` (manter no máximo notificação le
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Política de job definida
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar job + cron
+- Nada

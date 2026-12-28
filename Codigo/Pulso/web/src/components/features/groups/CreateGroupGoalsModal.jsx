@@ -18,6 +18,7 @@ import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Textarea } from '@/design-system/components/inputs/Textarea/Textarea.jsx'
@@ -47,17 +48,11 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
   }, [open])
 
   const validMetas = useMemo(
-    () =>
-      metas.filter(
-        (meta) => meta.nome.trim() && meta.valorAlvo > 0 && meta.prazo
-      ),
+    () => metas.filter((meta) => meta.nome.trim() && meta.valorAlvo > 0 && meta.prazo),
     [metas]
   )
 
-  const totalMetas = useMemo(
-    () => validMetas.reduce((sum, meta) => sum + Number(meta.valorAlvo || 0), 0),
-    [validMetas]
-  )
+  const totalMetas = useMemo(() => validMetas.reduce((sum, meta) => sum + Number(meta.valorAlvo || 0), 0), [validMetas])
 
   const porPessoa = memberCount > 0 ? totalMetas / memberCount : 0
 
@@ -122,14 +117,16 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
               <div className="group-goals-modal__block-head">
                 <h3>Meta {index + 1}</h3>
                 {metas.length > 1 ? (
-                  <button
-                    type="button"
-                    className="group-goals-modal__remove"
-                    aria-label={`Remover meta ${index + 1}`}
-                    onClick={() => removeMeta(index)}
-                  >
-                    <Trash2 size={16} aria-hidden />
-                  </button>
+                  <Tooltip content={`Remover meta ${index + 1}`} position="left">
+                    <button
+                      type="button"
+                      className="group-goals-modal__remove"
+                      aria-label={`Remover meta ${index + 1}`}
+                      onClick={() => removeMeta(index)}
+                    >
+                      <Trash2 size={16} aria-hidden />
+                    </button>
+                  </Tooltip>
                 ) : null}
               </div>
 
@@ -209,8 +206,7 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
                   Valor total das metas: <strong>{formatCurrency(totalMetas)}</strong>
                 </p>
                 <p>
-                  Dividido igualmente entre {memberCount} membros:{' '}
-                  <strong>{formatCurrency(porPessoa)}/pessoa</strong>
+                  Dividido igualmente entre {memberCount} membros: <strong>{formatCurrency(porPessoa)}/pessoa</strong>
                 </p>
                 <small>
                   <Info size={12} aria-hidden />

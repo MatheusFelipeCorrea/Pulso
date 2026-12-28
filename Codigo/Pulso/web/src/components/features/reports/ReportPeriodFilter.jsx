@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { periodoAtual } from '@/utils/transactionRecurrence.js'
 import { REPORT_PERIODOS, MESES_LONGOS, anoAtual, rotuloFiltro, somarMeses } from '@/utils/reportUtils.js'
 
@@ -51,24 +53,28 @@ function PeriodPopover({ filtro, onChange, onClose }) {
   return (
     <div ref={ref} className="reports-popover" role="dialog" aria-label="Escolher mês">
       <div className="reports-popover__header">
-        <button
-          type="button"
-          className="reports-popover__nav"
-          onClick={() => setAnoVisivel((a) => a - 1)}
-          aria-label="Ano anterior"
-        >
-          <ChevronLeft size={16} />
-        </button>
+        <Tooltip content="Ano anterior" position="bottom">
+          <button
+            type="button"
+            className="reports-popover__nav"
+            onClick={() => setAnoVisivel((a) => a - 1)}
+            aria-label="Ano anterior"
+          >
+            <ChevronLeft size={16} />
+          </button>
+        </Tooltip>
         <strong>{anoVisivel}</strong>
-        <button
-          type="button"
-          className="reports-popover__nav"
-          onClick={() => setAnoVisivel((a) => a + 1)}
-          disabled={anoVisivel >= Number(anoAtual())}
-          aria-label="Próximo ano"
-        >
-          <ChevronRight size={16} />
-        </button>
+        <Tooltip content="Próximo ano" position="bottom">
+          <button
+            type="button"
+            className="reports-popover__nav"
+            onClick={() => setAnoVisivel((a) => a + 1)}
+            disabled={anoVisivel >= Number(anoAtual())}
+            aria-label="Próximo ano"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </Tooltip>
       </div>
       <div className="reports-popover__grid">
         {MESES_LONGOS.map((nome, i) => {
@@ -92,9 +98,7 @@ function PeriodPopover({ filtro, onChange, onClose }) {
           )
         })}
       </div>
-      {filtro.periodo !== 'mes' ? (
-        <p className="reports-popover__hint">Escolha o último mês da janela</p>
-      ) : null}
+      {filtro.periodo !== 'mes' ? <p className="reports-popover__hint">Escolha o último mês da janela</p> : null}
     </div>
   )
 }
@@ -116,32 +120,29 @@ export function ReportPeriodFilter({ filtro, onChange, loading = false }) {
 
   return (
     <div className="reports-filter" aria-busy={loading}>
-      <div className="reports-filter__tabs" role="radiogroup" aria-label="Tipo de período">
-        {REPORT_PERIODOS.map((p) => (
-          <button
-            key={p.value}
-            type="button"
-            role="radio"
-            aria-checked={filtro.periodo === p.value}
-            aria-label={p.descricao}
-            title={p.descricao}
-            className="reports-filter__tab"
-            onClick={() => onChange({ periodo: p.value })}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        aria-label="Tipo de período"
+        options={REPORT_PERIODOS.map((p) => ({
+          value: p.value,
+          label: p.label,
+          ariaLabel: p.descricao,
+          tooltip: p.descricao,
+        }))}
+        value={filtro.periodo}
+        onChange={(periodo) => onChange({ periodo })}
+      />
 
       <div className="reports-filter__nav">
-        <button
-          type="button"
-          className="reports-filter__arrow"
-          onClick={() => navegar(-1)}
-          aria-label={isAno ? 'Ano anterior' : 'Mês anterior'}
-        >
-          <ChevronLeft size={18} />
-        </button>
+        <Tooltip content={isAno ? 'Ano anterior' : 'Mês anterior'} position="bottom">
+          <button
+            type="button"
+            className="reports-filter__arrow"
+            onClick={() => navegar(-1)}
+            aria-label={isAno ? 'Ano anterior' : 'Mês anterior'}
+          >
+            <ChevronLeft size={18} />
+          </button>
+        </Tooltip>
 
         <div className="reports-filter__current">
           <button
@@ -158,15 +159,17 @@ export function ReportPeriodFilter({ filtro, onChange, loading = false }) {
           {aberto ? <PeriodPopover filtro={filtro} onChange={onChange} onClose={fecharPopover} /> : null}
         </div>
 
-        <button
-          type="button"
-          className="reports-filter__arrow"
-          onClick={() => navegar(1)}
-          disabled={noLimite}
-          aria-label={isAno ? 'Próximo ano' : 'Próximo mês'}
-        >
-          <ChevronRight size={18} />
-        </button>
+        <Tooltip content={isAno ? 'Próximo ano' : 'Próximo mês'} position="bottom">
+          <button
+            type="button"
+            className="reports-filter__arrow"
+            onClick={() => navegar(1)}
+            disabled={noLimite}
+            aria-label={isAno ? 'Próximo ano' : 'Próximo mês'}
+          >
+            <ChevronRight size={18} />
+          </button>
+        </Tooltip>
       </div>
     </div>
   )

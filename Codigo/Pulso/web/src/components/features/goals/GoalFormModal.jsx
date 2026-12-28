@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
+import { RadioIndicator } from '@/design-system/components/forms/Radio/RadioIndicator.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
@@ -275,7 +276,9 @@ export function GoalFormModal({
                   checked={form.tipo === 'CURTO_PRAZO'}
                   onChange={() => handleTipoChange('CURTO_PRAZO')}
                   disabled={isConcluida}
+                  className="sr-only"
                 />
+                <RadioIndicator checked={form.tipo === 'CURTO_PRAZO'} disabled={isConcluida} />
                 <Zap size={16} aria-hidden />
                 <span>
                   Curto prazo <small>(até 6 meses)</small>
@@ -288,7 +291,9 @@ export function GoalFormModal({
                   checked={form.tipo === 'LONGO_PRAZO'}
                   onChange={() => handleTipoChange('LONGO_PRAZO')}
                   disabled={isConcluida}
+                  className="sr-only"
                 />
+                <RadioIndicator checked={form.tipo === 'LONGO_PRAZO'} disabled={isConcluida} />
                 <Target size={16} aria-hidden />
                 <span>
                   Longo prazo <small>(mais de 6 meses)</small>
@@ -307,7 +312,9 @@ export function GoalFormModal({
                 <div className="goal-form__preview-text">
                   <p>
                     Se guardar <strong>{formatCurrency(previewMensal)}/mês</strong>, atinge em{' '}
-                    <strong>{previewMeses} {previewMeses === 1 ? 'mês' : 'meses'}</strong>
+                    <strong>
+                      {previewMeses} {previewMeses === 1 ? 'mês' : 'meses'}
+                    </strong>
                   </p>
                   <p data-testid="goal-form-preview-semanal">
                     Ou cerca de <strong>{formatCurrency(previewSemanal)}/semana</strong>.
@@ -316,18 +323,12 @@ export function GoalFormModal({
                 </div>
               </div>
             ) : (
-              <p className="goal-form__preview-hint">
-                Preencha o valor alvo e o prazo para ver sua simulação.
-              </p>
+              <p className="goal-form__preview-hint">Preencha o valor alvo e o prazo para ver sua simulação.</p>
             )}
           </section>
 
           {isEdit ? (
-            <GoalAportesSection
-              meta={meta}
-              onDeleteAporte={onDeleteAporte}
-              deletingAporteId={deletingAporteId}
-            />
+            <GoalAportesSection meta={meta} onDeleteAporte={onDeleteAporte} deletingAporteId={deletingAporteId} />
           ) : null}
 
           {error ? <p className="goal-form__error">{error}</p> : null}

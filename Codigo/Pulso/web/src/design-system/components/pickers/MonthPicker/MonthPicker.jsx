@@ -4,6 +4,7 @@ import { cn } from '../../../utils/cn.js'
 import { SelectFieldWrapper } from '../../selects/shared/SelectFieldWrapper.jsx'
 import { SelectChevron } from '../../selects/shared/SelectChevron.jsx'
 import { usePickerDropdown } from '../shared/usePickerDropdown.js'
+import { Tooltip } from '../../data-display/Tooltip/Tooltip.jsx'
 import { PickerTrigger } from '../shared/PickerTrigger.jsx'
 import { pickerDropdownVariants } from '../shared/picker.styles.jsx'
 import { MONTH_SHORT_LABELS, MONTH_LONG_LABELS } from '../shared/calendarUtils.js'
@@ -73,11 +74,9 @@ export const MonthPicker = ({
     setViewYear((y) => y + delta)
   }
 
-  const isCurrentMonth = (monthIndex) =>
-    viewYear === now.getFullYear() && monthIndex === now.getMonth()
+  const isCurrentMonth = (monthIndex) => viewYear === now.getFullYear() && monthIndex === now.getMonth()
 
-  const isSelected = (monthIndex) =>
-    value?.year === viewYear && value?.month === monthIndex + 1
+  const isSelected = (monthIndex) => value?.year === viewYear && value?.month === monthIndex + 1
 
   return (
     <SelectFieldWrapper
@@ -111,33 +110,34 @@ export const MonthPicker = ({
         {isOpen && (
           <div className={cn(pickerDropdownVariants(), 'p-3')} role="dialog">
             <div className="ds-picker-dropdown__header">
-              <button
-                type="button"
-                onClick={() => changeYear(-1)}
-                disabled={!canGoPrev}
-                className="ds-picker-dropdown__nav"
-                aria-label="Ano anterior"
-              >
-                ‹
-              </button>
+              <Tooltip content="Ano anterior" position="bottom" bare>
+                <button
+                  type="button"
+                  onClick={() => changeYear(-1)}
+                  disabled={!canGoPrev}
+                  className="ds-picker-dropdown__nav"
+                  aria-label="Ano anterior"
+                >
+                  ‹
+                </button>
+              </Tooltip>
               <span
                 key={viewYear}
-                className={cn(
-                  'ds-picker-dropdown__year',
-                  slideDir !== 0 && 'animate-[ds-picker-slide_200ms_ease]'
-                )}
+                className={cn('ds-picker-dropdown__year', slideDir !== 0 && 'animate-[ds-picker-slide_200ms_ease]')}
               >
                 {viewYear}
               </span>
-              <button
-                type="button"
-                onClick={() => changeYear(1)}
-                disabled={!canGoNext}
-                className="ds-picker-dropdown__nav"
-                aria-label="Próximo ano"
-              >
-                ›
-              </button>
+              <Tooltip content="Próximo ano" position="bottom" bare>
+                <button
+                  type="button"
+                  onClick={() => changeYear(1)}
+                  disabled={!canGoNext}
+                  className="ds-picker-dropdown__nav"
+                  aria-label="Próximo ano"
+                >
+                  ›
+                </button>
+              </Tooltip>
             </div>
 
             <div className="ds-picker-dropdown__grid">

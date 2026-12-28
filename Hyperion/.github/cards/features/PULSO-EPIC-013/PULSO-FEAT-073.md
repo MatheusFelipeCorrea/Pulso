@@ -1,10 +1,10 @@
 ---
 card_id: "PULSO-FEAT-073"
 title: "Geração LLM — resumo, sugestões e educação"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-EPIC-013"
@@ -56,7 +56,9 @@ Orquestrar chamada Gemini com contexto agregado e validar o JSON de saída.
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Contrato JSON e regras de prompt definidos
+- Geração por LLM (resumo, sugestões e educação) com validação dos números e fallback por regras
+- Entregue na Sprint-10 (PR #672), com testes de API e Web e verificação manual no navegador
+- Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-013/`
 
 ### ⏳ Pendente
-- PULSO-TASK-146–147 — prompt e geração
+- Nada

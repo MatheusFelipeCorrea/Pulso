@@ -7,6 +7,7 @@ import {
   inputContainerVariants,
   inputHelperVariants,
 } from '../shared/inputField.styles.jsx'
+import { Tooltip } from '../../data-display/Tooltip/Tooltip.jsx'
 
 /**
  * InputText — campo de texto genérico
@@ -45,13 +46,7 @@ export const InputText = forwardRef(
     const hasError = Boolean(error)
     const showClear = Boolean(onClear && value && !disabled)
 
-    const labelState = disabled
-      ? 'disabled'
-      : hasError
-        ? 'error'
-        : isFocused
-          ? 'focused'
-          : 'default'
+    const labelState = disabled ? 'disabled' : hasError ? 'error' : isFocused ? 'focused' : 'default'
 
     const handleFocus = (e) => {
       setIsFocused(true)
@@ -99,14 +94,11 @@ export const InputText = forwardRef(
           />
 
           {showClear && (
-            <button
-              type="button"
-              onClick={() => onClear?.()}
-              className="ds-input-action"
-              aria-label="Limpar campo"
-            >
-              <X size={20} />
-            </button>
+            <Tooltip content="Limpar campo" position="top" bare>
+              <button type="button" onClick={() => onClear?.()} className="ds-input-action" aria-label="Limpar campo">
+                <X size={20} />
+              </button>
+            </Tooltip>
           )}
 
           {!showClear && hasError && (
@@ -115,21 +107,21 @@ export const InputText = forwardRef(
             </span>
           )}
 
-          {!showClear && !hasError && rightIcon && (
-            <span className="ds-input-icon">{rightIcon}</span>
-          )}
+          {!showClear && !hasError && rightIcon && <span className="ds-input-icon">{rightIcon}</span>}
         </div>
 
         {hasError && (
-          <p id={errorId} className={cn(inputHelperVariants({ type: 'error' }), 'flex items-center gap-1')} role="alert">
+          <p
+            id={errorId}
+            className={cn(inputHelperVariants({ type: 'error' }), 'flex items-center gap-1')}
+            role="alert"
+          >
             <AlertTriangle size={14} className="shrink-0" />
             {error}
           </p>
         )}
 
-        {!hasError && helperText && (
-          <p className={inputHelperVariants({ type: 'helper' })}>{helperText}</p>
-        )}
+        {!hasError && helperText && <p className={inputHelperVariants({ type: 'helper' })}>{helperText}</p>}
       </div>
     )
   }

@@ -4,6 +4,7 @@ import { cn } from '../../../utils/cn.js'
 import { useClickOutside } from '../../../hooks/useClickOutside.js'
 import { Spinner } from '../../feedback/Spinner/Spinner.jsx'
 import { inputHelperVariants } from '../shared/inputField.styles.jsx'
+import { Tooltip } from '../../data-display/Tooltip/Tooltip.jsx'
 
 /** InputSearch — busca com dropdown de resultados opcional */
 export const InputSearch = forwardRef(
@@ -127,14 +128,16 @@ export const InputSearch = forwardRef(
           />
 
           {showClear && (
-            <button
-              type="button"
-              onClick={handleClear}
-              className="shrink-0 text-[var(--ds-color-placeholder)] hover:text-[var(--ds-color-text)] transition-colors"
-              aria-label="Limpar busca"
-            >
-              <X size={16} />
-            </button>
+            <Tooltip content="Limpar busca" position="top" bare>
+              <button
+                type="button"
+                onClick={handleClear}
+                className="shrink-0 text-[var(--ds-color-placeholder)] hover:text-[var(--ds-color-text)] transition-colors"
+                aria-label="Limpar busca"
+              >
+                <X size={16} />
+              </button>
+            </Tooltip>
           )}
         </div>
 
@@ -181,7 +184,10 @@ export const InputSearch = forwardRef(
                 {onViewAll && (
                   <button
                     type="button"
-                    onClick={() => { onViewAll(); closeDropdown() }}
+                    onClick={() => {
+                      onViewAll()
+                      closeDropdown()
+                    }}
                     className="flex w-full items-center gap-2 border-t border-[var(--ds-color-border)] px-4 py-3 text-sm text-[var(--ds-color-text-secondary)] hover:bg-[var(--ds-color-hover)] transition-colors"
                   >
                     <Search size={16} />

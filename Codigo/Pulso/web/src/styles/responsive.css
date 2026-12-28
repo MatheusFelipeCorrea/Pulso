@@ -1,0 +1,345 @@
+/* Telefone — uso do Pulso no navegador enquanto o app mobile não existe. */
+
+@media (max-width: 1023px) {
+  .main-layout__main {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sidebar--mobile {
+    width: 100%;
+  }
+
+  .chatbot-page {
+    height: calc(100dvh - 72px);
+    min-height: 0;
+  }
+
+  .chat-launcher {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .chat-launcher__fab span,
+  .chat-launcher__restore {
+    font-size: 0;
+  }
+
+  .chat-launcher__restore {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .chat-launcher__panel {
+    width: min(400px, calc(100vw - 16px));
+    height: min(560px, calc(100dvh - 96px - env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+@media (max-width: 1000px) {
+  .insights-forecast,
+  .insights-cenarios,
+  .insights-alerts,
+  .insights-map,
+  .insights-renda__kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .insights-suggestions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .ds-toast-container {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+  }
+
+  .ds-toast-container > * {
+    width: 100%;
+    max-width: none;
+  }
+
+  .insights-page__actions,
+  .insights-page__header {
+    width: 100%;
+  }
+
+  .insights-page__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .insights-page__actions .ds-button,
+  .insights-month-nav {
+    width: 100%;
+  }
+
+  .insights-month-nav__picker,
+  .insights-month-nav__picker > .relative,
+  .insights-month-nav__picker .ds-picker-container {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .insights-month-nav__picker .ds-picker-dropdown,
+  .dashboard-flow-chart__month-picker .ds-picker-dropdown {
+    left: 0;
+    right: auto;
+    margin-left: 0;
+    width: min(336px, calc(100vw - 24px));
+    min-width: 0;
+    padding: 14px;
+  }
+
+  .insights-impact__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .insights-impact__bar > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .insights-map__list em {
+    min-width: 0;
+  }
+
+  .insights-map__chart {
+    width: 188px;
+    height: 188px;
+    min-width: 188px;
+    min-height: 188px;
+  }
+
+  .insights-cta__link {
+    width: 100%;
+    text-align: center;
+  }
+
+  .insights-suggestions,
+  .insights-forecast,
+  .insights-alerts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-donut__legend-row {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+
+  .dashboard-donut__legend-pill {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .dashboard-donut__legend-value {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .dashboard-import-modal__header,
+  .dashboard-import-modal__footer,
+  .tx-form__header,
+  .tx-form__body,
+  .tx-form__footer,
+  .category-form__header,
+  .category-form__body,
+  .category-form__footer,
+  .calendar-reminder-form__header,
+  .calendar-reminder-form__body,
+  .calendar-reminder-form__footer,
+  .debt-details__header,
+  .debt-details__body {
+    padding-inline: 16px;
+  }
+
+  .tx-form__toggle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .category-icon-picker__colors {
+    grid-template-columns: repeat(auto-fill, minmax(28px, 1fr));
+  }
+
+  .budget-without-limit-card {
+    min-width: min(320px, 100%);
+    width: 100%;
+  }
+
+  .budget-category-table__body {
+    min-width: 0;
+  }
+
+  .budget-category-table__scroll {
+    overflow-x: visible;
+  }
+
+  .budget-category-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'name pct badge'
+      'bar bar bar'
+      'amounts amounts amounts';
+    gap: 8px 10px;
+    padding: 12px 4px;
+  }
+
+  .budget-category-row__name {
+    grid-area: name;
+  }
+
+  .budget-category-row__bar {
+    grid-area: bar;
+  }
+
+  .budget-category-row__amounts {
+    grid-area: amounts;
+    text-align: left;
+  }
+
+  .budget-category-row__pct {
+    grid-area: pct;
+  }
+
+  .budget-category-row__badge {
+    grid-area: badge;
+    min-width: 0;
+    justify-content: flex-end;
+  }
+
+  .calendar-page__grid-wrap {
+    padding: 10px 8px 12px;
+  }
+
+  .calendar-grid__weekdays,
+  .calendar-grid__days,
+  .calendar-reminder-form__day-grid {
+    gap: 3px;
+  }
+
+  .calendar-grid__day {
+    min-height: 44px;
+    padding: 4px 1px;
+    border-radius: 8px;
+  }
+
+  .vt-filters__period,
+  .vt-filters__action-wrap {
+    max-width: none;
+  }
+
+  .trips-chart__head,
+  .trips-list__head,
+  .trip-detail-page__section-head {
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .trips-chart__select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .trip-detail-page__table {
+    table-layout: auto;
+  }
+
+  .trip-detail-page__col-category,
+  .trip-detail-page__col-value,
+  .trip-detail-page__col-actions,
+  .trip-detail-page__table-actions-head,
+  .trip-detail-page__table-actions-foot {
+    width: auto;
+  }
+
+  .trip-observation-form__footer--edit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .group-card__details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .group-modal__share-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .group-contribution-modal__members li {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+  }
+
+  .group-detail-goal__aportes li {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .group-contribution-modal__submit {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .expense-split-form__participant-row {
+    flex-wrap: wrap;
+  }
+
+  .expense-split-form__participant-value {
+    width: 100%;
+  }
+
+  .reports-popover {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    transform: none;
+  }
+
+  .reports-filter__tab {
+    min-height: 40px;
+  }
+
+  .chat-window {
+    padding: 14px 12px 12px;
+  }
+
+  .ach-promo {
+    overflow: hidden;
+  }
+
+  .ach-promo__palco {
+    width: min(320px, 86vw);
+    height: min(320px, 86vw);
+  }
+
+  .ach-promo__raios {
+    width: min(520px, 140vw);
+    height: min(520px, 140vw);
+  }
+
+  .ach-resumo__badges {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ach-detalhe__texto {
+    min-width: 0;
+  }
+
+  .pulso-notification-panel__mark-all {
+    white-space: normal;
+  }
+
+  .landing-header__inner,
+  .legal-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .legal-header {
+    padding: 12px 16px;
+  }
+
+  .auth-card {
+    padding: 1.25rem;
+  }
+}

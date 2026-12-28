@@ -1,5 +1,6 @@
 import { Search, X } from 'lucide-react'
 import { cn } from '../../../utils/cn.js'
+import { Tooltip } from '../../data-display/Tooltip/Tooltip.jsx'
 
 /** Campo de busca fixo no topo do dropdown de selects */
 export const SelectSearchBox = ({ value, onChange, placeholder = 'Buscar...', onClear }) => (
@@ -18,14 +19,19 @@ export const SelectSearchBox = ({ value, onChange, placeholder = 'Buscar...', on
       onClick={(e) => e.stopPropagation()}
     />
     {value && (
-      <button
-        type="button"
-        onClick={(e) => { e.stopPropagation(); onClear?.() }}
-        className="shrink-0 text-[var(--ds-color-placeholder)] hover:text-[var(--ds-color-text)]"
-        aria-label="Limpar busca"
-      >
-        <X size={16} />
-      </button>
+      <Tooltip content="Limpar busca" position="top" bare>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onClear?.()
+          }}
+          className="shrink-0 text-[var(--ds-color-placeholder)] hover:text-[var(--ds-color-text)]"
+          aria-label="Limpar busca"
+        >
+          <X size={16} />
+        </button>
+      </Tooltip>
     )}
   </div>
 )

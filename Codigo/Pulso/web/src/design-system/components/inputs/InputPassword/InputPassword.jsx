@@ -7,6 +7,7 @@ import {
   inputContainerVariants,
   inputHelperVariants,
 } from '../shared/inputField.styles.jsx'
+import { Tooltip } from '../../data-display/Tooltip/Tooltip.jsx'
 import { DEFAULT_PASSWORD_RULES } from './passwordRules.js'
 
 /**
@@ -43,13 +44,7 @@ export const InputPassword = forwardRef(
 
     const hasError = Boolean(error)
 
-    const labelState = disabled
-      ? 'disabled'
-      : hasError
-        ? 'error'
-        : isFocused
-          ? 'focused'
-          : 'default'
+    const labelState = disabled ? 'disabled' : hasError ? 'error' : isFocused ? 'focused' : 'default'
 
     const handleFocus = (e) => {
       setIsFocused(true)
@@ -92,15 +87,17 @@ export const InputPassword = forwardRef(
             {...rest}
           />
 
-          <button
-            type="button"
-            onClick={() => !disabled && setIsVisible((v) => !v)}
-            disabled={disabled}
-            className="ds-input-action"
-            aria-label={isVisible ? 'Ocultar senha' : 'Mostrar senha'}
-          >
-            {isVisible ? <EyeOff size={20} /> : <Eye size={20} />}
-          </button>
+          <Tooltip content={isVisible ? 'Ocultar senha' : 'Mostrar senha'} position="top" bare>
+            <button
+              type="button"
+              onClick={() => !disabled && setIsVisible((v) => !v)}
+              disabled={disabled}
+              className="ds-input-action"
+              aria-label={isVisible ? 'Ocultar senha' : 'Mostrar senha'}
+            >
+              {isVisible ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </Tooltip>
         </div>
 
         {hasError && (
@@ -109,9 +106,7 @@ export const InputPassword = forwardRef(
           </p>
         )}
 
-        {!hasError && helperText && (
-          <p className={inputHelperVariants({ type: 'helper' })}>{helperText}</p>
-        )}
+        {!hasError && helperText && <p className={inputHelperVariants({ type: 'helper' })}>{helperText}</p>}
       </>
     )
 
@@ -135,9 +130,7 @@ export const InputPassword = forwardRef(
                     key={rule.label}
                     className={cn(
                       'flex items-center gap-2 text-xs transition-colors duration-[var(--ds-transition-fast)]',
-                      passed
-                        ? 'text-[var(--ds-color-success)]'
-                        : 'text-[var(--ds-color-danger)]'
+                      passed ? 'text-[var(--ds-color-success)]' : 'text-[var(--ds-color-danger)]'
                     )}
                   >
                     {passed ? (

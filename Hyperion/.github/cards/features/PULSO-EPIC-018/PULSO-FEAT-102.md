@@ -1,4 +1,4 @@
-﻿---
+---
 card_id: "PULSO-FEAT-102"
 title: "Exportação de relatórios (PDF, Excel e CSV)"
 status: "Done"

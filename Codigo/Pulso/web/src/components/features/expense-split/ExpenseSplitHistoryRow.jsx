@@ -24,9 +24,7 @@ export function ExpenseSplitHistoryRow({ divisao, onView }) {
         className="expense-split-history__icon"
         style={{
           color: divisao.cor ?? undefined,
-          background: divisao.cor
-            ? `color-mix(in srgb, ${divisao.cor} 14%, transparent)`
-            : undefined,
+          background: divisao.cor ? `color-mix(in srgb, ${divisao.cor} 14%, transparent)` : undefined,
         }}
         aria-hidden
       >
@@ -52,6 +50,7 @@ export function ExpenseSplitHistoryRow({ divisao, onView }) {
         <IconButton
           variant="ghost"
           size="sm"
+          tooltip={false}
           ariaLabel={`Ver detalhes de ${divisao.titulo}`}
           icon={<Eye size={15} />}
           onClick={() => onView?.(divisao)}

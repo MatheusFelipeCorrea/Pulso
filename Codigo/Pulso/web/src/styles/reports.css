@@ -712,7 +712,8 @@
   gap: 6px;
   min-width: 170px;
   padding: 10px 12px;
-  border-radius: var(--ds-radius-lg);
+  /* border-radius: var(--ds-radius-lg); */
+  border-radius: 10px;
   border: 1px solid var(--ds-color-tooltip-border);
   background: var(--ds-color-tooltip-bg);
   color: var(--ds-color-tooltip-text);

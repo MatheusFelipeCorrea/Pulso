@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/design-system/components/data-display/TruncatedText/TruncatedText.jsx'
 import { cn } from '../../../../design-system/utils/cn.js'
 import { formatCurrency } from '../../../../design-system/utils/formatCurrency.js'
 import { Skeleton } from '../../../../design-system/components/feedback/Skeleton/Skeleton.jsx'
@@ -64,9 +65,7 @@ export const ResourceCard = ({
       {loading ? (
         <Skeleton variant="title" width="60%" className="mt-2" />
       ) : (
-        <p className="pulso-resource-card__value" title={formatCurrency(value)}>
-          {formatCurrency(value)}
-        </p>
+        <TruncatedText as="p" className="pulso-resource-card__value" text={formatCurrency(value)} />
       )}
 
       {subtitle && !loading && (

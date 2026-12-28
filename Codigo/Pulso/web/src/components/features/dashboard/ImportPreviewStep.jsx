@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/design-system/components/data-display/TruncatedText/TruncatedText.jsx'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { AlertTriangle, FileText, Wallet } from 'lucide-react'
@@ -51,8 +52,7 @@ export function ImportPreviewStep({
   const comSaldoExtrato = isOrigemComSaldoExtrato(origem)
 
   const podeConfirmar =
-    (selecionadas > 0 && semCategoria === 0) ||
-    (selecionadas === 0 && saldoExtrato > 0 && comSaldoExtrato)
+    (selecionadas > 0 && semCategoria === 0) || (selecionadas === 0 && saldoExtrato > 0 && comSaldoExtrato)
 
   const toggleAll = (checked) => {
     onChangeLinhas((prev) =>
@@ -81,14 +81,12 @@ export function ImportPreviewStep({
     <div className="dashboard-import-preview">
       {(origemLabel || arquivoNome) && (
         <div className="dashboard-import-preview__meta">
-          {origemLabel ? (
-            <span className="dashboard-import-preview__badge">{origemLabel}</span>
-          ) : null}
+          {origemLabel ? <span className="dashboard-import-preview__badge">{origemLabel}</span> : null}
           {arquivoNome ? (
-            <span className="dashboard-import-preview__file" title={arquivoNome}>
+            <TruncatedText className="dashboard-import-preview__file" text={arquivoNome}>
               <FileText size={14} aria-hidden />
               {arquivoNome}
-            </span>
+            </TruncatedText>
           ) : null}
         </div>
       )}
@@ -115,11 +113,7 @@ export function ImportPreviewStep({
             </div>
           </div>
           <div className="dashboard-import-preview__saldo-input">
-            <InputMoney
-              label="Saldo atual"
-              value={saldoExtrato}
-              onChange={onSaldoExtratoChange}
-            />
+            <InputMoney label="Saldo atual" value={saldoExtrato} onChange={onSaldoExtratoChange} />
           </div>
         </div>
       ) : null}
@@ -135,11 +129,7 @@ export function ImportPreviewStep({
       ) : null}
 
       <div className="dashboard-import-preview__toolbar">
-        <Checkbox
-          checked={todasSelecionadas}
-          onChange={toggleAll}
-          label="Selecionar todas (exceto duplicatas)"
-        />
+        <Checkbox checked={todasSelecionadas} onChange={toggleAll} label="Selecionar todas (exceto duplicatas)" />
         <span className="dashboard-import-preview__toolbar-count">
           {selecionadas} de {importaveis} marcadas
         </span>
@@ -152,8 +142,12 @@ export function ImportPreviewStep({
               <th scope="col" className="col-check" aria-label="Incluir" />
               <th scope="col">Data</th>
               <th scope="col">Descrição</th>
-              <th scope="col" className="col-value">Valor</th>
-              <th scope="col" className="col-category">Categoria</th>
+              <th scope="col" className="col-value">
+                Valor
+              </th>
+              <th scope="col" className="col-category">
+                Categoria
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -185,9 +179,7 @@ export function ImportPreviewStep({
                     )}
                   </td>
                   <td className="col-date">{formatDateLabel(linha.data)}</td>
-                  <td className="col-desc" title={linha.descricao ?? ''}>
-                    {linha.descricao || '—'}
-                  </td>
+                  <TruncatedText as="td" className="col-desc" text={linha.descricao || '—'} />
                   <td className={`col-value ${linha.tipo === 'RECEITA' ? 'is-income' : 'is-expense'}`}>
                     {linha.tipo === 'RECEITA' ? '+' : '−'}
                     {formatCurrency(linha.valor)}

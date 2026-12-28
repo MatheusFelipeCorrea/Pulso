@@ -67,4 +67,7 @@ module.exports = {
     GEMINI_API_KEYS: process.env.GEMINI_API_KEYS,
     OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
     OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || 'openrouter/free',
+    GEMINI_AI_MODEL: process.env.GEMINI_AI_MODEL || 'gemini-3.1-flash-lite',
+    AI_TIMEOUT_MS: process.env.AI_TIMEOUT_MS || '20000',
+    YOUTUBE_API_KEY: process.env.YOUTUBE_API_KEY,
 };

@@ -4,6 +4,7 @@ import { cn } from '../../../utils/cn.js'
 import { inputHelperVariants } from '../../inputs/shared/inputField.styles.jsx'
 import { SelectFieldWrapper } from '../../selects/shared/SelectFieldWrapper.jsx'
 import { SelectChevron } from '../../selects/shared/SelectChevron.jsx'
+import { Tooltip } from '../../data-display/Tooltip/Tooltip.jsx'
 import { usePickerDropdown } from '../shared/usePickerDropdown.js'
 import { PickerTrigger } from '../shared/PickerTrigger.jsx'
 import { pickerDropdownVariants } from '../shared/picker.styles.jsx'
@@ -123,45 +124,68 @@ export const TimePicker = ({
       <SelectFieldWrapper label={label} error={error} disabled={disabled} id={id} className={className}>
         <div className="inline-flex items-center gap-2">
           <div className="flex flex-col items-center gap-1">
-            <button type="button" disabled={disabled} onClick={() => adjust('hour', 1)} className="text-[var(--ds-color-text-secondary)] hover:text-[var(--ds-color-text)]">
-              <ChevronUp size={16} />
-            </button>
+            <Tooltip content="Aumentar hora" position="top">
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => adjust('hour', 1)}
+                className="text-[var(--ds-color-text-secondary)] hover:text-[var(--ds-color-text)]"
+                aria-label="Aumentar hora"
+              >
+                <ChevronUp size={16} />
+              </button>
+            </Tooltip>
             <span className="min-w-[2.5rem] rounded-[var(--ds-radius-md)] border border-[var(--ds-color-select-border)] bg-[var(--ds-color-select-bg)] px-3 py-2 text-center text-sm">
               {String(hour).padStart(2, '0')}
             </span>
-            <button type="button" disabled={disabled} onClick={() => adjust('hour', -1)} className="text-[var(--ds-color-text-secondary)] hover:text-[var(--ds-color-text)]">
-              <ChevronDown size={16} />
-            </button>
+            <Tooltip content="Diminuir hora" position="bottom">
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => adjust('hour', -1)}
+                className="text-[var(--ds-color-text-secondary)] hover:text-[var(--ds-color-text)]"
+                aria-label="Diminuir hora"
+              >
+                <ChevronDown size={16} />
+              </button>
+            </Tooltip>
           </div>
           <span className="text-lg text-[var(--ds-color-text-secondary)]">:</span>
           <div className="flex flex-col items-center gap-1">
-            <button type="button" disabled={disabled} onClick={() => adjust('minute', 1)} className="text-[var(--ds-color-text-secondary)] hover:text-[var(--ds-color-text)]">
-              <ChevronUp size={16} />
-            </button>
+            <Tooltip content="Aumentar minuto" position="top">
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => adjust('minute', 1)}
+                className="text-[var(--ds-color-text-secondary)] hover:text-[var(--ds-color-text)]"
+                aria-label="Aumentar minuto"
+              >
+                <ChevronUp size={16} />
+              </button>
+            </Tooltip>
             <span className="min-w-[2.5rem] rounded-[var(--ds-radius-md)] border border-[var(--ds-color-select-border)] bg-[var(--ds-color-select-bg)] px-3 py-2 text-center text-sm">
               {String(minute).padStart(2, '0')}
             </span>
-            <button type="button" disabled={disabled} onClick={() => adjust('minute', -1)} className="text-[var(--ds-color-text-secondary)] hover:text-[var(--ds-color-text)]">
-              <ChevronDown size={16} />
-            </button>
+            <Tooltip content="Diminuir minuto" position="bottom">
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => adjust('minute', -1)}
+                className="text-[var(--ds-color-text-secondary)] hover:text-[var(--ds-color-text)]"
+                aria-label="Diminuir minuto"
+              >
+                <ChevronDown size={16} />
+              </button>
+            </Tooltip>
           </div>
         </div>
-        {disabled && disabledLabel && (
-          <p className={inputHelperVariants({ type: 'helper' })}>{disabledLabel}</p>
-        )}
+        {disabled && disabledLabel && <p className={inputHelperVariants({ type: 'helper' })}>{disabledLabel}</p>}
       </SelectFieldWrapper>
     )
   }
 
   return (
-    <SelectFieldWrapper
-      label={label}
-      error={error}
-      disabled={disabled}
-      isOpen={isOpen}
-      id={id}
-      className={className}
-    >
+    <SelectFieldWrapper label={label} error={error} disabled={disabled} isOpen={isOpen} id={id} className={className}>
       <div ref={ref} className="relative w-60 max-w-full">
         <PickerTrigger
           id={id}

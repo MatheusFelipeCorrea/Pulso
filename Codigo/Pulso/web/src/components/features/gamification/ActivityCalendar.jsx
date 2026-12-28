@@ -1,4 +1,5 @@
 import { CalendarDays } from 'lucide-react'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { GamificationBlock, BlocoVazio } from './GamificationBlock.jsx'
 import { calendarioDeAtividade } from '@/utils/gamification/achievementsView.js'
 
@@ -35,21 +36,25 @@ export function ActivityCalendar({ atividade, streak, loading, error, onRetry, c
                 {letra}
               </span>
             ))}
-            {semanas
-              .flat()
-              .map((celula, i) =>
-                celula ? (
+            {semanas.flat().map((celula, i) =>
+              celula ? (
+                <Tooltip
+                  key={celula.dia}
+                  content={`${celula.rotulo}${celula.ativo ? ' · ativo' : ''}`}
+                  delay={100}
+                  fullWidth
+                  wrapperClassName="ach-calendario__dica"
+                >
                   <span
-                    key={celula.dia}
                     className="ach-calendario__dia"
                     data-ativo={celula.ativo || undefined}
                     data-hoje={celula.hoje || undefined}
-                    title={`${celula.rotulo}${celula.ativo ? ' · ativo' : ''}`}
                   />
-                ) : (
-                  <span key={`vazio-${i}`} className="ach-calendario__dia ach-calendario__dia--fora" />
-                )
-              )}
+                </Tooltip>
+              ) : (
+                <span key={`vazio-${i}`} className="ach-calendario__dia ach-calendario__dia--fora" />
+              )
+            )}
           </div>
           <div className="ach-calendario__legenda">
             {streak?.atual ? (

@@ -1,10 +1,10 @@
 ---
 card_id: "PULSO-TASK-145"
 title: "Backend — projeções e alertas determinísticos"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-072"
@@ -46,7 +46,7 @@ Saída tipada para o prompt e para a UI (mesmo sem Gemini).
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Fórmulas documentadas
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar utils de projeção/alerta
+- Nada

@@ -7,6 +7,7 @@ import { IconButton } from '@/design-system/components/buttons/IconButton/IconBu
 import { NotificationBell } from '@/components/layouts/NotificationBell/NotificationBell.jsx'
 import { UserMenu } from '@/components/layouts/UserMenu/UserMenu.jsx'
 import { useUserSync } from '@/hooks/useUserSync.js'
+import { ChatLauncher } from '@/components/features/chatbot/ChatLauncher.jsx'
 
 export function MainLayout() {
   const isDesktop = useIsDesktop()
@@ -52,6 +53,8 @@ export function MainLayout() {
           <Outlet />
         </main>
       </div>
+
+      <ChatLauncher />
     </div>
   )
 }

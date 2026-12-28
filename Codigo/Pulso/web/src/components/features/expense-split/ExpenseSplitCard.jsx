@@ -14,14 +14,7 @@ function formatDate(iso) {
   return format(parseISO(iso), 'dd/MM/yyyy', { locale: ptBR })
 }
 
-export function ExpenseSplitCard({
-  divisao,
-  onView,
-  onEdit,
-  onDelete,
-  onMarcarPago,
-  onCriarLembrete,
-}) {
+export function ExpenseSplitCard({ divisao, onView, onEdit, onDelete, onMarcarPago, onCriarLembrete }) {
   const participantes = getParticipantesVisiveis(divisao)
   const pagador = getPagador(divisao)
   const pagos = participantes.filter((p) => p.status === 'PAGO')
@@ -37,9 +30,7 @@ export function ExpenseSplitCard({
           className="expense-split-card__icon"
           style={{
             color: divisao.cor ?? undefined,
-            background: divisao.cor
-              ? `color-mix(in srgb, ${divisao.cor} 14%, transparent)`
-              : undefined,
+            background: divisao.cor ? `color-mix(in srgb, ${divisao.cor} 14%, transparent)` : undefined,
           }}
           aria-hidden
         >
@@ -70,9 +61,7 @@ export function ExpenseSplitCard({
               {pagos.length} de {participantes.length} {participantes.length === 1 ? 'pago' : 'pagos'}
             </span>
             {valorPendente > 0 ? (
-              <span className="expense-split-card__progress-pending">
-                Falta {formatCurrency(valorPendente)}
-              </span>
+              <span className="expense-split-card__progress-pending">Falta {formatCurrency(valorPendente)}</span>
             ) : (
               <span className="expense-split-card__progress-done">Tudo acertado</span>
             )}
@@ -100,12 +89,8 @@ export function ExpenseSplitCard({
             >
               <Avatar name={participante.nome} size="sm" fallback="color" />
               <div className="expense-split-card__participant-info">
-                <span className="expense-split-card__participant-name">
-                  {participante.nome}
-                </span>
-                <strong className="expense-split-card__participant-value">
-                  {formatCurrency(participante.valor)}
-                </strong>
+                <span className="expense-split-card__participant-name">{participante.nome}</span>
+                <strong className="expense-split-card__participant-value">{formatCurrency(participante.valor)}</strong>
               </div>
               <Badge variant={pago ? 'success' : 'warning'} size="sm">
                 {pago ? 'Pago' : 'Pendente'}
@@ -116,6 +101,7 @@ export function ExpenseSplitCard({
                     <IconButton
                       variant="ghost"
                       size="sm"
+                      tooltip={false}
                       ariaLabel={`Marcar ${participante.nome} como pago`}
                       icon={<Check size={14} />}
                       onClick={() => onMarcarPago?.(divisao, participante)}

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
+import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
@@ -40,27 +41,19 @@ export function GroupContributionModal({
   const [data, setData] = useState(new Date())
   const [error, setError] = useState('')
 
-  const meta =
-    metasAtivas.find((m) => m.id === selectedMetaId) ??
-    metasAtivas[0] ??
-    grupo?.meta
+  const meta = metasAtivas.find((m) => m.id === selectedMetaId) ?? metasAtivas[0] ?? grupo?.meta
   const membros = grupo?.membros ?? []
   const aportes = useMemo(() => mergeMetaAportes(meta, membros), [meta, membros])
-  const meuAporte = useMemo(
-    () => aportes.find((item) => item.souEu) ?? { total: '0.00' },
-    [aportes]
-  )
+  const meuAporte = useMemo(() => aportes.find((item) => item.souEu) ?? { total: '0.00' }, [aportes])
 
   const valorAtualGrupo = Number(meta?.valorAtual ?? 0)
   const valorAlvoGrupo = Number(meta?.valorAlvo ?? 0)
-  const percentualAtual =
-    valorAlvoGrupo > 0 ? Math.min(100, Math.round((valorAtualGrupo / valorAlvoGrupo) * 100)) : 0
+  const percentualAtual = valorAlvoGrupo > 0 ? Math.min(100, Math.round((valorAtualGrupo / valorAlvoGrupo) * 100)) : 0
   const progressoAtual = valorAlvoGrupo > 0 ? Math.min(valorAtualGrupo, valorAlvoGrupo) : 0
   const meuTotalAtual = Number(meuAporte.total ?? 0)
   const novoTotalPessoal = meuTotalAtual + Number(valor || 0)
   const novoTotalGrupo = valorAtualGrupo + Number(valor || 0)
-  const novoPercentual =
-    valorAlvoGrupo > 0 ? Math.min(100, Math.round((novoTotalGrupo / valorAlvoGrupo) * 100)) : 0
+  const novoPercentual = valorAlvoGrupo > 0 ? Math.min(100, Math.round((novoTotalGrupo / valorAlvoGrupo) * 100)) : 0
   const metaConcluida = valorAlvoGrupo > 0 && novoTotalGrupo >= valorAlvoGrupo
   const totalArrecadado = aportes.reduce((sum, item) => sum + Number(item.total ?? 0), 0)
 
@@ -128,13 +121,8 @@ export function GroupContributionModal({
                   <span className="group-contribution-modal__progress-highlight">
                     {formatCurrency(meta.valorAtual)}
                   </span>{' '}
-                  de{' '}
-                  <span className="group-contribution-modal__progress-muted">
-                    {formatCurrency(meta.valorAlvo)}
-                  </span>{' '}
-                  <span className="group-contribution-modal__progress-highlight">
-                    ({percentualAtual}%)
-                  </span>
+                  de <span className="group-contribution-modal__progress-muted">{formatCurrency(meta.valorAlvo)}</span>{' '}
+                  <span className="group-contribution-modal__progress-highlight">({percentualAtual}%)</span>
                 </p>
                 <ProgressBar
                   value={progressoAtual}
@@ -179,20 +167,17 @@ export function GroupContributionModal({
           <section className="group-contribution-modal__inputs" aria-label="Seu aporte">
             <h3>Seu aporte</h3>
             {metasAtivas.length > 1 ? (
-              <div className="group-contribution-modal__meta-select">
-                <label htmlFor="meta-aporte">Meta</label>
-                <select
-                  id="meta-aporte"
-                  value={meta?.id ?? ''}
-                  onChange={(event) => onMetaChange?.(event.target.value)}
-                >
-                  {metasAtivas.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.nome}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <Select
+                id="meta-aporte"
+                label={
+                  <FormFieldLabel icon={Target} tone="purple">
+                    Meta
+                  </FormFieldLabel>
+                }
+                options={metasAtivas.map((item) => ({ value: item.id, label: item.nome }))}
+                value={meta?.id ?? null}
+                onChange={(id) => onMetaChange?.(id)}
+              />
             ) : null}
             <div className="group-contribution-modal__row">
               <InputMoney

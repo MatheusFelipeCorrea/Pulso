@@ -1,10 +1,10 @@
 ---
 card_id: "PULSO-TASK-148"
 title: "Backend — rotas /insights e regenerar"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-074"
@@ -46,7 +46,7 @@ Remover trava “1 insight/mês impede tudo” do service legado.
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Contratos HTTP definidos
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar rotas e cota
+- Nada

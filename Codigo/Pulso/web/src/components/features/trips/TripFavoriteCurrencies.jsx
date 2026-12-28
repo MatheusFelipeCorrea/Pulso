@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react'
 import { CurrencyFlag } from '@/components/features/trips/CurrencyFlag.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 
 const CAROUSEL_THRESHOLD = 5
@@ -22,12 +23,7 @@ function formatRate(value) {
   return formatCurrency(amount)
 }
 
-export function TripFavoriteCurrencies({
-  favoritas = [],
-  catalog = [],
-  onToggleFavorite,
-  onAddFavorite,
-}) {
+export function TripFavoriteCurrencies({ favoritas = [], catalog = [], onToggleFavorite, onAddFavorite }) {
   const catalogMap = Object.fromEntries(catalog.map((item) => [item.code, item]))
   const isCarousel = favoritas.length >= CAROUSEL_THRESHOLD
   const trackRef = useRef(null)
@@ -108,14 +104,16 @@ export function TripFavoriteCurrencies({
             <article key={item.code} className="trips-favorites__card">
               <div className="trips-favorites__card-top">
                 <CurrencyFlag code={item.code} size={24} />
-                <button
-                  type="button"
-                  className="trips-favorites__star is-active"
-                  aria-label={`Remover ${item.code} dos favoritos`}
-                  onClick={() => onToggleFavorite?.(item.code)}
-                >
-                  <Star size={14} fill="currentColor" />
-                </button>
+                <Tooltip content={`Remover ${item.code} dos favoritos`} position="left">
+                  <button
+                    type="button"
+                    className="trips-favorites__star is-active"
+                    aria-label={`Remover ${item.code} dos favoritos`}
+                    onClick={() => onToggleFavorite?.(item.code)}
+                  >
+                    <Star size={14} fill="currentColor" />
+                  </button>
+                </Tooltip>
               </div>
 
               <div className="trips-favorites__info">

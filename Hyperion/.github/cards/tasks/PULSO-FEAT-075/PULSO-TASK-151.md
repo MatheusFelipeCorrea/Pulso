@@ -1,10 +1,10 @@
 ---
 card_id: "PULSO-TASK-151"
 title: "Frontend — seções do painel e CSS"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-075"
@@ -46,7 +46,7 @@ Implementar cards/seções e estilos responsivos.
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Mapa de seções definido
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Implementar componentes e CSS
+- Nada

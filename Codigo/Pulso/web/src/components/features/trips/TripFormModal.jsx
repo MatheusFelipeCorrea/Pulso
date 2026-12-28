@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
@@ -330,9 +331,7 @@ export function TripFormModal({
                   destino,
                   destinoMeta,
                   moeda:
-                    moedaSugerida && catalog.some((item) => item.code === moedaSugerida)
-                      ? moedaSugerida
-                      : prev.moeda,
+                    moedaSugerida && catalog.some((item) => item.code === moedaSugerida) ? moedaSugerida : prev.moeda,
                 }))
               }
               label={
@@ -356,8 +355,7 @@ export function TripFormModal({
                 setForm((prev) => ({
                   ...prev,
                   moeda,
-                  viagemVinculadaId:
-                    groupMode && prev.viagemVinculadaId ? null : prev.viagemVinculadaId,
+                  viagemVinculadaId: groupMode && prev.viagemVinculadaId ? null : prev.viagemVinculadaId,
                 }))
               }
               exclude={[]}
@@ -369,9 +367,7 @@ export function TripFormModal({
               }
             />
 
-            {catalog.length === 0 ? (
-              <p className="trip-form__hint">Carregando moedas disponíveis...</p>
-            ) : null}
+            {catalog.length === 0 ? <p className="trip-form__hint">Carregando moedas disponíveis...</p> : null}
 
             {cotacao && !isDomesticCurrency ? (
               <div className="trip-form__rate-box">
@@ -392,7 +388,12 @@ export function TripFormModal({
                       : 'recentemente'}
                   </span>
                 </div>
-                <Info size={14} aria-hidden className="trip-form__rate-info" />
+                {/* <Info size={14} aria-hidden className="trip-form__rate-info" /> */}
+                <Tooltip content="Cotação de referência (AwesomeAPI). O valor real pode variar na hora da compra.">
+                  <span className="trip-form__rate-info" tabIndex={0} role="img" aria-label="Sobre a cotação">
+                    <Info size={14} aria-hidden />
+                  </span>
+                </Tooltip>
               </div>
             ) : null}
           </div>
@@ -409,8 +410,7 @@ export function TripFormModal({
                 setForm((prev) => ({
                   ...prev,
                   dataPrevista: date,
-                  viagemVinculadaId:
-                    groupMode && prev.viagemVinculadaId ? null : prev.viagemVinculadaId,
+                  viagemVinculadaId: groupMode && prev.viagemVinculadaId ? null : prev.viagemVinculadaId,
                 }))
               }
               minDate={new Date()}
@@ -423,8 +423,7 @@ export function TripFormModal({
               <section className="trip-form__section">
                 <div className="trip-form__toggle-row">
                   <FormFieldLabel icon={Link2} tone="purple">
-                    Vincular a uma meta financeira?{' '}
-                    <span className="trip-form__optional">(opcional)</span>
+                    Vincular a uma meta financeira? <span className="trip-form__optional">(opcional)</span>
                   </FormFieldLabel>
                   <Toggle
                     checked={form.vincularMeta}
@@ -453,8 +452,7 @@ export function TripFormModal({
                         <div>
                           <strong>{selectedMeta.nome}</strong>
                           <span>
-                            {formatCurrency(selectedMeta.valorAtual)} de{' '}
-                            {formatCurrency(selectedMeta.valorAlvo)} (
+                            {formatCurrency(selectedMeta.valorAtual)} de {formatCurrency(selectedMeta.valorAlvo)} (
                             {Math.round(Number(selectedMeta.percentual))}%)
                           </span>
                         </div>

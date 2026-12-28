@@ -1,15 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Camera, Users } from 'lucide-react'
 import { groupAccentFromName } from '@/utils/groupInvite.js'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 
-export function GroupThumbnail({
-  nome,
-  src = null,
-  className = '',
-  size = 'md',
-  editable = false,
-  onEdit,
-}) {
+export function GroupThumbnail({ nome, src = null, className = '', size = 'md', editable = false, onEdit }) {
   const [from, to] = groupAccentFromName(nome)
   const isSm = size === 'sm'
   const isLg = size === 'lg'
@@ -41,29 +35,17 @@ export function GroupThumbnail({
       }}
     >
       {showImage ? (
-        <img
-          src={src}
-          alt=""
-          className="group-thumbnail__image"
-          onError={() => setImgError(true)}
-        />
+        <img src={src} alt="" className="group-thumbnail__image" onError={() => setImgError(true)} />
       ) : (
-        <Users
-          size={isSm ? 22 : isLg ? 32 : 28}
-          className={isSm ? undefined : 'group-card__media-icon'}
-          aria-hidden
-        />
+        <Users size={isSm ? 22 : isLg ? 32 : 28} className={isSm ? undefined : 'group-card__media-icon'} aria-hidden />
       )}
 
       {editable ? (
-        <button
-          type="button"
-          className="group-thumbnail__edit"
-          aria-label="Alterar imagem do grupo"
-          onClick={onEdit}
-        >
-          <Camera size={isSm ? 14 : 16} aria-hidden />
-        </button>
+        <Tooltip content="Alterar imagem do grupo" position="bottom" bare>
+          <button type="button" className="group-thumbnail__edit" aria-label="Alterar imagem do grupo" onClick={onEdit}>
+            <Camera size={isSm ? 14 : 16} aria-hidden />
+          </button>
+        </Tooltip>
       ) : null}
     </div>
   )

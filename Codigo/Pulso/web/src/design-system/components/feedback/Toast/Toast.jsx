@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { CheckCircle, XCircle, AlertTriangle, Info, X } from 'lucide-react'
 import { cn } from '../../../utils/cn.js'
+import { Tooltip } from '../../data-display/Tooltip/Tooltip.jsx'
 
 const TYPE_CONFIG = {
   success: {
@@ -27,15 +28,7 @@ const TYPE_CONFIG = {
  * Estrutura: borda lateral | ícone circular sólido | título + mensagem | X
  * Barra de progresso na base com trilha neutra.
  */
-export const Toast = ({
-  id,
-  type = 'info',
-  title,
-  message,
-  duration = 4000,
-  onClose,
-  className,
-}) => {
+export const Toast = ({ id, type = 'info', title, message, duration = 4000, onClose, className }) => {
   const [progress, setProgress] = useState(100)
   const [isExiting, setIsExiting] = useState(false)
 
@@ -80,11 +73,7 @@ export const Toast = ({
     >
       <div className="ds-toast__body">
         <div className="ds-toast__icon" aria-hidden>
-          <Icon
-            size={22}
-            strokeWidth={isWarning ? 2.5 : 2.25}
-            fill={isWarning ? 'currentColor' : 'none'}
-          />
+          <Icon size={22} strokeWidth={isWarning ? 2.5 : 2.25} fill={isWarning ? 'currentColor' : 'none'} />
         </div>
 
         <div className="ds-toast__content">
@@ -92,21 +81,15 @@ export const Toast = ({
           {message ? <p className="ds-toast__message">{message}</p> : null}
         </div>
 
-        <button
-          type="button"
-          onClick={handleClose}
-          className="ds-toast__close"
-          aria-label="Fechar notificação"
-        >
-          <X size={18} strokeWidth={2} />
-        </button>
+        <Tooltip content="Fechar" position="left" bare>
+          <button type="button" onClick={handleClose} className="ds-toast__close" aria-label="Fechar notificação">
+            <X size={18} strokeWidth={2} />
+          </button>
+        </Tooltip>
       </div>
 
       <div className="ds-toast__progress" aria-hidden>
-        <div
-          className="ds-toast__progress-bar"
-          style={{ width: `${Math.max(0, progress)}%` }}
-        />
+        <div className="ds-toast__progress-bar" style={{ width: `${Math.max(0, progress)}%` }} />
       </div>
     </div>
   )

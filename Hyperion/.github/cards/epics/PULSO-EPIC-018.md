@@ -1,4 +1,4 @@
-﻿---
+---
 card_id: "PULSO-EPIC-018"
 title: "Relatórios Financeiros"
 status: "Done"

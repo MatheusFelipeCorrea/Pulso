@@ -43,11 +43,7 @@ export function Sidebar({ mobile = false, onClose, sidebarState }) {
 
   return (
     <aside
-      className={cn(
-        'sidebar',
-        collapsed && 'sidebar--collapsed',
-        mobile && 'sidebar--mobile'
-      )}
+      className={cn('sidebar', collapsed && 'sidebar--collapsed', mobile && 'sidebar--mobile')}
       aria-label="Navegação principal"
     >
       <div className="sidebar__inner">
@@ -64,6 +60,7 @@ export function Sidebar({ mobile = false, onClose, sidebarState }) {
             <IconButton
               variant="ghost"
               size="sm"
+              tooltipPosition="bottom"
               ariaLabel={collapsed ? 'Expandir menu' : 'Recolher menu'}
               icon={collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
               onClick={toggleCollapse}
@@ -75,12 +72,7 @@ export function Sidebar({ mobile = false, onClose, sidebarState }) {
         {/* Busca */}
         {!collapsed && (
           <div className="sidebar-search">
-            <InputSearch
-              size="compact"
-              placeholder="Buscar..."
-              value={searchQuery}
-              onChange={setSearchQuery}
-            />
+            <InputSearch size="compact" placeholder="Buscar..." value={searchQuery} onChange={setSearchQuery} />
           </div>
         )}
 
@@ -131,12 +123,7 @@ export function SidebarDrawer({ open, onClose, sidebarState }) {
 
   return (
     <>
-      <button
-        type="button"
-        className="sidebar-backdrop"
-        aria-label="Fechar menu"
-        onClick={onClose}
-      />
+      <button type="button" className="sidebar-backdrop" aria-label="Fechar menu" onClick={onClose} />
       <div className="sidebar-drawer">
         <Sidebar mobile onClose={onClose} sidebarState={sidebarState} />
       </div>

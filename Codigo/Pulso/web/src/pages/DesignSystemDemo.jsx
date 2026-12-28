@@ -62,9 +62,7 @@ export default function DesignSystemDemo() {
   const handleMarkDemoRead = (id) => {
     setMarkingReadId(id)
     setTimeout(() => {
-      setDemoNotifications((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-      )
+      setDemoNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
       setMarkingReadId(null)
     }, 300)
   }
@@ -83,25 +81,26 @@ export default function DesignSystemDemo() {
       <div className="max-w-7xl mx-auto mb-12">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-bold text-[var(--ds-color-primary)] mb-2">
-              💜 Pulso Design System
-            </h1>
+            <h1 className="text-4xl font-bold text-[var(--ds-color-primary)] mb-2">💜 Pulso Design System</h1>
             <p className="text-[var(--ds-color-text-secondary)]">
               Biblioteca de componentes UI genéricos e reutilizáveis
             </p>
             <nav className="flex flex-wrap gap-3 mt-4 text-sm">
-              <a href="#botoes" className="text-[var(--ds-color-primary)] hover:underline">Botões</a>
+              <a href="#botoes" className="text-[var(--ds-color-primary)] hover:underline">
+                Botões
+              </a>
               <a href="#notificacoes" className="text-[var(--ds-color-primary)] hover:underline font-semibold">
                 Notificações (13 tipos)
               </a>
-              <a href="#spinners" className="text-[var(--ds-color-primary)] hover:underline">Spinners</a>
-              <a href="#tooltips" className="text-[var(--ds-color-primary)] hover:underline">Tooltips</a>
+              <a href="#spinners" className="text-[var(--ds-color-primary)] hover:underline">
+                Spinners
+              </a>
+              <a href="#tooltips" className="text-[var(--ds-color-primary)] hover:underline">
+                Tooltips
+              </a>
             </nav>
           </div>
-          <Button
-            variant={darkMode ? 'secondary' : 'primary'}
-            onClick={toggleDarkMode}
-          >
+          <Button variant={darkMode ? 'secondary' : 'primary'} onClick={toggleDarkMode}>
             {darkMode ? '☀️ Modo Claro' : '🌙 Modo Escuro'}
           </Button>
         </div>
@@ -112,16 +111,12 @@ export default function DesignSystemDemo() {
             SECTION: BUTTONS
             ============================================================ */}
         <section id="botoes">
-          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">
-            Botões
-          </h2>
+          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">Botões</h2>
 
           {/* Variantes */}
           <div className="space-y-6">
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Variantes
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Variantes</h3>
               <div className="flex flex-wrap gap-4">
                 <Button variant="primary">Primary</Button>
                 <Button variant="secondary">Secondary</Button>
@@ -133,28 +128,28 @@ export default function DesignSystemDemo() {
 
             {/* Tamanhos */}
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Tamanhos
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Tamanhos</h3>
               <div className="flex flex-wrap items-center gap-4">
-                <Button variant="primary" size="sm">Small (32px)</Button>
-                <Button variant="primary" size="md">Medium (40px)</Button>
-                <Button variant="primary" size="lg">Large (48px)</Button>
+                <Button variant="primary" size="sm">
+                  Small (32px)
+                </Button>
+                <Button variant="primary" size="md">
+                  Medium (40px)
+                </Button>
+                <Button variant="primary" size="lg">
+                  Large (48px)
+                </Button>
               </div>
             </div>
 
             {/* Estados */}
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Estados
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Estados</h3>
               <div className="flex flex-wrap gap-4">
-                <Button variant="primary" disabled>Disabled</Button>
-                <Button
-                  variant="primary"
-                  loading={loadingButtons.btn1}
-                  onClick={() => handleLoadingDemo('btn1')}
-                >
+                <Button variant="primary" disabled>
+                  Disabled
+                </Button>
+                <Button variant="primary" loading={loadingButtons.btn1} onClick={() => handleLoadingDemo('btn1')}>
                   {loadingButtons.btn1 ? 'Carregando...' : 'Clique para Loading'}
                 </Button>
               </div>
@@ -162,9 +157,7 @@ export default function DesignSystemDemo() {
 
             {/* Com ícones */}
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Com Ícones
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Com Ícones</h3>
               <div className="flex flex-wrap gap-4">
                 <Button variant="primary" leftIcon={<Plus size={20} />}>
                   Criar novo
@@ -180,9 +173,7 @@ export default function DesignSystemDemo() {
 
             {/* Full Width */}
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Full Width
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Full Width</h3>
               <Button variant="primary" fullWidth>
                 Botão 100% largura
               </Button>
@@ -194,64 +185,69 @@ export default function DesignSystemDemo() {
             SECTION: ICON BUTTONS
             ============================================================ */}
         <section>
-          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">
-            Icon Buttons (Circulares)
-          </h2>
+          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">Icon Buttons (Circulares)</h2>
 
           <div className="space-y-6">
             {/* Variantes */}
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Variantes
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Variantes</h3>
               <div className="flex flex-wrap gap-4">
                 <Tooltip content="Editar">
-                  <IconButton variant="primary" icon={<Edit size={20} />} ariaLabel="Editar" />
+                  <IconButton tooltip={false} variant="primary" icon={<Edit size={20} />} ariaLabel="Editar" />
                 </Tooltip>
                 <Tooltip content="Fechar">
-                  <IconButton variant="secondary" icon={<X size={20} />} ariaLabel="Fechar" />
+                  <IconButton tooltip={false} variant="secondary" icon={<X size={20} />} ariaLabel="Fechar" />
                 </Tooltip>
                 <Tooltip content="Adicionar">
-                  <IconButton variant="ghost" icon={<Plus size={20} />} ariaLabel="Adicionar" />
+                  <IconButton tooltip={false} variant="ghost" icon={<Plus size={20} />} ariaLabel="Adicionar" />
                 </Tooltip>
                 <Tooltip content="Excluir">
-                  <IconButton variant="danger" icon={<Trash size={20} />} ariaLabel="Excluir" />
+                  <IconButton tooltip={false} variant="danger" icon={<Trash size={20} />} ariaLabel="Excluir" />
                 </Tooltip>
                 <Tooltip content="Confirmar">
-                  <IconButton variant="success" icon={<Check size={20} />} ariaLabel="Confirmar" />
+                  <IconButton tooltip={false} variant="success" icon={<Check size={20} />} ariaLabel="Confirmar" />
                 </Tooltip>
               </div>
             </div>
 
             {/* Tamanhos */}
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Tamanhos
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Tamanhos</h3>
               <div className="flex flex-wrap items-center gap-4">
                 <Tooltip content="Small (32px)">
-                  <IconButton variant="primary" size="sm" icon={<Edit size={16} />} ariaLabel="Small" />
+                  <IconButton tooltip={false} variant="primary" size="sm" icon={<Edit size={16} />} ariaLabel="Small" />
                 </Tooltip>
                 <Tooltip content="Medium (40px)">
-                  <IconButton variant="primary" size="md" icon={<Edit size={20} />} ariaLabel="Medium" />
+                  <IconButton
+                    tooltip={false}
+                    variant="primary"
+                    size="md"
+                    icon={<Edit size={20} />}
+                    ariaLabel="Medium"
+                  />
                 </Tooltip>
                 <Tooltip content="Large (48px)">
-                  <IconButton variant="primary" size="lg" icon={<Edit size={20} />} ariaLabel="Large" />
+                  <IconButton tooltip={false} variant="primary" size="lg" icon={<Edit size={20} />} ariaLabel="Large" />
                 </Tooltip>
               </div>
             </div>
 
             {/* Estados */}
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Estados
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Estados</h3>
               <div className="flex flex-wrap gap-4">
                 <Tooltip content="Desabilitado">
-                  <IconButton variant="primary" icon={<Edit size={20} />} disabled ariaLabel="Disabled" />
+                  <IconButton
+                    tooltip={false}
+                    variant="primary"
+                    icon={<Edit size={20} />}
+                    disabled
+                    ariaLabel="Disabled"
+                  />
                 </Tooltip>
                 <Tooltip content="Loading">
                   <IconButton
+                    tooltip={false}
                     variant="primary"
                     icon={<Check size={20} />}
                     loading={loadingButtons.icon1}
@@ -268,9 +264,7 @@ export default function DesignSystemDemo() {
             SECTION: SPINNER
             ============================================================ */}
         <section>
-          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">
-            Spinner (Circular - SVG)
-          </h2>
+          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">Spinner (Circular - SVG)</h2>
 
           <div className="space-y-6">
             {/* Tamanhos */}
@@ -356,21 +350,15 @@ export default function DesignSystemDemo() {
             SECTION: SPINNER DOTS
             ============================================================ */}
         <section>
-          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">
-            Spinner Dots (3 pontinhos)
-          </h2>
+          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">Spinner Dots (3 pontinhos)</h2>
 
           <div className="space-y-6">
             {/* Exemplo padrão */}
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Padrão
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Padrão</h3>
               <div className="flex items-center gap-4">
                 <SpinnerDots />
-                <span className="text-sm text-[var(--ds-color-text-secondary)]">
-                  3 pontos pulsando em sequência
-                </span>
+                <span className="text-sm text-[var(--ds-color-text-secondary)]">3 pontos pulsando em sequência</span>
               </div>
             </div>
 
@@ -382,15 +370,11 @@ export default function DesignSystemDemo() {
               <div className="space-y-4">
                 <div className="flex items-center gap-3 p-4 bg-[var(--ds-color-surface)] rounded-lg">
                   <SpinnerDots />
-                  <span className="text-sm text-[var(--ds-color-text-secondary)]">
-                    Buscando transações...
-                  </span>
+                  <span className="text-sm text-[var(--ds-color-text-secondary)]">Buscando transações...</span>
                 </div>
                 <div className="flex items-center gap-3 p-4 bg-[var(--ds-color-surface)] rounded-lg">
                   <SpinnerDots />
-                  <span className="text-sm text-[var(--ds-color-text-secondary)]">
-                    Gerando insights...
-                  </span>
+                  <span className="text-sm text-[var(--ds-color-text-secondary)]">Gerando insights...</span>
                 </div>
                 <div className="flex items-center gap-3 p-4 bg-[var(--ds-color-surface)] rounded-lg">
                   <SpinnerDots />
@@ -417,9 +401,7 @@ export default function DesignSystemDemo() {
             SECTION: SPINNER FULLSCREEN (DEMO BUTTON)
             ============================================================ */}
         <section>
-          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">
-            Spinner Fullscreen (Overlay)
-          </h2>
+          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">Spinner Fullscreen (Overlay)</h2>
 
           <div className="space-y-6">
             <div>
@@ -434,12 +416,12 @@ export default function DesignSystemDemo() {
                     const overlay = document.createElement('div')
                     overlay.id = 'demo-fullscreen-spinner'
                     document.body.appendChild(overlay)
-                    
+
                     // Monta componente manualmente (demo purposes)
                     import('react-dom/client').then(({ createRoot }) => {
                       const root = createRoot(overlay)
                       root.render(<SpinnerFullscreen text="Carregando..." />)
-                      
+
                       setTimeout(() => {
                         root.unmount()
                         overlay.remove()
@@ -455,11 +437,11 @@ export default function DesignSystemDemo() {
                     const overlay = document.createElement('div')
                     overlay.id = 'demo-fullscreen-spinner-success'
                     document.body.appendChild(overlay)
-                    
+
                     import('react-dom/client').then(({ createRoot }) => {
                       const root = createRoot(overlay)
                       root.render(<SpinnerFullscreen text="Salvando..." variant="success" />)
-                      
+
                       setTimeout(() => {
                         root.unmount()
                         overlay.remove()
@@ -480,9 +462,7 @@ export default function DesignSystemDemo() {
               <div className="relative h-64 bg-[var(--ds-color-surface)] rounded-lg overflow-hidden">
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#09090B] bg-opacity-80">
                   <Spinner size="xl" variant="primary" />
-                  <p className="mt-6 text-[var(--ds-color-placeholder)] text-base font-medium">
-                    Carregando...
-                  </p>
+                  <p className="mt-6 text-[var(--ds-color-placeholder)] text-base font-medium">Carregando...</p>
                 </div>
               </div>
             </div>
@@ -493,9 +473,7 @@ export default function DesignSystemDemo() {
             SECTION: TOAST NOTIFICATIONS
             ============================================================ */}
         <section>
-          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">
-            Toast Notifications
-          </h2>
+          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">Toast Notifications</h2>
 
           <div className="space-y-6">
             {/* Tipos */}
@@ -504,16 +482,10 @@ export default function DesignSystemDemo() {
                 4 Tipos (clique para testar)
               </h3>
               <div className="flex flex-wrap gap-4">
-                <Button
-                  variant="success"
-                  onClick={() => toast.success('Transação salva com sucesso')}
-                >
+                <Button variant="success" onClick={() => toast.success('Transação salva com sucesso')}>
                   Toast Success
                 </Button>
-                <Button
-                  variant="danger"
-                  onClick={() => toast.error('Não foi possível salvar. Tente novamente.')}
-                >
+                <Button variant="danger" onClick={() => toast.error('Não foi possível salvar. Tente novamente.')}>
                   Toast Error
                 </Button>
                 <Button
@@ -560,16 +532,10 @@ export default function DesignSystemDemo() {
                 Duração Customizada
               </h3>
               <div className="flex flex-wrap gap-4">
-                <Button
-                  variant="ghost"
-                  onClick={() => toast.info('Esta mensagem fica 2 segundos', null, 2000)}
-                >
+                <Button variant="ghost" onClick={() => toast.info('Esta mensagem fica 2 segundos', null, 2000)}>
                   Toast 2s
                 </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() => toast.info('Esta mensagem fica 8 segundos', null, 8000)}
-                >
+                <Button variant="ghost" onClick={() => toast.info('Esta mensagem fica 8 segundos', null, 8000)}>
                   Toast 8s
                 </Button>
               </div>
@@ -698,9 +664,7 @@ export default function DesignSystemDemo() {
             SECTION: ALERT
             ============================================================ */}
         <section>
-          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">
-            Alert (Alerta Inline)
-          </h2>
+          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">Alert (Alerta Inline)</h2>
 
           <div className="space-y-6">
             {/* 4 Tipos */}
@@ -714,11 +678,7 @@ export default function DesignSystemDemo() {
                   title="Informação"
                   message="Esta é uma mensagem informativa inline. Diferente do Toast, o Alert permanece no fluxo da página."
                 />
-                <Alert
-                  type="success"
-                  title="Sucesso"
-                  message="Sua operação foi concluída com sucesso!"
-                />
+                <Alert type="success" title="Sucesso" message="Sua operação foi concluída com sucesso!" />
                 <Alert
                   type="warning"
                   title="Atenção"
@@ -781,11 +741,7 @@ export default function DesignSystemDemo() {
                   title="Sincronização pendente"
                   message="Há lembretes não sincronizados com Google Calendar. Conecte-se para sincronizar."
                 />
-                <Alert
-                  type="success"
-                  message="Você atingiu 100% da sua meta de economia mensal! 🎉"
-                  dismissible
-                />
+                <Alert type="success" message="Você atingiu 100% da sua meta de economia mensal! 🎉" dismissible />
                 <Alert
                   type="error"
                   title="Falha na transação"
@@ -800,13 +756,11 @@ export default function DesignSystemDemo() {
             SECTION: NOTIFICAÇÕES
             ============================================================ */}
         <section id="notificacoes">
-          <h2 className="text-2xl font-bold mb-2 text-[var(--ds-color-text)]">
-            Notificações
-          </h2>
+          <h2 className="text-2xl font-bold mb-2 text-[var(--ds-color-text)]">Notificações</h2>
           <p className="text-[var(--ds-color-text-secondary)] mb-6 max-w-3xl">
-            Preview dos 13 tipos de notificação do Pulso (claro/escuro). Teste marcar como lida,
-            marcar todas e o botão Ver. Tipos <strong>GRUPO_ATIVIDADE</strong> e{' '}
-            <strong>META_ATINGIDA</strong> são disparados pelo módulo de grupos e metas.
+            Preview dos 13 tipos de notificação do Pulso (claro/escuro). Teste marcar como lida, marcar todas e o botão
+            Ver. Tipos <strong>GRUPO_ATIVIDADE</strong> e <strong>META_ATINGIDA</strong> são disparados pelo módulo de
+            grupos e metas.
           </p>
 
           <div className="max-w-2xl">
@@ -820,11 +774,7 @@ export default function DesignSystemDemo() {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setDemoNotifications(NOTIFICATION_DEMO_ITEMS)}
-            >
+            <Button variant="secondary" size="sm" onClick={() => setDemoNotifications(NOTIFICATION_DEMO_ITEMS)}>
               Resetar demo
             </Button>
             <Button
@@ -877,9 +827,7 @@ export default function DesignSystemDemo() {
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Tamanhos
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Tamanhos</h3>
               <div className="flex items-end gap-6">
                 {['sm', 'md', 'lg'].map((size) => (
                   <AchievementBadge key={size} {...BADGES_DEMO[2]} desbloqueada size={size} />
@@ -888,9 +836,7 @@ export default function DesignSystemDemo() {
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Categorias
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Categorias</h3>
               <div className="flex flex-wrap gap-5">
                 {Object.entries(CATEGORIAS).map(([codigo, { label }]) => (
                   <div key={codigo} className="flex flex-col items-center gap-2 w-24">
@@ -909,9 +855,7 @@ export default function DesignSystemDemo() {
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Elos
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Elos</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
                 {Object.entries(ELOS).map(([tier, { nome }]) => (
                   <div key={tier} className="flex flex-col items-center gap-2">
@@ -932,16 +876,12 @@ export default function DesignSystemDemo() {
             SECTION: TOOLTIP
             ============================================================ */}
         <section id="tooltips">
-          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">
-            Tooltip
-          </h2>
+          <h2 className="text-2xl font-bold mb-6 text-[var(--ds-color-text)]">Tooltip</h2>
 
           <div className="space-y-6">
             {/* Posições */}
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">
-                Posições
-              </h3>
+              <h3 className="text-sm font-semibold text-[var(--ds-color-text-secondary)] uppercase mb-3">Posições</h3>
               <div className="flex flex-wrap gap-8 items-center justify-center py-12">
                 <Tooltip content="Tooltip no topo" position="top">
                   <Button variant="secondary">Top</Button>
@@ -965,13 +905,13 @@ export default function DesignSystemDemo() {
               </h3>
               <div className="flex flex-wrap gap-4">
                 <Tooltip content="Editar item">
-                  <IconButton variant="primary" icon={<Edit size={20} />} ariaLabel="Editar" />
+                  <IconButton tooltip={false} variant="primary" icon={<Edit size={20} />} ariaLabel="Editar" />
                 </Tooltip>
                 <Tooltip content="Excluir permanentemente">
-                  <IconButton variant="danger" icon={<Trash size={20} />} ariaLabel="Excluir" />
+                  <IconButton tooltip={false} variant="danger" icon={<Trash size={20} />} ariaLabel="Excluir" />
                 </Tooltip>
                 <Tooltip content="Adicionar novo">
-                  <IconButton variant="success" icon={<Plus size={20} />} ariaLabel="Adicionar" />
+                  <IconButton tooltip={false} variant="success" icon={<Plus size={20} />} ariaLabel="Adicionar" />
                 </Tooltip>
               </div>
             </div>
@@ -994,7 +934,11 @@ export default function DesignSystemDemo() {
       {/* Footer */}
       <div className="max-w-7xl mx-auto mt-16 pt-8 border-t border-[var(--ds-color-border)]">
         <p className="text-center text-[var(--ds-color-text-secondary)] text-sm">
-          ✨ Design System • Notificações em <a href="#notificacoes" className="text-[var(--ds-color-primary)] underline">#notificacoes</a> • Button, Spinner, Toast, Alert, Tooltip
+          ✨ Design System • Notificações em{' '}
+          <a href="#notificacoes" className="text-[var(--ds-color-primary)] underline">
+            #notificacoes
+          </a>{' '}
+          • Button, Spinner, Toast, Alert, Tooltip
         </p>
       </div>
     </div>

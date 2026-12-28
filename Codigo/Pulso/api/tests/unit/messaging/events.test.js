@@ -85,8 +85,8 @@ describe('messaging/events', () => {
         expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('boom'));
     });
 
-    it('stub de insights apenas registra o recebimento', async () => {
-        await expect(handleAiInsightsEvent({ usuarioId: 'u1' })).resolves.toBeUndefined();
+    it('evento de insights sem tipo conhecido é ignorado', async () => {
+        await expect(handleAiInsightsEvent({ usuarioId: 'u1' })).resolves.toBeNull();
     });
 
     it('registra um consumidor para cada fila de evento', () => {

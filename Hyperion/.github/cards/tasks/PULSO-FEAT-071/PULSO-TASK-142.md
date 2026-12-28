@@ -1,10 +1,10 @@
 ---
 card_id: "PULSO-TASK-142"
 title: "Banco de dados — snapshot de insights"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
-sprint: null
+sprint: "Sprint-10"
 story_points: null
 reporter: null
 parent: "PULSO-FEAT-071"
@@ -48,7 +48,7 @@ Reusar `HistoricoScore` para série temporal do score (já existe no schema).
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Spec de persistência definida
+- Implementada e testada na Sprint-10 (PR #672)
 
 ### ⏳ Pendente
-- Criar model + migration
+- Nada

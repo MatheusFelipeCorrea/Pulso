@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { EloEmblem } from '../EloEmblem/EloEmblem.jsx'
 import { EloPromotion } from '../EloPromotion/EloPromotion.jsx'
 import { GamificationBlock } from '../GamificationBlock.jsx'
@@ -57,18 +58,19 @@ export function FinancialLevel({ xp, estatisticas = [], loading, error, onRetry,
       {elo ? (
         <div className="ach-nivel">
           <div className="ach-nivel__principal">
-            <button
-              type="button"
-              className="ach-nivel__brasao"
-              data-tier={String(elo.tier).toLowerCase()}
-              onClick={() => anterior && setReprise({ de: anterior, para: elo })}
-              disabled={!anterior}
-              aria-label={`Elo ${elo.rotulo}${anterior ? ', rever animação de promoção' : ''}`}
-              title={anterior ? 'Rever animação de promoção' : undefined}
-            >
-              <span className="ach-nivel__halo" aria-hidden="true" />
-              <EloEmblem tier={elo.tier} divisao={elo.divisao} size="xl" />
-            </button>
+            <Tooltip content={anterior ? 'Rever animação de promoção' : null}>
+              <button
+                type="button"
+                className="ach-nivel__brasao"
+                data-tier={String(elo.tier).toLowerCase()}
+                onClick={() => anterior && setReprise({ de: anterior, para: elo })}
+                disabled={!anterior}
+                aria-label={`Elo ${elo.rotulo}${anterior ? ', rever animação de promoção' : ''}`}
+              >
+                <span className="ach-nivel__halo" aria-hidden="true" />
+                <EloEmblem tier={elo.tier} divisao={elo.divisao} size="xl" />
+              </button>
+            </Tooltip>
             <div className="ach-nivel__info">
               <p className="ach-nivel__elo">{elo.rotulo}</p>
               <p className="ach-nivel__xp">{numero(xp.total)} XP no total</p>

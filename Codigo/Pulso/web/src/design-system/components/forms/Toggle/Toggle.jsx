@@ -13,6 +13,7 @@ export const Toggle = ({
   size = 'default',
   id: idProp,
   className,
+  'aria-label': ariaLabel,
 }) => {
   const generatedId = useId()
   const id = idProp ?? generatedId
@@ -27,6 +28,7 @@ export const Toggle = ({
       id={id}
       role="switch"
       aria-checked={checked}
+      aria-label={label ? undefined : ariaLabel}
       aria-disabled={disabled}
       disabled={disabled}
       onClick={handleClick}
@@ -40,23 +42,14 @@ export const Toggle = ({
   if (!label && !description) return switchEl
 
   return (
-    <div
-      className={cn(
-        formControlRowVariants({ align: description ? 'start' : 'center' }),
-        'w-full justify-between'
-      )}
-    >
+    <div className={cn(formControlRowVariants({ align: description ? 'start' : 'center' }), 'w-full justify-between')}>
       <div className="flex flex-col gap-0.5 min-w-0">
         {label && (
           <label htmlFor={id} className={cn(formLabelVariants(), disabled && 'opacity-50')}>
             {label}
           </label>
         )}
-        {description && (
-          <span className={cn(formDescriptionVariants(), disabled && 'opacity-50')}>
-            {description}
-          </span>
-        )}
+        {description && <span className={cn(formDescriptionVariants(), disabled && 'opacity-50')}>{description}</span>}
       </div>
       {switchEl}
     </div>

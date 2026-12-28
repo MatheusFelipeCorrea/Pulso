@@ -10,11 +10,7 @@ export function CategoryIconPicker({ icones = [], cores = [], valueIcon, valueCo
         <FormFieldLabel icon={Shapes} tone="purple" className="category-icon-picker__label">
           Ícone
         </FormFieldLabel>
-        <div
-          className="category-icon-picker__grid"
-          role="radiogroup"
-          aria-label="Ícone da categoria"
-        >
+        <div className="category-icon-picker__grid" role="radiogroup" aria-label="Ícone da categoria">
           {icones.map((icone) => {
             const selected = valueIcon === icone
             return (
@@ -36,7 +32,6 @@ export function CategoryIconPicker({ icones = [], cores = [], valueIcon, valueCo
                     : undefined
                 }
                 onClick={() => onChangeIcon?.(icone)}
-                title={icone}
               >
                 {resolveBadgeIcon(icone, { size: 17 })}
               </button>
@@ -62,12 +57,9 @@ export function CategoryIconPicker({ icones = [], cores = [], valueIcon, valueCo
                 className={cn('category-icon-picker__color', selected && 'category-icon-picker__color--selected')}
                 style={{
                   background: cor,
-                  ...(selected
-                    ? { boxShadow: `0 0 0 2px var(--ds-color-modal-bg), 0 0 0 4px ${cor}` }
-                    : {}),
+                  ...(selected ? { boxShadow: `0 0 0 2px var(--ds-color-modal-bg), 0 0 0 4px ${cor}` } : {}),
                 }}
                 onClick={() => onChangeCor?.(cor)}
-                title={cor}
               />
             )
           })}
