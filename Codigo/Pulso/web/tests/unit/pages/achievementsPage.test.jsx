@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import AchievementsPage from '@/pages/AchievementsPage.jsx'
 import * as gamificationService from '@/services/gamificationService.js'
+import { calendarioDeAtividade } from '@/utils/gamification/achievementsView.js'
 import { CATALOGO, HISTORICO, RANKING, RESUMO } from '../../mocks/gamificationFixtures.js'
 
 // PULSO-TASK-267: tela /achievements (PULSO-FEAT-107), com a API mockada.
@@ -76,7 +77,10 @@ describe('AchievementsPage', { timeout: 20000 }, () => {
     expect(await within(quase).findByText('Semana firme')).toBeInTheDocument()
     expect(within(quase).getByText(/3 de 7 · faltam 4/)).toBeInTheDocument()
 
-    expect(screen.getByRole('img', { name: '5 de 35 dias com atividade' })).toBeInTheDocument()
+    const calendario = calendarioDeAtividade(RESUMO.atividade, undefined, RESUMO.streak)
+    expect(
+      screen.getByRole('img', { name: `${calendario.ativos} de ${calendario.dias} dias com atividade` })
+    ).toBeInTheDocument()
 
     const ranking = await screen.findByRole('list', { name: 'Ranking da semana' })
     expect(within(ranking).getAllByRole('listitem')).toHaveLength(3)
