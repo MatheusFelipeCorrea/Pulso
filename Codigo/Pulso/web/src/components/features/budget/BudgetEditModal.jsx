@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { formatPercent } from '@/utils/formatPercent.js'
 import { AlertTriangle, Calculator, Check, Info, Plus, RefreshCw, Tag, TrendingUp, Wallet, X } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
@@ -258,7 +259,7 @@ export function BudgetEditModal({
             <span>Sobra planejada</span>
             <strong>
               {formatCurrency(sobra)}
-              {rendaMensal > 0 ? ` (${sobraPct}%)` : ''}
+              {rendaMensal > 0 ? ` (${formatPercent(sobraPct)})` : ''}
             </strong>
           </div>
 

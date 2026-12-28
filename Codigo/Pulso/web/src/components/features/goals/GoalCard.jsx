@@ -1,4 +1,5 @@
 import { Lightbulb, Pencil, Pause, Play, Plus, Trash2 } from 'lucide-react'
+import { formatPercent } from '@/utils/formatPercent.js'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
@@ -50,7 +51,7 @@ export function GoalCard({
               <span>
                 {formatCurrency(meta.valorAtual)} de {formatCurrency(meta.valorAlvo)}
               </span>
-              <strong>{percentual}%</strong>
+              <strong>{formatPercent(percentual)}</strong>
             </div>
             <ProgressBar
               value={Number(meta.valorAtual)}

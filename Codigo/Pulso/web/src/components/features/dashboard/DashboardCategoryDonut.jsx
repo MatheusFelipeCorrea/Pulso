@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { formatPercent } from '@/utils/formatPercent.js'
 import { Link } from 'react-router-dom'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
@@ -170,7 +171,7 @@ function DonutLegendRow({ segment, active, onEnter, onLeave }) {
           background: `color-mix(in srgb, ${segment.cor} 14%, transparent)`,
         }}
       >
-        {segment.percentual}%
+        {formatPercent(segment.percentual, 2)}
       </span>
     </li>
   )
@@ -199,7 +200,7 @@ export function DashboardCategoryDonut({ categorias = [], loading }) {
           {total > 0 ? (
             <p className="dashboard-donut__subtitle">
               {outros
-                ? `Top ${chartSegments.length} somam ${topShare}% · +${restCount} categorias ${outros.percentual}%`
+                ? `Top ${chartSegments.length} somam ${formatPercent(topShare)} · +${restCount} categorias ${formatPercent(outros.percentual)}`
                 : `Top ${chartSegments.length} representam ${topShare}% do total`}
             </p>
           ) : null}
@@ -269,7 +270,7 @@ export function DashboardCategoryDonut({ categorias = [], loading }) {
                 +{restCount} {restCount === 1 ? 'categoria' : 'categorias'}
               </span>
               <strong>{formatCurrency(outros.total)}</strong>
-              <span className="dashboard-donut__outros-pill">{outros.percentual}%</span>
+              <span className="dashboard-donut__outros-pill">{formatPercent(outros.percentual, 2)}</span>
             </div>
           ) : null}
         </div>

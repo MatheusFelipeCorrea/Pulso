@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { formatPercent } from '@/utils/formatPercent.js'
 import { ArrowDown, ArrowLeftRight, ArrowUp, Bot, List } from 'lucide-react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -39,7 +40,7 @@ function formatVariacao(variacao) {
     case 'percentual': {
       const positivo = normalized.valor > 0
       return {
-        text: `${positivo ? '↑' : '↓'} ${Math.abs(normalized.valor)}% vs mês anterior`,
+        text: `${positivo ? '↑' : '↓'} ${formatPercent(Math.abs(normalized.valor))} vs mês anterior`,
         positivo,
       }
     }

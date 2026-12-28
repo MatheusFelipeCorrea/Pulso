@@ -75,7 +75,7 @@ export function BudgetSummaryCards({ resumo, rendaMensalPlanejada = 0, loading }
       <div className="budget-summary__progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentualBarra}>
         <div className="budget-summary__progress-track">
           <div
-            className="budget-summary__progress-fill"
+            className={`budget-summary__progress-fill${percentual > 100 ? ' is-over' : ''}`}
             style={{ width: `${percentualBarra}%` }}
           >
             {percentualBarra >= 12 ? (

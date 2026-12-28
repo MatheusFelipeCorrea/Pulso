@@ -234,7 +234,7 @@ const calcularSaudeFinanceira = ({ resumoMes, alertasOrcamento, metasAtivas }) =
             texto:
                 metasAtivas.length === 0
                     ? 'Crie metas para acompanhar objetivos financeiros'
-                    : `Progresso médio das metas ativas: ${round2(progressoMedio)}%`,
+                    : `Progresso médio das metas ativas: ${round2(progressoMedio).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`,
         },
     ];
 
@@ -337,6 +337,7 @@ const obterDashboard = async (usuarioId, query = {}) => {
         saldoTotal: {
             valor: saldoTotal.toFixed(2),
             variacao: buildVariacaoPercentual(saldoTotal, saldoTotalAnterior),
+            guardadoPoupanca: round2(saldosMes.POUPANCA ?? 0).toFixed(2),
         },
         saldoAcumulado: {
             valor: saldoAcumulado.toFixed(2),

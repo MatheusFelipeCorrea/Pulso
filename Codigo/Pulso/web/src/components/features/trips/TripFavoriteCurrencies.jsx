@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { formatPercent } from '@/utils/formatPercent.js'
 import { ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react'
 import { CurrencyFlag } from '@/components/features/trips/CurrencyFlag.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
@@ -123,7 +124,7 @@ export function TripFavoriteCurrencies({ favoritas = [], catalog = [], onToggleF
 
               <p className="trips-favorites__rate">{formatRate(item.bid)}</p>
               <small className={positive ? 'is-up' : 'is-down'}>
-                {positive ? '▲' : '▼'} {Math.abs(Number(item.pctChange)).toFixed(2)}%
+                {positive ? '▲' : '▼'} {formatPercent(Math.abs(Number(item.pctChange)), 2)}
               </small>
             </article>
           )

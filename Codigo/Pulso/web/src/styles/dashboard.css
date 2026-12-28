@@ -2570,3 +2570,27 @@
     text-align: center;
   }
 }
+
+.dashboard-balance__hero-savings {
+  margin: 0;
+  font-size: var(--ds-font-size-sm);
+  opacity: 0.92;
+}
+
+/* Alerta de orçamento compacto: informa sem disputar com o saldo */
+.dashboard-budget-alerts {
+  padding-block: var(--ds-space-3);
+  gap: var(--ds-space-2);
+}
+
+.dashboard-budget-alert-card {
+  padding-block: var(--ds-space-2);
+  gap: 6px;
+}
+
+.dashboard-budget-alert-card__values {
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 6px;
+}

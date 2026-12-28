@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { formatPercent } from '@/utils/formatPercent.js'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -193,7 +194,7 @@ export function TripExchangeChart({ catalog = [] }) {
             <dt>Variação ({dias}d)</dt>
             <dd className={Number(historico.resumo.variacao) >= 0 ? 'is-up' : 'is-down'}>
               {Number(historico.resumo.variacao) >= 0 ? '+' : ''}
-              {historico.resumo.variacao}%
+              {formatPercent(historico.resumo.variacao, 2)}
             </dd>
           </div>
         </dl>

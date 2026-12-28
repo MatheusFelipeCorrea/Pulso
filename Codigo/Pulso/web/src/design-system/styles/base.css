@@ -536,3 +536,11 @@ button.iconbtn-success,
 .iconbtn-success:hover:not(:disabled) {
   background-color: #059669;
 }
+
+/* Desabilitado é cinza; carregando (aria-busy) mantém a cor */
+.btn-primary:disabled:not([aria-busy='true']):not([aria-current]) {
+  background-color: var(--ds-color-surface-elevated);
+  border-color: transparent;
+  color: var(--ds-color-text-secondary);
+  opacity: 1;
+}

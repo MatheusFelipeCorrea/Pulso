@@ -1,4 +1,5 @@
 import { Link2, Target, Lightbulb } from 'lucide-react'
+import { formatPercent } from '@/utils/formatPercent.js'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
@@ -65,7 +66,7 @@ export function TripDetailGoalCard({ meta, onLinkGoal, totalPlanejadoBrl = 0 }) 
         <div className="trip-detail-page__goal-stat">
           <span className="trip-detail-page__goal-stat-label">Guardado na meta</span>
           <p className="trip-detail-page__goal-progress-text">
-            {formatCurrency(valorAtual)} de {formatCurrency(valorAlvo)} ({percentual}%)
+            {formatCurrency(valorAtual)} de {formatCurrency(valorAlvo)} ({formatPercent(percentual)})
           </p>
           <ProgressBar
             value={valorAtual}

@@ -1,4 +1,5 @@
 import { TruncatedText } from '@/design-system/components/data-display/TruncatedText/TruncatedText.jsx'
+import { formatPercent } from '@/utils/formatPercent.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp } from 'lucide-react'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
@@ -17,7 +18,7 @@ function VariacaoBadge({ variacao }) {
     return (
       <span className={`dashboard-balance__var dashboard-balance__var--${positive ? 'up' : 'down'}`}>
         <Icon size={14} aria-hidden />
-        {Math.abs(variacao.valor)}% vs. mês anterior
+        {formatPercent(Math.abs(variacao.valor))} vs. mês anterior
       </span>
     )
   }
@@ -88,9 +89,14 @@ export function DashboardBalanceSection({ saldoTotal, recursos = [], loading }) 
     <section className="dashboard-balance" aria-label="Saldos do mês por recurso">
       <article className="dashboard-balance__hero">
         {/* <p className="dashboard-balance__hero-label">Saldo total disponível</p> PRD-08 (PULSO-TASK-219): era acumulado */}
-        <p className="dashboard-balance__hero-label">Saldo do mês</p>
+        <p className="dashboard-balance__hero-label">Disponível no mês</p>
         <TruncatedText as="p" className="dashboard-balance__hero-value" text={formatCurrency(total)} />
-        <p className="dashboard-balance__hero-hint">No mês, sem o que foi para a poupança</p>
+        <p className="dashboard-balance__hero-hint">Soma dos saldos ao lado, sem a poupança</p>
+        {Number(saldoTotal?.guardadoPoupanca) ? (
+          <p className="dashboard-balance__hero-savings">
+            Poupança no mês: <strong>{formatCurrency(Number(saldoTotal.guardadoPoupanca))}</strong>
+          </p>
+        ) : null}
         <VariacaoBadge variacao={saldoTotal?.variacao} />
       </article>
 
