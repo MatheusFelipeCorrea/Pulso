@@ -104,4 +104,4 @@ categories:
 - Ampliado em 24/12/2026 com conversas estilo ChatGPT (30 dias) e mais 3 features, 6 tasks (RF-217–222, RN-183–185)
 
 ### ⏳ Pendente
-- Implementar na Sprint-10
+- Nada neste épico. Entrega da Sprint-10 concluída; o card de acompanhamento das fases que faltam é o PULSO-EPIC-017

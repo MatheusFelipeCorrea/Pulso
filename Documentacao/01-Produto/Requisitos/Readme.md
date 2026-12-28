@@ -17,7 +17,7 @@ Documento de rastreamento de todos os requisitos funcionais e não funcionais do
 
 Contagem considera apenas requisitos **100% implementados e utilizáveis**. Módulos com tela placeholder no menu (Perfil/Configurações) e requisitos pendentes em módulos quase prontos (`RF-144` em Insights, `RF-159` na Importação, `RF-198–200` em Viagens) constam como **não prontos**.
 
-**Módulos ainda não prontos / planejados:** Perfil e Configurações, Onboarding guiado, Cartão de Crédito e Faturas, Integrações e Bots (Telegram/Discord), Modo Casal/Família, PWA + Notificações Push e **Veículos & FIPE**.
+**Módulos ainda não prontos / planejados:** Perfil e Configurações, Onboarding guiado, Cartão de Crédito e Faturas, Integrações e Bots (Telegram/Discord), Modo Casal/Família, PWA + Notificações Push e **Veículos & FIPE**. O acompanhamento das fases que faltam no plano de dez/2026 está em [PULSO-EPIC-017](../../../Hyperion/.github/cards/epics/PULSO-EPIC-017.md) e no [Roadmap](../Roadmap/Roadmap.md).
 
 **Fora da lista de RF (entregue):** busca global de destinos (GeoNames), estimativas de passagem com ajuste sazonal, integração opcional Duffel/Amadeus, observações na viagem, tema claro/escuro na área autenticada (`UserMenu`).
 

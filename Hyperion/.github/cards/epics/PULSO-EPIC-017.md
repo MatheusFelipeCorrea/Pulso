@@ -20,9 +20,9 @@ categories:
 
 # [EPIC] Fases pendentes do plano de dez/2026 (acompanhamento)
 
-> **Contexto:** card de acompanhamento para não perder o que falta do plano de dez/2026. As Fases 1, 2, 3 e 6 estão concluídas e o EPIC-016 (correção dos achados das specs) foi integrado ao `dev`. Este card lista o que resta: **release para a `main`**, **Fase 4** e **Fase 5**. Ele não substitui os épicos de cada frente; serve de índice. Ao abrir cada épico/feature, vincule aqui e atualize o resumo.
+> **Contexto:** card de acompanhamento do plano de dez/2026. Atualizado em **28/12/2026**. As Fases 1, 2, 3 e 6 estão concluídas. Relatórios, Gamificação e o recorte de IA da Fase 4 (roteador, Insights, Chatbot e lançamento rápido) também. Este card lista o que resta: **correções da Sprint-10 ainda fora da `dev`**, **resto da Fase 4**, **Fase 5** e **release para a `main`**. Ele não substitui os épicos de cada frente; serve de índice. Ao abrir cada épico/feature, vincule aqui e atualize o resumo.
 
-**Refs:** decisões D-007 a D-010 · RNF-017 a RNF-021 · EPIC-013 · EPIC-015
+**Refs:** decisões D-007 a D-013 · RNF-017 a RNF-021 · EPIC-013 · EPIC-015 · Roadmap em `Documentacao/01-Produto/Roadmap/Roadmap.md`
 
 ## ✅ Já entregue (para contexto)
 
@@ -30,47 +30,33 @@ categories:
 |------|---------|----------|
 | 1 | Hyperion v0.3.0, decisões arquiteturais, governança Git | Concluída |
 | 2 | Infra $0 isolada (Neon, CloudAMQP, Render, Vercel, Postman) | Concluída |
-| 3 | RabbitMQ + WebSocket (EPIC-014) | Concluída, em produção |
+| 3 | RabbitMQ + WebSocket (EPIC-014) | Concluída, em produção na `main` |
 | 6 | 75 specs retroativas (558 cenários) | Concluída |
 | — | EPIC-016: correção dos 60 achados (tasks 167–238) | Integrada ao `dev` |
+| — | Relatórios (EPIC-018) e Gamificação (EPIC-019) | Entregues na Sprint-9, já na `dev` |
+| 4 | Roteador de IA, Insights (EPIC-013), Chatbot (EPIC-015) e quick-add RF-139 | Entregues na Sprint-10 e mergeados na `dev` pelo [PR #674](https://github.com/MatheusFelipeCorrea/Pulso/pull/674) |
 
 ## ⏳ Pendências, em ordem
 
-### 0. Release `dev` → `main` (segurada até o PO liberar)
+### 0. Correções da Sprint-10 ainda fora da `dev`
 
-- [ ] Criar branch de backup de produção no Neon antes de tudo
-- [ ] Confirmar `BLOB_READ_WRITE_TOKEN` no serviço de produção do Render
-- [ ] Abrir PR `dev` → `main` com merge commit
-- [ ] Validar o deploy e o banco de produção: migrations `codigos_uso_unico`, coluna `moeda_valor` em `despesas_viagem_grupo` e a limpeza de tabelas do pacote TI5 (`conversas_chat`, `insight_snapshots`, `plano`)
-- [ ] Apagar a branch `Sprint-9` depois do release
-- [ ] Pontos para o PO validar em `dev` antes da liberação: filtro de mês de transações no fuso de São Paulo, lembrete reativado sempre ressincroniza com o Google Calendar, divisão da viagem de grupo continua em R$
+O code-review da Sprint-10 (50 achados) foi aplicado no commit `122988ad`, que está só em `origin/Sprint-10`. A `dev` tem a Sprint-10 **sem** essas correções.
 
-### 1. Fase 4 — IA e módulos de produto
+- [ ] Abrir o PR da `Sprint-10` para a `dev` com as correções do code-review
+- [ ] Mergear só com CI verde e autorização do PO
 
-**Base compartilhada (primeiro):**
-- [x] `aiProviderRouter` único (D-009, RNF-020): pool de chaves Gemini com rodízio, fallback automático para OpenRouter em `429`, timeout ou `5xx`, e `503` claro quando não houver chave
-- [x] Chaves separadas por fluxo: PDF segue em `GEMINI_API_KEY_PDF`; Insights e Chatbot usam o pool novo
+### 1. Resto da Fase 4 — fora do recorte de IA
 
-**Módulos e requisitos em aberto:**
+Decisão do PO em 24/12/2026: a Fase 4 desta rodada ficou só em roteador + Insights + Chatbot + quick-add. Perfil/Configurações, Onboarding e RF-159 ficaram de fora e continuam abertos.
 
 | Módulo | Frente | Requisitos abertos |
 |--------|--------|--------------------|
-| 06 | Insights (EPIC-013) | ~~RF-044 a RF-048, RF-107, RF-108, RF-143~~ entregues na Sprint-10; resta **RF-144** (revisão semanal guiada, evolução futura) |
-| 06 | Chatbot (EPIC-015) | ~~RF-049 a RF-053~~ entregues na Sprint-10 |
-| 02 | Quick-add no Dashboard | ~~RF-139~~ entregue na Sprint-10 |
-| 20 | Importação: aprendizado de categoria | RF-159 |
-| 10 | Perfil e Configurações | RF-073 a RF-075, RF-077, RF-078, RF-103, RF-104, RF-145 a RF-149 |
-| 11 | Gamificação | RF-079 a RF-083, RF-105, RF-106 (em andamento em PULSO-EPIC-019, Sprint-9) |
+| 10 | Perfil e Configurações | RF-073 a RF-075, RF-077, RF-103, RF-104, RF-145 a RF-149. `/profile` e `/settings` ainda abrem a tela em desenvolvimento. RF-076 (tema) e RF-078 (interruptor da gamificação) já estão entregues |
 | 19 | Onboarding | RF-151 a RF-154 |
+| 20 | Importação: aprendizado de categoria | RF-159 |
+| 06 | Insights | RF-144 (revisão semanal guiada), evolução futura |
 
-**Ordem sugerida:** roteador → Insights (tela `/insights`, via fila `event.ai-insights`) → Chatbot → quick-add (RF-139) → módulos 10 e 19.
-
-> O Módulo 09 (Relatórios, RF-067 a RF-072 e RF-205 a RF-208) foi entregue no PULSO-EPIC-018 (Sprint-9). O Módulo 11 (Gamificação) foi adiantado para a Sprint-9 no PULSO-EPIC-019, sem depender do roteador de IA.
-
-**Atenção:**
-- Insights e Chatbot serão codificados **do zero**; as tabelas de IA removidas na limpeza do TI5 voltam por migrations novas do repositório
-- Testar vazamento de dados entre usuários no prompt do chatbot (RN-123/124)
-- Cota gratuita é limitada: cachear respostas e medir uso por provedor
+> Relatórios e Gamificação saíram desta lista: EPIC-018 e EPIC-019 estão Done. A IA do quiz e do desafio mensal continua desligada, como evolução opcional.
 
 ### 2. Fase 5 — Viagens multimodal e módulos novos
 
@@ -78,12 +64,22 @@ categories:
 
 - [ ] **Viagens multimodal (Módulo 05):** RF-198 (voos), RF-199 (ônibus/Buser), RF-200 (trem). Começa por estudo técnico de fontes 100% gratuitas e agregador próprio com cache, antes de mexer em `tripFlightPriceService.js`
 - [ ] **Módulo 21 — Cartão de Crédito e Faturas:** RF-161 a RF-168
-- [ ] **Módulo 22 — Integrações e Bots:** RF-169 a RF-173
+- [ ] **Módulo 22 — Integrações e Bots:** RF-169 a RF-173 (Telegram e Discord; WhatsApp descartado)
 - [ ] **Módulo 23 — Modo Casal/Família:** RF-174 a RF-179 (reaproveita a infraestrutura de Grupos com tipo de espaço `FAMILIA`)
 - [ ] **Módulo 24 — PWA e Notificações Push:** RF-180 a RF-184
 - [ ] **Módulo 25 — Veículos e FIPE:** RF-185 a RF-197
 
-### 3. Adiado (fora desta rodada)
+### 3. Release `dev` → `main` (segurado até o PO liberar)
+
+A `main` ainda está no release da Fase 3 ([PR #622](https://github.com/MatheusFelipeCorrea/Pulso/pull/622)). Relatórios, Gamificação e a Fase 4 de IA estão na `dev` e ainda não foram para produção.
+
+- [ ] Criar branch de backup de produção no Neon antes de tudo
+- [ ] Confirmar `BLOB_READ_WRITE_TOKEN` no serviço de produção do Render
+- [ ] Abrir PR `dev` → `main` com merge commit
+- [ ] Validar o deploy e o banco de produção, incluindo as migrations da Sprint-9 e da Sprint-10 (`gamificacao_motor`, `gamificacao_conquistas_quiz_desafios`, `insights_mensais`, `insights_acoes_conversas_chat`)
+- [ ] Apagar as branches `Sprint-9` e `Sprint-10` depois do release
+
+### 4. Adiado (fora desta rodada)
 
 - App mobile nativo: RF-201 a RF-204 (React Native, login Google nativo, APK na homepage, validação de ID token)
 
@@ -100,17 +96,21 @@ categories:
 
 ## 🔗 Sub-issues
 
-- PULSO-EPIC-013 (Insights Inteligentes)
-- PULSO-EPIC-015 (Chatbot Financeiro)
+- PULSO-EPIC-013 (Insights Inteligentes) — Done
+- PULSO-EPIC-015 (Chatbot Financeiro) — Done
 - PULSO-EPIC-018 (Relatórios Financeiros) — Done
 - PULSO-EPIC-019 (Gamificação) — Done (Sprint-9)
-- A criar: módulos 10/19, Viagens multimodal, módulos 21 a 25
+- A criar: módulos 10/19, RF-159, Viagens multimodal, módulos 21 a 25
 
 ## 📋 Resumo
 
 ### ✅ Concluído
 - Fases 1, 2, 3 e 6, e o EPIC-016 integrado ao `dev`
-- Módulo 09 (Relatórios) entregue no EPIC-018, na Sprint-9
+- Relatórios (EPIC-018) e Gamificação (EPIC-019) na Sprint-9
+- Recorte de IA da Fase 4 na Sprint-10, mergeado na `dev` pelo PR #674
 
 ### ⏳ Pendente
-- Release para a `main`, módulos 10/19 da Fase 4 e Fase 5 (multimodal e módulos 21 a 25); mobile adiado
+- Correções do code-review da Sprint-10 (`122988ad`) ainda fora da `dev`
+- Resto da Fase 4: Perfil/Configurações, Onboarding, RF-159 e RF-144 (evolução futura)
+- Fase 5: multimodal e módulos 21 a 25
+- Release para a `main`; mobile adiado

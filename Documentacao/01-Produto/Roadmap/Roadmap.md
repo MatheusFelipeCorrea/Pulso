@@ -2,11 +2,35 @@
 
 Guia de ordem de desenvolvimento do sistema Pulso, do zero até o deploy.
 
+A numeração das Fases 0–10 abaixo é o roadmap original do produto. O plano de execução de **dez/2026** usa outra numeração (Fases 1–6) e está acompanhado no card [PULSO-EPIC-017](../../../Hyperion/.github/cards/epics/PULSO-EPIC-017.md).
+
 ---
 
-## ✅ Status atual (ago/2026)
+## ✅ Status do plano de dez/2026 (28/12/2026)
 
-Fases **concluídas ou em uso**:
+**Já fechado**
+
+- Fase 1 — Hyperion, documentação e governança Git
+- Fase 2 — Infraestrutura $0 (Neon, CloudAMQP, Render, Vercel)
+- Fase 3 — RabbitMQ e WebSocket, já em produção na `main`
+- Fase 6 — Specs retroativas
+- Relatórios (EPIC-018) e Gamificação (EPIC-019), na `dev`
+- Recorte de IA da Fase 4: roteador, Insights, Chatbot e lançamento rápido (Sprint-10, mergeada na `dev` pelo PR #674)
+
+**Ainda falta**
+
+1. Levar para a `dev` as correções do code-review da Sprint-10 (`122988ad`, hoje só na `Sprint-10`)
+2. Resto da Fase 4, fora do recorte de IA: Perfil e Configurações, Onboarding (RF-151–154), RF-159 (aprendizado na importação) e RF-144 (revisão semanal guiada, evolução futura)
+3. Fase 5, só depois de alinhar com o PO: viagens multimodal (RF-198–200), cartão e faturas, bots Telegram/Discord, modo casal/família, PWA e push, veículos e FIPE
+4. Release da `dev` para a `main`, só quando o PO mandar, com backup no Neon antes
+
+O app mobile (RF-201–204) continua adiado.
+
+---
+
+## ✅ Status do roadmap original (ago/2026)
+
+Fases **concluídas ou em uso** naquela revisão:
 
 - Fase 0 — Setup
 - Fase 1 — Design System (componentes principais + tema claro/escuro)
@@ -16,9 +40,7 @@ Fases **concluídas ou em uso**:
 - Fase 7 (quase fechada) — **Grupos** (ver gaps em [Modulos/Grupos.md](../../02-Engenharia/Modulos/Grupos.md))
 - Fase 9 (parcial) — Homepage pública entregue; onboarding RF-151–154 ainda não
 
-**Próximo foco sugerido:** perfil/settings + RF-139 (quick-add) + RF-159 (aprendizado na importação) — ver [Analise-Produto.md](../Analise-Produto.md).
-
-Pack de agents/skills: [`.github/INDEX.md`](../../../.github/INDEX.md) · Comandos: [`.github/COMMANDS.md`](../../../.github/COMMANDS.md).
+Pack de agents/skills: [`Hyperion/CLAUDE.md`](../../../Hyperion/CLAUDE.md) · Comandos: [`Hyperion/.github/commands.yml`](../../../Hyperion/.github/commands.yml).
 
 ---
 
