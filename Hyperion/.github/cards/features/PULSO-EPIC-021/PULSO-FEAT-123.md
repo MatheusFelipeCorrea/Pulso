@@ -1,0 +1,46 @@
+---
+card_id: "PULSO-FEAT-123"
+title: "Conta Google: conectar e desconectar"
+status: "Backlog"
+type: "Feature"
+priority: "High"
+sprint: null
+story_points: null
+reporter: null
+parent: "PULSO-EPIC-021"
+due_date: null
+board_sync_at: null
+categories:
+  - "Backend"
+  - "Frontend"
+  - "Integração Externa"
+  - "Cibersegurança"
+---
+
+# [FEATURE] Conta Google: conectar e desconectar
+
+> **Contexto:** Épico PULSO-EPIC-021. Hoje quem se cadastrou com email e senha não consegue entrar com o Google: o sistema responde "vincule sua conta depois", e essa opção não existe.
+
+## 📝 Descrição
+
+Como usuário, eu quero conectar ou desconectar minha conta Google, para entrar do jeito que preferir.
+
+## ✅ Critérios de Aceite
+
+- Conectar Google a partir de uma sessão já autenticada
+- Desconectar só com uma senha definida, para ninguém ficar sem acesso
+- Conta criada pelo Google pode definir uma senha
+- Um Google já ligado a outra conta é recusado
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-293 — API de vínculo com Google
+- PULSO-TASK-294 — Interface de conexão
+
+## 📋 Resumo
+
+### ✅ Concluído
+- Escopo descrito
+
+### ⏳ Pendente
+- Implementação
