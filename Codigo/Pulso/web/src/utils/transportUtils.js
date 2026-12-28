@@ -1,3 +1,4 @@
+import { mascararValor } from '@/design-system/utils/valoresOcultos.js'
 import { periodoAtual } from '@/utils/transactionRecurrence.js'
 
 const MS_DIA = 86400000
@@ -149,5 +150,5 @@ export function formatDiferenca(valor) {
 }
 
 function formatSigned(n) {
-  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  return mascararValor(n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))
 }

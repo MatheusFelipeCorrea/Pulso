@@ -15,6 +15,8 @@
  *   formatCurrency(null)                 → "—"
  */
 
+import { valoresOcultos } from './valoresOcultos.js'
+
 export function formatCurrency(
   value,
   locale = 'pt-BR',
@@ -33,11 +35,17 @@ export function formatCurrency(
     return '—'
   }
 
+  // `sempreVisivel` é para arquivos exportados, que não seguem o "ocultar valores"
+  const { sempreVisivel = false, ...intlOptions } = options
+  if (valoresOcultos() && !sempreVisivel) {
+    return currency === 'BRL' ? 'R$ ••••' : `${currency} ••••`
+  }
+
   try {
     return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
-      ...options,
+      ...intlOptions,
     }).format(numericValue)
   } catch (error) {
     console.warn('formatCurrency error:', error)

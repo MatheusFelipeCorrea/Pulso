@@ -41,7 +41,6 @@ export const SIDEBAR_NAV = [
     children: [
       { id: 'relatorios', label: 'Relatórios', path: '/reports', icon: 'BarChart3' },
       { id: 'insights', label: 'Insights', path: '/insights', icon: 'Sparkles' },
-      { id: 'revisao-semanal', label: 'Revisão Semanal', path: '/weekly-review', icon: 'ClipboardCheck' },
       { id: 'chatbot', label: 'Assistente', path: '/chatbot', icon: 'MessageCircle' },
       { id: 'gamificacao', label: 'Gamificação', path: '/achievements', icon: 'Gamepad2' },
     ],
@@ -50,6 +49,7 @@ export const SIDEBAR_NAV = [
 
 /** Itens fixos no rodapé da sidebar (seção Conta) */
 export const SIDEBAR_NAV_FOOTER = [
-  // Perfil e Configurações voltam ao menu quando as telas existirem (RF-073 a RF-077).
+  { id: 'perfil', label: 'Perfil', path: '/profile', icon: 'User' },
+  { id: 'configuracoes', label: 'Configurações', path: '/settings', icon: 'Settings' },
   { id: 'sair', label: 'Sair', icon: 'LogOut', action: 'logout' },
 ]

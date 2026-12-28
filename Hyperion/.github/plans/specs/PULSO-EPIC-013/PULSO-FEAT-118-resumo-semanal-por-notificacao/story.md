@@ -1,7 +1,7 @@
 # Resumo semanal por notificação
 
 ## Discovery
-Épico: `PULSO-EPIC-013` (Insights Inteligentes) · Card: `PULSO-FEAT-118` · Task: `PULSO-TASK-286`. Diferente da revisão semanal guiada (RF-144), que segue fora do escopo. O critério "respeita as preferências de notificação" não tem filtro no código: `criarNotificacao` grava e entrega sem consultar preferências.
+Épico: `PULSO-EPIC-013` (Insights Inteligentes) · Card: `PULSO-FEAT-118` · Task: `PULSO-TASK-286`. O critério "respeita as preferências de notificação" não tem filtro no código: `criarNotificacao` grava e entrega sem consultar preferências.
 
 ## User Story
 Como usuário do Pulso,
@@ -16,7 +16,6 @@ para acompanhar sem abrir o app.
 - [x] Um envio por usuário por semana (`metadados.chave = semanal:<segunda-feira>`), mesmo se o job rodar duas vezes
 
 ## Out of Scope
-- Revisão semanal guiada (RF-144)
 - Filtro por preferências de notificação
 
 ## Decisões técnicas

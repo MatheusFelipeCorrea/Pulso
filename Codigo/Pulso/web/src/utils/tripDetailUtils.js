@@ -1,3 +1,4 @@
+import { mascararValor } from '@/design-system/utils/valoresOcultos.js'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
@@ -27,12 +28,15 @@ export function formatTripMoney(value, moeda = 'BRL') {
   if (!Number.isFinite(amount)) return '—'
   const code = String(moeda || 'BRL').toUpperCase()
   try {
-    return amount.toLocaleString('pt-BR', {
-      style: 'currency',
-      currency: code,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
+    return mascararValor(
+      amount.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: code,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }),
+      code
+    )
   } catch {
     return `${code} ${amount.toFixed(2)}`
   }

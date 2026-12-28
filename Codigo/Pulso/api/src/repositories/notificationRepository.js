@@ -2,6 +2,14 @@ const prisma = require('../config/database');
 
 const criar = async (data) => prisma.notificacao.create({ data });
 
+const categoriasDesativadas = async (usuarioId) => {
+    const config = await prisma.configuracaoUsuario.findUnique({
+        where: { usuarioId },
+        select: { notificacoesDesativadas: true },
+    });
+    return config?.notificacoesDesativadas ?? [];
+};
+
 const buscarPorId = async (id, usuarioId) =>
     prisma.notificacao.findFirst({
         where: { id, usuarioId },
@@ -129,6 +137,7 @@ const buscarDuplicadaOrcamento = async (usuarioId, tipo, categoriaId, mesReferen
 };
 
 module.exports = {
+    categoriasDesativadas,
     criar,
     buscarPorId,
     listar,

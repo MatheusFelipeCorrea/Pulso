@@ -1,3 +1,4 @@
+import { mascararValor } from '@/design-system/utils/valoresOcultos.js'
 import { differenceInCalendarDays, format, parseISO, startOfDay } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 
@@ -24,7 +25,7 @@ export function getDebtStatusBadge(divida) {
   if (!divida.prazoDevolucao) {
     if (temPagamentoParcial) {
       return {
-        label: `Parcialmente pago · restam ${valorRestante.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`,
+        label: `Parcialmente pago · restam ${mascararValor(valorRestante.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))}`,
         variant: 'warning',
         tone: 'yellow',
         icon: 'hourglass',
@@ -80,10 +81,9 @@ export function getDebtStatusBadge(divida) {
 
 export function getDebtSummaryText(divida) {
   const nome = formatPersonName(divida?.nomePessoa) || 'Pessoa'
-  const valor = Number(divida?.valor ?? 0).toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  })
+  const valor = mascararValor(
+    Number(divida?.valor ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  )
 
   if (divida?.direcao === 'EU_DEVO') {
     return { linha: `Você deve ${valor}`, sublinha: `para ${nome}` }

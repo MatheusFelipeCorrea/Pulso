@@ -7,6 +7,8 @@ import { IconButton } from '@/design-system/components/buttons/IconButton/IconBu
 import { NotificationBell } from '@/components/layouts/NotificationBell/NotificationBell.jsx'
 import { UserMenu } from '@/components/layouts/UserMenu/UserMenu.jsx'
 import { useUserSync } from '@/hooks/useUserSync.js'
+import { ValuesToggle } from '@/components/layouts/ValuesToggle/ValuesToggle.jsx'
+import { useValoresOcultos } from '@/hooks/useValoresOcultos.js'
 import { ChatLauncher } from '@/components/features/chatbot/ChatLauncher.jsx'
 
 export function MainLayout() {
@@ -14,6 +16,7 @@ export function MainLayout() {
   const sidebarState = useSidebarState()
   const { isCollapsed, mobileOpen, openMobile, closeMobile } = sidebarState
   useUserSync()
+  const [valoresOcultos] = useValoresOcultos()
 
   return (
     <div
@@ -37,6 +40,7 @@ export function MainLayout() {
               onClick={openMobile}
             />
             <span className="main-layout__mobile-title">Pulso</span>
+            <ValuesToggle />
             <NotificationBell />
             <UserMenu compact />
           </header>
@@ -44,12 +48,14 @@ export function MainLayout() {
 
         {isDesktop ? (
           <header className="main-layout__toolbar">
+            <ValuesToggle />
             <NotificationBell />
             <UserMenu compact />
           </header>
         ) : null}
 
-        <main className="main-layout__main">
+        {/* A chave recria a tela para os valores já formatados acompanharem o "ocultar" */}
+        <main className="main-layout__main" key={valoresOcultos ? 'ocultos' : 'visiveis'}>
           <Outlet />
         </main>
       </div>

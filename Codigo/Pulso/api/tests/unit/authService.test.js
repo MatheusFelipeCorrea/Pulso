@@ -259,6 +259,7 @@ describe('authService', () => {
                 usuarioId: usuarioBase.id,
             });
             authRepositoryMock.findById.mockResolvedValue(usuarioBase);
+            authRepositoryMock.revokeRefreshToken.mockResolvedValue({ usuarioId: usuarioBase.id });
 
             const result = await authService.refreshAccessToken('rt-valido');
 
@@ -269,6 +270,22 @@ describe('authService', () => {
             expect(authRepositoryMock.createRefreshToken).toHaveBeenCalledWith(
                 expect.objectContaining({ usuarioId: usuarioBase.id, expiraEm })
             );
+        });
+    });
+
+    describe('refreshAccessToken com sessão encerrada no meio', () => {
+        it('não cria token novo quando o atual já não existe', async () => {
+            authRepositoryMock.findRefreshToken.mockResolvedValue({
+                revogado: false,
+                expiraEm: new Date(Date.now() + 60_000),
+                usuarioId: usuarioBase.id,
+            });
+            authRepositoryMock.findById.mockResolvedValue(usuarioBase);
+            authRepositoryMock.revokeRefreshToken.mockResolvedValue(null);
+            authRepositoryMock.createRefreshToken.mockClear();
+
+            await expect(authService.refreshAccessToken('rt')).rejects.toMatchObject({ statusCode: 401 });
+            expect(authRepositoryMock.createRefreshToken).not.toHaveBeenCalled();
         });
     });
 

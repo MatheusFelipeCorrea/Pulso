@@ -2,6 +2,7 @@ jest.mock('../../../../src/config/database', () => ({
     sequencia: { findMany: jest.fn(), findUnique: jest.fn(), count: jest.fn() },
     eventoXp: { groupBy: jest.fn() },
     usuario: { findMany: jest.fn() },
+    configuracaoUsuario: { findUnique: jest.fn() },
 }));
 jest.mock('../../../../src/services/gamification/moduloService', () => ({ gamificacaoAtiva: jest.fn() }));
 
@@ -34,6 +35,19 @@ describe('rankingService', () => {
         moduloService.gamificacaoAtiva.mockResolvedValue(false);
         await expect(obterRanking('u1')).resolves.toEqual({ ativa: false });
         expect(prisma.sequencia.findMany).not.toHaveBeenCalled();
+    });
+
+    it('quem saiu do ranking não recebe posição', async () => {
+        prisma.configuracaoUsuario.findUnique.mockResolvedValue({ participaRanking: false });
+        prisma.sequencia.findMany.mockResolvedValue([]);
+        prisma.sequencia.findUnique.mockResolvedValue({ xp: 950 });
+        prisma.sequencia.count.mockResolvedValue(3);
+
+        const ranking = await obterRanking('u1', { periodo: 'geral' });
+
+        expect(ranking.participa).toBe(false);
+        expect(ranking.voce.posicao).toBeNull();
+        prisma.configuracaoUsuario.findUnique.mockReset();
     });
 
     describe('geral', () => {

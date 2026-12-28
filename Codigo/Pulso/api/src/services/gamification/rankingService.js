@@ -6,9 +6,9 @@ const { hojeSp, diaParaDate } = require('./diaSaoPaulo');
 const TAMANHO_DO_TOPO = 10;
 const DIAS_DA_SEMANA = 7;
 
-/** Só entra no ranking quem está com a gamificação ligada (sem configuração = ligada). */
+/** Só entra no ranking quem está com a gamificação ligada e não saiu dele (sem configuração = entra). */
 const PARTICIPANTE = {
-    OR: [{ configuracoes: { is: null } }, { configuracoes: { is: { gamificacaoAtiva: true } } }],
+    OR: [{ configuracoes: { is: null } }, { configuracoes: { is: { gamificacaoAtiva: true, participaRanking: true } } }],
 };
 
 /** "Matheus Felipe Correa" → "Matheus C." — o ranking nunca expõe nome completo, foto, e-mail ou id. */
@@ -110,6 +110,12 @@ const obterRanking = async (usuarioId, { periodo = 'semana' } = {}) => {
 
     const dados = periodo === 'geral' ? await rankingGeral(usuarioId) : await rankingDaSemana(usuarioId);
 
+    const config = await prisma.configuracaoUsuario.findUnique({
+        where: { usuarioId },
+        select: { participaRanking: true },
+    });
+    const participa = config?.participaRanking !== false;
+
     const topo = comPosicoes(dados.linhas).map((l) => ({
         posicao: l.posicao,
         nome: nomePublico(l.usuario?.nome),
@@ -122,9 +128,10 @@ const obterRanking = async (usuarioId, { periodo = 'semana' } = {}) => {
         ativa: true,
         periodo: periodo === 'geral' ? 'geral' : 'semana',
         participantes: dados.participantes,
+        participa,
         topo,
         voce: {
-            posicao: dados.minhaPosicao,
+            posicao: participa ? dados.minhaPosicao : null,
             xp: dados.meuXp,
             elo: calcularElo(dados.meuXpTotal),
             noTopo: topo.some((l) => l.voce),

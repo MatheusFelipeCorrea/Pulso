@@ -2,7 +2,7 @@
 
 Documento de rastreamento de todos os requisitos funcionais e não funcionais do sistema **Pulso**.
 
-> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens), **RF-201 a RF-204** (app mobile React Native, login Google nativo e download do APK na homepage) e **RNF-017 a RNF-021**. **Relatórios (Módulo 09) entregue** com RF-068 reescrito (sem pizza) e novos **RF-205 a RF-208** (gastos por recurso, maiores gastos, métricas rápidas e Excel com abas). **Gamificação (Módulo 11) entregue** (EPIC-019): RF-079, RF-081, RF-082 e RF-106 reescritos, RF-078/080/083/105 concluídos e novos **RF-209 a RF-214** (histórico de XP, vitrine animada, catálogo de 76 conquistas, ranking Brasil, calendário de atividade/"Quase lá"/estatísticas e animação de promoção de elo). **Fase 4 (Insights e Chatbot) entregue** na Sprint-10 (RF-144, revisão semanal guiada, fica como evolução futura): novos **RF-215** (conteúdos do YouTube sob pedido no chat) e **RF-216** (lançamento pelo chat com prévia e confirmação). **Ampliação da Fase 4 (24/12/2026):** RF-053 reescrito (conversas estilo ChatGPT guardadas por 30 dias) e novos **RF-217 a RF-227** (excluir conversas, lote e desfazer, ações pelo chat, simulação de compra, atalhos por perfil, foto do cupom, sugestões acionáveis, previsão de fechamento, anomalias e assinaturas, impacto nas metas e resumo semanal).  
+> **Última revisão:** **dez/2026** — arquitetura $0 revisada (Front na Vercel + API no Render + Neon branches `main`/`dev` + RabbitMQ 1-fila-por-job com fallback + WebSocket em tempo real + fallback de IA Gemini/OpenRouter) e novos requisitos registrados: **RF-198 a RF-200** (estudo de transporte multimodal gratuito em Viagens: voos, ônibus/Buser e trens), **RF-201 a RF-204** (app mobile React Native, login Google nativo e download do APK na homepage) e **RNF-017 a RNF-021**. **Relatórios (Módulo 09) entregue** com RF-068 reescrito (sem pizza) e novos **RF-205 a RF-208** (gastos por recurso, maiores gastos, métricas rápidas e Excel com abas). **Gamificação (Módulo 11) entregue** (EPIC-019): RF-079, RF-081, RF-082 e RF-106 reescritos, RF-078/080/083/105 concluídos e novos **RF-209 a RF-214** (histórico de XP, vitrine animada, catálogo de 76 conquistas, ranking Brasil, calendário de atividade/"Quase lá"/estatísticas e animação de promoção de elo). **Fase 4 (Insights e Chatbot) entregue** na Sprint-10 (RF-144, revisão semanal guiada, foi removido do escopo em 28/12/2026): novos **RF-215** (conteúdos do YouTube sob pedido no chat) e **RF-216** (lançamento pelo chat com prévia e confirmação). **Ampliação da Fase 4 (24/12/2026):** RF-053 reescrito (conversas estilo ChatGPT guardadas por 30 dias) e novos **RF-217 a RF-227** (excluir conversas, lote e desfazer, ações pelo chat, simulação de compra, atalhos por perfil, foto do cupom, sugestões acionáveis, previsão de fechamento, anomalias e assinaturas, impacto nas metas e resumo semanal).  
 > Auditoria PO: [03-Auditorias/Product Owner/00-Sumario-Executivo.md](../03-Auditorias/Product%20Owner/00-Sumario-Executivo.md) · Técnico: [Web](../02-Engenharia/Web/Readme.md) · [API](../02-Engenharia/API/Readme.md) · [Banco](../02-Engenharia/API/Database.md) · Kit: [`Hyperion/CLAUDE.md`](../../Hyperion/CLAUDE.md)
 
 ---
@@ -11,9 +11,9 @@ Documento de rastreamento de todos os requisitos funcionais e não funcionais do
 
 | Categoria | Total | Concluídos | Progresso |
 |---|---|---|---|
-| Requisitos Funcionais | 226 | 167 | ~74% |
+| Requisitos Funcionais | 225 | 166 | ~74% |
 | Requisitos Não Funcionais | 21 | 11 | ~52% |
-| **Total** | **247** | **178** | **~72%** |
+| **Total** | **246** | **177** | **~72%** |
 
 Contagem considera apenas requisitos **100% implementados e utilizáveis**. Módulos com tela placeholder no menu (Perfil/Configurações) e requisitos pendentes em módulos quase prontos (`RF-198–200` em Viagens) constam como **não prontos**.
 
@@ -32,7 +32,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | 💳 Transações | 13 | 13 | ✅ |
 | 🎯 Metas | 8 | 8 | ✅ |
 | 🌍 Viagens e Moedas | 14 | 11 | 🟡 |
-| 🤖 Insights | 14 | 13 | 🟡 |
+| 🤖 Insights | 13 | 13 | ✅ |
 | 💬 Chatbot | 13 | 13 | ✅ |
 | 📅 Lembretes | 6 | 6 | ✅ |
 | 🚌 Vale Transporte | 6 | 6 | ✅ |
@@ -166,7 +166,6 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-107 | O sistema deve gerar projeções futuras em 3 cenários (otimista, atual, pessimista) para 3, 6 e 12 meses | 🟡 Importante |
 | - [x] | RF-108 | O sistema deve exibir em quanto tempo o usuário ficará negativo caso mantenha o ritmo atual de gastos | 🟡 Importante |
 | - [x] | RF-143 | O sistema deve exibir comparações "você vs você mesmo" (mês atual vs média dos meses anteriores, por categoria e no total) | 🟡 Importante |
-| - [x] | RF-144 | O sistema deve oferecer uma revisão semanal guiada com resumo da semana e confirmação/ajuste das transações registradas | 🟡 Importante |
 | - [x] | RF-223 | Cada sugestão do painel deve poder ser aplicada com um clique ("Aplicar sugestão"), criando orçamento, meta ou lembrete **somente após confirmação** do usuário | 🟡 Importante |
 | - [x] | RF-224 | O sistema deve prever como o mês corrente vai fechar (despesas e saldo) pelo ritmo de gastos e pelas recorrências pendentes | 🟡 Importante |
 | - [x] | RF-225 | O sistema deve apontar anomalias de gasto (categoria acima do padrão, possível duplicidade, gasto atípico) e listar assinaturas/despesas recorrentes com custo mensal e anual | 🟡 Importante |
@@ -691,14 +690,14 @@ O fluxo atual (criar tag ao digitar na transação, reutilizar no catálogo, íc
 
 ## 📊 Distribuição por Prioridade
 
-Contagem dos **226 requisitos funcionais** ativos (RF-001 a RF-227, incluindo RF-058b e excluindo RF-064/RF-065 removidos).
+Contagem dos **225 requisitos funcionais** ativos (RF-001 a RF-227, incluindo RF-058b e excluindo RF-064/RF-065/RF-144 removidos).
 
 | Prioridade | Quantidade | Percentual |
 |---|---|---|
-| 🔴 Essencial | 89 | 39% |
-| 🟡 Importante | 100 | 44% |
-| 🟢 Desejável | 37 | 17% |
-| **Total** | **226** | **100%** |
+| 🔴 Essencial | 89 | 40% |
+| 🟡 Importante | 99 | 44% |
+| 🟢 Desejável | 37 | 16% |
+| **Total** | **225** | **100%** |
 
 ---
 

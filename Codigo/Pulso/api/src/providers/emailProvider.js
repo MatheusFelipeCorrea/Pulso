@@ -10,6 +10,11 @@ const {
     buildPasswordResetEmailText,
 } = require('./emailTemplates/passwordResetEmail');
 
+const {
+    buildPasswordChangedEmailHtml,
+    buildPasswordChangedEmailText,
+} = require('./emailTemplates/passwordChangedEmail');
+
 let transporter;
 
 const getTransporter = () => {
@@ -63,6 +68,18 @@ const sendVerificationEmail = async (email, token) => {
     });
 };
 
+const sendPasswordChangedEmail = async (email) => {
+    const recoveryUrl = `${env.FRONTEND_URL}/forgot-password`;
+
+    await getTransporter().sendMail({
+        from: { name: 'Pulso', address: env.SMTP_FROM || env.SMTP_USER },
+        to: email.trim().toLowerCase(),
+        subject: '🔒 Sua senha foi alterada — Pulso',
+        text: buildPasswordChangedEmailText({ recoveryUrl }),
+        html: buildPasswordChangedEmailHtml({ recoveryUrl }),
+    });
+};
+
 const sendPasswordResetEmail = async (email, token) => {
     const resetUrl = `${env.FRONTEND_URL}/reset-password/${token}`;
     const recipientEmail = email.trim().toLowerCase();
@@ -88,4 +105,5 @@ const sendPasswordResetEmail = async (email, token) => {
 module.exports = {
     sendVerificationEmail,
     sendPasswordResetEmail,
+    sendPasswordChangedEmail,
 };

@@ -1,6 +1,6 @@
 ---
 card_id: "PULSO-EPIC-020"
-title: "Aprendizado de categoria e revisão semanal"
+title: "Aprendizado de categoria"
 status: "In Progress"
 type: "Epic"
 priority: "Medium"
@@ -16,16 +16,15 @@ categories:
   - "Regra de Negócio"
 ---
 
-# [EPIC] Aprendizado de categoria e revisão semanal
+# [EPIC] Aprendizado de categoria
 
-> **Contexto:** pendências da Fase 4 listadas no PULSO-EPIC-017, pedidas pelo PO em 28/12/2026.
+> **Contexto:** pendência da Fase 4 listada no PULSO-EPIC-017, pedidas pelo PO em 28/12/2026.
 
-**Refs:** RF-159 · RF-144
+**Refs:** RF-159
 
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-119
-- PULSO-FEAT-120
 
 ## 📋 Resumo
 

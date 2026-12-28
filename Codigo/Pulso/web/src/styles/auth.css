@@ -1040,7 +1040,6 @@ body:has(.auth-page) .ds-toast-container {
 }
 
 .auth-forgot-back:hover {
-  text-decoration: underline;
   color: #6d28d9;
 }
 
@@ -1156,7 +1155,6 @@ body:has(.auth-page) .ds-toast-container {
 }
 
 .auth-forgot-link:hover {
-  text-decoration: underline;
   color: #6d28d9;
 }
 
@@ -1512,7 +1510,6 @@ body:has(.auth-page) .ds-toast-container {
 }
 
 .auth-footer-link:hover {
-  text-decoration: underline;
   color: #6d28d9;
 }
 
@@ -1531,7 +1528,6 @@ body:has(.auth-page) .ds-toast-container {
 }
 
 .auth-terms-link:hover {
-  text-decoration: underline;
 }
 
 .dark .auth-terms-link {

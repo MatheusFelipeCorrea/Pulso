@@ -232,6 +232,8 @@ model Usuario {
   email                  String       @unique @db.VarChar(180)
   senhaHash              String?      @map("senha_hash")
   urlAvatar              String?      @map("url_avatar")
+  telefone               String?      @db.VarChar(20)
+  senhaAlteradaEm        DateTime?    @map("senha_alterada_em")
   provedorAuth           ProvedorAuth @default(EMAIL) @map("provedor_auth")
   googleId               String?      @unique @map("google_id")
   verificado             Boolean      @default(false)
@@ -275,7 +277,6 @@ model Usuario {
   divisoes                Divisao[]
   itensPlanejamentoCompra ItemPlanejamentoCompra[]
   regrasCategorizacao     RegraCategorizacao[]
-  revisoesSemanais        RevisaoSemanal[]
 
   @@index([email])
   @@index([tokenVerificacaoEmail])
@@ -300,6 +301,9 @@ model ConfiguracaoUsuario {
   diaVt                Int      @default(5) @map("dia_vt")
   tema                 Tema     @default(CLARO)
   gamificacaoAtiva     Boolean  @default(true) @map("gamificacao_ativa")
+  participaRanking     Boolean  @default(true) @map("participa_ranking")
+  /// Categorias de notificação que a pessoa desligou (ver constants/notificationCategories.js)
+  notificacoesDesativadas String[] @default([]) @map("notificacoes_desativadas")
   googleCalendarAtivo  Boolean  @default(false) @map("google_calendar_ativo")
   googleCalendarId     String?  @map("google_calendar_id")
   googleCalendarEmail  String?  @map("google_calendar_email") @db.VarChar(180)
@@ -329,6 +333,10 @@ model TokenRenovacao {
   revogado   Boolean   @default(false)
   criadoEm   DateTime  @default(now()) @map("criado_em")
   revogadoEm DateTime? @map("revogado_em")
+  /// Estável entre as rotações do token: identifica o aparelho conectado
+  sessaoId    String?  @map("sessao_id") @db.VarChar(40)
+  userAgent   String?  @map("user_agent") @db.VarChar(300)
+  ipMascarado String?  @map("ip_mascarado") @db.VarChar(45)
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
@@ -379,22 +387,6 @@ model RegraCategorizacao {
 
   @@unique([usuarioId, tipo, chave])
   @@map("regras_categorizacao")
-}
-
-/// RF-144: revisão semanal guiada
-model RevisaoSemanal {
-  id                    String    @id @default(cuid())
-  usuarioId             String    @map("usuario_id")
-  semanaInicio          DateTime  @map("semana_inicio") @db.Date
-  transacoesConfirmadas String[]  @default([]) @map("transacoes_confirmadas")
-  concluidaEm           DateTime? @map("concluida_em")
-  criadoEm              DateTime  @default(now()) @map("criado_em")
-  atualizadoEm          DateTime  @updatedAt @map("atualizado_em")
-
-  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-
-  @@unique([usuarioId, semanaInicio])
-  @@map("revisoes_semanais")
 }
 
 // ==========================================

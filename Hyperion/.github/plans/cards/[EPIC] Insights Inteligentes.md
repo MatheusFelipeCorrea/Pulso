@@ -81,7 +81,6 @@ categories:
 ## 🚫 Fora de escopo
 
 - **Chatbot** (RF-049–053, RN-121–124/129–130) — épico separado
-- Revisão semanal guiada (RF-144) — evolução futura
 
 ## 🔗 Sub-issues
 

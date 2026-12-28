@@ -15,7 +15,6 @@
 
 .chat-link:hover {
   color: var(--ds-color-primary);
-  text-decoration: underline;
 }
 
 .dark .chat-link,

@@ -2018,7 +2018,6 @@
 }
 
 .group-detail-trip__empty-link:hover {
-  text-decoration: underline;
 }
 
 .group-detail-trip__footer {
@@ -2417,7 +2416,6 @@
 }
 
 .group-detail-chat__link:hover {
-  text-decoration: underline;
 }
 
 .group-detail-chat__bubble {
@@ -3337,7 +3335,6 @@
 }
 
 .group-image-modal__toggle-url:hover {
-  text-decoration: underline;
 }
 
 .group-image-modal .modal__content {

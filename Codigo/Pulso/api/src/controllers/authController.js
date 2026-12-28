@@ -7,6 +7,7 @@ const {
 } = require('../utils/authCookies');
 const { getUserIdFromAccessToken } = require('../utils/tokenUtils');
 const AppError = require('../utils/appError');
+const { metaDaRequisicao } = require('../utils/sessaoUtils');
 
 const respondWithAuthSession = (res, result, statusCode = 200) => {
     setAuthCookies(res, {
@@ -44,7 +45,7 @@ const googleCallback = async (req, res) => {
 
 const exchangeOAuth = async (req, res, next) => {
     try {
-        const result = await authService.exchangeOAuthSession(req.body.exchange);
+        const result = await authService.exchangeOAuthSession(req.body.exchange, metaDaRequisicao(req));
         respondWithAuthSession(res, result);
     } catch (error) {
         next(error);
@@ -71,7 +72,7 @@ const verifyEmail = async (req, res, next) => {
 
 const login = async (req, res, next) => {
     try {
-        const result = await authService.loginUser(req.body);
+        const result = await authService.loginUser(req.body, metaDaRequisicao(req));
         respondWithAuthSession(res, result);
     } catch (error) {
         next(error);
@@ -85,7 +86,7 @@ const refresh = async (req, res, next) => {
             throw new AppError('Sessão expirada. Faça login novamente.', 401);
         }
 
-        const result = await authService.refreshAccessToken(refreshToken);
+        const result = await authService.refreshAccessToken(refreshToken, metaDaRequisicao(req));
         setAuthCookies(res, {
             accessToken: result.accessToken,
             refreshToken: result.refreshToken,

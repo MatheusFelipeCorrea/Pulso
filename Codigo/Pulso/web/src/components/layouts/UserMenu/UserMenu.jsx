@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { ChevronDown, LogOut, Moon, Sun } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ChevronDown, LogOut, Moon, Settings, Sun, UserRound } from 'lucide-react'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
 import { useTheme } from '@/design-system/hooks/useTheme.js'
@@ -78,6 +78,15 @@ export function UserMenu({ compact = false }) {
           </div>
 
           <div className="user-menu__divider" aria-hidden />
+
+          <Link to="/profile" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
+            <UserRound size={16} aria-hidden />
+            Meu perfil
+          </Link>
+          <Link to="/settings" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
+            <Settings size={16} aria-hidden />
+            Configurações
+          </Link>
 
           <button
             type="button"

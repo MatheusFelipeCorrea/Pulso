@@ -1452,7 +1452,6 @@ input:focus-visible + .ds-radio-circle {
 }
 
 .ds-empty-link-action:hover {
-  text-decoration: underline;
 }
 
 /* ── Tabs ──────────────────────────────────────────────────── */
