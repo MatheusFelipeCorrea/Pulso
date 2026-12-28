@@ -10,6 +10,11 @@ jest.mock('../../../src/repositories/transactionRepository');
 jest.mock('../../../src/repositories/categoryRepository');
 jest.mock('../../../src/config/database', () => ({
     $transaction: jest.fn(),
+    regraCategorizacao: {
+        findMany: jest.fn().mockResolvedValue([]),
+        upsert: jest.fn().mockResolvedValue({}),
+        deleteMany: jest.fn().mockResolvedValue({}),
+    },
 }));
 
 const { parseStatementFile } = require('../../../src/parsers');
@@ -38,6 +43,41 @@ describe('importService', () => {
             const tx = { transacao: { create: jest.fn().mockResolvedValue({}) } };
             await fn(tx);
             return tx;
+        });
+    });
+
+    describe('aprendizado (RF-159)', () => {
+        const linha = { data: '2026-12-01', valor: 30, descricao: 'IFOOD 123', tipo: 'DESPESA' };
+
+        it('a regra aprendida vence a palavra-chave', async () => {
+            prisma.regraCategorizacao.findMany.mockResolvedValueOnce([
+                { tipo: 'DESPESA', chave: 'ifood', categoriaId: 'cat-transp' },
+            ]);
+            parseStatementFile.mockResolvedValue({ linhas: [linha], parser: 'csv' });
+            const r = await importService.analisarArquivo('u1', {
+                buffer: Buffer.from('x'),
+                filename: 'a.csv',
+                origem: 'CONTA',
+            });
+            expect(r.linhas[0]).toMatchObject({ categoriaId: 'cat-transp', categoriaAprendida: true });
+        });
+
+        it('aprende quando o usuário troca a categoria sugerida', async () => {
+            await importService.confirmarImportacao('u1', {
+                origem: 'CONTA',
+                linhas: [{ ...linha, categoriaId: 'cat-transp' }],
+            });
+            expect(prisma.regraCategorizacao.upsert).toHaveBeenCalledWith(
+                expect.objectContaining({ update: { categoriaId: 'cat-transp' } })
+            );
+        });
+
+        it('não grava regra quando a sugestão é aceita', async () => {
+            await importService.confirmarImportacao('u1', {
+                origem: 'CONTA',
+                linhas: [{ ...linha, categoriaId: 'cat-alim' }],
+            });
+            expect(prisma.regraCategorizacao.upsert).not.toHaveBeenCalled();
         });
     });
 

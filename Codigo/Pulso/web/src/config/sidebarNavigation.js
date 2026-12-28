@@ -41,6 +41,7 @@ export const SIDEBAR_NAV = [
     children: [
       { id: 'relatorios', label: 'Relatórios', path: '/reports', icon: 'BarChart3' },
       { id: 'insights', label: 'Insights', path: '/insights', icon: 'Sparkles' },
+      { id: 'revisao-semanal', label: 'Revisão Semanal', path: '/weekly-review', icon: 'ClipboardCheck' },
       { id: 'chatbot', label: 'Chatbot', path: '/chatbot', icon: 'MessageCircle' },
       { id: 'gamificacao', label: 'Gamificação', path: '/achievements', icon: 'Gamepad2' },
     ],

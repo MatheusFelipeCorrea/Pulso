@@ -198,10 +198,16 @@ export function ImportPreviewStep({
                             updateLinha(linha.id, {
                               categoriaId: value,
                               categoriaNome: cat?.nome ?? null,
+                              categoriaAprendida: false,
                             })
                           }}
                           placeholder="Categoria"
                         />
+                        {linha.categoriaAprendida ? (
+                          <Tooltip content="Categoria aprendida com uma correção sua">
+                            <span className="dashboard-import-preview__learned">Aprendida</span>
+                          </Tooltip>
+                        ) : null}
                       </div>
                     )}
                   </td>
