@@ -131,8 +131,8 @@ const registrarAporteGrupoSchema = z.object({
         metaId: z.string().min(1),
     }),
     body: z.object({
-        valor: z.number().positive(),
-        data: z.string().min(1),
+        valor: z.number().positive().max(9999999999.99),
+        data: z.string().refine((v) => !Number.isNaN(Date.parse(v)), { message: 'Data do aporte inválida' }),
     }),
 });
 

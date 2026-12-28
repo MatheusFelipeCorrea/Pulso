@@ -1,4 +1,5 @@
 const AppError = require('../utils/appError');
+const { toDateOnlyInTimezone, todayInTimezone } = require('../utils/dateTimezone');
 const { storeGrupoImage } = require('./grupoImageStorageService');
 const gamificacaoEventos = require('./gamification/eventosService');
 const grupoRepository = require('../repositories/grupoRepository');
@@ -559,10 +560,20 @@ const registrarAporteGrupo = async (usuarioId, grupoId, metaGrupoId, dados) => {
         throw new AppError('Data do aporte é obrigatória', 400);
     }
 
-    const { concluida, metaNome, metaId } = await grupoRepository.criarAporte(metaGrupoId, usuarioId, {
-        valor,
+    if (Number.isNaN(Date.parse(dados.data))) {
+        throw new AppError('Data do aporte inválida', 400);
+    }
+    if (toDateOnlyInTimezone(dados.data) > todayInTimezone()) {
+        throw new AppError('Data do aporte não pode ser futura', 400);
+    }
+
+    const { concluida, metaNome, metaId, excedeu } = await grupoRepository.criarAporte(metaGrupoId, usuarioId, {
+        valor: Math.round(valor * 100) / 100,
         data: new Date(dados.data),
     });
+    if (excedeu) {
+        throw new AppError('Valor do aporte passa do que falta para a meta', 400);
+    }
 
     const grupo = await buscarGrupoDoUsuario(grupoId, usuarioId);
 

@@ -261,17 +261,23 @@ const registrarPagamento = async (usuarioId, dividaId, dados) => {
         throw new AppError('Valor do pagamento deve ser maior que zero', 400);
     }
 
-    const { valorRestante } = calcSaldoDivida(divida, divida.pagamentos);
-    if (valorPagamento > valorRestante) {
-        throw new AppError('Valor do pagamento não pode ser maior que o saldo restante', 400);
-    }
+    const validarSaldo = (pagamentos) => {
+        const { valorRestante } = calcSaldoDivida(divida, pagamentos);
+        if (valorPagamento > valorRestante) {
+            throw new AppError('Valor do pagamento não pode ser maior que o saldo restante', 400);
+        }
+    };
+    validarSaldo(divida.pagamentos);
 
-    const pagamento = await debtRepository.criarPagamento({
-        dividaId,
-        valor: valorPagamento,
-        dataPagamento: validarDataPagamento(dados.dataPagamento),
-        observacao: validarObservacao(dados.observacao),
-    });
+    const pagamento = await debtRepository.criarPagamentoComTrava(
+        {
+            dividaId,
+            valor: valorPagamento,
+            dataPagamento: validarDataPagamento(dados.dataPagamento),
+            observacao: validarObservacao(dados.observacao),
+        },
+        validarSaldo
+    );
 
     const pagamentos = [pagamento, ...divida.pagamentos];
     const dividaAtualizada = await sincronizarQuitacao({ ...divida, pagamentos });

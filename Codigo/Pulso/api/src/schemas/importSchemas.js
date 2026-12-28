@@ -5,7 +5,9 @@ const origemSchema = z.enum(['CONTA', 'VT', 'VA', 'VR']);
 const linhaConfirmacaoSchema = z.object({
     id: z.string().optional(),
     data: z.string().min(1),
-    valor: z.union([z.string(), z.number()]),
+    valor: z
+        .union([z.string(), z.number()])
+        .refine((v) => Number(v) > 0 && Number(v) <= 9999999999.99, { message: 'Valor inválido na importação' }),
     descricao: z.string().max(255).optional().nullable(),
     tipo: z.enum(['RECEITA', 'DESPESA']),
     categoriaId: z.string().min(1),

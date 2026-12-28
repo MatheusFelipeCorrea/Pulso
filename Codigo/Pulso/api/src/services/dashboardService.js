@@ -153,7 +153,15 @@ const obterSaldosDoMes = async (usuarioId, inicio, fim) => {
         ),
         select: { tipo: true, recurso: true, recursoDestino: true, valor: true },
     });
-    return calcularSaldosPorRecurso(transacoes);
+    const saldos = calcularSaldosPorRecurso(transacoes);
+
+    // Uso e venda de VT não geram transação no recurso VT: sem descontar aqui, o card não mudava.
+    const [usado, vendido] = await Promise.all([
+        transportRepository.calcularUsadoVt(usuarioId, inicio, fim),
+        transportRepository.calcularVendidoNominalVt(usuarioId, inicio, fim),
+    ]);
+    saldos.VT = round2((saldos.VT ?? 0) - (usado?.total ?? 0) - (vendido ?? 0));
+    return saldos;
 };
 
 const montarRecursosDoMes = (saldos, mesReferencia) => {

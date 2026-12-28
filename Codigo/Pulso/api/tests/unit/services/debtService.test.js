@@ -335,7 +335,7 @@ describe('debtService', () => {
 
     it('quita dívida registrando pagamento do saldo restante', async () => {
         debtRepository.buscarPorId.mockResolvedValue(dividaBase({ valor: 100 }));
-        debtRepository.criarPagamento.mockResolvedValue({
+        debtRepository.criarPagamentoComTrava.mockResolvedValue({
             id: 'p-quit',
             valor: 100,
             dataPagamento: new Date('2026-01-10T12:00:00.000Z'),
@@ -348,12 +348,13 @@ describe('debtService', () => {
 
         const result = await debtService.quitarDivida('usr-1', 'div-1');
 
-        expect(debtRepository.criarPagamento).toHaveBeenCalledWith(
+        expect(debtRepository.criarPagamentoComTrava).toHaveBeenCalledWith(
             expect.objectContaining({
                 dividaId: 'div-1',
                 valor: 100,
                 observacao: 'Quitação do saldo restante',
-            })
+            }),
+            expect.any(Function)
         );
         expect(debtRepository.quitar).toHaveBeenCalledWith('div-1', 'usr-1');
         expect(result.quitada).toBe(true);
@@ -362,7 +363,7 @@ describe('debtService', () => {
 
     it('registra pagamento parcial e retorna saldo atualizado sem quitar', async () => {
         debtRepository.buscarPorId.mockResolvedValue(dividaBase({ valor: 100 }));
-        debtRepository.criarPagamento.mockResolvedValue({
+        debtRepository.criarPagamentoComTrava.mockResolvedValue({
             id: 'p1',
             valor: 30,
             dataPagamento: new Date('2026-01-10T12:00:00.000Z'),

@@ -216,8 +216,16 @@ const buscarMetaDoGrupo = async (grupoId, metaGrupoId) =>
 
 const criarAporte = async (metaGrupoId, usuarioId, dados) =>
     prisma.$transaction(async (tx) => {
+        // Trava a meta antes de somar: aportes simultâneos não passam do alvo.
+        await tx.$queryRaw`SELECT id FROM metas_grupo WHERE id = ${metaGrupoId} FOR UPDATE`;
         const meta = await tx.metaGrupo.findUnique({ where: { id: metaGrupoId } });
         if (!meta) return { aporte: null, concluida: false, metaNome: null };
+
+        const anterior = await tx.aporteMetaGrupo.aggregate({ where: { metaGrupoId }, _sum: { valor: true } });
+        const centavos = (v) => Math.round(Number(v ?? 0) * 100);
+        if (centavos(anterior._sum.valor) + centavos(dados.valor) > centavos(meta.valorAlvo)) {
+            return { aporte: null, concluida: false, metaNome: meta.nome, metaId: meta.id, excedeu: true };
+        }
 
         const aporte = await tx.aporteMetaGrupo.create({
             data: {
