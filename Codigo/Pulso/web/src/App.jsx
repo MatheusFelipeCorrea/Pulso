@@ -36,6 +36,7 @@ import ExpenseSplitPage from './pages/ExpenseSplitPage.jsx'
 import ReportsPage from './pages/ReportsPage.jsx'
 import InsightsPage from './pages/InsightsPage.jsx'
 import ChatbotPage from './pages/ChatbotPage.jsx'
+import WeeklyReviewPage from './pages/WeeklyReviewPage.jsx'
 
 function App() {
   return (
@@ -93,6 +94,7 @@ function App() {
               <Route path="reports" element={<ReportsPage />} />
               <Route path="insights" element={<InsightsPage />} />
               <Route path="chatbot" element={<ChatbotPage />} />
+              <Route path="weekly-review" element={<WeeklyReviewPage />} />
               <Route path="achievements" element={<AchievementsPage />} />
               {APP_ROUTE_PATHS.filter(
                 (path) =>
@@ -110,6 +112,7 @@ function App() {
                   path !== '/reports' &&
                   path !== '/insights' &&
                   path !== '/chatbot' &&
+                  path !== '/weekly-review' &&
                   path !== '/achievements'
               ).map((path) => (
                 <Route

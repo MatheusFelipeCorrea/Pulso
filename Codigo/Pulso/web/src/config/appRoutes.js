@@ -16,6 +16,7 @@ export const APP_PAGE_TITLES = {
   '/reports': 'Relatórios',
   '/insights': 'Insights',
   '/chatbot': 'Chatbot',
+  '/weekly-review': 'Revisão semanal',
   '/achievements': 'Gamificação',
   '/profile': 'Perfil',
   '/settings': 'Configurações',

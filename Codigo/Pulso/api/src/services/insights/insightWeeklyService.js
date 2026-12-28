@@ -118,14 +118,15 @@ const enviarUmaVez = async (usuarioId, chave, enviar) => {
 const enviarResumoSemanal = async (usuarioId, { hoje = todayInTimezone() } = {}) => {
     const chave = `semanal:${segundaDaSemana(hoje)}`;
     return enviarUmaVez(usuarioId, chave, async () => {
-        const resumo = await montarResumoSemanal(usuarioId, { hoje });
+        // mesma semana fechada (segunda a domingo) que a tela de revisão mostra
+        const resumo = await montarResumoSemanal(usuarioId, { hoje: segundaDaSemana(hoje) });
         if (!resumo) return null;
 
         return notificationService.criarNotificacao(usuarioId, {
             tipo: 'INSIGHT_IA',
-            titulo: 'Resumo da sua semana',
+            titulo: 'Sua revisão semanal já está pronta!',
             mensagem: resumo.texto.slice(0, 500),
-            linkAcao: '/insights',
+            linkAcao: '/weekly-review',
             metadados: { chave, periodo: 'semanal', geradoPor: 'regras', inicio: resumo.inicio, fim: resumo.fim },
         });
     });

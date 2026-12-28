@@ -274,6 +274,8 @@ model Usuario {
   dividas                 Divida[]
   divisoes                Divisao[]
   itensPlanejamentoCompra ItemPlanejamentoCompra[]
+  regrasCategorizacao     RegraCategorizacao[]
+  revisoesSemanais        RevisaoSemanal[]
 
   @@index([email])
   @@index([tokenVerificacaoEmail])
@@ -350,15 +352,49 @@ model Categoria {
   usuarioId      String?                  @map("usuario_id")
   criadoEm       DateTime                 @default(now()) @map("criado_em")
 
-  usuario        Usuario?        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  transacoes     Transacao[]
-  despesasViagem DespesaViagem[]
-  orcamentos     Orcamento[]
+  usuario             Usuario?             @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  transacoes          Transacao[]
+  despesasViagem      DespesaViagem[]
+  orcamentos          Orcamento[]
+  regrasCategorizacao RegraCategorizacao[]
 
   @@unique([usuarioId, nome, tipo])
   @@index([usuarioId])
   @@index([tipo])
   @@map("categorias")
+}
+
+/// RF-159: escolha de categoria aprendida por descrição
+model RegraCategorizacao {
+  id           String        @id @default(cuid())
+  usuarioId    String        @map("usuario_id")
+  tipo         TipoTransacao
+  chave        String        @db.VarChar(120)
+  categoriaId  String        @map("categoria_id")
+  criadoEm     DateTime      @default(now()) @map("criado_em")
+  atualizadoEm DateTime      @updatedAt @map("atualizado_em")
+
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  categoria Categoria @relation(fields: [categoriaId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, tipo, chave])
+  @@map("regras_categorizacao")
+}
+
+/// RF-144: revisão semanal guiada
+model RevisaoSemanal {
+  id                    String    @id @default(cuid())
+  usuarioId             String    @map("usuario_id")
+  semanaInicio          DateTime  @map("semana_inicio") @db.Date
+  transacoesConfirmadas String[]  @default([]) @map("transacoes_confirmadas")
+  concluidaEm           DateTime? @map("concluida_em")
+  criadoEm              DateTime  @default(now()) @map("criado_em")
+  atualizadoEm          DateTime  @updatedAt @map("atualizado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, semanaInicio])
+  @@map("revisoes_semanais")
 }
 
 // ==========================================

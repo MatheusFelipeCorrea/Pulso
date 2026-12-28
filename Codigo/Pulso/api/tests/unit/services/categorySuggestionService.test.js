@@ -1,3 +1,6 @@
+jest.mock('../../../src/config/database', () => ({
+    regraCategorizacao: { findMany: jest.fn().mockResolvedValue([]) },
+}));
 jest.mock('../../../src/repositories/transactionRepository');
 
 const transactionRepository = require('../../../src/repositories/transactionRepository');

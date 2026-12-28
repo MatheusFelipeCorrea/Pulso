@@ -18,6 +18,7 @@ const { calcularSaldosPorRecurso } = require('../utils/resourceBalanceUtils');
 const { parseVencimentoDate, toDateOnlyInTimezone, todayInTimezone } = require('../utils/dateTimezone');
 const prisma = require('../config/database');
 const gamificacaoEventos = require('./gamification/eventosService');
+const categoryLearningService = require('./categoryLearningService');
 
 const RECURSO_BY_ORIGEM = {
     CONTA: 'DINHEIRO',
@@ -39,11 +40,15 @@ const sugerirCategorias = async (usuarioId, linhas, categorias, origem) => {
     const historicoReceita = await transactionRepository.listarDescricoesPorTipo(usuarioId, 'RECEITA');
     const historicoDespesa = await transactionRepository.listarDescricoesPorTipo(usuarioId, 'DESPESA');
     const origemComSaldoExtrato = isOrigemComSaldoExtrato(origem);
+    const regras = await categoryLearningService.listarRegras(usuarioId);
 
     return linhas.map((linha) => {
         const historico = linha.tipo === 'RECEITA' ? historicoReceita : historicoDespesa;
 
-        let categoriaId = encontrarCategoriaPorRegra(linha.descricao, categorias, linha.tipo);
+        // RF-159: regra aprendida > palavra-chave > histórico
+        const aprendidaId = categoryLearningService.encontrarRegra(linha.descricao, linha.tipo, regras);
+        let categoriaId =
+            aprendidaId ?? encontrarCategoriaPorRegra(linha.descricao, categorias, linha.tipo);
 
         if (!categoriaId) {
             const historicoId = sugerirCategoriaId(linha.descricao, historico);
@@ -70,6 +75,7 @@ const sugerirCategorias = async (usuarioId, linhas, categorias, origem) => {
             ...linha,
             categoriaId,
             categoriaNome: categoria?.nome ?? null,
+            categoriaAprendida: Boolean(aprendidaId) && categoriaId === aprendidaId,
         };
     });
 };
@@ -241,6 +247,9 @@ const confirmarImportacao = async (usuarioId, { origem, linhas = [], saldoExtrat
         }
     }
 
+    // RF-159: calcula antes de gravar, para o histórico ainda não conter estas linhas
+    const sugeridas = await sugerirCategorias(usuarioId, payload, categorias, origem);
+
     await prisma.$transaction(async (tx) => {
         for (const item of payload) {
             await tx.transacao.create({ data: item });
@@ -249,6 +258,16 @@ const confirmarImportacao = async (usuarioId, { origem, linhas = [], saldoExtrat
             await tx.transacao.create({ data: ajustePayload });
         }
     });
+
+    // RF-159: o que o usuário trocou no preview vira regra para a próxima importação
+    for (const [indice, item] of payload.entries()) {
+        if (sugeridas[indice].categoriaId === item.categoriaId) continue;
+        await categoryLearningService.aprender(usuarioId, {
+            descricao: item.descricao,
+            tipo: item.tipo,
+            categoria: categoriasMap.get(item.categoriaId),
+        });
+    }
 
     if (payload.length) await gamificacaoEventos.aposEvento(usuarioId, 'IMPORTACAO');
 

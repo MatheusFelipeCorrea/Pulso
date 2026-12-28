@@ -1,4 +1,5 @@
 const AppError = require('../utils/appError');
+const categoryLearningService = require('./categoryLearningService');
 const transactionRepository = require('../repositories/transactionRepository');
 const {
     startOfDay,
@@ -433,6 +434,14 @@ const editarTransacao = async (usuarioId, transacaoId, dados) => {
 
     const atualizada = await transactionRepository.buscarPorId(transacaoId, usuarioId);
     await verificarOrcamentoAposDespesa(usuarioId, atualizada);
+    // RF-159: trocar a categoria de um lançamento ensina a categorização
+    if (atualizada?.categoriaId && atualizada.categoriaId !== existente.categoriaId) {
+        await categoryLearningService.aprender(usuarioId, {
+            descricao: atualizada.descricao,
+            tipo: atualizada.tipo,
+            categoria: atualizada.categoria,
+        });
+    }
     return mapTransacao(atualizada);
 };
 
@@ -499,4 +508,5 @@ module.exports = {
     criarTransacao,
     editarTransacao,
     excluirTransacao,
+    mapTransacao,
 };

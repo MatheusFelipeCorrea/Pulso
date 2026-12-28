@@ -127,7 +127,7 @@ describe('insightWeeklyService', () => {
                 'usuario-1',
                 expect.objectContaining({
                     tipo: 'INSIGHT_IA',
-                    linkAcao: '/insights',
+                    linkAcao: '/weekly-review',
                     metadados: expect.objectContaining({ chave: 'semanal:2026-12-21', periodo: 'semanal', geradoPor: 'regras' }),
                 })
             );
