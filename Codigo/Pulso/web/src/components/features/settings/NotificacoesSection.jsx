@@ -47,15 +47,15 @@ export function NotificacoesSection() {
   }
 
   const ids = GRUPOS.flatMap((grupo) => grupo.itens.map((item) => item.id))
-  const algumaLigada = ids.some((id) => dados.notificacoes[id])
+  const ligadas = ids.filter((id) => dados.notificacoes[id]).length
 
   return (
     <div className="cfg-stack">
       <Grupo>
-        <Linha icone={BellRing} titulo="Todas as notificações" descricao="Ligue ou desligue tudo de uma vez.">
+        <Linha icone={BellRing} titulo="Todas as notificações" descricao={`${ligadas} de ${ids.length} ligadas`}>
           <Toggle
             aria-label="Todas as notificações"
-            checked={algumaLigada}
+            checked={ligadas > 0}
             disabled={salvando}
             onChange={(ligar) => alternar(Object.fromEntries(ids.map((id) => [id, ligar])))}
           />

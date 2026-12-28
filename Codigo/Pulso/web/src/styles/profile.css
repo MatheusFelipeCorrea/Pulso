@@ -324,16 +324,32 @@
 .cfg-nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: var(--ds-space-2);
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-3) var(--ds-space-2);
   border: 1px solid var(--ds-color-border);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--ds-color-card-bg);
   position: sticky;
   top: var(--ds-space-4);
 }
 
+.cfg-nav__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cfg-nav__label {
+  margin: 0 0 4px 10px;
+  color: var(--ds-color-text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .cfg-nav__item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--ds-space-3);
@@ -350,8 +366,21 @@
 }
 
 .cfg-nav__item[aria-current='page'] {
-  border-color: color-mix(in srgb, var(--cfg-cor) 45%, transparent);
-  background: color-mix(in srgb, var(--cfg-cor) 12%, transparent);
+  background: color-mix(in srgb, var(--cfg-cor) 13%, transparent);
+}
+
+.cfg-nav__item[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset: 12px auto 12px 0;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--cfg-cor);
+}
+
+.cfg-nav__item[aria-current='page'] .cfg-nav__icon {
+  color: #fff;
+  background: var(--cfg-cor);
 }
 
 .cfg-nav__icon {
@@ -391,27 +420,44 @@
   flex-direction: column;
   gap: var(--ds-space-4);
   min-width: 0;
-  padding: var(--ds-space-5);
-  border: 1px solid var(--ds-color-border);
-  border-radius: 16px;
-  background: var(--ds-color-card-bg);
   color: var(--ds-color-text);
 }
 
-.cfg-panel__header {
+.cfg-hero {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--ds-space-3);
-  padding-bottom: var(--ds-space-4);
-  border-bottom: 1px solid var(--ds-color-border);
+  gap: var(--ds-space-4);
+  overflow: hidden;
+  padding: var(--ds-space-5);
+  border: 1px solid color-mix(in srgb, var(--cfg-cor) 30%, var(--ds-color-border));
+  border-radius: 18px;
+  background:
+    linear-gradient(120deg, color-mix(in srgb, var(--cfg-cor) 22%, transparent), transparent 70%),
+    var(--ds-color-card-bg);
 }
 
-.cfg-panel__header h2 {
+.cfg-hero .cfg-nav__icon {
+  color: #fff;
+  background: var(--cfg-cor);
+}
+
+.cfg-hero__marca {
+  position: absolute;
+  right: 12px;
+  bottom: -34px;
+  color: var(--cfg-cor);
+  opacity: 0.12;
+}
+
+.cfg-hero h2 {
+  margin: 0;
   font-size: var(--ds-font-size-xl);
   font-weight: var(--ds-font-weight-bold);
 }
 
-.cfg-panel__header p {
+.cfg-hero p {
+  margin: 0;
   color: var(--ds-color-text-secondary);
   font-size: var(--ds-font-size-sm);
 }
@@ -438,8 +484,10 @@
 }
 
 .cfg-group__card {
+  overflow: visible;
   border: 1px solid var(--ds-color-border);
-  border-radius: 14px;
+  border-radius: 16px;
+  background: var(--ds-color-card-bg);
 }
 
 .cfg-row {
@@ -448,6 +496,26 @@
   align-items: center;
   gap: var(--ds-space-3);
   padding: 14px var(--ds-space-4);
+}
+
+.cfg-row {
+  transition: background 150ms;
+}
+
+.cfg-row:hover {
+  background: color-mix(in srgb, var(--cfg-cor, var(--ds-color-primary)) 5%, transparent);
+}
+
+.cfg-row:first-child {
+  border-radius: 15px 15px 0 0;
+}
+
+.cfg-row:last-child {
+  border-radius: 0 0 15px 15px;
+}
+
+.cfg-row:only-child {
+  border-radius: 15px;
 }
 
 .cfg-row + .cfg-row {
@@ -496,7 +564,48 @@
   margin: 0;
   padding: var(--ds-space-4);
   border: 1px solid var(--ds-color-border);
-  border-radius: 14px;
+  border-top: 3px solid var(--cfg-cor);
+  border-radius: 16px;
+  background: var(--ds-color-card-bg);
+}
+
+.cfg-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4) var(--ds-space-5);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 16px;
+  background: var(--ds-color-card-bg);
+}
+
+.cfg-total div {
+  display: flex;
+  flex-direction: column;
+}
+
+.cfg-total span,
+.cfg-total p {
+  color: var(--ds-color-text-secondary);
+  font-size: var(--ds-font-size-sm);
+}
+
+.cfg-total strong {
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.cfg-total p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  margin: 0;
+}
+
+.cfg-total b {
+  color: var(--ds-color-text);
 }
 
 .cfg-tile__title {
@@ -531,7 +640,7 @@
   padding: var(--ds-space-2);
   border: 2px solid var(--ds-color-border);
   border-radius: 14px;
-  background: none;
+  background: var(--ds-color-card-bg);
   color: var(--ds-color-text);
   cursor: pointer;
 }
@@ -611,6 +720,11 @@
     overflow-x: auto;
   }
 
+  .cfg-nav__group {
+    display: contents;
+  }
+
+  .cfg-nav__label,
   .cfg-nav__text small {
     display: none;
   }

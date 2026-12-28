@@ -8,10 +8,17 @@ import { Spinner, useToast } from '@/design-system/components'
 import { useCarregar } from '@/hooks/useCarregar.js'
 import { useAtualizarUsuario } from '@/hooks/useAtualizarUsuario.js'
 import * as perfilService from '@/services/perfilService.js'
+import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { MODOS_USO, camposDeReceita, mensagemDeErro } from '@/utils/modoUso.js'
 import { Aviso, Grupo, Linha } from './ui.jsx'
 
-const ICONES = { valorSalario: Wallet, valorVa: UtensilsCrossed, valorVr: CreditCard, valorVt: Bus }
+// mesmas cores de cada benefício no resumo do dashboard
+const VISUAL = {
+  valorSalario: { icone: Wallet, cor: '#8b5cf6' },
+  valorVa: { icone: UtensilsCrossed, cor: '#10b981' },
+  valorVr: { icone: CreditCard, cor: '#f59e0b' },
+  valorVt: { icone: Bus, cor: '#3b82f6' },
+}
 
 const diaInvalido = (dia) => !(Number.isInteger(Number(dia)) && Number(dia) >= 1 && Number(dia) <= 31)
 
@@ -26,6 +33,7 @@ export function ReceitasSection() {
   const campos = camposDeReceita(dados.modoUso, dados.vtHabilitado)
   const temVt = campos.some((campo) => campo.valor === 'valorVt')
   const invalido = campos.some(({ dia }) => diaInvalido(dados[dia]))
+  const total = campos.reduce((soma, { valor }) => soma + (Number(dados[valor]) || 0), 0)
   const mudar = (campo, valor) => setDados((atual) => ({ ...atual, [campo]: valor }))
 
   const salvar = async (event) => {
@@ -53,17 +61,23 @@ export function ReceitasSection() {
 
   return (
     <form className="cfg-stack" onSubmit={salvar} noValidate>
-      <p className="profile-hint">
-        Modo de uso: <strong>{MODOS_USO.find((modo) => modo.value === dados.modoUso)?.label}</strong> ·{' '}
-        <Link to="/profile" className="profile-link">
-          alterar no perfil
-        </Link>
-      </p>
+      <div className="cfg-total">
+        <div>
+          <span>Entra por mês</span>
+          <strong>{formatCurrency(total)}</strong>
+        </div>
+        <p>
+          Modo de uso: <b>{MODOS_USO.find((modo) => modo.value === dados.modoUso)?.label}</b>
+          <Link to="/profile" className="profile-link">
+            Alterar no perfil
+          </Link>
+        </p>
+      </div>
       <div className="cfg-tiles">
         {campos.map(({ valor, dia, label }) => {
-          const Icone = ICONES[valor]
+          const { icone: Icone, cor } = VISUAL[valor]
           return (
-            <fieldset key={valor} className="cfg-tile">
+            <fieldset key={valor} className="cfg-tile" style={{ '--cfg-cor': cor }}>
               <legend className="cfg-sr">{label}</legend>
               <div className="cfg-tile__title">
                 <span className="cfg-row__icon" aria-hidden="true">
