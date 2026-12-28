@@ -1,4 +1,5 @@
-import { RotateCcw } from 'lucide-react'
+import { useState } from 'react'
+import { RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { InputSearch } from '@/design-system/components/inputs/InputSearch/InputSearch.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { DateRangePicker } from '@/design-system/components/pickers/DateRangePicker/DateRangePicker.jsx'
@@ -30,6 +31,7 @@ export function DebtFilters({
 }) {
   const podeLimpar = !filtrosPendentes && !filtrosDividaSaoPadrao(filtrosAplicados)
   const mostraStatus = tabAtiva !== 'QUITADAS'
+  const [aberto, setAberto] = useState(() => !filtrosDividaSaoPadrao(filtrosAplicados))
 
   const handleBotao = () => {
     if (filtrosPendentes) {
@@ -47,15 +49,42 @@ export function DebtFilters({
 
   return (
     <section className="debts-filters">
-      <div className="debts-filters__search">
+      <div className="filters-bar">
+        <div className="filters-bar__search">
         <InputSearch
           label="Buscar"
           value={filtros.busca}
           onChange={(v) => onChange?.({ ...filtros, busca: v })}
           placeholder="Buscar por nome da pessoa..."
         />
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          size="md"
+          aria-expanded={aberto}
+          leftIcon={<SlidersHorizontal size={16} />}
+          onClick={() => setAberto((atual) => !atual)}
+        >
+          Filtros
+        </Button>
+        <div className="debts-filters__action-wrap">
+          <Button
+            type="button"
+            variant={podeLimpar && !filtrosPendentes ? 'secondary' : 'primary'}
+            size="md"
+            leftIcon={botaoIcon}
+            onClick={handleBotao}
+            disabled={!filtrosPendentes && !podeLimpar}
+            className="debts-filters__action"
+          >
+            {filtrosPendentes ? 'Filtrar' : podeLimpar ? 'Limpar filtros' : 'Filtrar'}
+          </Button>
+        </div>
       </div>
 
+      {aberto ? (
+        <>
       <div className="debts-filters__row">
         <DateRangePicker
           label="Período do empréstimo"
@@ -84,19 +113,6 @@ export function DebtFilters({
           />
         )}
 
-        <div className="debts-filters__action-wrap">
-          <Button
-            type="button"
-            variant={podeLimpar && !filtrosPendentes ? 'secondary' : 'primary'}
-            size="md"
-            leftIcon={botaoIcon}
-            onClick={handleBotao}
-            disabled={!filtrosPendentes && !podeLimpar}
-            className="debts-filters__action"
-          >
-            {filtrosPendentes ? 'Filtrar' : podeLimpar ? 'Limpar filtros' : 'Filtrar'}
-          </Button>
-        </div>
       </div>
 
       <div className="debts-filters__row debts-filters__row--secondary">
@@ -120,9 +136,9 @@ export function DebtFilters({
         ) : (
           <div className="debts-filters__spacer" aria-hidden />
         )}
-
-        <div className="debts-filters__spacer debts-filters__spacer--action" aria-hidden />
       </div>
+        </>
+      ) : null}
     </section>
   )
 }

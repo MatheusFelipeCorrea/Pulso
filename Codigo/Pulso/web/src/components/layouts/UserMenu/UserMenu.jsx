@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ChevronDown, LogOut, Moon, Settings, Sun, User } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { ChevronDown, LogOut, Moon, Sun } from 'lucide-react'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
 import { useTheme } from '@/design-system/hooks/useTheme.js'
@@ -53,6 +53,7 @@ export function UserMenu({ compact = false }) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
+        aria-label={compact ? `Menu de ${nome}` : undefined}
       >
         <Avatar src={avatarUrl} name={nome} size={compact ? 'sm' : 'md'} fallback="color" />
         {!compact ? <span className="user-menu__name">{nome}</span> : null}
@@ -61,16 +62,6 @@ export function UserMenu({ compact = false }) {
 
       {open ? (
         <div className="user-menu__dropdown" role="menu">
-          <Link to="/profile" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
-            <User size={16} aria-hidden />
-            Perfil
-          </Link>
-
-          <Link to="/settings" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
-            <Settings size={16} aria-hidden />
-            Configurações
-          </Link>
-
           <div className="user-menu__theme" role="group" aria-label="Tema da interface">
             <span className="user-menu__theme-label">Tema</span>
             <SegmentedControl

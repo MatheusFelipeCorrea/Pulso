@@ -60,7 +60,7 @@ function nomeRecurso(recurso) {
 function buildBeneficioLabels(recurso) {
   const nome = nomeRecurso(recurso)
   return {
-    saldo: `Saldo do período (${nome})`,
+    saldo: `Saldo acumulado (${nome})`,
     entradas: 'Recargas no período',
     saidas: 'Gastos no período',
     entradasMeta: (qtd) => `${qtd} recarga${qtd === 1 ? '' : 's'} no período`,
@@ -71,7 +71,7 @@ function buildBeneficioLabels(recurso) {
 function buildContaLabels(recurso) {
   const nome = nomeRecurso(recurso)
   return {
-    saldo: `Saldo do período (${nome})`,
+    saldo: `Saldo acumulado (${nome})`,
     entradas: 'Receitas no período',
     saidas: 'Despesas no período',
     entradasMeta: (qtd) => `${qtd} receita${qtd === 1 ? '' : 's'} no período`,
@@ -81,7 +81,7 @@ function buildContaLabels(recurso) {
 
 function buildTodosLabels() {
   return {
-    saldo: 'Saldo do período',
+    saldo: 'Saldo acumulado',
     entradas: 'Receitas no período',
     saidas: 'Despesas no período',
     entradasMeta: (qtd) => `${qtd} receita${qtd === 1 ? '' : 's'} no período`,
@@ -148,7 +148,7 @@ export function TransactionSummaryCards({ resumo, loading, recursoFiltro }) {
     <div className="tx-summary-grid">
       <SummaryCard
         tipo="saldo"
-        label="Saldo do período"
+        label="Resultado do período"
         total={resumo?.saldo ?? 0}
         meta="receitas − despesas no período"
         loading={loading}

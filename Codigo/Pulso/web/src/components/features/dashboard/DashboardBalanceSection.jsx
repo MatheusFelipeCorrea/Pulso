@@ -135,8 +135,12 @@ export function DashboardBalanceSection({ saldoTotal, recursos = [], loading }) 
           aria-label="Saldo do mês por recurso"
         >
           {recursos.map((item) => {
-            const subtitle =
-              item.tipo === 'VR' && item.sugestaoDiaria ? `${formatCurrency(item.sugestaoDiaria)}/dia` : 'No mês'
+            const noVermelho = item.tipo !== 'DINHEIRO' && Number(item.saldo) < 0
+            const subtitle = noVermelho
+              ? 'Passou da recarga'
+              : item.tipo === 'VR' && item.sugestaoDiaria
+                ? `${formatCurrency(item.sugestaoDiaria)}/dia`
+                : 'No mês'
 
             return (
               <ResourceCard
@@ -144,7 +148,9 @@ export function DashboardBalanceSection({ saldoTotal, recursos = [], loading }) 
                 type={item.tipo}
                 value={Number(item.saldo)}
                 subtitle={subtitle}
-                subtitleDot={item.tipo === 'VR' && item.sugestaoDiaria ? 'suggestion' : 'available'}
+                subtitleDot={
+                  noVermelho || (item.tipo === 'VR' && item.sugestaoDiaria) ? 'suggestion' : 'available'
+                }
                 className="pulso-resource-card--dashboard"
               />
             )

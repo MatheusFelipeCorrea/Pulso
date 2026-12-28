@@ -29,12 +29,12 @@ describe('conteúdo da homepage (PULSO-TASK-222 / PRD-07)', { timeout: 20000 }, 
     expect(screen.queryByText('Juliana Silva')).not.toBeInTheDocument()
   })
 
-  it('selos alinhados ao que existe: Dashboard sem "Em breve"; Chatbot, IA Insights e Gamificação em breve', () => {
+  it('selos alinhados ao que existe: o que já foi entregue não aparece como "Em breve"', () => {
     const badge = (title) => FEATURES.find((item) => item.title === title)?.badge
     expect(badge('Dashboard')).toBeUndefined()
-    expect(badge('Chatbot')).toBe('Em breve')
-    expect(badge('IA Insights')).toBe('Em breve')
-    expect(badge('Gamificação')).toBe('Em breve')
+    expect(badge('Assistente')).toBeUndefined()
+    expect(badge('IA Insights')).toBeUndefined()
+    expect(badge('Gamificação')).toBeUndefined()
   })
 
   it('não há links sociais genéricos', () => {

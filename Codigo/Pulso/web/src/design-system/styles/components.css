@@ -2289,3 +2289,29 @@ input:focus-visible + .ds-radio-circle {
 @media (prefers-reduced-motion: reduce) {
   .ds-skeleton::after { animation: none; }
 }
+
+.sidebar-search__empty {
+  margin: 8px 16px;
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-secondary);
+}
+
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ds-space-3);
+}
+
+.filters-bar__search {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.filters-bar > :not(.filters-bar__search):not(.tx-filters__action-wrap):not(.debts-filters__action-wrap):not(button) {
+  flex: 1 1 200px;
+}
+
+.tx-filters__row--collapsible {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}

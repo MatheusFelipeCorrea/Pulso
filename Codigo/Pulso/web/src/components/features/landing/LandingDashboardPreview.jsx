@@ -133,6 +133,10 @@ function GoalRing({ pct }) {
   )
 }
 
+const MES_ATUAL = new Date()
+  .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+  .replace(/^./, (letra) => letra.toUpperCase())
+
 export function LandingDashboardPreview() {
   return (
     <div className="ldash" aria-hidden>
@@ -190,7 +194,7 @@ export function LandingDashboardPreview() {
             <div className="ldash__header-actions">
               <span className="ldash__date">
                 <CalendarDays size={10} />
-                Maio de 2026
+                {MES_ATUAL}
                 <ChevronDown size={10} />
               </span>
               <span className="ldash__bell">

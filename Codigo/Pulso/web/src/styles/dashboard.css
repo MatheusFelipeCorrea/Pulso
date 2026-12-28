@@ -1371,7 +1371,7 @@
 }
 
 .dashboard-goal-card {
-  flex: 0 0 min(260px, 78vw);
+  flex: 1 0 min(260px, 78vw);
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;

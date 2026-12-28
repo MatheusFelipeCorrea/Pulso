@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Maximize2, MessageCircle, MessageSquarePlus, X } from 'lucide-react'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
@@ -24,6 +24,27 @@ const gravarOculto = (oculto) => {
   } catch {
     // localStorage indisponível: a escolha vale só nesta visita
   }
+}
+
+// Sai da frente enquanto a pessoa rola a página para baixo, para não cobrir o conteúdo.
+function useRolandoParaBaixo() {
+  const [descendo, setDescendo] = useState(false)
+
+  useEffect(() => {
+    let anterior = 0
+    const aoRolar = (evento) => {
+      const alvo = evento.target === document ? document.documentElement : evento.target
+      if (!alvo || alvo.scrollHeight - alvo.clientHeight < 200) return
+      const atual = alvo.scrollTop
+      if (Math.abs(atual - anterior) < 8) return
+      setDescendo(atual > anterior && atual > 120)
+      anterior = atual
+    }
+    document.addEventListener('scroll', aoRolar, true)
+    return () => document.removeEventListener('scroll', aoRolar, true)
+  }, [])
+
+  return descendo
 }
 
 function PainelFlutuante({ aberto, onFechar }) {
@@ -81,6 +102,7 @@ export function ChatLauncher() {
   const [aberto, setAberto] = useState(false)
   const [jaAbriu, setJaAbriu] = useState(false)
   const [oculto, setOculto] = useState(lerOculto)
+  const rolandoParaBaixo = useRolandoParaBaixo()
 
   if (pathname !== '/dashboard') return null
 
@@ -114,7 +136,7 @@ export function ChatLauncher() {
   }
 
   return (
-    <div className="chat-launcher">
+    <div className={`chat-launcher${rolandoParaBaixo && !aberto ? ' chat-launcher--recolhido' : ''}`}>
       {jaAbriu ? <PainelFlutuante aberto={aberto} onFechar={() => setAberto(false)} /> : null}
       <div className={`chat-launcher__dock${aberto ? ' chat-launcher__dock--open' : ''}`}>
         {aberto ? (

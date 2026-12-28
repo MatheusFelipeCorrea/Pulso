@@ -342,6 +342,7 @@ export default function BudgetPage() {
 
 
       <TransactionFilters
+        somentePeriodoCategoria
 
         filtros={filtros}
 

@@ -50,7 +50,6 @@ export const SIDEBAR_NAV = [
 
 /** Itens fixos no rodapé da sidebar (seção Conta) */
 export const SIDEBAR_NAV_FOOTER = [
-  { id: 'perfil', label: 'Perfil', path: '/profile', icon: 'User' },
-  { id: 'configuracoes', label: 'Configurações', path: '/settings', icon: 'Settings' },
+  // Perfil e Configurações voltam ao menu quando as telas existirem (RF-073 a RF-077).
   { id: 'sair', label: 'Sair', icon: 'LogOut', action: 'logout' },
 ]

@@ -81,6 +81,11 @@ export function Sidebar({ mobile = false, onClose, sidebarState }) {
 
         {/* Nav principal */}
         <nav className="sidebar-nav" aria-label="Menus">
+          {filteredNav.length === 0 && !collapsed ? (
+            <p className="sidebar-search__empty" role="status">
+              Nada encontrado
+            </p>
+          ) : null}
           {filteredNav.map((item) => (
             <SidebarNavItem
               key={item.id}

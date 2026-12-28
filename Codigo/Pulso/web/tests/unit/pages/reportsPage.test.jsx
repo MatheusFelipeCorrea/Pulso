@@ -132,7 +132,7 @@ describe('ReportsPage', () => {
     expect(cards).toHaveLength(3)
     expect(cards[0]).toHaveAccessibleName(/Receitas: .*4\.170,80.*\+16%.*Novembro\/2026/)
     expect(cards[1]).toHaveAccessibleName(/Despesas: .*8\.681,45.*−35,6%/)
-    expect(cards[2]).toHaveAccessibleName(/Saldo: .*4\.510,65.*\+.*5\.363,06/)
+    expect(cards[2]).toHaveAccessibleName(/Resultado: .*4\.510,65.*\+.*5\.363,06/)
   })
 
   it('cada bloco tem um título (heading) próprio', async () => {

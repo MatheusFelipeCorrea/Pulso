@@ -6,7 +6,7 @@ import { formatPercentual, tomVariacao } from '@/utils/reportUtils.js'
 const CARDS = [
   { key: 'receitas', label: 'Receitas', icon: TrendingUp, modifier: 'income' },
   { key: 'despesas', label: 'Despesas', icon: TrendingDown, modifier: 'expense', inverso: true },
-  { key: 'saldo', label: 'Saldo', icon: Wallet, modifier: 'balance' },
+  { key: 'saldo', label: 'Resultado', icon: Wallet, modifier: 'balance' },
 ]
 
 function textoVariacao(item, isSaldo) {
