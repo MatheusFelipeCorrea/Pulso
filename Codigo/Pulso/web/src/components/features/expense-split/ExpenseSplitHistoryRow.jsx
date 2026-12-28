@@ -1,4 +1,5 @@
-import { format, parseISO } from 'date-fns'
+import { format } from 'date-fns'
+import { parseDateOnly } from '@/utils/dateOnly.js'
 import { ptBR } from 'date-fns/locale'
 import { Calendar, CircleDollarSign, Eye } from 'lucide-react'
 import { AvatarGroup } from '@/design-system/components/data-display/Avatar/AvatarGroup.jsx'
@@ -11,7 +12,7 @@ import { getPagador } from '@/utils/expenseSplitUtils.js'
 
 function formatDate(iso) {
   if (!iso) return '—'
-  return format(parseISO(iso), 'dd/MM/yyyy', { locale: ptBR })
+  return format(parseDateOnly(iso), 'dd/MM/yyyy', { locale: ptBR })
 }
 
 export function ExpenseSplitHistoryRow({ divisao, onView }) {

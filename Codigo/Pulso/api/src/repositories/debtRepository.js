@@ -192,6 +192,17 @@ const buscarParaAlertas = async () =>
 
 const criarPagamento = async (dados) => prisma.pagamentoDivida.create({ data: dados });
 
+/**
+ * Trava a linha da dívida e revalida o saldo dentro da mesma transação: dois pagamentos
+ * simultâneos não passam do valor. `validar(pagamentos)` lança se o valor não couber.
+ */
+const criarPagamentoComTrava = async (dados, validar) =>
+    prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM dividas WHERE id = ${dados.dividaId} FOR UPDATE`;
+        validar(await tx.pagamentoDivida.findMany({ where: { dividaId: dados.dividaId } }));
+        return tx.pagamentoDivida.create({ data: dados });
+    });
+
 const buscarPagamento = async (pagamentoId, dividaId, usuarioId) =>
     prisma.pagamentoDivida.findFirst({
         where: {
@@ -220,6 +231,7 @@ module.exports = {
     excluirQuitadasAntigas,
     buscarParaAlertas,
     criarPagamento,
+    criarPagamentoComTrava,
     buscarPagamento,
     excluirPagamento,
 };

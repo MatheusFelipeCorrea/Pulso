@@ -178,10 +178,19 @@ const confirmarImportacao = async (usuarioId, { origem, linhas = [], saldoExtrat
 
         validarRecursoCategoria(recurso, categoria, linha.tipo);
 
-        const data = parseVencimentoDate(toDateOnlyInTimezone(linha.data));
-        if (Number.isNaN(data.getTime())) {
+        const valor = Number(linha.valor);
+        if (!Number.isFinite(valor) || valor <= 0) {
+            throw new AppError('Valor inválido em uma das linhas', 400);
+        }
+
+        if (Number.isNaN(new Date(linha.data).getTime())) {
             throw new AppError('Data inválida em uma das linhas', 400);
         }
+        const dia = toDateOnlyInTimezone(linha.data);
+        if (dia > todayInTimezone()) {
+            throw new AppError('A importação não aceita lançamentos com data futura', 400);
+        }
+        const data = parseVencimentoDate(dia);
 
         payload.push({
             usuarioId,

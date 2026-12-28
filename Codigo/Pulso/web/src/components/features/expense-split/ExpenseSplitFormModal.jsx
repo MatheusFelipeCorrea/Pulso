@@ -1,3 +1,4 @@
+import { parseDateOnly, toDateOnly } from '@/utils/dateOnly.js'
 import { useEffect, useMemo, useState } from 'react'
 import { Calculator, Calendar, Check, CircleDollarSign, Folder, Info, Pencil, Plus, User, Users, X } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
@@ -56,7 +57,7 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
       setForm({
         titulo: divisao.titulo,
         valorTotal: Number(divisao.valorTotal),
-        data: new Date(divisao.data),
+        data: parseDateOnly(divisao.data),
         categoriaId: null,
         pagoPorMim,
         outroPagadorNome: pagoPorMim ? '' : (pagador?.nome ?? ''),
@@ -153,7 +154,7 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
       titulo: form.titulo.trim(),
       valorTotal: form.valorTotal,
       tipo: form.tipo,
-      data: form.data.toISOString().slice(0, 10),
+      data: toDateOnly(form.data),
       icone: categoria?.icone ?? null,
       cor: categoria?.cor ?? null,
       participantes: form.participantesOutros.map((nome) => ({

@@ -1,5 +1,5 @@
 import { io } from 'socket.io-client'
-import api from './api.js'
+import { refreshSession } from './api.js'
 
 /** Mesmo prefixo da API: o cookie de acesso tem `path: '/api'`. */
 export const SOCKET_PATH = '/api/socket.io'
@@ -24,8 +24,8 @@ let authRetried = false
 function handleConnectError(error) {
   if (error?.message !== 'unauthorized' || authRetried) return
   authRetried = true
-  api
-    .post('/auth/refresh')
+  // mesmo single-flight das requisições: dois refreshes em paralelo derrubavam as sessões
+  refreshSession()
     .then(() => socket?.connect())
     .catch(() => {
       /* sem sessão: segue no polling */

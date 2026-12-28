@@ -17,6 +17,7 @@ import { loginSchema } from '@/schemas/authSchemas'
 import * as authService from '@/services/authService'
 import { setUser } from '@/store/slices/authSlice'
 import { DEFAULT_AUTHENTICATED_ROUTE } from '@/config/defaultAuthenticatedRoute.js'
+import { peekReturnPath } from '@/utils/returnPath.js'
 
 function GoogleIcon() {
   return (
@@ -95,7 +96,7 @@ export default function Login() {
       const result = await authService.login(data)
       dispatch(setUser(result.user))
       toast.success(`Bem-vindo de volta, ${result.user.nome}!`)
-      navigate(DEFAULT_AUTHENTICATED_ROUTE, { replace: true })
+      navigate(peekReturnPath() ?? DEFAULT_AUTHENTICATED_ROUTE, { replace: true })
     } catch (error) {
       const message =
         error.response?.data?.message || 'Erro ao fazer login. Tente novamente.'

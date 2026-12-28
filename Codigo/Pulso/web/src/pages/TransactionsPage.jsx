@@ -41,6 +41,7 @@ export default function TransactionsPage() {
   const [totalPaginas, setTotalPaginas] = useState(1)
   const [totalItens, setTotalItens] = useState(0)
   const [resumo, setResumo] = useState(null)
+  const [erroCarga, setErroCarga] = useState(false)
 
   const {
     data: opcoesFiltro,
@@ -87,12 +88,25 @@ export default function TransactionsPage() {
 
       if (signal?.aborted) return
 
+      // excluiu o último item da última página: volta para a anterior
+      const ultimaPagina = Math.max(1, lista.paginas)
+      if (pagina > ultimaPagina) {
+        setPagina(ultimaPagina)
+        return
+      }
+
+      setErroCarga(false)
       setTransacoes(lista.transacoes)
       setTotalPaginas(lista.paginas)
       setTotalItens(lista.total)
       setResumo(resumoData)
     } catch (err) {
       if (signal?.aborted || err.code === 'ERR_CANCELED') return
+      // dados do filtro anterior não podem passar por resultado do novo
+      setTransacoes([])
+      setResumo(null)
+      setTotalPaginas(1)
+      setErroCarga(true)
       toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar transações')
     } finally {
       if (!signal?.aborted) {
@@ -269,18 +283,29 @@ export default function TransactionsPage() {
         loading={loadingFilter}
       />
 
-      <TransactionSummaryCards
-        resumo={resumo}
-        loading={loadingResumo}
-        recursoFiltro={filtrosAtivos.recurso !== 'TODOS' ? filtrosAtivos.recurso : null}
-      />
+      {erroCarga && !loadingList ? (
+        <div role="alert" className="flex flex-col items-center gap-3 py-10 text-center">
+          <p>Não foi possível carregar as transações.</p>
+          <Button variant="secondary" onClick={() => carregarDados()}>
+            Tentar novamente
+          </Button>
+        </div>
+      ) : (
+        <>
+          <TransactionSummaryCards
+            resumo={resumo}
+            loading={loadingResumo}
+            recursoFiltro={filtrosAtivos.recurso !== 'TODOS' ? filtrosAtivos.recurso : null}
+          />
 
-      <TransactionList
-        transacoes={transacoes}
-        loading={loadingList}
-        onEdit={abrirEditar}
-        onDelete={abrirExcluir}
-      />
+          <TransactionList
+            transacoes={transacoes}
+            loading={loadingList}
+            onEdit={abrirEditar}
+            onDelete={abrirExcluir}
+          />
+        </>
+      )}
 
       {totalPaginas > 1 ? (
         <Pagination

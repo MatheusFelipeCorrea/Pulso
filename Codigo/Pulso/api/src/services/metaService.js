@@ -400,19 +400,26 @@ const excluirAporte = async (usuarioId, metaId, aporteId) => {
     // uma falha entre elas deixava a meta com valor desalinhado dos aportes.
     // await metaRepository.excluirAporte(aporteId);
 
-    const novoValorAtual = Math.max(0, roundMoney(Number(meta.valorAtual) - Number(aporte.valor)));
     const aportes = meta.aportes.filter((item) => item.id !== aporteId);
-    const { valorRestante } = calcProgressoMeta({ ...meta, valorAtual: novoValorAtual });
-    const aindaConcluida = valorRestante <= 0;
 
-    // const metaAtualizada = await metaRepository.atualizar(metaId, usuarioId, { ... });
+    // O valor é debitado com `decrement`, que trava a linha: o total lido fora da transação
+    // ficava errado quando outro aporte entrava ou saía ao mesmo tempo.
     const metaAtualizada = await metaRepository.emTransacao(async (tx) => {
         await metaRepository.excluirAporte(aporteId, tx);
+        const debitada = await metaRepository.atualizar(
+            metaId,
+            usuarioId,
+            { valorAtual: { decrement: aporte.valor } },
+            tx
+        );
+        const valorAtual = Math.max(0, roundMoney(Number(debitada.valorAtual)));
+        const { valorRestante } = calcProgressoMeta({ ...meta, valorAtual });
+        const aindaConcluida = valorRestante <= 0;
         return metaRepository.atualizar(
             metaId,
             usuarioId,
             {
-                valorAtual: novoValorAtual,
+                valorAtual,
                 status: aindaConcluida ? 'CONCLUIDA' : meta.status === 'CONCLUIDA' ? 'ATIVA' : meta.status,
                 concluidaEm: aindaConcluida ? meta.concluidaEm : null,
             },

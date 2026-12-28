@@ -63,7 +63,7 @@ const mensagemResumo = (codigos) => {
  * Sincronização retroativa (RN da PULSO-TASK-258): desbloqueia o que o histórico já cumpre, dá o
  * XP sem avisos individuais e manda uma notificação de resumo. Roda uma vez por usuário.
  */
-const sincronizarConquistas = async (usuarioId) => {
+const sincronizar = async (usuarioId) => {
     if (!(await moduloService.gamificacaoAtiva(usuarioId))) return [];
 
     const novas = await avaliarEDesbloquear(usuarioId, 'TUDO', { notificar: false });
@@ -84,6 +84,22 @@ const sincronizarConquistas = async (usuarioId) => {
         });
     }
     return novas;
+};
+
+const sincronizando = new Map();
+
+/**
+ * Uma sincronização por usuário de cada vez: as chamadas paralelas da tela dividiam as conquistas
+ * entre si e cada uma mandava o seu resumo ("Você já tinha 6", "... 7", "... 6").
+ */
+const sincronizarConquistas = (usuarioId) => {
+    if (!sincronizando.has(usuarioId)) {
+        sincronizando.set(
+            usuarioId,
+            sincronizar(usuarioId).finally(() => sincronizando.delete(usuarioId))
+        );
+    }
+    return sincronizando.get(usuarioId);
 };
 
 /** Sincroniza na primeira vez; depois não faz nada. */

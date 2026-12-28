@@ -66,7 +66,11 @@ export const DatePicker = ({
           open={isOpen}
           error={Boolean(error)}
           disabled={disabled}
-          onClick={toggle}
+          onClick={() => {
+            // o calendário abre no mês do valor atual, não no do primeiro render
+            if (!isOpen) setViewMonth(value ?? new Date())
+            toggle()
+          }}
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           rightIcon={

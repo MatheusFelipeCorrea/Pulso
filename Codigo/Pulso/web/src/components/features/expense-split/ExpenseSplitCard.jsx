@@ -1,4 +1,5 @@
-import { format, parseISO } from 'date-fns'
+import { format } from 'date-fns'
+import { parseDateOnly } from '@/utils/dateOnly.js'
 import { ptBR } from 'date-fns/locale'
 import { Bell, Calendar, Check, Eye, Pencil, Trash2 } from 'lucide-react'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
@@ -11,7 +12,7 @@ import { getParticipantesVisiveis, getPagador } from '@/utils/expenseSplitUtils.
 
 function formatDate(iso) {
   if (!iso) return '—'
-  return format(parseISO(iso), 'dd/MM/yyyy', { locale: ptBR })
+  return format(parseDateOnly(iso), 'dd/MM/yyyy', { locale: ptBR })
 }
 
 export function ExpenseSplitCard({ divisao, onView, onEdit, onDelete, onMarcarPago, onCriarLembrete }) {

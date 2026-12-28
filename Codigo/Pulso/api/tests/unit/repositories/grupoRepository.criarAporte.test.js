@@ -13,13 +13,18 @@ const grupoRepository = require('../../../src/repositories/grupoRepository');
  */
 describe('grupoRepository.criarAporte', () => {
     const montarTx = ({ valorAlvo, somaAportes, status = 'ATIVA' }) => ({
+        $queryRaw: jest.fn().mockResolvedValue([]),
         metaGrupo: {
             findUnique: jest.fn().mockResolvedValue({ id: 'm1', nome: 'Viagem', valorAlvo, status }),
             update: jest.fn().mockResolvedValue({}),
         },
         aporteMetaGrupo: {
             create: jest.fn().mockResolvedValue({ id: 'a1' }),
-            aggregate: jest.fn().mockResolvedValue({ _sum: { valor: somaAportes } }),
+            // 1ª soma: antes do aporte de 100; 2ª: já com ele
+            aggregate: jest
+                .fn()
+                .mockResolvedValueOnce({ _sum: { valor: somaAportes - 100 } })
+                .mockResolvedValue({ _sum: { valor: somaAportes } }),
         },
     });
 
@@ -29,6 +34,15 @@ describe('grupoRepository.criarAporte', () => {
     };
 
     beforeEach(() => jest.clearAllMocks());
+
+    it('recusa o aporte que passa do alvo', async () => {
+        const tx = montarTx({ valorAlvo: 500, somaAportes: 550 });
+
+        const resultado = await executar(tx);
+
+        expect(resultado.excedeu).toBe(true);
+        expect(tx.aporteMetaGrupo.create).not.toHaveBeenCalled();
+    });
 
     it('conclui a meta e grava concluidaEm quando o aporte atinge o alvo', async () => {
         const tx = montarTx({ valorAlvo: 500, somaAportes: 500 });

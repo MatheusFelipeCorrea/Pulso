@@ -141,3 +141,22 @@ describe('services/api', () => {
     expect(api).toBe(mocked.mockApiInstance)
   })
 })
+
+describe('services/api — bootstrap com sessão anterior', () => {
+  it('renova a sessão quando o /auth/me responde 401 e não redireciona se falhar', async () => {
+    window.localStorage.setItem('pulso:session-hint', '1')
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { href: 'http://localhost/', pathname: '/' },
+    })
+    const falha = new Error('refresh falhou')
+    mocked.refreshPost.mockRejectedValueOnce(falha)
+
+    await expect(
+      mocked.responseErrorInterceptor({ response: { status: 401 }, config: { url: '/auth/me', headers: {} } })
+    ).rejects.toBe(falha)
+    expect(mocked.refreshPost).toHaveBeenCalled()
+    expect(window.location.href).toBe('http://localhost/')
+    window.localStorage.removeItem('pulso:session-hint')
+  })
+})

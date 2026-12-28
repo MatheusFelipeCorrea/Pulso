@@ -1,7 +1,7 @@
-import { useEffect, useCallback } from 'react'
+import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '../../../utils/cn.js'
-import { useKeyboard } from '../../../hooks/useKeyboard.js'
+import { useModalFocus } from './useModalFocus.js'
 import { modalOverlayVariants, modalContentVariants } from './Modal.styles.jsx'
 
 /** Modal — overlay com portal, Esc e click outside */
@@ -14,9 +14,10 @@ export const Modal = ({
   className,
   overlayClassName,
 }) => {
-  const handleClose = useCallback(() => onClose?.(), [onClose])
+  const dialogRef = useRef(null)
+  const handleClose = () => onClose?.()
 
-  useKeyboard(isOpen ? { Escape: handleClose } : {})
+  useModalFocus(isOpen, dialogRef, onClose)
 
   useEffect(() => {
     if (!isOpen) return
@@ -37,6 +38,8 @@ export const Modal = ({
     >
       <div className="flex min-h-full items-center justify-center py-4 sm:py-6">
         <div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           className={cn(modalContentVariants({ size }), className)}

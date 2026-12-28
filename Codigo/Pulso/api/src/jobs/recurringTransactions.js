@@ -1,81 +1,98 @@
 const prisma = require('../config/database');
 const transactionRepository = require('../repositories/transactionRepository');
 const logger = require('../utils/logger');
+const {
+    formatDateOnly,
+    todayInTimezone,
+    parseVencimentoDate,
+    addDays,
+    endOfDayInTimezone,
+} = require('../utils/dateTimezone');
 
-const startOfDay = (date) => {
-    const d = new Date(date);
-    d.setHours(0, 0, 0, 0);
-    return d;
-};
+/**
+ * Quantos dias para trás o job recupera ocorrências perdidas (servidor dormindo ou fora do ar).
+ * Curto de propósito: não despeja meses antigos no extrato de quem já lançou à mão.
+ */
+const DIAS_RECUPERACAO = 7;
 
-const ultimoDiaDoMes = (date) => new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+const partes = (iso) => iso.split('-').map(Number);
+const ultimoDiaDoMes = (ano, mes) => new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+const diaDaSemana = (iso) => new Date(`${iso}T12:00:00.000Z`).getUTCDay();
+const diasEntre = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
 
-/** Dia da ocorrência no mês de `referencia`: o dia da base, limitado ao último dia do mês. */
-const diaAlvoNoMes = (base, referencia) => Math.min(base.getDate(), ultimoDiaDoMes(referencia));
-
-/** Verifica se hoje é um dia de ocorrência simples baseado na RRULE básica */
-const isOccurrenceToday = (regra, dataBase) => {
+/** `dia` (YYYY-MM-DD, fuso de São Paulo) é uma ocorrência da regra iniciada em `base`? */
+const ocorreEm = (regra, base, dia) => {
     if (!regra) return false;
-
-    const hoje = startOfDay(new Date());
-    const base = startOfDay(dataBase);
 
     // A mãe já é o lançamento da sua própria data: a primeira filha só nasce no período
     // seguinte, senão o valor conta duas vezes (BUG-05, PULSO-TASK-185).
-    if (hoje <= base) return false;
+    if (dia <= base) return false;
 
-    if (regra.includes('UNTIL=')) {
-        const untilMatch = regra.match(/UNTIL=(\d{8})/);
-        if (untilMatch) {
-            const y = untilMatch[1].slice(0, 4);
-            const m = untilMatch[1].slice(4, 6);
-            const d = untilMatch[1].slice(6, 8);
-            const until = startOfDay(new Date(`${y}-${m}-${d}T12:00:00`));
-            if (hoje > until) return false;
-        }
-    }
+    const until = regra.match(/UNTIL=(\d{4})(\d{2})(\d{2})/);
+    if (until && dia > `${until[1]}-${until[2]}-${until[3]}`) return false;
+
+    const [, mesBase, diaBase] = partes(base);
+    const [ano, mes, diaDoMes] = partes(dia);
 
     if (regra.includes('FREQ=WEEKLY')) {
-        const intervalMatch = regra.match(/INTERVAL=(\d+)/);
-        const interval = intervalMatch ? Number(intervalMatch[1]) : 1;
-        const diffWeeks = Math.floor((hoje - base) / (7 * 24 * 60 * 60 * 1000));
-        return diffWeeks >= 0 && diffWeeks % interval === 0 && hoje.getDay() === base.getDay();
+        const intervalo = Number(regra.match(/INTERVAL=(\d+)/)?.[1] ?? 1);
+        const semanas = Math.floor(diasEntre(base, dia) / 7);
+        return diaDaSemana(dia) === diaDaSemana(base) && semanas % intervalo === 0;
     }
 
     // BUG-08 (PULSO-TASK-188): séries nos dias 29–31 caem no último dia dos meses mais curtos.
-    if (regra.includes('FREQ=MONTHLY')) {
-        return hoje.getDate() === diaAlvoNoMes(base, hoje) && hoje >= base;
-    }
-
-    if (regra.includes('FREQ=YEARLY')) {
-        return (
-            hoje.getMonth() === base.getMonth() &&
-            hoje.getDate() === diaAlvoNoMes(base, hoje) &&
-            hoje >= base
-        );
-    }
+    const diaAlvo = Math.min(diaBase, ultimoDiaDoMes(ano, mes));
+    if (regra.includes('FREQ=MONTHLY')) return diaDoMes === diaAlvo;
+    if (regra.includes('FREQ=YEARLY')) return mes === mesBase && diaDoMes === diaAlvo;
 
     return false;
 };
 
-const runRecurringTransactions = async () => {
-    const maes = await transactionRepository.listarRecorrentesMae();
-    let criadas = 0;
+/** Ocorrências a gerar: hoje e os dias perdidos, sem voltar antes do cadastro da mãe. */
+const diasPendentes = (mae, hoje) => {
+    const base = formatDateOnly(mae.data);
+    const cadastro = mae.criadoEm ? formatDateOnly(mae.criadoEm) : null;
+    const dias = [];
+    for (let atras = DIAS_RECUPERACAO; atras >= 0; atras -= 1) {
+        const dia = formatDateOnly(addDays(hoje, -atras));
+        if (atras > 0 && cadastro && dia < cadastro) continue;
+        if (ocorreEm(mae.regraRecorrencia, base, dia)) dias.push(dia);
+    }
+    return dias;
+};
 
-    for (const mae of maes) {
-        if (!isOccurrenceToday(mae.regraRecorrencia, mae.data)) continue;
+/**
+ * Registro da ocorrência em `insights_acoes` (chave única): impede duplicar quando o node-cron e o
+ * `/cron/daily` rodam juntos e evita recriar um lançamento que o usuário apagou.
+ */
+const reserva = (mae, dia) => ({
+    usuarioId: mae.usuarioId,
+    mesReferencia: new Date(`${dia.slice(0, 7)}-01T00:00:00.000Z`),
+    chave: `REC:${mae.id}:${dia}`,
+});
 
+const reservar = async (mae, dia) => {
+    try {
+        await prisma.insightAcao.create({ data: { ...reserva(mae, dia), tipo: 'RECORRENCIA', status: 'GERADA' } });
+        return true;
+    } catch (error) {
+        if (error?.code === 'P2002') return false;
+        throw error;
+    }
+};
+
+const gerarOcorrencia = async (mae, dia) => {
+    if (!(await reservar(mae, dia))) return false;
+
+    try {
+        // Cobre as filhas antigas, gravadas à meia-noite UTC pelo servidor.
         const existente = await prisma.transacao.findFirst({
             where: {
                 paiId: mae.id,
-                data: {
-                    gte: startOfDay(new Date()),
-                    lte: new Date(startOfDay(new Date()).getTime() + 86400000 - 1),
-                },
+                data: { gte: new Date(`${dia}T00:00:00.000Z`), lte: endOfDayInTimezone(dia) },
             },
         });
-
-        if (existente) continue;
+        if (existente) return false;
 
         const filha = await transactionRepository.criar({
             usuarioId: mae.usuarioId,
@@ -85,7 +102,7 @@ const runRecurringTransactions = async () => {
             recursoDestino: mae.recursoDestino ?? null,
             valor: mae.valor,
             descricao: mae.descricao,
-            data: startOfDay(new Date()),
+            data: parseVencimentoDate(dia),
             recorrente: false,
             regraRecorrencia: null,
             paiId: mae.id,
@@ -95,8 +112,22 @@ const runRecurringTransactions = async () => {
         if (tagIds.length) {
             await transactionRepository.vincularTags(filha.id, tagIds);
         }
+        return true;
+    } catch (error) {
+        await prisma.insightAcao.deleteMany({ where: reserva(mae, dia) });
+        throw error;
+    }
+};
 
-        criadas += 1;
+const runRecurringTransactions = async () => {
+    const maes = await transactionRepository.listarRecorrentesMae();
+    const hoje = todayInTimezone();
+    let criadas = 0;
+
+    for (const mae of maes) {
+        for (const dia of diasPendentes(mae, hoje)) {
+            if (await gerarOcorrencia(mae, dia)) criadas += 1;
+        }
     }
 
     if (criadas > 0) {
@@ -104,4 +135,4 @@ const runRecurringTransactions = async () => {
     }
 };
 
-module.exports = { runRecurringTransactions };
+module.exports = { runRecurringTransactions, DIAS_RECUPERACAO };

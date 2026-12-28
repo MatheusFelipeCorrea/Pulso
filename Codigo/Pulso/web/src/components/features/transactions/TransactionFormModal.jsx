@@ -201,10 +201,13 @@ export function TransactionFormModal({
   }
 
   const removeTag = (nome) => {
-    const idx = form.tagLabels.indexOf(nome)
+    // tagIds e tagLabels não são paralelas (tag nova não tem id): remove pelo id do nome
+    const id = [...tagsCatalog, ...(transacao?.tags ?? [])].find(
+      (t) => t.nome.toLowerCase() === nome.toLowerCase()
+    )?.id
     updateForm({
       tagLabels: form.tagLabels.filter((t) => t !== nome),
-      tagIds: form.tagIds.filter((_, i) => i !== idx),
+      tagIds: form.tagIds.filter((tagId) => tagId !== id),
     })
   }
 

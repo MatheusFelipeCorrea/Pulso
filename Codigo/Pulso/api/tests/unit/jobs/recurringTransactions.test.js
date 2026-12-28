@@ -1,5 +1,6 @@
 jest.mock('../../../src/config/database', () => ({
     transacao: { findFirst: jest.fn() },
+    insightAcao: { create: jest.fn(), deleteMany: jest.fn() },
 }));
 jest.mock('../../../src/repositories/transactionRepository');
 jest.mock('../../../src/utils/logger', () => ({ info: jest.fn() }));
@@ -256,8 +257,28 @@ describe('recurringTransactions job', () => {
             await runRecurringTransactions();
 
             expect(transactionRepository.criar).toHaveBeenCalledWith(
-                expect.objectContaining({ paiId: 'm31', data: new Date(2026, 1, 28) })
+                expect.objectContaining({ paiId: 'm31', data: new Date('2026-02-28T12:00:00.000Z') })
             );
+        });
+
+        it('recupera a ocorrência perdida nos últimos dias, mas não meses antigos', async () => {
+            jest.setSystemTime(new Date('2026-03-04T12:00:00.000Z'));
+
+            await runRecurringTransactions();
+
+            expect(transactionRepository.criar).toHaveBeenCalledTimes(1);
+            expect(transactionRepository.criar).toHaveBeenCalledWith(
+                expect.objectContaining({ data: new Date('2026-02-28T12:00:00.000Z') })
+            );
+        });
+
+        it('não recria a ocorrência já registrada (apagada pelo usuário ou job em paralelo)', async () => {
+            prisma.insightAcao.create.mockRejectedValueOnce({ code: 'P2002' });
+            jest.setSystemTime(new Date(2026, 1, 28, 9));
+
+            await runRecurringTransactions();
+
+            expect(transactionRepository.criar).not.toHaveBeenCalled();
         });
 
         it('gera em 29/02 em ano bissexto', async () => {

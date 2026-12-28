@@ -20,8 +20,11 @@ const registerGroupChatHandlers = (socket) => {
     const usuario = socket.data.user;
     let lastTypingAt = 0;
 
-    socket.on('chat:join', async ({ grupoId } = {}, ack) => {
+    // `payload ?? {}`: um cliente pode emitir `null`, que o valor padrão do parâmetro não cobre
+    // e derrubava o processo com TypeError.
+    socket.on('chat:join', async (payload, ack) => {
         try {
+            const { grupoId } = payload ?? {};
             if (!(await isMember(grupoId, usuario.id))) {
                 return reply(ack, { ok: false, error: 'FORBIDDEN' });
             }
@@ -32,12 +35,18 @@ const registerGroupChatHandlers = (socket) => {
         }
     });
 
-    socket.on('chat:leave', async ({ grupoId } = {}, ack) => {
-        if (typeof grupoId === 'string') await socket.leave(groupRoom(grupoId));
-        reply(ack, { ok: true });
+    socket.on('chat:leave', async (payload, ack) => {
+        try {
+            const { grupoId } = payload ?? {};
+            if (typeof grupoId === 'string') await socket.leave(groupRoom(grupoId));
+            reply(ack, { ok: true });
+        } catch {
+            reply(ack, { ok: false, error: 'INTERNAL' });
+        }
     });
 
-    socket.on('chat:typing', ({ grupoId, digitando = true } = {}) => {
+    socket.on('chat:typing', (payload) => {
+        const { grupoId, digitando = true } = payload ?? {};
         if (typeof grupoId !== 'string' || !socket.rooms.has(groupRoom(grupoId))) return;
         const now = Date.now();
         if (digitando && now - lastTypingAt < TYPING_THROTTLE_MS) return;

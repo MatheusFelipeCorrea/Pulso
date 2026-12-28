@@ -90,7 +90,7 @@ export function DashboardBalanceSection({ saldoTotal, recursos = [], loading }) 
         {/* <p className="dashboard-balance__hero-label">Saldo total disponível</p> PRD-08 (PULSO-TASK-219): era acumulado */}
         <p className="dashboard-balance__hero-label">Saldo do mês</p>
         <TruncatedText as="p" className="dashboard-balance__hero-value" text={formatCurrency(total)} />
-        <p className="dashboard-balance__hero-hint">Receitas − despesas do mês consultado</p>
+        <p className="dashboard-balance__hero-hint">No mês, sem o que foi para a poupança</p>
         <VariacaoBadge variacao={saldoTotal?.variacao} />
       </article>
 

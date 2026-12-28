@@ -14,7 +14,7 @@ describe('DashboardBalanceSection — saldo do mês (RF-007, PULSO-TASK-219)', (
     render(<DashboardBalanceSection saldoTotal={{ valor: '2150.00' }} recursos={recursos} loading={false} />)
 
     expect(screen.getByText('Saldo do mês')).toBeInTheDocument()
-    expect(screen.getByText(/receitas − despesas do mês consultado/i)).toBeInTheDocument()
+    expect(screen.getByText(/sem o que foi para a poupança/i)).toBeInTheDocument()
     expect(screen.queryByText('Saldo total disponível')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Saldos do mês por recurso').textContent).toMatch(/R\$\s*2\.150,00/)
   })

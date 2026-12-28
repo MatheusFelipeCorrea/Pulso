@@ -7,6 +7,7 @@ import { Button, Alert, useToast } from '@/design-system/components'
 import { exchangeOAuth, getMe } from '@/services/authService'
 import { setUser } from '@/store/slices/authSlice'
 import { DEFAULT_AUTHENTICATED_ROUTE } from '@/config/defaultAuthenticatedRoute.js'
+import { peekReturnPath } from '@/utils/returnPath.js'
 
 export default function AuthCallback() {
   const [searchParams] = useSearchParams()
@@ -34,7 +35,7 @@ export default function AuthCallback() {
         await exchangeOAuth(exchange)
         const user = await getMe()
         dispatch(setUser(user))
-        navigate(DEFAULT_AUTHENTICATED_ROUTE, { replace: true })
+        navigate(peekReturnPath() ?? DEFAULT_AUTHENTICATED_ROUTE, { replace: true })
       } catch {
         toast.error('Não foi possível concluir o login. Tente novamente.')
         navigate('/login', { replace: true })

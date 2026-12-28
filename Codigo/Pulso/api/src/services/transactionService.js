@@ -19,7 +19,7 @@ const {
     mesReferenciaFromQuery,
     // mesReferenciaToQuery, // PULSO-TASK-235: substituído por formatDateOnly
 } = require('../utils/monthUtils');
-const { formatDateOnly } = require('../utils/dateTimezone');
+const { formatDateOnly, toDateOnlyInTimezone, todayInTimezone } = require('../utils/dateTimezone');
 const { validarRecursoCategoria } = require('../utils/recursoCategoriaRules');
 const { mapTransacao } = require('../utils/transactionMapper');
 const { calcularSaldosPorRecurso } = require('../utils/resourceBalanceUtils');
@@ -149,8 +149,8 @@ const validarData = (data, recorrente) => {
     }
 
     if (!recorrente) {
-        const hoje = startOfDay(new Date());
-        if (startOfDay(parsed) > hoje) {
+        // Dia civil de São Paulo: no fuso do servidor (UTC) "amanhã" passava depois das 21h.
+        if (toDateOnlyInTimezone(data) > todayInTimezone()) {
             throw new AppError('Transação não pode ter data futura', 400);
         }
     }
