@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-003"
 title: "Gerenciamento de Transações"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "Highest"
 sprint: null
@@ -23,7 +23,9 @@ categories:
 
 > **Contexto:** Núcleo financeiro do Pulso — registrar, listar, filtrar, editar e excluir receitas, despesas e transferências; vincular categorias/tags; recorrência automática; validação recurso×categoria (VA/VR/VT); sugestão de categoria por histórico.
 
-**Refs:** RF-015–025 · RF-140 · RF-141
+**Refs:** RF-015–025 · RF-140 · RF-141 · RF-330–352
+
+> **Revisão dez/2026:** o módulo original está entregue. Entram contas agendadas, edição de recorrência e melhorias de lançamento e organização.
 
 ## 🎯 Objetivos
 
@@ -37,6 +39,16 @@ categories:
 - Sugestão automática de categoria ao digitar descrição (RF-141)
 - Impedir despesa de alimentação com recurso VT (RF-025 via `grupoBeneficio`)
 - Exclusão recorrente "esta e futuras" preservando histórico passado
+
+## 📏 Decisões
+
+- Lançamento futuro fica pendente e só mexe no saldo quando confirmado.
+- Valor e data de recebimento são informados por cada usuário; o dia útil é uma opção, não um padrão fixo.
+
+## ❓ Regras propostas, a confirmar
+
+- Recorrência de valor fixo pode ser confirmada automaticamente, se o usuário marcar; a de valor variável e o salário sempre pedem confirmação.
+- Dia útil considera fins de semana e feriados nacionais; feriados locais ficam de fora.
 
 ## 🎭 Telas e fluxos
 
@@ -69,15 +81,18 @@ categories:
 - PULSO-FEAT-015
 - PULSO-FEAT-016
 - PULSO-FEAT-017
+- PULSO-FEAT-159
+- PULSO-FEAT-160
+- PULSO-FEAT-161
+- PULSO-FEAT-162
+- PULSO-FEAT-163
+- PULSO-FEAT-164
 
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Escopo RF-015–025, RF-140–141 mapeado
-- Hierarquia Epic → 6 Features → 12 Tasks definida
-- Contratos API e fluxos de UI documentados como spec
+- Receitas, despesas, transferências, categorias, tags, recorrência, filtros, busca e sugestão de categoria
 
 ### ⏳ Pendente
-- Implementar módulo completo backend + frontend
-- Concorrência otimista em edição (If-Match) — evolução futura
-- Indicador visual de recorrência na lista — opcional
+- FEAT-159 e FEAT-160 primeiro, depois FEAT-161 a 163
+- FEAT-164 na fase 2

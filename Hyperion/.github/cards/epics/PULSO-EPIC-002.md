@@ -24,7 +24,11 @@ categories:
 
 > **Contexto:** Painel central pós-login do Pulso — consolida saldos, gráficos, alertas de orçamento, metas ativas, saúde financeira e ponto de entrada para importação de extratos. Destino autenticado padrão: `/dashboard`.
 
-**Refs:** RF-007–014 · RF-155–158 · RF-160 · RF-139 (pendente)
+**Refs:** RF-007–014 · RF-139 · RF-155–158 · RF-160 · RF-314–329 · RF-695–721
+
+> **Revisão dez/2026:** o painel original está entregue. Entram correções (RF-314–317), o total acumulado (RF-318) e novas visões (RF-319–329).
+
+> **Revisão dez/2026 (Importação):** correções, conciliação, desfazer, detalhe de cada lançamento e fase 2. A descrição original do banco é sempre preservada.
 
 ## 🎯 Objetivos
 
@@ -34,7 +38,21 @@ categories:
 - Listar últimas transações, alertas de orçamento (≥80%), progresso de metas ativas (RF-011–013)
 - Score de saúde financeira com checklist explicativo (RF-014)
 - Importar extratos (OFX/CSV/XLSX/PDF) via modal no dashboard (RF-155–158, RF-160)
-- Quick-add via chatbot para lançamento em linguagem natural (RF-139 — pendente)
+- Quick-add via chatbot para lançamento em linguagem natural (RF-139)
+- Mostrar o saldo do mês e o total acumulado (RF-318)
+- Olhar para a frente: quanto gastar por dia, vencimentos, previsão e ritmo (RF-319–322)
+- Explicar a saúde financeira e orientar quem está começando (RF-323–325)
+
+## 📏 Decisões
+
+- "Disponível no mês" continua; o total acumulado aparece junto.
+- Blocos de cartão, veículo e casa só aparecem para quem usa o módulo.
+
+## ❓ Regras propostas, a confirmar
+
+- "Quanto posso gastar" considera só o dinheiro; VA, VR e VT ficam de fora.
+- A previsão usa a média diária dos gastos do mês, mais as contas já agendadas.
+- A saúde financeira só mostra nota quando houver pelo menos uma receita ou despesa no mês.
 
 ## 🎭 Telas e fluxos
 
@@ -64,17 +82,27 @@ categories:
 - PULSO-FEAT-009
 - PULSO-FEAT-010
 - PULSO-FEAT-011
+- PULSO-FEAT-153
+- PULSO-FEAT-154
+- PULSO-FEAT-155
+- PULSO-FEAT-156
+- PULSO-FEAT-157
+- PULSO-FEAT-158
+- PULSO-FEAT-237
+- PULSO-FEAT-238
+- PULSO-FEAT-239
+- PULSO-FEAT-240
+- PULSO-FEAT-241
 
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Escopo mapeado nos RFs RF-007–014 e RF-155–158/160
-- Contrato agregado `GET /dashboard` especificado com payloads por seção
-- Hierarquia Epic → 6 Features → 12 Tasks definida
+- Painel com saldos, gráficos, alertas, metas e saúde financeira (RF-007–014)
+- Importação de extratos (RF-155–158, RF-160) e lançamento rápido (RF-139)
 
 ### ⏳ Pendente
-- Implementar endpoint agregado e todos os widgets frontend
-- Fluxo completo de importação via modal
-- RF-139 quick-add (depende do módulo Chatbot, PULSO-EPIC-015)
-- RF-159 aprendizado de categorização na importação (fora do escopo mínimo deste epic)
-- Testes unitários dedicados para `dashboardService`
+- Correções: FEAT-153
+- Total acumulado: FEAT-154
+- Novas visões: FEAT-155 e FEAT-156
+- Depois: FEAT-157 (fase 2) e FEAT-158 (depende dos novos módulos)
+- Importação: FEAT-237 a 241

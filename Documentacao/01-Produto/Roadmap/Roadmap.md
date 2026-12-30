@@ -21,7 +21,7 @@ A numeração das Fases 0–10 abaixo é o roadmap original do produto. O plano 
 
 1. Levar para a `dev` as correções do code-review da Sprint-10 (`122988ad`, hoje só na `Sprint-10`)
 2. Resto da Fase 4, fora do recorte de IA: Perfil e Configurações, Onboarding (RF-151–154), RF-159 (aprendizado na importação)
-3. Fase 5, só depois de alinhar com o PO: viagens multimodal (RF-198–200), cartão e faturas, bots Telegram/Discord, modo casal/família, PWA e push, veículos e FIPE
+3. Fase 5, só depois de alinhar com o PO: viagens multimodal (RF-198–200), cartão e faturas, modo casal/família, aplicativo mobile, veículos e FIPE
 4. Release da `dev` para a `main`, só quando o PO mandar, com backup no Neon antes
 
 O app mobile (RF-201–204) continua adiado.

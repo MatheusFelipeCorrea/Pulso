@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-012"
 title: "Dívidas Pessoais"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "Highest"
 sprint: null
@@ -24,7 +24,9 @@ categories:
 
 > **Contexto:** Controle de empréstimos pessoais (me devem / eu devo) com pagamentos parciais, prazo, saldo consolidado, alertas de vencimento e histórico de quitadas — sem gerar transação automática.
 
-**Refs:** RF-126–132 · RN-075–080
+**Refs:** RF-126–132 · RF-644–667 · RN-075–080
+
+> **Revisão dez/2026:** correções, dívidas no saldo, acordos, cartão emprestado e fase 2. RN-079 (sem efeito no saldo) é substituída por RF-645, e a limpeza após 180 dias deixa de valer (RF-648).
 
 ## 🎯 Objetivos
 
@@ -61,6 +63,11 @@ categories:
 - PULSO-FEAT-067
 - PULSO-FEAT-068
 - PULSO-FEAT-069
+- PULSO-FEAT-227
+- PULSO-FEAT-228
+- PULSO-FEAT-229
+- PULSO-FEAT-230
+- PULSO-FEAT-231
 
 ## 📋 Resumo
 
@@ -69,4 +76,4 @@ categories:
 - Hierarquia Epic → 6 Features → 12 Tasks definida
 
 ### ⏳ Pendente
-- Implementar módulo completo backend + frontend
+- Revisão dez/2026: PULSO-FEAT-227 a 231

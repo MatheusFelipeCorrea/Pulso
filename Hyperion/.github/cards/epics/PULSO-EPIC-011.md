@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-011"
 title: "Divisão de Despesas"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "Highest"
 sprint: null
@@ -24,7 +24,9 @@ categories:
 
 > **Contexto:** Split bill standalone — despesa compartilhada com participantes por nome livre, rateio igual ou personalizado, “quem paga quem”, saldo consolidado e lembrete de cobrança no calendário.
 
-**Refs:** RF-115–120 · RN-081–086 · RNF-016
+**Refs:** RF-115–120 · RF-582–615 · RN-081–086 · RNF-016
+
+> **Revisão dez/2026:** correções, divisão ligada às finanças, saldo por pessoa, cobrança, novas formas de dividir e fase 2. A limpeza após 180 dias deixa de valer (RF-588).
 
 ## 🎯 Objetivos
 
@@ -60,6 +62,12 @@ categories:
 - PULSO-FEAT-061
 - PULSO-FEAT-062
 - PULSO-FEAT-063
+- PULSO-FEAT-216
+- PULSO-FEAT-217
+- PULSO-FEAT-218
+- PULSO-FEAT-219
+- PULSO-FEAT-220
+- PULSO-FEAT-221
 
 ## 📋 Resumo
 
@@ -68,5 +76,5 @@ categories:
 - Hierarquia Epic → 6 Features → 12 Tasks definida
 
 ### ⏳ Pendente
-- Implementar módulo completo backend + frontend
+- Revisão dez/2026: PULSO-FEAT-216 a 221
 - Vincular toggle RF-095 (Grupos) a este módulo — evolução futura

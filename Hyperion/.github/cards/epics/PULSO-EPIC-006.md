@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-006"
 title: "Lembretes e Google Agenda"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "Highest"
 sprint: null
@@ -24,7 +24,16 @@ categories:
 
 > **Contexto:** Lembretes financeiros com categorias (52), antecedência configurável, flag pago, recorrência mensal ou a cada N dias; calendário financeiro unificando transações e vencimentos; sync bidirecional com Google Calendar (calendário "Pulso"), tokens OAuth criptografados.
 
-**Refs:** RF-054–058 · RF-058b · RN-094–100 · RN-169
+**Refs:** RF-054–058 · RF-058b · RN-094–100 · RN-169 · RF-412–432 · RF-121–125 · RF-616–643
+
+> **Revisão dez/2026 (Calendário):** correções, dia útil, saldo previsto, tudo o que tem data num só lugar e fase 2.
+
+> **Revisão dez/2026:** correções de repetição e avisos, e o lembrete com valor passa a ser uma conta agendada.
+
+## 📏 Decisões
+
+- Lembrete com valor é uma conta agendada (RF-330/331); sem valor, é só um aviso.
+- O aviso é opcional em cada lembrete.
 
 ## 🎯 Objetivos
 
@@ -68,6 +77,16 @@ categories:
 - PULSO-FEAT-033
 - PULSO-FEAT-034
 - PULSO-FEAT-035
+- PULSO-FEAT-181
+- PULSO-FEAT-182
+- PULSO-FEAT-183
+- PULSO-FEAT-184
+- PULSO-FEAT-185
+- PULSO-FEAT-222
+- PULSO-FEAT-223
+- PULSO-FEAT-224
+- PULSO-FEAT-225
+- PULSO-FEAT-226
 
 ## 📋 Resumo
 

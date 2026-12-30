@@ -67,7 +67,7 @@ Pulso/
 
 ### Planejados (sem implementação)
 
-Onboarding (RF-151–154) · Cartão de crédito e faturas · Integrações Telegram/Discord · Modo casal/família · PWA + push · Veículos & FIPE — ver [módulos 19–25](./Documentacao/03-Auditorias/Product%20Owner/19-25-Modulos-Planejados.md).
+Onboarding (RF-151–154) · Cartão de crédito e faturas · Modo casal/família · App mobile · Veículos & FIPE — ver [módulos 19–25](./Documentacao/03-Auditorias/Product%20Owner/19-25-Modulos-Planejados.md).
 
 Gaps e prioridades: [Analise-Produto.md](./Documentacao/01-Produto/Analise-Produto.md) · Auditoria PO: [Sumário executivo](./Documentacao/03-Auditorias/Product%20Owner/00-Sumario-Executivo.md)
 

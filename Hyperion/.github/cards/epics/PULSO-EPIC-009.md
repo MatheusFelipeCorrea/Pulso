@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-009"
 title: "Orçamento Mensal"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "Highest"
 sprint: null
@@ -24,7 +24,9 @@ categories:
 
 > **Contexto:** Limites mensais por categoria de despesa, progresso visual, rollover opcional, alertas 80%/100% e cópia entre meses — sem bloquear o registro de transações.
 
-**Refs:** RF-109–114 · RF-150 · RN-055–060 · RN-170
+**Refs:** RF-109–114 · RF-150 · RF-554–581 · RN-055–060 · RN-170
+
+> **Revisão dez/2026:** correções, repetição configurável, avisos antes de gastar, planejamento e fase 2.
 
 ## 🎯 Objetivos
 
@@ -63,6 +65,11 @@ categories:
 - PULSO-FEAT-049
 - PULSO-FEAT-050
 - PULSO-FEAT-051
+- PULSO-FEAT-211
+- PULSO-FEAT-212
+- PULSO-FEAT-213
+- PULSO-FEAT-214
+- PULSO-FEAT-215
 
 ## 📋 Resumo
 
@@ -71,5 +78,5 @@ categories:
 - Hierarquia Epic → 6 Features → 12 Tasks definida
 
 ### ⏳ Pendente
-- Implementar módulo completo backend + frontend
+- Revisão dez/2026: PULSO-FEAT-211 a 215
 - Configuração de renda mensal (Módulo 10 / RNF-NOVO-N2) — evolução futura

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-005"
 title: "Viagens e Moedas"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "Highest"
 sprint: null
@@ -24,7 +24,9 @@ categories:
 
 > **Contexto:** Planejamento de viagens com pretensões de gasto por categoria, conversor e cotações de moedas, histórico de câmbio, favoritas, busca de destinos (GeoNames + catálogo), capas de destino e estimativas de passagem; vínculo 1:1 com meta financeira.
 
-**Refs:** RF-033–043 · RN-069–074
+**Refs:** RF-033–043 · RF-198–200 · RF-374–394 · RN-069–074
+
+> **Revisão dez/2026:** o planejamento e o câmbio estão entregues. Entram correções e o acompanhamento da viagem antes, durante e depois.
 
 ## 🎯 Objetivos
 
@@ -39,6 +41,13 @@ categories:
 - Capa de destino via Wikipedia/Commons no criar/editar (não no GET list)
 - Estimativa de passagem avião/ônibus/trem com ajuste sazonal (Duffel/Amadeus opcionais + fallback)
 - Vínculo viagem ↔ meta 1:1 com `@unique` em `metaId` (RF-043, RN-072, RN-073)
+
+## 📏 Decisões
+
+- Preços reais de passagem (RF-198–200): continuar buscando fontes gratuitas de API.
+- A Amadeus self-service foi desligada em 17/07/2026 e não serve mais como fonte.
+- A viagem é concluída no dia seguinte à volta.
+- A porcentagem da reserva para imprevistos é definida pelo usuário em cada viagem; 10% é só o valor inicial, e pode ser zero.
 
 ## 🎭 Telas e fluxos
 
@@ -69,15 +78,18 @@ categories:
 - PULSO-FEAT-027
 - PULSO-FEAT-028
 - PULSO-FEAT-029
+- PULSO-FEAT-170
+- PULSO-FEAT-171
+- PULSO-FEAT-172
+- PULSO-FEAT-173
+- PULSO-FEAT-174
 
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Escopo RF-033–043 e RN-069–074 mapeado
-- Hierarquia Epic → 7 Features → 12 Tasks definida
-- Contratos API, providers e fluxos UI documentados como spec
+- Cotações, conversor, histórico, favoritas, viagens, pretensões, observações e vínculo com meta
 
 ### ⏳ Pendente
-- Implementar módulo completo backend + frontend
-- Cache compartilhado de cotações (Redis) — evolução futura T5
-- Capa assíncrona na criação — melhoria de performance
+- FEAT-170 e FEAT-171 primeiro, depois FEAT-172 e FEAT-173
+- FEAT-174 na fase 2
+- RF-198–200: estudo de APIs gratuitas

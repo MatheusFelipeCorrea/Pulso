@@ -63,9 +63,8 @@ Decisão do PO em 24/12/2026: a Fase 4 desta rodada ficou só em roteador + Insi
 
 - [ ] **Viagens multimodal (Módulo 05):** RF-198 (voos), RF-199 (ônibus/Buser), RF-200 (trem). Começa por estudo técnico de fontes 100% gratuitas e agregador próprio com cache, antes de mexer em `tripFlightPriceService.js`
 - [ ] **Módulo 21 — Cartão de Crédito e Faturas:** RF-161 a RF-168
-- [ ] **Módulo 22 — Integrações e Bots:** RF-169 a RF-173 (Telegram e Discord; WhatsApp descartado)
 - [ ] **Módulo 23 — Modo Casal/Família:** RF-174 a RF-179 (reaproveita a infraestrutura de Grupos com tipo de espaço `FAMILIA`)
-- [ ] **Módulo 24 — PWA e Notificações Push:** RF-180 a RF-184
+- [ ] **Módulo 24 — Aplicativo Mobile:** ver PULSO-EPIC-026
 - [ ] **Módulo 25 — Veículos e FIPE:** RF-185 a RF-197
 
 ### 3. Release `dev` → `main` (segurado até o PO liberar)

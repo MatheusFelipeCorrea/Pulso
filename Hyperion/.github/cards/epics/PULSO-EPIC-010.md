@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-010"
 title: "Planejamento de Compra"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "Highest"
 sprint: null
@@ -24,7 +24,9 @@ categories:
 
 > **Contexto:** Lista de desejos com prioridade, estimativa de tempo via sobra mensal, simulação à vista vs parcelado, alerta de comprometimento da renda, vínculo com meta e “Comprei!” gerando transação.
 
-**Refs:** RF-133–138 · RN-087–093
+**Refs:** RF-133–138 · RF-668–694 · RN-087–093
+
+> **Revisão dez/2026:** correções, fila de compras, compra com preço e forma reais, custos, pós-compra e fase 2. RN-087 (cada item usa a sobra inteira) é substituída por RF-668.
 
 ## 🎯 Objetivos
 
@@ -61,6 +63,11 @@ categories:
 - PULSO-FEAT-055
 - PULSO-FEAT-056
 - PULSO-FEAT-057
+- PULSO-FEAT-232
+- PULSO-FEAT-233
+- PULSO-FEAT-234
+- PULSO-FEAT-235
+- PULSO-FEAT-236
 
 ## 📋 Resumo
 
@@ -69,4 +76,4 @@ categories:
 - Hierarquia Epic → 6 Features → 12 Tasks definida
 
 ### ⏳ Pendente
-- Implementar módulo completo backend + frontend
+- Revisão dez/2026: PULSO-FEAT-232 a 236

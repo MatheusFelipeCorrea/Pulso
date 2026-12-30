@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-019"
 title: "Gamificação"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "High"
 sprint: "Sprint-9"
@@ -22,7 +22,9 @@ categories:
 
 > **Contexto:** a rota `/achievements` ("Gamificação" no menu) cai no `InDevelopmentPage`; `pages/Achievements.jsx` e `components/features/gamification/**` são arquivos vazios. O backend é um MVP estreito (auditoria `Documentacao/03-Auditorias/Product Owner/11-Gamificacao.md`): 3 conquistas fixas, nível nunca recalculado (todo mundo fica "Iniciante"), quase nenhum gatilho de XP da RN-105 e o `gamificacaoAtiva` sem efeito. As notificações `CONQUISTA` e `STREAK` **já são enviadas em produção** apontando para a tela vazia. Este épico entrega o **Módulo 11 — Gamificação** (RF-079 a RF-083, RF-105, RF-106) como **módulo opcional**, seguindo o protótipo do PO.
 
-**Refs:** RF-079 · RF-080 · RF-081 (reescrito: elos) · RF-082 · RF-083 · RF-105 · RF-106 (reescrito: quiz diário) · RN-101 a RN-110 (revisadas na PULSO-TASK-268)
+**Refs:** RF-079 · RF-080 · RF-081 (reescrito: elos) · RF-082 · RF-083 · RF-105 · RF-106 (reescrito: quiz diário) · RN-101 a RN-110 (revisadas na PULSO-TASK-268) · RF-471–492
+
+> **Revisão dez/2026:** desafios e XP mais justos, streak que não desanima, missões, controle por parte e fase 2 social e de aprendizado.
 
 ## 🎯 Objetivos
 
@@ -82,7 +84,7 @@ Marcos de streak dão XP pela conquista correspondente (sem bônus duplicado).
 
 ## 🚫 Fora de escopo
 
-- Ranking entre usuários e competição em grupo
+- ~~Ranking entre usuários e competição em grupo~~ (ranking entregue; amigos e grupo entram na fase 2)
 - Loja/troca de XP por recompensas
 - Perguntas geradas por IA (entra com a Fase 4 como provedor do quiz)
 - Tela de Configurações completa e onboarding (só o endpoint e o interruptor)
@@ -104,6 +106,11 @@ Marcos de streak dão XP pela conquista correspondente (sem bônus duplicado).
 - PULSO-FEAT-106
 - PULSO-FEAT-107
 - PULSO-TASK-268
+- PULSO-FEAT-196
+- PULSO-FEAT-197
+- PULSO-FEAT-198
+- PULSO-FEAT-199
+- PULSO-FEAT-200
 
 ## 📋 Resumo
 
@@ -113,4 +120,4 @@ Marcos de streak dão XP pela conquista correspondente (sem bônus duplicado).
 - Fica para a Fase 4: perguntas do quiz geradas por IA (provedor registrado e desligado)
 
 ### ⏳ Pendente
-- Nada
+- Revisão dez/2026: PULSO-FEAT-196 a 200

@@ -11,13 +11,13 @@ Documento de rastreamento de todos os requisitos funcionais e não funcionais do
 
 | Categoria | Total | Concluídos | Progresso |
 |---|---|---|---|
-| Requisitos Funcionais | 225 | 166 | ~74% |
+| Requisitos Funcionais | 809 | 165 | ~20% |
 | Requisitos Não Funcionais | 21 | 11 | ~52% |
-| **Total** | **246** | **177** | **~72%** |
+| **Total** | **830** | **176** | **~21%** |
 
 Contagem considera apenas requisitos **100% implementados e utilizáveis**. Módulos com tela placeholder no menu (Perfil/Configurações) e requisitos pendentes em módulos quase prontos (`RF-198–200` em Viagens) constam como **não prontos**.
 
-**Módulos ainda não prontos / planejados:** Perfil e Configurações, Onboarding guiado, Cartão de Crédito e Faturas, Integrações e Bots (Telegram/Discord), Modo Casal/Família, PWA + Notificações Push e **Veículos & FIPE**. O acompanhamento das fases que faltam no plano de dez/2026 está em [PULSO-EPIC-017](../../../Hyperion/.github/cards/epics/PULSO-EPIC-017.md) e no [Roadmap](../Roadmap/Roadmap.md).
+**Módulos ainda não prontos / planejados:** Perfil e Configurações, Onboarding guiado, Cartão de Crédito e Faturas, Modo Casal/Família, Aplicativo Mobile e **Veículos & FIPE**. O acompanhamento das fases que faltam no plano de dez/2026 está em [PULSO-EPIC-017](../../../Hyperion/.github/cards/epics/PULSO-EPIC-017.md) e no [Roadmap](../Roadmap/Roadmap.md).
 
 **Fora da lista de RF (entregue):** busca global de destinos (GeoNames), estimativas de passagem com ajuste sazonal, integração opcional Duffel/Amadeus, observações na viagem, tema claro/escuro na área autenticada (`UserMenu`).
 
@@ -27,33 +27,32 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 
 | Módulo | Total | Concluídos | Progresso |
 |---|---|---|---|
-| 🔐 Autenticação | 6 | 6 | ✅ |
-| 📊 Dashboard | 9 | 9 | ✅ |
-| 💳 Transações | 13 | 13 | ✅ |
-| 🎯 Metas | 8 | 8 | ✅ |
-| 🌍 Viagens e Moedas | 14 | 11 | 🟡 |
-| 🤖 Insights | 13 | 13 | ✅ |
-| 💬 Chatbot | 13 | 13 | ✅ |
-| 📅 Lembretes | 6 | 6 | ✅ |
-| 🚌 Vale Transporte | 6 | 6 | ✅ |
-| 📈 Relatórios | 10 | 10 | ✅ |
+| 🔐 Autenticação | 16 | 6 | 🟡 |
+| 📊 Dashboard | 25 | 9 | 🟡 |
+| 💳 Transações | 36 | 13 | 🟡 |
+| 🎯 Metas | 29 | 8 | 🟡 |
+| 🌍 Viagens e Moedas | 35 | 11 | 🟡 |
+| 🤖 Insights | 16 | 12 | 🟡 |
+| 💬 Chatbot | 26 | 13 | 🟡 |
+| 📅 Lembretes | 27 | 6 | 🟡 |
+| 🚌 Vale Transporte | 26 | 6 | 🟡 |
+| 📈 Relatórios | 28 | 10 | 🟡 |
 | 👤 Perfil e Configurações | 13 | 2 | 🟡 |
-| 🎮 Gamificação | 13 | 13 | ✅ |
-| 🏠 Homepage | 4 | 4 | ✅ |
-| 👥 Grupos | 15 | 15 | ✅ |
+| 🎮 Gamificação | 35 | 13 | 🟡 |
+| 🏠 Homepage | 31 | 4 | 🟡 |
+| 👥 Grupos | 49 | 15 | 🟡 |
 | ⚙️ Não Funcionais | 21 | 11 | 🟡 |
-| 📊 Orçamento Mensal | 7 | 7 | ✅ |
-| 💸 Divisão de Despesas | 6 | 6 | ✅ |
-| 📅 Calendário Financeiro | 5 | 5 | ✅ |
-| 🤝 Dívidas Pessoais | 7 | 7 | ✅ |
-| 🛒 Planejamento de Compra | 6 | 6 | ✅ |
-| 🚀 Onboarding | 4 | 0 | ⏳ |
-| 📥 Importação de Dados | 6 | 5 | 🟡 |
-| 💳 Cartão de Crédito e Faturas | 8 | 0 | ⏳ |
-| 🤖 Integrações e Bots | 5 | 0 | ⏳ |
-| 👨‍👩‍👧 Modo Casal/Família | 6 | 0 | ⏳ |
-| 📱 PWA e Notificações Push | 5 | 0 | ⏳ |
-| 🚗 Veículos & FIPE | 13 | 0 | ⏳ |
+| 📊 Orçamento Mensal | 35 | 7 | 🟡 |
+| 💸 Divisão de Despesas | 40 | 6 | 🟡 |
+| 📅 Calendário Financeiro | 33 | 5 | 🟡 |
+| 🤝 Dívidas Pessoais | 31 | 7 | 🟡 |
+| 🛒 Planejamento de Compra | 33 | 6 | 🟡 |
+| 🚀 Onboarding e primeiros passos | 45 | 0 | ⏳ |
+| 📥 Importação de Dados | 33 | 6 | 🟡 |
+| 💳 Cartão de Crédito e Faturas | 32 | 0 | ⏳ |
+| 👨‍👩‍👧 Modo Casal/Família | 28 | 0 | ⏳ |
+| 📱 Aplicativo Mobile e Notificações | 65 | 0 | ⏳ |
+| 🚗 Veículos & FIPE | 42 | 0 | ⏳ |
 
 **Legenda:** ✅ módulo entregue · 🟡 parcial (UI ou backend incompleto) · ⏳ aguardando prototipação/implementação
 
@@ -72,6 +71,18 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-004 | O sistema deve permitir recuperação de senha via email | 🔴 Essencial |
 | - [x] | RF-005 | O sistema deve manter a sessão ativa via token JWT com refresh token | 🔴 Essencial |
 | - [x] | RF-006 | O sistema deve permitir logout com invalidação de sessão | 🔴 Essencial |
+| - [ ] | RF-303 | O login com senha deve usar apenas o email, nunca o nome de exibição | 🔴 Essencial |
+| - [ ] | RF-304 | O login com Google deve assumir uma conta não confirmada de mesmo email, descartando a senha criada antes | 🔴 Essencial |
+| - [ ] | RF-305 | O sistema deve registrar o aceite dos termos com data e versão, inclusive no cadastro pelo Google | 🔴 Essencial |
+| - [ ] | RF-306 | O sistema deve avisar por email quando a senha for redefinida | 🟡 Importante |
+| - [ ] | RF-307 | O reenvio de verificação não deve revelar se um email tem conta | 🟡 Importante |
+| - [ ] | RF-308 | Tokens de sessão, verificação e recuperação devem ser guardados apenas como hash | 🔴 Essencial |
+| - [ ] | RF-309 | Ao pedir recuperação de senha, a conta criada só com Google deve receber um email orientando a entrar com o Google | 🟡 Importante |
+| - [ ] | RF-310 | O sistema deve avisar por email sobre acesso em um aparelho novo | 🟡 Importante |
+| - [ ] | RF-311 | O sistema deve limitar tentativas de login por conta, além do limite por IP | 🟡 Importante |
+| - [ ] | RF-312 | O sistema deve oferecer verificação em duas etapas, opcional | 🟢 Desejável |
+
+**Segunda fase:** RF-312.
 
 ---
 
@@ -88,6 +99,22 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-013 | O sistema deve exibir o progresso resumido das metas ativas | 🟡 Importante |
 | - [x] | RF-014 | O sistema deve exibir o score de saúde financeira do usuário | 🟢 Desejável |
 | - [x] | RF-139 | O sistema deve exibir um botão de acesso rápido (quick-add) no dashboard que abre o chatbot para registro de transação em linguagem natural | 🟡 Importante |
+| - [ ] | RF-314 | Sem dados suficientes, a saúde financeira deve informar isso em vez de exibir uma nota | 🔴 Essencial |
+| - [ ] | RF-315 | Um alerta de orçamento fechado deve voltar quando outra categoria atingir o limite ou quando o alerta piorar | 🟡 Importante |
+| - [ ] | RF-316 | As metas ativas e a saúde financeira devem considerar todas as metas, mesmo que o painel mostre apenas parte | 🟡 Importante |
+| - [ ] | RF-317 | O gráfico por categoria deve incluir "Sem categoria", batendo com o total de despesas | 🟡 Importante |
+| - [ ] | RF-318 | O painel deve exibir o saldo do mês e o total acumulado | 🔴 Essencial |
+| - [ ] | RF-319 | O painel deve informar quanto o usuário pode gastar por dia até o fim do mês, descontando as contas a vencer | 🟡 Importante |
+| - [ ] | RF-320 | O painel deve listar os vencimentos dos próximos 7 dias (dívidas, recorrentes e lembretes), com opção de marcar como pago | 🟡 Importante |
+| - [ ] | RF-321 | O painel deve projetar o saldo de fim de mês a partir do ritmo atual | 🟡 Importante |
+| - [ ] | RF-322 | O painel deve comparar o gasto do mês com o do mês anterior na mesma data | 🟢 Desejável |
+| - [ ] | RF-323 | A saúde financeira deve explicar o que soma e tira pontos e sugerir como melhorar | 🟡 Importante |
+| - [ ] | RF-324 | Usuário sem dados deve ver os primeiros passos no lugar de gráficos vazios | 🟡 Importante |
+| - [ ] | RF-325 | Clicar em uma categoria do gráfico deve abrir as transações dela no mês | 🟢 Desejável |
+| - [ ] | RF-326 | O usuário deve poder esconder e reordenar os blocos do painel | 🟢 Desejável |
+| - [ ] | RF-327 | O painel deve exibir a evolução da saúde financeira e do saldo nos últimos meses | 🟢 Desejável |
+| - [ ] | RF-328 | O painel deve exibir os destaques do mês, com o que mais mudou em relação ao anterior | 🟢 Desejável |
+| - [ ] | RF-329 | O painel deve exibir a fatura do cartão e o acerto da casa apenas a quem usa esses módulos | 🟡 Importante |
 
 **Implementação:** `api/src/services/dashboardService.js` · `web/src/pages/DashboardPage.jsx` · destino pós-login `/dashboard`.
 
@@ -110,6 +137,29 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-025 | O sistema deve impedir que o usuário registre despesas de alimentação usando recurso do tipo VT | 🟡 Importante |
 | - [x] | RF-140 | O sistema deve permitir registrar transferência entre recursos (ex: dinheiro → poupança) sem contabilizar como receita ou despesa nos relatórios | 🟡 Importante |
 | - [x] | RF-141 | O sistema deve sugerir automaticamente a categoria de uma transação com base no histórico de descrições semelhantes do próprio usuário | 🟡 Importante |
+| - [ ] | RF-330 | Lançamentos com data futura, inclusive recorrentes, devem ficar pendentes e não entrar nos saldos até serem confirmados | 🔴 Essencial |
+| - [ ] | RF-331 | O usuário deve poder agendar uma conta ou receita futura e confirmar com "paguei" ou "recebi", ajustando valor e data | 🔴 Essencial |
+| - [ ] | RF-332 | O usuário deve poder editar uma recorrência, aplicando a "só esta" ou "esta e as próximas" | 🔴 Essencial |
+| - [ ] | RF-333 | O sistema deve ter uma tela de recorrentes com próxima data, total por mês e opção de pausar | 🟡 Importante |
+| - [ ] | RF-334 | O usuário deve poder duplicar um lançamento | 🟢 Desejável |
+| - [ ] | RF-335 | O usuário deve poder selecionar vários lançamentos para mudar categoria, tags ou excluir | 🟡 Importante |
+| - [ ] | RF-336 | O usuário deve poder desfazer uma exclusão | 🟡 Importante |
+| - [ ] | RF-337 | A lista de transações deve mostrar a categoria e as tags de cada lançamento | 🟡 Importante |
+| - [ ] | RF-338 | O usuário deve poder filtrar por tag e por faixa de valor | 🟢 Desejável |
+| - [ ] | RF-339 | O usuário deve poder mover os lançamentos de uma categoria para outra e excluir a antiga | 🟡 Importante |
+| - [ ] | RF-340 | O formulário deve oferecer "salvar e adicionar outra" e lembrar o último recurso usado | 🟢 Desejável |
+| - [ ] | RF-341 | Uma recorrência de valor variável deve agendar um valor estimado, corrigido na confirmação | 🟡 Importante |
+| - [ ] | RF-342 | A recorrência mensal deve aceitar dia fixo ou enésimo dia útil, com escolha do que fazer quando a data cair em dia não útil | 🟡 Importante |
+| - [ ] | RF-343 | O valor e a data de recebimento informados pelo usuário devem gerar a receita a confirmar | 🟡 Importante |
+| - [ ] | RF-344 | O usuário deve poder ajustar o saldo de um recurso informando o valor real, sem contar como receita ou despesa | 🟡 Importante |
+| - [ ] | RF-345 | O sistema deve avisar sobre um lançamento possivelmente duplicado antes de salvar | 🟡 Importante |
+| - [ ] | RF-346 | O usuário deve poder parcelar uma compra sem cartão, com as parcelas agendadas | 🟡 Importante |
+| - [ ] | RF-347 | O usuário deve poder registrar reembolso ou estorno, abatendo o gasto original | 🟡 Importante |
+| - [ ] | RF-348 | O usuário deve poder anexar a foto de um comprovante | 🟢 Desejável |
+| - [ ] | RF-349 | O usuário deve poder criar subcategorias | 🟢 Desejável |
+| - [ ] | RF-350 | O usuário deve poder salvar modelos de lançamentos frequentes | 🟢 Desejável |
+| - [ ] | RF-351 | O usuário deve poder dividir um lançamento entre várias categorias | 🟢 Desejável |
+| - [ ] | RF-352 | O sistema deve sugerir tornar recorrente um gasto que se repete | 🟢 Desejável |
 
 ---
 
@@ -125,6 +175,27 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-031 | O sistema deve permitir pausar, editar e concluir metas | 🟡 Importante |
 | - [x] | RF-032 | O sistema deve notificar quando uma meta for atingida | 🟢 Desejável |
 | - [x] | RF-142 | O sistema deve oferecer uma meta especial de "Reserva de Emergência", sugerindo o valor-alvo com base em X meses do gasto médio mensal do usuário | 🟡 Importante |
+| - [ ] | RF-353 | O aporte deve tirar o valor do disponível e mantê-lo como guardado; dinheiro que já estava guardado pode ser marcado assim, sem mudar o saldo | 🔴 Essencial |
+| - [ ] | RF-354 | A sugestão de reserva de emergência deve usar apenas os meses com histórico e informar quantos foram | 🔴 Essencial |
+| - [ ] | RF-355 | O usuário deve poder retirar valor de uma meta informando o motivo, sem perder o histórico | 🟡 Importante |
+| - [ ] | RF-356 | O usuário deve poder definir a prioridade entre as metas | 🟡 Importante |
+| - [ ] | RF-357 | O usuário deve poder programar aportes, inclusive quando o salário cair, para confirmar | 🟡 Importante |
+| - [ ] | RF-358 | A meta deve indicar se está no ritmo ou atrasada e oferecer aumentar o aporte ou mudar o prazo | 🟡 Importante |
+| - [ ] | RF-359 | O sistema deve simular quando a meta será atingida conforme o valor guardado por mês | 🟡 Importante |
+| - [ ] | RF-360 | O sistema deve avisar quando as metas somadas pedirem mais do que costuma sobrar | 🟡 Importante |
+| - [ ] | RF-361 | No fim do mês, o sistema deve sugerir como distribuir a sobra entre as metas | 🟢 Desejável |
+| - [ ] | RF-362 | O sistema deve comemorar os marcos de 25%, 50% e 75% | 🟢 Desejável |
+| - [ ] | RF-363 | O usuário deve poder anotar onde o dinheiro da meta está guardado | 🟢 Desejável |
+| - [ ] | RF-364 | O sistema deve oferecer modelos de meta (viagem, carro, curso, casa) | 🟢 Desejável |
+| - [ ] | RF-365 | O usuário deve poder transferir valor entre metas | 🟡 Importante |
+| - [ ] | RF-366 | Ao realizar o objetivo, o usuário deve poder registrar a despesa usando o valor guardado | 🔴 Essencial |
+| - [ ] | RF-367 | O usuário deve poder guardar acima do valor-alvo | 🟡 Importante |
+| - [ ] | RF-368 | O usuário deve poder criar meta sem prazo | 🟡 Importante |
+| - [ ] | RF-369 | O usuário deve poder registrar o rendimento do dinheiro guardado | 🟢 Desejável |
+| - [ ] | RF-370 | O usuário deve poder escolher uma imagem de capa para a meta | 🟢 Desejável |
+| - [ ] | RF-371 | O sistema deve sugerir guardar o troco do arredondamento dos gastos | 🟢 Desejável |
+| - [ ] | RF-372 | O sistema deve oferecer desafios de economia ligados à gamificação | 🟢 Desejável |
+| - [ ] | RF-373 | Ao excluir uma meta com dinheiro guardado, o sistema deve perguntar o destino do valor (devolver ao disponível, registrar como despesa ou dar baixa) e mostrar o efeito no saldo antes de confirmar | 🔴 Essencial |
 
 ---
 
@@ -146,6 +217,27 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [ ] | RF-198 | O sistema deve consultar e listar opções reais de voos baratos e seguros para o destino e datas da viagem por meio de API 100% gratuita ou agregador próprio *(em estudo técnico)* | 🟡 Importante |
 | - [ ] | RF-199 | O sistema deve consultar e listar rotas e tarifas reais de ônibus rodoviários e fretamento (ex.: Buser/rodoviárias) por meio de API 100% gratuita ou serviço próprio *(em estudo técnico)* | 🟡 Importante |
 | - [ ] | RF-200 | O sistema deve consultar e listar opções e tarifas de trem para destinos atendidos por malha ferroviária por meio de fonte 100% gratuita ou serviço próprio *(em estudo técnico)* | 🟢 Desejável |
+| - [ ] | RF-374 | O usuário deve poder editar uma viagem cuja data já passou | 🔴 Essencial |
+| - [ ] | RF-375 | A viagem deve passar por planejando, em andamento e concluída, com resumo final; concluídas não somam no total planejado | 🟡 Importante |
+| - [ ] | RF-376 | A fonte de preços da Amadeus, desativada, deve ser removida ou substituída | 🔴 Essencial |
+| - [ ] | RF-377 | O usuário deve poder informar data de volta e número de viajantes, com valores por pessoa e por dia | 🔴 Essencial |
+| - [ ] | RF-378 | O usuário deve poder ligar gastos reais à viagem e comparar com o planejado | 🟡 Importante |
+| - [ ] | RF-379 | O usuário deve poder lançar um gasto real na moeda local, convertido para reais | 🟡 Importante |
+| - [ ] | RF-380 | A conversão deve mostrar o custo com IOF e taxas, com percentuais ajustáveis | 🟡 Importante |
+| - [ ] | RF-381 | O usuário deve poder criar uma meta a partir da viagem, acompanhando o valor total | 🟡 Importante |
+| - [ ] | RF-382 | O usuário deve poder adicionar o preço da passagem, estimado ou encontrado, ao orçamento da viagem | 🟡 Importante |
+| - [ ] | RF-383 | O sistema deve oferecer checklist pronto de documentos, visto, vacina e seguro | 🟢 Desejável |
+| - [ ] | RF-384 | O usuário deve poder criar alerta para uma cotação desejada | 🟢 Desejável |
+| - [ ] | RF-385 | O usuário deve poder copiar uma viagem | 🟢 Desejável |
+| - [ ] | RF-386 | Todo preço de transporte deve indicar se é cotação real ou estimativa, e de quando é | 🟡 Importante |
+| - [ ] | RF-387 | O usuário deve poder somar uma reserva para imprevistos ao total, definindo a porcentagem de cada viagem | 🟡 Importante |
+| - [ ] | RF-388 | O usuário deve poder marcar itens já pagos e ver quanto falta pagar | 🟡 Importante |
+| - [ ] | RF-389 | Durante a viagem, o sistema deve mostrar quanto ainda pode ser gasto por dia | 🟡 Importante |
+| - [ ] | RF-390 | O sistema deve lembrar passaporte, visto e check-in | 🟡 Importante |
+| - [ ] | RF-391 | O usuário deve poder montar um roteiro dia a dia | 🟢 Desejável |
+| - [ ] | RF-392 | O usuário deve poder registrar a moeda já comprada e ver o preço médio | 🟢 Desejável |
+| - [ ] | RF-393 | O usuário deve poder comparar destinos lado a lado | 🟢 Desejável |
+| - [ ] | RF-394 | O sistema deve mostrar as parcelas da viagem que ainda vencem | 🟢 Desejável |
 
 > **Nota (jul/2026):** RF-033 usa fonte gratuita (AwesomeAPI/Frankfurter) com **cache de 5 minutos por instância** (memória local). Em serverless o cache efetivo pode ser menor — ver achado T5. Termo "tempo real" foi removido.
 > **Nota (dez/2026):** RF-198, RF-199 e RF-200 entram em **fase de estudo técnico** antes de alterar o cálculo atual de estimativa de passagens (`tripFlightPriceService.js`), avaliando fontes gratuitas para aéreo, ônibus/Buser e trem (inclusive agregador próprio com cache).
@@ -170,7 +262,10 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-224 | O sistema deve prever como o mês corrente vai fechar (despesas e saldo) pelo ritmo de gastos e pelas recorrências pendentes | 🟡 Importante |
 | - [x] | RF-225 | O sistema deve apontar anomalias de gasto (categoria acima do padrão, possível duplicidade, gasto atípico) e listar assinaturas/despesas recorrentes com custo mensal e anual | 🟡 Importante |
 | - [x] | RF-226 | O sistema deve mostrar o impacto das sugestões de economia no prazo das metas ativas, com o seletor de mês e a evolução do score nos últimos 30 dias | 🟢 Desejável |
-| - [x] | RF-227 | O sistema deve enviar toda segunda-feira uma notificação com o resumo da semana para quem teve movimentação | 🟢 Desejável |
+| - [ ] | RF-408 | Cada insight deve permitir ver as transações que o geraram | 🟡 Importante |
+| - [ ] | RF-409 | O usuário deve poder avaliar e dispensar um insight, que deixa de se repetir | 🟡 Importante |
+| - [ ] | RF-410 | O sistema deve avisar na hora sobre gasto fora do padrão ou cobrança repetida | 🟡 Importante |
+| - [ ] | RF-411 | O sistema deve gerar uma retrospectiva financeira do ano | 🟢 Desejável |
 
 ### Chatbot
 
@@ -189,6 +284,19 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-220 | O chatbot deve simular uma compra (à vista ou parcelada) com parcela, comprometimento da renda e veredito, usando números calculados pelo servidor | 🟢 Desejável |
 | - [x] | RF-221 | O chatbot deve exibir atalhos de pergunta que mudam conforme o perfil do usuário (VA/VR, metas, orçamento, dívidas) | 🟢 Desejável |
 | - [x] | RF-222 | O chatbot deve transformar a foto de um cupom ou nota em prévia de transação, sem guardar a imagem | 🟢 Desejável |
+| - [ ] | RF-395 | O assistente deve responder sobre qualquer período, categoria ou estabelecimento, buscando os dados de cada pergunta | 🔴 Essencial |
+| - [ ] | RF-396 | Sem a IA, as respostas por regras devem respeitar o período perguntado | 🟡 Importante |
+| - [ ] | RF-397 | O usuário deve poder corrigir e apagar lançamentos pelo chat, com confirmação | 🟡 Importante |
+| - [ ] | RF-398 | O assistente deve conhecer cartão, veículos, casa, viagens e contas agendadas | 🟡 Importante |
+| - [ ] | RF-399 | As respostas devem poder mostrar gráficos e tabelas | 🟡 Importante |
+| - [ ] | RF-400 | O usuário deve poder criar orçamento, meta e recorrência pelo chat, com confirmação | 🟡 Importante |
+| - [ ] | RF-401 | O assistente deve simular o efeito de cortes de gasto ao longo dos meses | 🟡 Importante |
+| - [ ] | RF-402 | O assistente deve sugerir perguntas seguintes depois de cada resposta | 🟡 Importante |
+| - [ ] | RF-403 | O assistente deve poder ser aberto em qualquer tela, sabendo o contexto dela | 🟡 Importante |
+| - [ ] | RF-404 | O assistente deve lembrar preferências, que o usuário pode ver e apagar | 🟡 Importante |
+| - [ ] | RF-405 | O assistente deve explicar termos financeiros usando os números do usuário | 🟡 Importante |
+| - [ ] | RF-406 | O usuário deve poder lançar um gasto por voz | 🟢 Desejável |
+| - [ ] | RF-407 | O usuário deve poder escolher o jeito do assistente | 🟢 Desejável |
 
 > **Nota de custo (jul/2026):** IA via **Gemini Flash** (free tier). Resumos mensais são **cacheados** (gerados 1×/mês, não a cada abertura) e o chatbot tem rate limit por usuário. Insights simples continuam **rule-based** (fora do LLM) sempre que possível.
 
@@ -204,6 +312,27 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-057 | O sistema deve permitir o usuário ativar/desativar a integração com Google Agenda a qualquer momento | 🔴 Essencial |
 | - [x] | RF-058 | O sistema deve permitir configurar antecedência do lembrete (1 dia antes, no dia, etc.) | 🟡 Importante |
 | - [x] | RF-058b | O sistema deve importar alterações feitas no Google Calendar de volta para o Pulso (título, data) ao abrir o mês ou após sync manual | 🟡 Importante |
+| - [ ] | RF-412 | Uma ocorrência apagada ou movida de um lembrete repetido não deve ser criada de novo | 🔴 Essencial |
+| - [ ] | RF-413 | Lembretes repetidos devem aparecer nos meses futuros | 🔴 Essencial |
+| - [ ] | RF-414 | Repetições nos dias 29 a 31 devem usar o último dia quando o mês for mais curto | 🟡 Importante |
+| - [ ] | RF-415 | O aviso deve ser enviado mesmo que o dia exato da antecedência já tenha passado | 🟡 Importante |
+| - [ ] | RF-416 | Lembrete com valor deve ser uma conta agendada: ao marcar como paga, a despesa é lançada | 🔴 Essencial |
+| - [ ] | RF-417 | Contas vencidas devem continuar avisando até serem pagas | 🟡 Importante |
+| - [ ] | RF-418 | O usuário deve poder pular uma ocorrência ou editar a série a partir dela | 🟡 Importante |
+| - [ ] | RF-419 | O sistema deve oferecer repetição semanal, anual e com data de término | 🟡 Importante |
+| - [ ] | RF-420 | O usuário deve poder guardar o Pix copia e cola ou o código de barras e copiá-lo | 🟡 Importante |
+| - [ ] | RF-421 | O usuário deve poder adiar um aviso | 🟢 Desejável |
+| - [ ] | RF-422 | O sistema deve mostrar o total de contas do mês, quanto foi pago e quanto falta | 🟡 Importante |
+| - [ ] | RF-423 | O usuário deve poder receber os avisos por email | 🟢 Desejável |
+| - [ ] | RF-424 | Faturas, dívidas, veículo e viagem devem criar seus lembretes automaticamente | 🟡 Importante |
+| - [ ] | RF-425 | O usuário deve poder escolher vários avisos por lembrete | 🟢 Desejável |
+| - [ ] | RF-426 | Os avisos de um mesmo dia devem ser juntados em uma notificação | 🟡 Importante |
+| - [ ] | RF-427 | Ao pagar com atraso, o usuário deve poder informar multa e juros e ver o total no ano | 🟢 Desejável |
+| - [ ] | RF-428 | O sistema deve avisar quando uma conta vier com valor diferente do anterior | 🟢 Desejável |
+| - [ ] | RF-429 | O sistema deve oferecer modelos de contas comuns | 🟢 Desejável |
+| - [ ] | RF-430 | O usuário deve poder ver os vencimentos em lista | 🟢 Desejável |
+| - [ ] | RF-431 | O usuário deve poder compartilhar um lembrete com a casa | 🟢 Desejável |
+| - [ ] | RF-432 | O aviso deve ser opcional em cada lembrete, inclusive a cobrança depois do vencimento | 🟡 Importante |
 
 > **Nota (ago/2026):** RF-058b formaliza a importação Google → Pulso já implementada em `importarAlteracoesDoGoogle`. Correção RF-NOVO-G1: falha de sync na **criação** preserva o lembrete com `sincronizado: false` (RN-097).
 
@@ -217,6 +346,26 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-062 | O sistema deve manter um histórico de vendas de VT com todos os detalhes registrados | 🟡 Importante |
 | - [x] | RF-063 | O sistema deve calcular a diferença entre valor nominal e valor recebido na venda (perda/ganho) | 🟡 Importante |
 | - [x] | RF-066 | O sistema deve exibir saldo atual de VT (recebido – usado – vendido) | 🟡 Importante |
+| - [ ] | RF-433 | Usos e vendas com data passada devem ser validados contra o saldo daquele mês | 🔴 Essencial |
+| - [ ] | RF-434 | A venda de VT e a receita que ela gera devem ficar ligadas, e apagar uma deve tratar a outra | 🔴 Essencial |
+| - [ ] | RF-435 | O usuário deve poder escolher se a sobra de VT acumula para o mês seguinte | 🔴 Essencial |
+| - [ ] | RF-436 | O usuário deve poder editar e excluir usos e vendas de VT | 🔴 Essencial |
+| - [ ] | RF-437 | O usuário deve poder informar a rotina de dias e passagens, para só confirmar o uso | 🟡 Importante |
+| - [ ] | RF-438 | O sistema deve prever se o VT dura até a próxima recarga | 🟡 Importante |
+| - [ ] | RF-439 | O sistema deve informar quanto pode ser vendido sem faltar para o uso previsto | 🟡 Importante |
+| - [ ] | RF-440 | O usuário deve poder salvar trajetos com valores diferentes, inclusive integração | 🟡 Importante |
+| - [ ] | RF-441 | O usuário deve poder marcar folgas, feriados e dias de home office | 🟡 Importante |
+| - [ ] | RF-442 | O usuário deve poder ajustar o saldo informando o valor do cartão | 🟡 Importante |
+| - [ ] | RF-443 | O usuário deve poder marcar uma venda como fiado e cobrar depois | 🟡 Importante |
+| - [ ] | RF-444 | O usuário deve poder salvar compradores e ver o histórico de cada um | 🟢 Desejável |
+| - [ ] | RF-445 | O sistema deve comparar quanto o VT cobre e quanto sai do bolso | 🟢 Desejável |
+| - [ ] | RF-446 | O usuário deve poder mudar a tarifa a partir de uma data, sem alterar o histórico | 🟡 Importante |
+| - [ ] | RF-447 | O usuário deve poder registrar o uso do dia em um toque | 🟡 Importante |
+| - [ ] | RF-448 | O usuário deve poder registrar uso de VT pelo chat, com confirmação | 🟡 Importante |
+| - [ ] | RF-449 | O sistema deve avisar no dia da recarga e confirmar o valor recebido | 🟡 Importante |
+| - [ ] | RF-450 | O sistema deve mostrar o desconto de cada venda e a média do usuário | 🟢 Desejável |
+| - [ ] | RF-451 | O usuário deve poder lançar o que pagou do próprio bolso quando o VT acabar | 🟡 Importante |
+| - [ ] | RF-452 | O sistema deve gerar um resumo anual de VT recebido, usado, vendido e perdido | 🟢 Desejável |
 
 > **Nota (ago/2026):** CLT pode registrar venda de VT com **aviso** (decisão B — RN-013/040/045). PJ/Pessoa Física continuam bloqueados. Saldo protegido por transação Serializable.
 
@@ -236,6 +385,24 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-206 | O sistema deve listar os maiores gastos do período (top 5) com atalho para Transações filtradas | 🟡 Importante |
 | - [x] | RF-207 | O sistema deve exibir métricas rápidas: média diária de gastos, dia mais caro e categoria que mais cresceu | 🟢 Desejável |
 | - [x] | RF-208 | O sistema deve permitir exportar o relatório em Excel (.xlsx) com aba de resumo (gráficos nativos do Excel) e uma aba por tabela | 🟡 Importante |
+| - [ ] | RF-453 | O mês em andamento deve ser comparado com o mesmo número de dias do período anterior | 🔴 Essencial |
+| - [ ] | RF-454 | Os relatórios devem ignorar lançamentos pendentes e agendados | 🔴 Essencial |
+| - [ ] | RF-455 | O usuário deve poder escolher um período personalizado | 🟡 Importante |
+| - [ ] | RF-456 | O usuário deve poder filtrar o relatório por recurso, categoria e tag | 🟡 Importante |
+| - [ ] | RF-457 | O usuário deve poder comparar dois períodos à sua escolha | 🟡 Importante |
+| - [ ] | RF-458 | O relatório deve mostrar uma tabela de categorias por mês | 🟡 Importante |
+| - [ ] | RF-459 | O relatório deve mostrar o ranking de estabelecimentos ou descrições com mais gasto | 🟡 Importante |
+| - [ ] | RF-460 | O relatório deve separar gastos fixos de variáveis | 🟡 Importante |
+| - [ ] | RF-461 | O relatório deve mostrar a evolução do patrimônio (saldo mais guardado, menos dívidas) | 🟡 Importante |
+| - [ ] | RF-462 | O sistema deve ter relatórios de cartão, veículo, viagem e casa | 🟢 Desejável |
+| - [ ] | RF-463 | O sistema deve gerar um resumo para o Imposto de Renda com gastos de saúde e educação | 🟢 Desejável |
+| - [ ] | RF-464 | O usuário deve poder salvar um conjunto de filtros | 🟢 Desejável |
+| - [ ] | RF-465 | O relatório deve começar com uma frase de resumo do que mais mudou | 🟡 Importante |
+| - [ ] | RF-466 | O usuário deve poder clicar em um gráfico e ver os lançamentos | 🟡 Importante |
+| - [ ] | RF-467 | O relatório deve mostrar a taxa de poupança por mês | 🟡 Importante |
+| - [ ] | RF-468 | O relatório deve comparar o orçado com o gasto em cada mês | 🟡 Importante |
+| - [ ] | RF-469 | O sistema deve ter um relatório por tag | 🟡 Importante |
+| - [ ] | RF-470 | O usuário deve poder escolher as partes incluídas no PDF | 🟢 Desejável |
 
 > **Nota (dez/2026):** entregue no **PULSO-EPIC-018** (FEAT-100 API `GET /api/reports/*`, FEAT-101 tela `/reports`, FEAT-102 exportações). Decisões do PO: **sem pizza** (RF-068 reescrito), Poupança entra nos recursos, transferências não contam como receita/despesa, meses calculados em America/Sao_Paulo. Spec: `Hyperion/.github/plans/specs/PULSO-EPIC-018/`.
 
@@ -278,6 +445,28 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-212 | O sistema deve exibir o **ranking Brasil** dos usuários do Pulso por XP da semana ou total (top 10 e a posição do usuário), só com quem usa a gamificação e mostrando apenas nome e inicial do sobrenome | 🟢 Desejável |
 | - [x] | RF-213 | A tela de gamificação deve mostrar o calendário de atividade dos últimos 35 dias, as conquistas mais perto de desbloquear ("Quase lá") e estatísticas do nível (XP da semana, % de conquistas, recorde e desafio) | 🟢 Desejável |
 | - [x] | RF-214 | Ao subir de elo, a tela de gamificação deve exibir uma animação de promoção em tela cheia (revisível ao clicar no brasão), respeitando `prefers-reduced-motion` | 🟢 Desejável |
+| - [ ] | RF-471 | Desafios de limite e de dias sem gasto só devem valer com um mínimo de dias ativos; um dia sem gasto precisa ser confirmado por lançamento ou pelo usuário | 🔴 Essencial |
+| - [ ] | RF-472 | O quiz só deve ser concluído, render XP e contar para o streak quando houver um mínimo de perguntas respondidas | 🔴 Essencial |
+| - [ ] | RF-473 | O XP de hábitos financeiros deve pesar mais que o XP do quiz | 🟡 Importante |
+| - [ ] | RF-474 | Conquistas por quantidade devem contar apenas lançamentos com mais de 24 horas | 🟡 Importante |
+| - [ ] | RF-475 | XP de conquistas sincronizadas retroativamente não deve contar no ranking semanal | 🟡 Importante |
+| - [ ] | RF-476 | O usuário deve poder receber um aviso opcional de streak em risco, no horário que escolher | 🟡 Importante |
+| - [ ] | RF-477 | O usuário deve poder confirmar "hoje não gastei nada" para manter o streak | 🟡 Importante |
+| - [ ] | RF-478 | O usuário deve ganhar protetores de streak, usados automaticamente em um dia esquecido | 🟡 Importante |
+| - [ ] | RF-479 | O sistema deve propor missões semanais curtas ligadas à organização financeira | 🟡 Importante |
+| - [ ] | RF-480 | Pagar conta em dia, fechar o mês no azul e respeitar o orçamento devem render XP | 🟡 Importante |
+| - [ ] | RF-481 | O usuário deve poder consultar o extrato de XP, com a origem de cada ganho | 🟡 Importante |
+| - [ ] | RF-482 | O usuário deve poder escolher o desafio do mês entre opções e trocá-lo uma vez | 🟡 Importante |
+| - [ ] | RF-483 | O usuário deve poder ligar e desligar separadamente quiz, streak, ranking, desafios e dica | 🟡 Importante |
+| - [ ] | RF-484 | O sistema deve mostrar quanto os desafios concluídos economizaram em relação à média | 🟡 Importante |
+| - [ ] | RF-485 | O usuário deve poder pausar o streak em férias ou imprevistos, com limite de dias por ano | 🟡 Importante |
+| - [ ] | RF-486 | O sistema deve liberar recompensas visuais por elo (molduras, títulos e temas) | 🟢 Desejável |
+| - [ ] | RF-487 | O usuário deve poder participar de um ranking entre amigos ou grupo | 🟢 Desejável |
+| - [ ] | RF-488 | O sistema deve gerar uma retrospectiva do ano compartilhável, sem expor valores | 🟢 Desejável |
+| - [ ] | RF-489 | Perguntas erradas do quiz devem voltar dias depois, com a explicação | 🟢 Desejável |
+| - [ ] | RF-490 | O sistema deve oferecer trilhas de aprendizado por tema | 🟢 Desejável |
+| - [ ] | RF-491 | O sistema deve propor desafios sazonais (IPVA/IPTU, Black Friday, 13º) | 🟢 Desejável |
+| - [ ] | RF-492 | O usuário deve poder participar de desafios em casal ou grupo, sem expor valores | 🟢 Desejável |
 
 ---|---|---|---|
 | - [ ] | RF-079 | O sistema deve rastrear streak de dias consecutivos com registro de transação | 🟡 Importante |
@@ -292,7 +481,7 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 
 ## 🏠 Módulo 12 — Homepage (Landing Page)
 
-> **Status:** landing pública implementada em `LandingPage.jsx` com hero, features, benefícios, depoimentos e CTAs.
+> **Status:** landing pública implementada em `LandingPage.jsx` com hero, features, público-alvo, benefícios, seção do app e CTAs (depoimentos retirados).
 
 | Status | Código | Requisito | Prioridade |
 |---|---|---|---|
@@ -300,6 +489,33 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-085 | A homepage deve conter botões de chamada para ação (Cadastrar e Entrar) | 🔴 Essencial |
 | - [x] | RF-086 | A homepage deve exibir seções com os principais módulos do sistema (dashboard, metas, viagens, insights, chatbot, gamificação) | 🟡 Importante |
 | - [x] | RF-087 | A homepage deve ser responsiva e atraente visualmente com a paleta Vital Purple | 🔴 Essencial |
+| - [ ] | RF-493 | A homepage deve apresentar todos os módulos disponíveis, agrupados por uso | 🟡 Importante |
+| - [ ] | RF-494 | A homepage não deve ter link para telas internas de desenvolvimento | 🟡 Importante |
+| - [ ] | RF-495 | Os textos da homepage devem prometer apenas o que o produto entrega | 🟡 Importante |
+| - [ ] | RF-496 | A seção do app deve indicar "Em breve" enquanto não houver app publicado | 🟡 Importante |
+| - [ ] | RF-497 | A página deve se declarar em português e ter descrição e imagem de compartilhamento | 🟡 Importante |
+| - [ ] | RF-498 | A Política de Privacidade deve listar todos os parceiros usados | 🔴 Essencial |
+| - [ ] | RF-499 | O usuário e o visitante devem poder enviar mensagem por um formulário de contato, sem expor o email de destino | 🔴 Essencial |
+| - [ ] | RF-500 | A homepage deve mostrar telas reais do produto, com dados de exemplo | 🟡 Importante |
+| - [ ] | RF-501 | A homepage deve ter uma seção de perguntas frequentes | 🟡 Importante |
+| - [ ] | RF-502 | A homepage deve explicar como funciona em três passos | 🟡 Importante |
+| - [ ] | RF-503 | A homepage deve ter uma seção sobre segurança e uso dos dados | 🟡 Importante |
+| - [ ] | RF-504 | O visitante deve poder ver exemplos conforme o seu perfil, que já preenche o onboarding | 🟡 Importante |
+| - [ ] | RF-505 | No celular, o botão de cadastro deve permanecer visível durante a rolagem | 🟢 Desejável |
+| - [ ] | RF-506 | A homepage deve ter contraste adequado, navegação por teclado e respeitar a redução de animações | 🟡 Importante |
+| - [ ] | RF-507 | A homepage deve carregar sem o restante da aplicação | 🟡 Importante |
+| - [ ] | RF-508 | O visitante deve poder entrar com o Google direto da homepage | 🟢 Desejável |
+| - [ ] | RF-509 | A homepage deve comparar o Pulso com planilhas e outros apps | 🟢 Desejável |
+| - [ ] | RF-510 | O visitante deve poder explorar uma conta de demonstração sem cadastro | 🟢 Desejável |
+| - [ ] | RF-511 | O visitante deve poder simular quanto pode gastar por dia | 🟢 Desejável |
+| - [ ] | RF-512 | O visitante deve poder instalar o Pulso pelo navegador | 🟢 Desejável |
+| - [ ] | RF-513 | O sistema deve ter uma página de novidades | 🟢 Desejável |
+| - [ ] | RF-514 | A homepage deve exibir depoimentos reais autorizados | 🟢 Desejável |
+| - [ ] | RF-515 | O sistema deve medir visitas e cadastros de forma anônima, sem cookies de rastreio | 🟢 Desejável |
+| - [ ] | RF-516 | Links de convite devem abrir uma página explicando o convite | 🟢 Desejável |
+| - [ ] | RF-517 | O sistema deve publicar artigos educativos | 🟢 Desejável |
+| - [ ] | RF-518 | O sistema deve oferecer calculadoras abertas (13º, férias, salário líquido e reserva) | 🟢 Desejável |
+| - [ ] | RF-519 | O sistema deve informar quando estiver iniciando ou fora do ar | 🟢 Desejável |
 
 ---
 
@@ -324,6 +540,40 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-100 | O sistema deve permitir o admin remover membros do grupo | 🟡 Importante |
 | - [x] | RF-101 | O sistema deve exibir um painel do grupo com resumo das viagens e metas compartilhadas | 🟡 Importante |
 | - [x] | RF-102 | O sistema deve permitir chat/mensagens dentro do grupo | 🟢 Desejável |
+| - [ ] | RF-520 | O admin deve poder editar e excluir metas do grupo | 🔴 Essencial |
+| - [ ] | RF-521 | O membro deve poder editar e excluir os próprios aportes, e o admin, qualquer aporte | 🔴 Essencial |
+| - [ ] | RF-522 | Ao sair um membro, o sistema deve perguntar se as pretensões ficam, e o admin deve poder removê-las depois | 🔴 Essencial |
+| - [ ] | RF-523 | Um membro removido não deve conseguir voltar com o mesmo código de convite | 🔴 Essencial |
+| - [ ] | RF-524 | O admin deve aprovar quem pede para entrar no grupo | 🟡 Importante |
+| - [ ] | RF-525 | O grupo deve permitir várias viagens, guardando o histórico sem apagar pretensões | 🟡 Importante |
+| - [ ] | RF-526 | Ao vincular uma viagem pessoal, o usuário deve poder copiar também o orçamento | 🟡 Importante |
+| - [ ] | RF-527 | O prazo de meta e a data da viagem não devem ser aceitos no passado | 🟡 Importante |
+| - [ ] | RF-528 | O usuário deve poder apagar a própria mensagem do chat | 🟡 Importante |
+| - [ ] | RF-529 | O aporte no grupo deve sair do saldo disponível, com a opção de apenas registrar | 🟡 Importante |
+| - [ ] | RF-530 | O grupo deve ter um tipo (viagem, evento, vaquinha ou presente), mostrando só o que o tipo usa | 🟡 Importante |
+| - [ ] | RF-531 | O grupo deve mostrar quanto cada um precisa guardar por mês e quem está atrasado | 🟡 Importante |
+| - [ ] | RF-532 | O grupo deve calcular o acerto de contas (quem paga quem) | 🟡 Importante |
+| - [ ] | RF-533 | O grupo deve ter um histórico de atividades | 🟡 Importante |
+| - [ ] | RF-534 | O admin deve poder arquivar o grupo sem apagar os dados | 🟡 Importante |
+| - [ ] | RF-535 | Os membros devem poder lançar os gastos reais da viagem e compará-los com as pretensões | 🟡 Importante |
+| - [ ] | RF-536 | O grupo deve ter um fechamento com planejado, gasto e saldo de cada membro | 🟡 Importante |
+| - [ ] | RF-537 | Cada membro deve poder escolher quais avisos do grupo receber | 🟡 Importante |
+| - [ ] | RF-538 | O membro deve poder receber um lembrete privado de aporte | 🟡 Importante |
+| - [ ] | RF-539 | A divisão deve permitir pesos diferentes por membro | 🟡 Importante |
+| - [ ] | RF-540 | O membro deve poder participar apenas de parte dos itens ou dos dias | 🟡 Importante |
+| - [ ] | RF-541 | O grupo deve poder indicar um tesoureiro e quanto deve estar com essa pessoa | 🟡 Importante |
+| - [ ] | RF-542 | O aporte deve poder ficar pendente até o tesoureiro confirmar | 🟡 Importante |
+| - [ ] | RF-543 | O grupo deve simular o efeito da desistência de um membro | 🟡 Importante |
+| - [ ] | RF-544 | O grupo deve permitir enquetes | 🟢 Desejável |
+| - [ ] | RF-545 | O grupo deve ter uma lista de tarefas com responsáveis | 🟢 Desejável |
+| - [ ] | RF-546 | O grupo deve exibir a chave Pix de quem recebe, apenas para cópia | 🟢 Desejável |
+| - [ ] | RF-547 | A viagem do grupo deve ter um roteiro por dia | 🟢 Desejável |
+| - [ ] | RF-548 | A sobra de uma meta deve poder ser devolvida proporcionalmente ou passada para a próxima | 🟢 Desejável |
+| - [ ] | RF-549 | O grupo deve permitir incluir na divisão pessoas sem conta no Pulso | 🟢 Desejável |
+| - [ ] | RF-550 | O grupo deve gerar um resumo em imagem ou PDF para compartilhar | 🟢 Desejável |
+| - [ ] | RF-551 | O sistema deve oferecer modelos de grupo com itens comuns | 🟢 Desejável |
+| - [ ] | RF-552 | Metas do grupo devem poder ser em moeda estrangeira | 🟢 Desejável |
+| - [ ] | RF-553 | O grupo deve ter um álbum da viagem | 🟢 Desejável |
 
 **RF-095:** toggle *Por pretensão* / *Divisão igual* no card viagem, persistido no servidor (`grupos.modo_divisao`). "Quem paga quem" (acerto de contas) e split custom por % → módulo **Divisão de Despesas** (`/expense-split`, RF-115–120), a vincular depois.
 
@@ -343,6 +593,34 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-113 | O sistema deve permitir editar os limites de orçamento a qualquer momento | 🟡 Importante |
 | - [x] | RF-114 | O sistema deve exibir um resumo visual de quanto ainda pode gastar por categoria no mês | 🔴 Essencial |
 | - [x] | RF-150 | O sistema deve permitir "rollover" de orçamento: o valor não gasto de uma categoria acumula no limite do mês seguinte (ativável por categoria) | 🟡 Importante |
+| - [ ] | RF-554 | O usuário deve poder configurar a repetição do orçamento a cada mês (desligada por padrão) | 🟡 Importante |
+| - [ ] | RF-555 | A sobra acumulada deve ser recalculada quando o mês anterior mudar | 🟡 Importante |
+| - [ ] | RF-556 | O usuário deve poder copiar o orçamento de qualquer mês | 🟡 Importante |
+| - [ ] | RF-557 | O total gasto deve incluir as categorias sem limite, identificadas à parte | 🔴 Essencial |
+| - [ ] | RF-558 | A comparação com a renda deve somar os benefícios (VA e VR) | 🟡 Importante |
+| - [ ] | RF-559 | Após o aumento de um limite, o sistema deve poder alertar novamente | 🟡 Importante |
+| - [ ] | RF-560 | O sistema deve sugerir limites com base no histórico | 🟡 Importante |
+| - [ ] | RF-561 | O orçamento deve mostrar quanto se pode gastar por dia em cada categoria | 🟡 Importante |
+| - [ ] | RF-562 | O usuário deve poder definir um teto geral do mês | 🟡 Importante |
+| - [ ] | RF-563 | O usuário deve poder mover saldo entre categorias | 🟡 Importante |
+| - [ ] | RF-564 | O sistema deve avisar quando o ritmo de gasto indicar estouro | 🟡 Importante |
+| - [ ] | RF-565 | O usuário deve poder escolher o percentual dos alertas ou desligá-los | 🟡 Importante |
+| - [ ] | RF-566 | Ao ligar a repetição, o usuário deve poder escolher quais categorias repetem | 🟡 Importante |
+| - [ ] | RF-567 | O usuário deve poder simular o efeito de uma compra no orçamento | 🟡 Importante |
+| - [ ] | RF-568 | Contas fixas do mês devem aparecer como valor comprometido antes do pagamento | 🔴 Essencial |
+| - [ ] | RF-569 | O orçamento deve ter um fechamento do mês com sugestões para o próximo | 🟡 Importante |
+| - [ ] | RF-570 | O usuário deve escolher o destino da sobra: acumular, enviar a uma meta ou deixar livre | 🟡 Importante |
+| - [ ] | RF-571 | Ao registrar uma despesa, o sistema deve mostrar quanto resta na categoria antes de salvar | 🟡 Importante |
+| - [ ] | RF-572 | O orçamento deve mostrar o histórico de orçado e gasto por categoria | 🟡 Importante |
+| - [ ] | RF-573 | O usuário deve poder excluir um gasto pontual do cálculo do orçamento | 🟡 Importante |
+| - [ ] | RF-574 | O sistema deve montar um orçamento inicial pelo modelo 50/30/20 | 🟢 Desejável |
+| - [ ] | RF-575 | O usuário deve poder definir limites por recurso (dinheiro, VA, VR) | 🟢 Desejável |
+| - [ ] | RF-576 | O usuário deve poder contar o orçamento de um pagamento ao outro | 🟢 Desejável |
+| - [ ] | RF-577 | Casal ou casa devem poder ter orçamento compartilhado | 🟢 Desejável |
+| - [ ] | RF-578 | O usuário deve poder definir um limite para um grupo de categorias | 🟢 Desejável |
+| - [ ] | RF-579 | O usuário deve poder criar orçamentos de ocasião sem alterar o padrão | 🟢 Desejável |
+| - [ ] | RF-580 | O usuário deve poder marcar categorias essenciais, que nunca recebem sugestão de corte | 🟢 Desejável |
+| - [ ] | RF-581 | Reembolsos devem abater o gasto da categoria | 🟢 Desejável |
 ---
 ## 💸 Módulo 15 — Divisão de Despesas
 
@@ -354,6 +632,40 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-118 | O sistema deve permitir marcar quem já pagou sua parte | 🔴 Essencial |
 | - [x] | RF-119 | O sistema deve exibir saldo consolidado (quanto me devem vs quanto eu devo) | 🟡 Importante |
 | - [x] | RF-120 | O sistema deve permitir enviar lembrete de cobrança para participantes do grupo | 🟢 Desejável |
+| - [ ] | RF-582 | Quando o usuário paga a conta, o total deve sair do saldo, apenas a parte dele contar como gasto e no orçamento, e as devoluções voltarem ao saldo sem contar como renda | 🔴 Essencial |
+| - [ ] | RF-583 | O usuário não deve aparecer como pessoa a ser cobrada nas próprias divisões | 🔴 Essencial |
+| - [ ] | RF-584 | Quem pagou a conta deve entrar automaticamente como participante | 🟡 Importante |
+| - [ ] | RF-585 | A parte do próprio usuário deve poder ser zero | 🟡 Importante |
+| - [ ] | RF-586 | A divisão personalizada deve mostrar quanto falta para fechar o total | 🟡 Importante |
+| - [ ] | RF-587 | A divisão deve guardar a categoria escolhida | 🟡 Importante |
+| - [ ] | RF-588 | Divisões quitadas devem ficar no histórico até o usuário apagá-las | 🟡 Importante |
+| - [ ] | RF-589 | O usuário deve poder registrar uma observação na divisão | 🟢 Desejável |
+| - [ ] | RF-590 | O usuário deve poder salvar pessoas sem conta e reutilizá-las nas divisões, grupos e casal | 🟡 Importante |
+| - [ ] | RF-591 | O sistema deve mostrar o saldo consolidado por pessoa | 🟡 Importante |
+| - [ ] | RF-592 | O usuário deve poder acertar de uma vez tudo o que há com uma pessoa | 🟡 Importante |
+| - [ ] | RF-593 | O sistema deve aceitar pagamento parcial de uma parte | 🟡 Importante |
+| - [ ] | RF-594 | O sistema deve gerar uma mensagem de cobrança para copiar ou abrir no WhatsApp | 🟡 Importante |
+| - [ ] | RF-595 | A cobrança deve poder incluir o Pix copia e cola com o valor preenchido | 🟡 Importante |
+| - [ ] | RF-596 | O usuário deve poder dividir um lançamento já existente | 🟡 Importante |
+| - [ ] | RF-597 | O sistema deve compensar valores que duas pessoas devem uma à outra | 🟡 Importante |
+| - [ ] | RF-598 | Uma divisão deve aceitar mais de um pagador | 🟡 Importante |
+| - [ ] | RF-599 | O usuário deve poder redistribuir a parte de quem não vai pagar | 🟡 Importante |
+| - [ ] | RF-600 | O usuário deve poder salvar turmas de participantes | 🟡 Importante |
+| - [ ] | RF-601 | O usuário deve poder perdoar um valor, que passa a contar como gasto dele | 🟡 Importante |
+| - [ ] | RF-602 | O sistema deve reunir em uma visão o que cada pessoa deve em divisões e dívidas pessoais | 🟡 Importante |
+| - [ ] | RF-603 | A divisão deve aceitar vencimento combinado e mostrar o atraso | 🟡 Importante |
+| - [ ] | RF-604 | O usuário deve poder juntar várias contas do mesmo evento em um acerto único | 🟡 Importante |
+| - [ ] | RF-605 | O valor pago a mais deve ficar como crédito para as próximas divisões | 🟡 Importante |
+| - [ ] | RF-606 | Ao excluir uma divisão com lançamentos, o sistema deve perguntar o que fazer com eles | 🔴 Essencial |
+| - [ ] | RF-607 | Uma divisão igualitária deve ser criada apenas com valor e pessoas, com as demais opções recolhidas | 🟡 Importante |
+| - [ ] | RF-608 | O usuário deve poder dividir por itens consumidos | 🟢 Desejável |
+| - [ ] | RF-609 | O usuário deve poder ratear gorjeta ou taxa de serviço | 🟢 Desejável |
+| - [ ] | RF-610 | O usuário deve poder repetir uma divisão periodicamente | 🟢 Desejável |
+| - [ ] | RF-611 | Um participante sem conta deve poder ver a própria parte por um link | 🟢 Desejável |
+| - [ ] | RF-612 | O usuário deve poder anexar a foto do comprovante | 🟢 Desejável |
+| - [ ] | RF-613 | A divisão deve aceitar moeda estrangeira com a cotação do dia | 🟢 Desejável |
+| - [ ] | RF-614 | Participantes com conta no Pulso devem receber a cobrança e confirmar o pagamento | 🟢 Desejável |
+| - [ ] | RF-615 | O usuário deve poder arredondar a parte de cada participante | 🟢 Desejável |
 
 **Notas:** módulo standalone (`/expense-split`), participantes por nome livre (mesmo padrão de Dívidas Pessoais — sem exigir conta Pulso); rateio igual usa aritmética de centavos determinística (RNF-016); "lembrete de cobrança" (RN-086) cria um `Lembrete` de calendário real pro organizador (autolembrete), vinculado a 1+ participantes via relação N:N (`Lembrete.divisaoParticipantes`, tabela `_DivisaoParticipanteToLembrete`) — um único lembrete pode cobrir vários participantes pendentes de uma mesma divisão. O lembrete é cancelado automaticamente quando todos os participantes que ele cobre quitam suas partes, e é excluído junto se a divisão for excluída antes de ser quitada. Integração com o toggle de RF-095 (Grupos) fica para depois, como já documentado em [Modulos/Grupos.md](../../02-Engenharia/Modulos/Grupos.md).
 ---
@@ -366,6 +678,34 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-123 | O sistema deve exibir os dias de recebimento fixo (salário, VA, VR, VT) destacados no calendário | 🟡 Importante |
 | - [x] | RF-124 | O sistema deve exibir vencimentos de contas/lembretes no calendário | 🟡 Importante |
 | - [x] | RF-125 | O sistema deve permitir clicar em um dia para ver o detalhe das transações daquele dia | 🔴 Essencial |
+| - [ ] | RF-616 | Contas vencidas e não pagas devem aparecer sempre no calendário, destacadas | 🔴 Essencial |
+| - [ ] | RF-617 | Os ajustes de saldo da importação não devem aparecer como gasto ou receita nos dias | 🟡 Importante |
+| - [ ] | RF-618 | Transferências devem aparecer identificadas, sem contar como gasto | 🟡 Importante |
+| - [ ] | RF-619 | Os recebimentos devem aceitar dia útil, além de dia fixo | 🔴 Essencial |
+| - [ ] | RF-620 | O usuário deve poder confirmar no dia se o valor previsto foi recebido, separando previsto de recebido | 🟡 Importante |
+| - [ ] | RF-621 | O resumo do mês atual deve comparar com o mesmo período do mês anterior | 🟡 Importante |
+| - [ ] | RF-622 | O usuário deve poder registrar um lançamento a partir do dia | 🟡 Importante |
+| - [ ] | RF-623 | O calendário deve mostrar o saldo previsto por dia com o que está agendado, com estimativa opcional dos gastos do dia a dia | 🔴 Essencial |
+| - [ ] | RF-624 | O sistema deve mostrar quanto sobra até o próximo recebimento | 🟡 Importante |
+| - [ ] | RF-625 | Os dias do calendário devem mostrar os valores | 🟡 Importante |
+| - [ ] | RF-626 | O calendário deve reunir fatura, dívidas, divisões, metas, viagens e veículo | 🟡 Importante |
+| - [ ] | RF-627 | O calendário deve considerar dias úteis e feriados nacionais | 🟡 Importante |
+| - [ ] | RF-628 | O usuário deve poder filtrar o que aparece no calendário | 🟡 Importante |
+| - [ ] | RF-629 | O calendário deve resumir o que vence na semana | 🟡 Importante |
+| - [ ] | RF-630 | O sistema deve sugerir o melhor dia para pagar contas que vencem antes do recebimento | 🟡 Importante |
+| - [ ] | RF-631 | O usuário deve poder ligar um alerta antes de o saldo previsto ficar negativo | 🟡 Importante |
+| - [ ] | RF-632 | O calendário deve mostrar o fechamento da fatura e o melhor dia de compra | 🟡 Importante |
+| - [ ] | RF-633 | O calendário deve ter uma visão do ano com os meses de maior gasto previsto | 🟡 Importante |
+| - [ ] | RF-634 | O sistema deve perguntar sobre contas habituais que não apareceram no mês | 🟡 Importante |
+| - [ ] | RF-635 | A opção de ocultar valores deve valer no calendário | 🟡 Importante |
+| - [ ] | RF-636 | O calendário deve ter visão de semana | 🟢 Desejável |
+| - [ ] | RF-637 | O calendário deve ter um mapa de calor dos gastos | 🟢 Desejável |
+| - [ ] | RF-638 | O usuário deve poder simular o pagamento em outro dia | 🟢 Desejável |
+| - [ ] | RF-639 | O usuário deve poder assinar o calendário no Apple Calendar ou Outlook | 🟢 Desejável |
+| - [ ] | RF-640 | O usuário deve poder arrastar uma conta para remarcá-la | 🟢 Desejável |
+| - [ ] | RF-641 | O usuário deve poder cadastrar datas importantes com o valor que pretende gastar | 🟢 Desejável |
+| - [ ] | RF-642 | O usuário deve poder imprimir ou exportar o mês em PDF | 🟢 Desejável |
+| - [ ] | RF-643 | O calendário deve marcar a sequência de dias sem gastar | 🟢 Desejável |
 ---
 ## 🤝 Módulo 17 — Dívidas Pessoais
 
@@ -378,6 +718,30 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-130 | O sistema deve exibir saldo consolidado: total que me devem vs total que eu devo | 🔴 Essencial |
 | - [x] | RF-131 | O sistema deve exibir histórico completo de empréstimos (ativos e quitados) | 🟡 Importante |
 | - [x] | RF-132 | O sistema deve alertar quando uma dívida estiver próxima do vencimento | 🟢 Desejável |
+| - [ ] | RF-644 | O prazo de devolução deve aceitar a própria data do empréstimo e não gerar erro quando pré-preenchido | 🟡 Importante |
+| - [ ] | RF-645 | Empréstimos e pagamentos devem mexer no saldo sem contar como gasto ou renda, com a opção de apenas registrar | 🔴 Essencial |
+| - [ ] | RF-646 | O sistema deve continuar avisando depois do vencimento, com aviso opcional | 🟡 Importante |
+| - [ ] | RF-647 | O aviso de vencimento deve dizer quem deve a quem | 🟡 Importante |
+| - [ ] | RF-648 | Dívidas quitadas devem ficar no histórico até o usuário apagá-las | 🟡 Importante |
+| - [ ] | RF-649 | O pagamento não pode ter data anterior à do empréstimo | 🟡 Importante |
+| - [ ] | RF-650 | O usuário deve poder parcelar o acordo de uma dívida | 🟡 Importante |
+| - [ ] | RF-651 | Dívidas a receber devem ter mensagem de cobrança pronta e Pix copia e cola | 🟡 Importante |
+| - [ ] | RF-652 | O usuário deve poder remarcar o prazo, mantendo o histórico | 🟡 Importante |
+| - [ ] | RF-653 | O usuário deve poder perdoar uma dívida ou parte dela | 🟡 Importante |
+| - [ ] | RF-654 | O usuário deve poder registrar o cartão emprestado, gerando uma cobrança por parcela na fatura correspondente | 🟡 Importante |
+| - [ ] | RF-655 | O usuário deve poder registrar a data prometida de pagamento sem alterar o prazo original | 🟡 Importante |
+| - [ ] | RF-656 | O usuário deve poder somar um novo valor a um empréstimo existente, com histórico | 🟡 Importante |
+| - [ ] | RF-657 | O usuário deve poder abater uma dívida sem movimentar dinheiro | 🟡 Importante |
+| - [ ] | RF-658 | O usuário deve poder juntar várias dívidas da mesma pessoa em um acordo | 🟡 Importante |
+| - [ ] | RF-659 | Ao registrar um empréstimo, o sistema deve avisar se a pessoa tem valor em atraso | 🟡 Importante |
+| - [ ] | RF-660 | O usuário deve poder aplicar juros ou correção a uma dívida | 🟢 Desejável |
+| - [ ] | RF-661 | O usuário deve poder anexar o comprovante do empréstimo ou pagamento | 🟢 Desejável |
+| - [ ] | RF-662 | O usuário deve poder gerar o recibo do empréstimo em PDF | 🟢 Desejável |
+| - [ ] | RF-663 | O usuário deve poder controlar empréstimo bancário e financiamento, com parcelas, juros e saldo restante | 🟢 Desejável |
+| - [ ] | RF-664 | O sistema deve sugerir um plano para quitar as dívidas | 🟢 Desejável |
+| - [ ] | RF-665 | O usuário deve poder registrar o empréstimo de um objeto | 🟢 Desejável |
+| - [ ] | RF-666 | O sistema deve indicar quanto o usuário consegue emprestar sem faltar dinheiro | 🟢 Desejável |
+| - [ ] | RF-667 | O sistema deve mostrar, só para o usuário, o histórico de pagamento de cada pessoa | 🟢 Desejável |
 ---
 ## 🛒 Módulo 18 — Planejamento de Compra
 
@@ -389,6 +753,33 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-136 | O sistema deve alertar sobre o percentual da renda comprometido com parcelas | 🟡 Importante |
 | - [x] | RF-137 | O sistema deve permitir vincular um planejamento de compra a uma meta financeira | 🟢 Desejável |
 | - [x] | RF-138 | O sistema deve permitir marcar um item como "comprado" e registrar a transação automaticamente | 🟡 Importante |
+| - [ ] | RF-668 | Com vários itens, o prazo deve ser calculado em fila pela prioridade, repartindo a sobra | 🔴 Essencial |
+| - [ ] | RF-669 | O alerta de renda comprometida deve considerar as parcelas existentes e o item avaliado | 🟡 Importante |
+| - [ ] | RF-670 | Ao marcar como comprado, o usuário deve informar preço real, data, recurso, forma de pagamento e parcelas | 🔴 Essencial |
+| - [ ] | RF-671 | A sobra média deve usar apenas meses completos com dados, sem ajustes de saldo | 🟡 Importante |
+| - [ ] | RF-672 | Sem renda cadastrada, a compra não deve ser classificada como saudável | 🟡 Importante |
+| - [ ] | RF-673 | A simulação deve considerar juros do parcelamento e desconto à vista | 🟡 Importante |
+| - [ ] | RF-674 | Ao concluir a meta vinculada, o sistema deve perguntar o que fazer com o dinheiro guardado | 🔴 Essencial |
+| - [ ] | RF-675 | O usuário deve poder desfazer uma compra, voltando o item à lista | 🟡 Importante |
+| - [ ] | RF-676 | O usuário deve poder reordenar a fila de compras | 🟡 Importante |
+| - [ ] | RF-677 | Com uma data desejada, o sistema deve mostrar quanto guardar por mês | 🟡 Importante |
+| - [ ] | RF-678 | O sistema deve indicar se a compra cabe hoje, considerando o saldo previsto | 🟡 Importante |
+| - [ ] | RF-679 | O item deve aceitar vários preços e lojas, com histórico | 🟡 Importante |
+| - [ ] | RF-680 | O item deve aceitar custos extras, como frete e instalação | 🟡 Importante |
+| - [ ] | RF-681 | O usuário deve poder ativar uma espera antes de decidir a compra | 🟡 Importante |
+| - [ ] | RF-682 | A compra no cartão deve gerar as parcelas nas faturas | 🟡 Importante |
+| - [ ] | RF-683 | O usuário deve poder abater do valor a venda do item antigo | 🟡 Importante |
+| - [ ] | RF-684 | Ao receber dinheiro extra, o sistema deve sugerir qual item antecipar | 🟡 Importante |
+| - [ ] | RF-685 | O usuário deve poder registrar que desistiu e ver quanto economizou | 🟡 Importante |
+| - [ ] | RF-686 | O item deve aceitar custos posteriores, como assinatura e seguro | 🟡 Importante |
+| - [ ] | RF-687 | O usuário deve poder guardar a nota fiscal e ser avisado antes do fim da garantia | 🟡 Importante |
+| - [ ] | RF-688 | O sistema deve avisar o prazo de arrependimento e permitir registrar a devolução | 🟡 Importante |
+| - [ ] | RF-689 | O casal ou a casa devem poder compartilhar a lista de compras | 🟢 Desejável |
+| - [ ] | RF-690 | O usuário deve poder criar uma lista de presentes com datas | 🟢 Desejável |
+| - [ ] | RF-691 | O sistema deve lembrar de épocas boas para comprar | 🟢 Desejável |
+| - [ ] | RF-692 | O usuário deve poder agrupar itens em um conjunto com total | 🟢 Desejável |
+| - [ ] | RF-693 | O usuário deve poder avaliar depois se a compra valeu a pena | 🟢 Desejável |
+| - [ ] | RF-694 | O item deve poder mostrar o preço em horas de trabalho | 🟢 Desejável |
 ---
 ## 🚀 Módulo 19 — Onboarding
 
@@ -397,9 +788,52 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | Status | Código | Requisito | Prioridade |
 |---|---|---|---|
 | - [ ] | RF-151 | O sistema deve exibir um wizard de onboarding guiado após o primeiro login/cadastro | 🔴 Essencial |
-| - [ ] | RF-152 | O sistema deve permitir informar o saldo inicial atual por recurso (dinheiro, VA, VR, VT) manualmente | 🔴 Essencial |
-| - [ ] | RF-153 | O sistema deve permitir selecionar o modo de uso (Estagiário/CLT/Freelancer) durante o onboarding | 🔴 Essencial |
-| - [ ] | RF-154 | O onboarding deve oferecer duas rotas de carga inicial: (a) importar extratos (banco/VA/VR/VT) ou (b) informar saldos manualmente — permitindo pular a etapa | 🔴 Essencial |
+| - [ ] | RF-152 | O sistema deve permitir informar o saldo inicial atual por recurso (dinheiro, poupança, VA, VR, VT) manualmente | 🔴 Essencial |
+| - [ ] | RF-153 | O sistema deve permitir selecionar o modo de uso (Estagiário, CLT, PJ/autônomo ou pessoa física) durante o onboarding | 🔴 Essencial |
+| - [ ] | RF-154 | O onboarding deve permitir importar extratos (banco, VA, VR, VT), informar saldos manualmente, combinar os dois ou pular a etapa | 🔴 Essencial |
+| - [ ] | RF-779 | O onboarding deve ter uma parte essencial no primeiro acesso e uma lista "Complete seu Pulso" com o restante | 🔴 Essencial |
+| - [ ] | RF-780 | Toda pergunta deve poder ser pulada, e o que ficar em branco não deve receber data, valor ou perfil padrão | 🔴 Essencial |
+| - [ ] | RF-781 | O onboarding deve mostrar o progresso e permitir voltar e continuar de onde parou | 🟡 Importante |
+| - [ ] | RF-782 | Tudo o que for respondido no onboarding deve poder ser alterado nas configurações | 🔴 Essencial |
+| - [ ] | RF-783 | Quem já usa o Pulso deve receber o convite para o onboarding, sem ser obrigado | 🟡 Importante |
+| - [ ] | RF-784 | O onboarding deve perguntar como a pessoa quer ser chamada, a foto e o tema (claro, escuro ou do aparelho) | 🟡 Importante |
+| - [ ] | RF-785 | O motivo de uso informado deve mudar os destaques do dashboard e a lista "Complete seu Pulso" | 🟡 Importante |
+| - [ ] | RF-786 | O usuário deve poder cadastrar mais de uma fonte de renda | 🔴 Essencial |
+| - [ ] | RF-787 | A renda deve ser informada pelo valor líquido, ou por uma média quando varia | 🔴 Essencial |
+| - [ ] | RF-788 | A renda deve poder ser dividida em duas ou mais partes, por porcentagem ou valor, cada uma com sua data | 🔴 Essencial |
+| - [ ] | RF-789 | Cada data de recebimento deve aceitar dia fixo, dia útil, último dia útil, semanal ou sem data certa | 🔴 Essencial |
+| - [ ] | RF-790 | O usuário deve escolher se o recebimento antecipa ou adia quando cair em fim de semana ou feriado | 🟡 Importante |
+| - [ ] | RF-791 | Quem é CLT deve poder informar 13º, férias e PLR | 🟡 Importante |
+| - [ ] | RF-792 | O usuário deve informar se tem VA, VR, os dois separados, um vale único dividido ou nenhum | 🔴 Essencial |
+| - [ ] | RF-793 | No vale único, o usuário deve informar o total e a porcentagem de cada parte, vendo os valores calculados | 🔴 Essencial |
+| - [ ] | RF-794 | Mudanças em valor, porcentagem ou data devem valer dali em diante, sem alterar o que já foi lançado | 🔴 Essencial |
+| - [ ] | RF-795 | O onboarding deve perguntar o meio de transporte, os dias presenciais e os dados do VT | 🟡 Importante |
+| - [ ] | RF-796 | O usuário deve poder cadastrar contas fixas, assinaturas, cartões, parcelamentos e dívidas | 🟡 Importante |
+| - [ ] | RF-797 | O sistema deve sugerir renda, contas fixas e assinaturas a partir do extrato importado | 🟡 Importante |
+| - [ ] | RF-798 | O onboarding deve oferecer meta, reserva de emergência e orçamento sugerido | 🟡 Importante |
+| - [ ] | RF-799 | O usuário deve escolher quando o mês começa (dia 1, por padrão, ou quando recebe) | 🟡 Importante |
+| - [ ] | RF-800 | O usuário deve informar com quem divide as despesas | 🟡 Importante |
+| - [ ] | RF-801 | O usuário deve poder escolher os módulos que quer ver | 🟡 Importante |
+| - [ ] | RF-802 | O usuário deve poder configurar avisos, gamificação, ranking e Google Agenda | 🟡 Importante |
+| - [ ] | RF-803 | No aplicativo, o onboarding deve pedir digital, permissões e os apps a ler, sem repetir o que já foi respondido no site | 🟡 Importante |
+| - [ ] | RF-804 | Ao começar pelo extrato, o saldo do arquivo deve ser o saldo atual, sem somar os lançamentos de novo | 🔴 Essencial |
+| - [ ] | RF-805 | Se o saldo digitado for diferente do saldo do extrato, o sistema deve mostrar a diferença para o usuário escolher | 🔴 Essencial |
+| - [ ] | RF-806 | Se o extrato terminar antes de hoje, o sistema deve perguntar o saldo atual e registrar um ajuste | 🟡 Importante |
+| - [ ] | RF-807 | Uma renda que já esteja no extrato do mês não deve ser pedida para confirmação de novo | 🟡 Importante |
+| - [ ] | RF-808 | O primeiro mês incompleto não deve gerar alerta nem comparação como se fosse um mês cheio | 🟡 Importante |
+| - [ ] | RF-809 | A lista "Complete seu Pulso" deve sair do dashboard quando concluída ou dispensada, e continuar acessível nas configurações | 🟡 Importante |
+| - [ ] | RF-810 | Ao final, o sistema deve mostrar quanto entra, quanto está comprometido e quanto sobra no mês | 🟡 Importante |
+| - [ ] | RF-811 | O sistema deve apresentar os termos de uso e registrar o aceite | 🔴 Essencial |
+| - [ ] | RF-812 | A leitura de notificações só deve começar após consentimento explícito e explicado | 🔴 Essencial |
+| - [ ] | RF-813 | A equipe deve saber quando a API, os avisos agendados ou a leitura de notificações falharem, sem expor dados financeiros | 🔴 Essencial |
+| - [ ] | RF-814 | Telas vazias devem indicar o primeiro passo | 🟡 Importante |
+| - [ ] | RF-815 | O sistema deve ter ajuda com perguntas frequentes | 🟡 Importante |
+| - [ ] | RF-816 | Após uma nova versão com mudança perceptível, o usuário deve ver um aviso "O que mudou", que pode ser fechado | 🟡 Importante |
+| - [ ] | RF-817 | A cada atualização publicada com novidades, o "O que mudou" deve aparecer uma vez para cada pessoa, em qualquer aparelho; não aparece para conta nova nem sobre o onboarding, e junta as atualizações ainda não vistas | 🟡 Importante |
+| - [ ] | RF-818 | O usuário deve poder reabrir as novidades nas configurações | 🟢 Desejável |
+| - [ ] | RF-819 | O usuário deve poder buscar lançamentos, metas e dívidas em um só lugar | 🟢 Desejável |
+
+> **Nota (dez/2026):** RF-811 a RF-819 atravessam o produto e foram registrados junto do onboarding. Épico: [PULSO-EPIC-027](../../../Hyperion/.github/cards/epics/PULSO-EPIC-027.md).
 ---
 ## 📥 Módulo 20 — Importação de Dados
 
@@ -413,6 +847,33 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [x] | RF-158 | O sistema deve detectar e sinalizar transações potencialmente duplicadas (mesma data, valor e descrição), permitindo ignorá-las | 🔴 Essencial |
 | - [x] | RF-159 | O sistema deve categorizar automaticamente as transações importadas por regras de descrição (ex: "IFOOD" → Alimentação), aprendendo com ajustes do usuário | 🟡 Importante |
 | - [x] | RF-160 | O sistema deve permitir o mapeamento manual de colunas (data, valor, descrição) para CSVs de formato desconhecido | 🟡 Importante |
+| - [ ] | RF-695 | Uma linha com suspeita de duplicidade deve vir desmarcada, e o usuário decide se ela entra | 🔴 Essencial |
+| - [ ] | RF-696 | O sistema deve propor conciliar uma linha importada com um lançamento já feito à mão | 🔴 Essencial |
+| - [ ] | RF-697 | Em arquivos OFX, uma transferência recebida não deve virar despesa | 🟡 Importante |
+| - [ ] | RF-698 | O sistema deve reconhecer a codificação do arquivo e preservar os acentos | 🟡 Importante |
+| - [ ] | RF-699 | Valores com separador de milhar e sem centavos devem ser interpretados corretamente | 🔴 Essencial |
+| - [ ] | RF-700 | A importação de arquivos grandes deve ser concluída sem falhar | 🟡 Importante |
+| - [ ] | RF-701 | O usuário deve poder ver o histórico e desfazer uma importação | 🔴 Essencial |
+| - [ ] | RF-702 | O mapeamento deve aceitar colunas separadas de débito e crédito | 🟡 Importante |
+| - [ ] | RF-703 | Antes de enviar um PDF à IA pela primeira vez, o sistema deve avisar o usuário | 🟡 Importante |
+| - [ ] | RF-704 | A prévia deve mostrar as linhas que não foram entendidas e o motivo | 🟡 Importante |
+| - [ ] | RF-705 | O sistema deve reconhecer transferências entre recursos do usuário e pagamento de fatura | 🟡 Importante |
+| - [ ] | RF-706 | Na prévia, o usuário deve poder mudar a categoria de várias linhas de uma vez | 🟡 Importante |
+| - [ ] | RF-707 | O sistema deve lembrar o formato de arquivo de cada banco | 🟡 Importante |
+| - [ ] | RF-708 | O usuário deve poder importar vários arquivos de uma vez | 🟡 Importante |
+| - [ ] | RF-709 | O usuário deve poder importar também pela tela de Transações | 🟡 Importante |
+| - [ ] | RF-710 | O sistema deve sugerir contas recorrentes e assinaturas encontradas no arquivo | 🟡 Importante |
+| - [ ] | RF-711 | O usuário deve poder anotar um lançamento sem alterar a descrição original do banco | 🟡 Importante |
+| - [ ] | RF-712 | Cada lançamento importado deve mostrar o arquivo e a data da importação | 🟡 Importante |
+| - [ ] | RF-713 | O horário e o destinatário presentes no arquivo devem ser guardados | 🟡 Importante |
+| - [ ] | RF-714 | Ao final da importação, o sistema deve mostrar a diferença entre o saldo do banco e o do Pulso antes de ajustar | 🟡 Importante |
+| - [ ] | RF-715 | O sistema deve avisar quando houver período sem importação entre dois arquivos | 🟡 Importante |
+| - [ ] | RF-716 | O usuário deve poder marcar um tipo de linha para vir desmarcado nas próximas importações | 🟡 Importante |
+| - [ ] | RF-717 | O usuário deve poder trazer o histórico de outro aplicativo ou planilha | 🟢 Desejável |
+| - [ ] | RF-718 | O usuário deve poder ativar um lembrete mensal de importação | 🟢 Desejável |
+| - [ ] | RF-719 | O usuário deve poder compartilhar o arquivo do banco direto para o Pulso | 🟢 Desejável |
+| - [ ] | RF-720 | O arquivo original da importação deve poder ser guardado | 🟢 Desejável |
+| - [ ] | RF-721 | O sistema deve mostrar um resumo depois da importação | 🟢 Desejável |
 
 **Fluxo previsto:** upload → parse (OFX nativo / CSV com detecção de delimitador e encoding) → normalização → dedupe (hash de data+valor+descrição, comparando com transações existentes) → categorização por regras → **preview editável** → confirmação → gravação em lote. Regras de categorização ficam num dicionário editável por usuário (alimenta o RF-141).
 
@@ -431,20 +892,44 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [ ] | RF-164 | O sistema deve consolidar as despesas do cartão em faturas mensais, respeitando a data de fechamento | 🔴 Essencial |
 | - [ ] | RF-165 | O sistema deve exibir o limite disponível do cartão (limite – fatura atual – parcelas futuras comprometidas) | 🟡 Importante |
 | - [ ] | RF-166 | O sistema deve exibir o vencimento da fatura no calendário financeiro | 🟡 Importante |
-| - [ ] | RF-167 | O sistema deve permitir marcar a fatura como paga, registrando a despesa no recurso escolhido | 🔴 Essencial |
+| - [ ] | RF-167 | O sistema deve permitir marcar a fatura como paga, debitando o valor do recurso escolhido sem contar o gasto uma segunda vez | 🔴 Essencial |
 | - [ ] | RF-168 | O sistema deve sugerir o "melhor dia de compra" com base na data de fechamento da fatura | 🟢 Desejável |
----
-## 🤖 Módulo 22 — Integrações e Bots
+| - [ ] | RF-228 | O sistema deve permitir cadastrar um parcelamento já em andamento, informando a parcela atual e o total (ex.: 4ª de 10) | 🔴 Essencial |
+| - [ ] | RF-229 | O sistema deve permitir editar, cancelar e estornar uma compra no cartão, definindo o efeito sobre as parcelas | 🔴 Essencial |
+| - [ ] | RF-230 | O sistema deve permitir cadastrar mais de um cartão e arquivar os que não são mais usados | 🟡 Importante |
+| - [ ] | RF-231 | O sistema deve permitir mover uma compra para outra fatura | 🟡 Importante |
+| - [ ] | RF-232 | O sistema deve alertar sobre o fechamento da fatura, o vencimento e o limite perto do fim | 🟡 Importante |
+| - [ ] | RF-233 | O sistema deve permitir cadastrar assinaturas cobradas no cartão, lançadas automaticamente a cada mês | 🟡 Importante |
+| - [ ] | RF-234 | O sistema deve permitir pagar parte da fatura, levando o restante para a próxima com os juros informados pelo usuário | 🟡 Importante |
+| - [ ] | RF-235 | O sistema deve permitir antecipar parcelas | 🟢 Desejável |
+| - [ ] | RF-236 | O sistema deve permitir importar a fatura do cartão em PDF ou OFX | 🟢 Desejável |
+| - [ ] | RF-237 | O assistente deve registrar compras no cartão em linguagem natural (ex.: "300 em 3x no Nubank") | 🟢 Desejável |
+| - [ ] | RF-238 | O sistema deve permitir dividir uma compra do cartão com outras pessoas, gerando cobranças em Dívidas a cada parcela | 🟡 Importante |
+| - [ ] | RF-239 | O sistema deve exibir o valor comprometido nas próximas 12 faturas e quando cada parcelamento termina | 🟡 Importante |
+| - [ ] | RF-240 | O sistema deve permitir conferir a fatura, marcando as compras e comparando com o total informado pelo banco | 🟡 Importante |
+| - [ ] | RF-241 | O sistema deve permitir definir uma meta de gasto por fatura, independente do limite do cartão | 🟡 Importante |
+| - [ ] | RF-242 | O sistema deve separar anuidade, juros e IOF e exibir quanto o cartão custa por ano | 🟢 Desejável |
+| - [ ] | RF-243 | O sistema deve permitir registrar compras em moeda estrangeira, convertendo pela cotação | 🟢 Desejável |
+| - [ ] | RF-244 | O sistema deve permitir identificar o cartão adicional ou a pessoa que fez cada compra | 🟢 Desejável |
+| - [ ] | RF-245 | O sistema deve exibir o total das assinaturas do cartão por mês e por ano | 🟢 Desejável |
+| - [ ] | RF-246 | O sistema deve permitir anotar manualmente o cashback e os pontos do cartão | 🟢 Desejável |
+| - [ ] | RF-247 | O sistema deve permitir filtrar e buscar compras por cartão em Transações e Relatórios, inclusive na exportação | 🟡 Importante |
+| - [ ] | RF-248 | Mudanças de fechamento, vencimento ou limite devem valer apenas para as próximas faturas | 🟡 Importante |
+| - [ ] | RF-249 | Os dados de cartão devem entrar no download dos dados e na exclusão da conta | 🔴 Essencial |
+| - [ ] | RF-250 | O sistema deve indicar qual cartão dá mais prazo para pagar uma compra feita hoje | 🟢 Desejável |
+| - [ ] | RF-251 | O sistema deve exibir quanto da renda do mês está comprometido com faturas, inclusive nos insights | 🟡 Importante |
 
-> **Objetivo:** reduzir o atrito do registro diário. Decisão de arquitetura: **Telegram e Discord** (Bot APIs 100% gratuitas). WhatsApp foi **descartado** por exigir número próprio + Evolution API (infra/custo/risco de bloqueio).
+**Regras de negócio**
 
-| Status | Código | Requisito | Prioridade |
-|---|---|---|---|
-| - [ ] | RF-169 | O sistema deve disponibilizar um bot no Telegram integrado à conta Pulso | 🟡 Importante |
-| - [ ] | RF-170 | O sistema deve disponibilizar um bot no Discord integrado à conta Pulso | 🟢 Desejável |
-| - [ ] | RF-171 | O sistema deve permitir registrar transações via bot em linguagem natural (ex: "gastei 30 no almoço") | 🟡 Importante |
-| - [ ] | RF-172 | O sistema deve permitir consultar saldo, resumo do mês e progresso de metas via bot | 🟡 Importante |
-| - [ ] | RF-173 | O sistema deve vincular a conta Pulso ao bot por meio de um token/código de pareamento seguro | 🔴 Essencial |
+- Cada parcela conta como gasto no mês do vencimento da fatura em que cai, por categoria, sem um saldo de cartão separado. Pagar a fatura movimenta o dinheiro, mas não é um novo gasto.
+- Uma compra parcelada consome o limite pelo valor total no momento da compra.
+- Compra feita no dia do fechamento entra na fatura seguinte; exceções são resolvidas movendo a compra (RF-231).
+- O pagamento parcial (RF-234) faz parte da primeira versão. Os juros são digitados pelo usuário, sem cálculo automático.
+- Sem Open Banking ou Open Finance: os dados entram por cadastro manual, assistente ou arquivo.
+
+**Segunda fase:** RF-235 a RF-237, RF-242 a RF-246 e RF-250.
+
+Épico: [PULSO-EPIC-022](../../../Hyperion/.github/cards/epics/PULSO-EPIC-022.md).
 ---
 ## 👨‍👩‍👧 Módulo 23 — Modo Casal/Família
 
@@ -458,25 +943,125 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [ ] | RF-177 | O sistema deve exibir uma visão consolidada do orçamento familiar, preservando a privacidade dos dados individuais de cada membro | 🟡 Importante |
 | - [ ] | RF-178 | O sistema deve permitir cadastrar despesas fixas/recorrentes compartilhadas (aluguel, mercado, contas), gerando lançamentos automáticos já rateados entre os membros | 🟡 Importante |
 | - [ ] | RF-179 | O sistema deve exibir o acerto de contas do espaço (quem deve a quem) e permitir marcar as quitações | 🟡 Importante |
+| - [ ] | RF-281 | O sistema deve permitir marcar um lançamento como da casa, inclusive compra no cartão, sem lançar duas vezes | 🔴 Essencial |
+| - [ ] | RF-282 | O sistema deve permitir definir uma divisão padrão por categoria | 🟡 Importante |
+| - [ ] | RF-283 | O sistema deve permitir definir quem paga cada conta e avisar essa pessoa | 🟡 Importante |
+| - [ ] | RF-284 | O sistema deve fechar o mês do espaço com um resumo e um único acerto | 🔴 Essencial |
+| - [ ] | RF-285 | O sistema deve permitir metas compartilhadas do espaço | 🟡 Importante |
+| - [ ] | RF-286 | O sistema deve tratar o histórico e as pendências quando alguém sai do espaço | 🔴 Essencial |
+| - [ ] | RF-287 | O sistema deve permitir escolher e trocar o jeito de organizar: acerto no fim do mês, caixinha comum ou repasse a quem paga | 🔴 Essencial |
+| - [ ] | RF-288 | O sistema deve oferecer os tipos de espaço casal, família e república | 🟡 Importante |
+| - [ ] | RF-289 | O sistema deve permitir adicionar pelo nome uma pessoa sem conta e vinculá-la quando ela entrar | 🟡 Importante |
+| - [ ] | RF-290 | Mudanças na divisão devem valer apenas dali em diante | 🟡 Importante |
+| - [ ] | RF-291 | O sistema deve permitir contestar um lançamento, com comentário, antes do acerto | 🟡 Importante |
+| - [ ] | RF-292 | O sistema deve registrar quem criou, editou ou apagou cada item do espaço | 🟡 Importante |
+| - [ ] | RF-293 | Os dados do espaço devem entrar no download e na exclusão da conta, sem apagar o histórico de quem fica | 🔴 Essencial |
+| - [ ] | RF-294 | O sistema deve permitir uma caixinha comum, com aportes e gastos | 🟡 Importante |
+| - [ ] | RF-295 | O sistema deve permitir dividir uma despesa apenas entre alguns membros | 🔴 Essencial |
+| - [ ] | RF-296 | O sistema deve permitir cadastrar a chave Pix para quem deve copiar no acerto e marcar como pago | 🟡 Importante |
+| - [ ] | RF-297 | O sistema deve exibir quanto a casa custa no mês por categoria, comparado com o anterior, e quem contribuiu com quanto | 🟡 Importante |
+| - [ ] | RF-298 | O sistema deve avisar sobre novo lançamento, contestação, vencimento e acerto pendente, cada aviso podendo ser desligado | 🟡 Importante |
+| - [ ] | RF-299 | O sistema deve permitir cadastrar dependentes sem conta e ver quanto cada um custa | 🟢 Desejável |
+| - [ ] | RF-300 | O sistema deve permitir registrar e acompanhar mesada | 🟢 Desejável |
+| - [ ] | RF-301 | O assistente deve registrar despesas da casa em linguagem natural (ex.: "mercado 200, é da casa") | 🟢 Desejável |
+| - [ ] | RF-302 | O sistema deve oferecer uma lista de compras do espaço, que vira despesa ao ser concluída | 🟢 Desejável |
+
+**Regras de negócio**
+
+- O Pulso não impõe um jeito de dividir: tipo, organização e proporções são editáveis.
+- Os outros membros veem só o que foi marcado como da casa; salário, saldo e gastos pessoais ficam invisíveis.
+- A divisão proporcional usa porcentagens; sugerir pela renda exige autorização de todos os envolvidos.
+- No orçamento pessoal entra só a parte de cada um; o que foi adiantado vira valor a receber.
+- Uma pessoa pode participar de mais de um espaço.
+- Sem integração com banco: a chave Pix só é copiada e aparece apenas para os membros do espaço.
+- A sobra de centavos fica com quem pagou.
+- Lançamento contestado fica fora do acerto até ser resolvido.
+- Mês já fechado não muda; a correção entra no seguinte.
+- Só quem criou o lançamento ou um administrador pode editar.
+- Quem sai com pendência continua com ela registrada.
+
+**Segunda fase:** RF-299 a RF-302. O veículo compartilhado já é o RF-275.
+
+Épico: [PULSO-EPIC-024](../../../Hyperion/.github/cards/epics/PULSO-EPIC-024.md).
 
 > **Nota de arquitetura (jul/2026):** um mesmo motor de "espaços compartilhados" atende Grupos (`tipo = VIAGEM`, pontual) e Casal/Família (`tipo = FAMILIA`, contínuo). Convites, papéis (admin/membro), notificações e a separação estrita entre finanças pessoais e compartilhadas (RF-098) são herdados de Grupos; as telas e regras de rateio recorrente são específicas do modo Família.
 
 ---
-## 📱 Módulo 24 — PWA e Notificações Push
+## 📱 Módulo 24 — Aplicativo Mobile e Notificações
 
-> **Objetivo:** presença "de app" no celular a **custo zero** (sem app store), servindo de ponte até o app nativo (roadmap). Web Push (VAPID) é gratuito e depende da base PWA (service worker).
+> **Objetivo:** aplicativo Android em React Native com Expo, completo como o site, sobre a mesma API e o mesmo banco, disponível também sem internet e capaz de ler as notificações de bancos e vales.
 
 | Status | Código | Requisito | Prioridade |
 |---|---|---|---|
 | - [ ] | RF-180 | O sistema deve ser instalável como PWA (manifest + service worker), permitindo "adicionar à tela inicial" em mobile e desktop | 🟡 Importante |
-| - [ ] | RF-181 | O sistema deve funcionar parcialmente offline, exibindo os dados já carregados (cache) quando sem conexão | 🟢 Desejável |
-| - [ ] | RF-182 | O sistema deve solicitar permissão e habilitar notificações push no navegador via Web Push (VAPID) | 🟡 Importante |
-| - [ ] | RF-183 | O sistema deve enviar notificações push para eventos financeiros relevantes (fatura a vencer, meta atingida, orçamento estourado, VA/VR/VT acabando) | 🟡 Importante |
+| - [ ] | RF-183 | O sistema deve enviar notificações push no aplicativo para eventos financeiros relevantes (fatura a vencer, meta atingida, orçamento estourado, VA/VR/VT acabando) | 🟡 Importante |
 | - [ ] | RF-184 | O sistema deve permitir ao usuário gerenciar quais tipos de notificação push deseja receber | 🟢 Desejável |
-| - [ ] | RF-201 | O sistema deve contar com um aplicativo mobile nativo (React Native) para Android e iOS, reutilizando a API existente | 🟢 Desejável |
+| - [ ] | RF-201 | O sistema deve contar com um aplicativo Android em React Native (Expo), reutilizando a API e o banco existentes | 🟡 Importante |
 | - [ ] | RF-202 | O aplicativo mobile deve permitir login com Google de forma nativa (ID token) | 🟡 Importante |
-| - [ ] | RF-203 | A homepage deve oferecer o download direto do APK Android (distribuição fora das lojas), com versão e instruções de instalação | 🟡 Importante |
-| - [ ] | RF-204 | A API deve validar ID tokens do Google emitidos para os clientes mobile (Android/iOS) e iniciar a sessão do usuário (GOOGLE_MOBILE_CLIENT_IDS) | 🟡 Importante |
+| - [ ] | RF-203 | A homepage deve oferecer o download do APK Android, única forma de distribuição, com versão e instruções de instalação | 🟡 Importante |
+| - [ ] | RF-204 | A API deve validar ID tokens do Google emitidos para os clientes mobile (Android) e iniciar a sessão do usuário (GOOGLE_MOBILE_CLIENT_IDS) | 🟡 Importante |
+| - [ ] | RF-313 | O aplicativo Android deve permitir destravar a sessão com a biometria do aparelho, mantendo senha ou Google como alternativa | 🟡 Importante |
+| - [ ] | RF-722 | O aplicativo deve oferecer todas as funções do site, entregues em ondas | 🟡 Importante |
+| - [ ] | RF-723 | A tela inicial do aplicativo deve mostrar o dashboard completo, com o saldo no topo | 🔴 Essencial |
+| - [ ] | RF-724 | O aplicativo deve ter barra inferior com Início, Transações, lançar (+), Pendentes e Mais | 🟡 Importante |
+| - [ ] | RF-725 | Segurar o ícone do aplicativo deve oferecer o atalho "Lançar gasto" | 🟡 Importante |
+| - [ ] | RF-726 | O aplicativo deve oferecer um widget com o saldo e um botão de lançar | 🟡 Importante |
+| - [ ] | RF-727 | O aplicativo deve oferecer um botão nos atalhos rápidos do Android | 🟢 Desejável |
+| - [ ] | RF-728 | O aplicativo deve abrir mostrando os últimos dados e permitir puxar para atualizar | 🟡 Importante |
+| - [ ] | RF-729 | O tema do aplicativo deve seguir o do celular | 🟢 Desejável |
+| - [ ] | RF-730 | O aplicativo deve guiar o usuário, passo a passo, na liberação das permissões | 🔴 Essencial |
+| - [ ] | RF-731 | Mudanças que não mexem na parte nativa devem chegar sem instalar outro APK | 🟡 Importante |
+| - [ ] | RF-732 | O aplicativo deve avisar quando houver versão nova e exigir a atualização quando a instalada não for mais compatível | 🔴 Essencial |
+| - [ ] | RF-733 | O aplicativo deve registrar erros sem incluir dados financeiros | 🟡 Importante |
+| - [ ] | RF-734 | O aplicativo deve ler apenas as notificações dos apps que o usuário escolher | 🔴 Essencial |
+| - [ ] | RF-735 | O aplicativo deve reconhecer valor e tipo em notificações de qualquer banco ou vale | 🔴 Essencial |
+| - [ ] | RF-736 | Regras específicas por banco e vale devem poder ser atualizadas pelo servidor, sem novo APK | 🟡 Importante |
+| - [ ] | RF-737 | Uma notificação não entendida deve virar pendente com o texto original, e o aplicativo deve aprender com a resposta | 🟡 Importante |
+| - [ ] | RF-738 | A notificação lida deve virar um pendente, que só altera o saldo depois de confirmado, com o saldo "com pendentes" exibido à parte | 🔴 Essencial |
+| - [ ] | RF-739 | O usuário deve ser avisado na hora, com Confirmar e Editar, podendo trocar para um resumo no fim do dia | 🟡 Importante |
+| - [ ] | RF-740 | O usuário deve ligar cada app lido a uma conta, cartão ou vale | 🔴 Essencial |
+| - [ ] | RF-741 | O texto original da notificação deve ser guardado no lançamento | 🔴 Essencial |
+| - [ ] | RF-742 | A categoria dos pendentes deve aprender com os ajustes do usuário | 🟡 Importante |
+| - [ ] | RF-743 | Avisos de apps diferentes com o mesmo valor e horário próximo devem virar um único pendente, priorizando o banco, guardando os dois textos e permitindo separar | 🔴 Essencial |
+| - [ ] | RF-744 | O aplicativo deve distinguir crédito, débito, VA, VR, parcelada, Pix recebido, pagamento de fatura e recarga de vale | 🔴 Essencial |
+| - [ ] | RF-745 | Saída de uma conta do usuário e entrada em outra, com o mesmo valor, deve ser tratada como transferência | 🟡 Importante |
+| - [ ] | RF-746 | Um estorno deve ser ligado à compra original | 🟡 Importante |
+| - [ ] | RF-747 | Compra recusada, propaganda e código de segurança devem ser ignorados, sem salvar nem enviar o conteúdo | 🔴 Essencial |
+| - [ ] | RF-748 | Um Pix recebido que bata com uma divisão ou dívida em aberto deve gerar a pergunta se é esse pagamento | 🟡 Importante |
+| - [ ] | RF-749 | Quando a notificação informar o saldo do vale, o sistema deve compará-lo com o do Pulso | 🟡 Importante |
+| - [ ] | RF-750 | O usuário deve poder colar o texto de uma notificação no site para gerar um pendente | 🟡 Importante |
+| - [ ] | RF-751 | O usuário deve poder dividir uma compra direto do pendente | 🟡 Importante |
+| - [ ] | RF-752 | O usuário deve poder marcar um pendente como gasto de grupo, viagem ou veículo | 🟡 Importante |
+| - [ ] | RF-753 | O usuário deve poder anexar foto e anotação a um pendente | 🟡 Importante |
+| - [ ] | RF-754 | O usuário deve poder compartilhar um comprovante do app do banco para o Pulso | 🟡 Importante |
+| - [ ] | RF-755 | O aplicativo deve avisar quando a leitura de notificações parar | 🔴 Essencial |
+| - [ ] | RF-756 | O usuário deve poder ver o que foi lido, juntado e ignorado | 🟡 Importante |
+| - [ ] | RF-757 | O usuário deve poder pausar a leitura | 🟡 Importante |
+| - [ ] | RF-758 | Pendentes parados devem gerar lembrete e nunca ser apagados sozinhos | 🟡 Importante |
+| - [ ] | RF-759 | O usuário deve poder lançar um gasto falando | 🟢 Desejável |
+| - [ ] | RF-760 | O aplicativo deve ler o QR code da nota fiscal e trazer os itens da compra | 🟢 Desejável |
+| - [ ] | RF-761 | O usuário deve poder simular uma compra ("Posso comprar?") e ver o impacto no mês | 🟢 Desejável |
+| - [ ] | RF-762 | O sistema deve avisar gasto fora do normal ou assinatura que ficou mais cara | 🟢 Desejável |
+| - [ ] | RF-763 | O sistema deve poder confirmar sozinho o que o usuário sempre confirma igual | 🟢 Desejável |
+| - [ ] | RF-764 | O aplicativo deve permitir consultar sem internet tudo o que já foi sincronizado | 🔴 Essencial |
+| - [ ] | RF-765 | O usuário deve poder lançar despesas e receitas sem internet, e editar ou apagar o que ainda não foi enviado | 🔴 Essencial |
+| - [ ] | RF-766 | Sem internet, o saldo deve considerar o que está na fila e mostrar a hora da última atualização | 🟡 Importante |
+| - [ ] | RF-767 | A fila deve ser enviada quando a internet voltar, ou a pedido, sem gravar o mesmo lançamento duas vezes | 🔴 Essencial |
+| - [ ] | RF-768 | Um lançamento recusado pelo servidor não deve ser perdido e deve ficar marcado para correção | 🔴 Essencial |
+| - [ ] | RF-769 | Sessão vencida deve manter a fila, e outra pessoa no mesmo celular não deve ver os dados de quem saiu | 🔴 Essencial |
+| - [ ] | RF-770 | Um lançamento da fila com o mesmo valor e data de um já feito no site deve gerar a pergunta se é o mesmo | 🟡 Importante |
+| - [ ] | RF-771 | O aplicativo deve avisar antes de sair da conta com lançamentos não enviados | 🟡 Importante |
+| - [ ] | RF-772 | Os dados guardados no celular devem ser criptografados e apagados ao sair da conta | 🔴 Essencial |
+| - [ ] | RF-773 | O aplicativo deve pedir a digital depois de alguns minutos sem uso, podendo ser desligado | 🟡 Importante |
+| - [ ] | RF-774 | Na tela bloqueada, o aviso de compra não deve mostrar o valor, salvo se o usuário permitir | 🟡 Importante |
+| - [ ] | RF-775 | Os valores não devem aparecer na tela de aplicativos recentes | 🟡 Importante |
+| - [ ] | RF-776 | O usuário deve poder desconectar o celular pelo site, removendo o acesso e os dados na próxima conexão | 🟡 Importante |
+| - [ ] | RF-777 | O aplicativo deve avisar faturas e contas vencendo mesmo sem internet | 🟡 Importante |
+| - [ ] | RF-778 | As notificações do Pulso devem respeitar o "ocultar valores" e um horário de silêncio | 🟡 Importante |
+
+> **Nota (dez/2026):** a biometria (RF-313) só destrava a sessão guardada no aparelho; não é uma nova forma de cadastro. Não há plano de publicar na App Store, por isso o login com a Apple ficou fora.
+
+> **Nota (dez/2026):** RF-181 (offline na PWA) e RF-182 (Web Push) saíram: o aplicativo cobre os dois. Sem Play Store, App Store ou conta de desenvolvedor no Google. **Segunda fase:** RF-759 a RF-763. Épico: [PULSO-EPIC-026](../../../Hyperion/.github/cards/epics/PULSO-EPIC-026.md).
 
 > **Nota (jul/2026):** o envio dos push de eventos agendados (fatura, dívida, orçamento) reutiliza os mesmos jobs migrados para GitHub Actions. A geração de conteúdo continua rule-based, sem custo de LLM.
 
@@ -519,6 +1104,63 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | - [ ] | RF-195 | O sistema deve comparar dois ou mais veículos (que possuo × que pretendo comprar) lado a lado: custo mensal médio, custo por km, depreciação e gasto anual estimado | 🔴 Essencial |
 | - [ ] | RF-196 | O sistema deve simular a troca de veículo: valor de venda do atual (FIPE) + entrada + financiamento do novo, exibindo o impacto no orçamento mensal | 🟡 Importante |
 | - [ ] | RF-197 | O sistema deve permitir vincular a intenção de compra de um veículo a uma meta (RF-142) e ao Planejamento de Compra (RF-135) | 🟢 Desejável |
+
+### E) Uso no dia a dia e integrações
+
+| Status | Código | Requisito | Prioridade |
+|---|---|---|---|
+| - [ ] | RF-252 | O sistema deve registrar o financiamento do veículo atual e exibir parcelas, saldo devedor e quanto sobraria vendendo hoje | 🟡 Importante |
+| - [ ] | RF-253 | O sistema deve permitir informar valor de compra, IPVA e seguro de um veículo que o usuário já possui | 🔴 Essencial |
+| - [ ] | RF-254 | O sistema deve permitir atualizar a quilometragem do veículo | 🔴 Essencial |
+| - [ ] | RF-255 | O sistema deve aceitar carros e motos, mais de um veículo por usuário, e permitir marcar como vendido | 🔴 Essencial |
+| - [ ] | RF-256 | O sistema deve permitir marcar o veículo em um gasto de Transações ou do cartão, sem lançar duas vezes | 🟡 Importante |
+| - [ ] | RF-257 | Os dados de veículos devem entrar no download dos dados e na exclusão da conta | 🔴 Essencial |
+| - [ ] | RF-258 | O sistema deve sugerir um plano de manutenção editável para carro e para moto | 🟡 Importante |
+| - [ ] | RF-259 | O sistema deve registrar o tipo de combustível (flex, gasolina, álcool, diesel, GNV, elétrico ou híbrido) | 🔴 Essencial |
+| - [ ] | RF-260 | O sistema deve avisar todo mês quanto o valor FIPE do veículo mudou | 🟡 Importante |
+| - [ ] | RF-261 | O sistema deve guardar a ficha do veículo: óleo, filtros, pneus e calibragem, bateria, velas e relação | 🟡 Importante |
+| - [ ] | RF-262 | O sistema deve abrir, já preenchida, a busca de um item da ficha nas lojas escolhidas pelo usuário | 🟡 Importante |
+| - [ ] | RF-263 | O sistema deve registrar quanto e onde o usuário pagou por cada item da ficha | 🟢 Desejável |
+| - [ ] | RF-264 | O módulo de Viagens deve estimar o combustível pelo consumo do veículo do usuário | 🟡 Importante |
+| - [ ] | RF-265 | O sistema deve registrar a garantia de peças e serviços e avisar antes de vencer | 🟡 Importante |
+| - [ ] | RF-266 | O sistema deve registrar a oficina de cada serviço, com a avaliação do usuário | 🟢 Desejável |
+| - [ ] | RF-267 | O assistente deve registrar abastecimentos em linguagem natural (ex.: "abasteci 150 com 28 litros, 45.300 km") | 🟢 Desejável |
+| - [ ] | RF-268 | O sistema deve exibir custo do mês e próxima manutenção no dashboard e nos insights, alertando quando o consumo piorar | 🟡 Importante |
+| - [ ] | RF-277 | O sistema deve registrar a venda do veículo e exibir quanto ele custou no total, da compra à venda | 🟡 Importante |
+| - [ ] | RF-278 | O sistema deve considerar transferência, emplacamento e vistoria na simulação de compra e troca | 🟡 Importante |
+| - [ ] | RF-279 | O sistema deve lembrar o usuário de atualizar a quilometragem | 🟡 Importante |
+| - [ ] | RF-280 | O sistema deve reunir os dados de emergência do veículo: seguradora, guincho, apólice e franquia | 🟢 Desejável |
+
+### F) Segunda fase
+
+| Status | Código | Requisito | Prioridade |
+|---|---|---|---|
+| - [ ] | RF-269 | O sistema deve comparar o custo real de ter o veículo com o de usar aplicativo e ônibus | 🟢 Desejável |
+| - [ ] | RF-270 | O sistema deve indicar se compensa álcool ou gasolina pelo consumo do veículo | 🟢 Desejável |
+| - [ ] | RF-271 | O sistema deve permitir dividir o custo de uma carona ou viagem com o grupo | 🟢 Desejável |
+| - [ ] | RF-272 | O sistema deve avisar o vencimento da CNH e o prazo de desconto de multas | 🟢 Desejável |
+| - [ ] | RF-273 | O sistema deve gerar um PDF com o histórico de manutenções para a venda do veículo | 🟢 Desejável |
+| - [ ] | RF-274 | O sistema deve comparar o ganho com o custo por km para quem usa o veículo no trabalho | 🟢 Desejável |
+| - [ ] | RF-275 | O sistema deve permitir dividir os custos de um veículo compartilhado | 🟢 Desejável |
+| - [ ] | RF-276 | O sistema deve permitir informar cotações de seguro e revisão de um veículo antes da compra e usá-las no comparativo | 🟢 Desejável |
+
+**Regras de negócio**
+
+- Desvalorização não é gasto do orçamento; aparece só no custo real do veículo.
+- Informar litros e quilometragem no abastecimento é opcional.
+- A placa serve só como apelido. Caminhões ficam fora.
+- No custo real, do financiamento entram só os juros.
+- A média usa os últimos 12 meses; sem histórico, os valores informados no cadastro.
+- A manutenção vence pelo que chegar primeiro, km ou data.
+- Veículo vendido é arquivado, não apagado.
+- Sem quilometragem atualizada, o alerta usa a data.
+- A projeção de desvalorização compara o mesmo veículo em anos-modelo diferentes, porque o histórico gratuito é curto.
+- Mais de um provedor de FIPE, com troca quando um falhar, e preços e listas guardados em cache.
+- O Pulso não compara preços de lojas nem copia sites; apenas abre a busca.
+
+**Segunda fase:** RF-188, RF-192, RF-197 e RF-269 a RF-276.
+
+Épico: [PULSO-EPIC-023](../../../Hyperion/.github/cards/epics/PULSO-EPIC-023.md).
 
 **Cálculo do custo mensal médio (RF-190):** `custo_mensal = média_gastos_recorrentes_dos_últimos_N_meses + depreciação_mensal_estimada`, onde a depreciação mensal deriva da variação do histórico FIPE (RF-187). Gastos anuais (IPVA, seguro, licenciamento) são diluídos em 12 meses para não distorcer o mês em que foram pagos.
 
@@ -578,11 +1220,10 @@ Contagem considera apenas requisitos **100% implementados e utilizáveis**. Mód
 | RF-155–158 / RF-160 | Importação entregue — `POST /importacoes/analisar` + `/confirmar`, parsers OFX/CSV/XLSX/PDF, preview no dashboard, dedupe, mapeamento manual de colunas |
 | RF-159 | Import e sugestão do RF-141 usam as mesmas regras aprendidas com os ajustes do usuário |
 | RF-174–179 (Casal/Família) | Reaproveita o motor de espaços compartilhados de Grupos (`tipo = FAMILIA`); específico: rateio recorrente e acerto de contas contínuo |
-| RF-180–184 (PWA/Push) | Base PWA (manifest + service worker) habilita instalação e Web Push (VAPID, gratuito); envio de eventos usa os jobs do GitHub Actions |
+| RF-183, RF-201–204, RF-722–778 (App mobile) | React Native com Expo (development build para push e leitura de notificações); push no Android via Firebase (gratuito) |
 | RF-185–197 (Veículos/FIPE) | Tabela FIPE via BrasilAPI/Parallelum (gratuita) com cache mensal; custo mensal médio (RF-190) = média histórica de gastos + depreciação mensal derivada do histórico FIPE (RF-187); despesas do veículo podem espelhar em Transações; vencimentos e manutenção por km reutilizam Calendário/Lembretes/Push |
 | Cron / jobs agendados | **Migração planejada Vercel Cron (Hobby, 1×/dia) → GitHub Actions** (schedule grátis, múltiplas execuções/dia) chamando endpoints protegidos — resolve imprecisão de RF-047/111/132/166/183/194 |
 | Cotações (RF-033) | Fonte gratuita (AwesomeAPI/Frankfurter) com cache de **5 minutos** por instância (memória); ver T5 para cache compartilhado futuro |
-| Bots (RF-169–173) | Telegram + Discord (Bot APIs gratuitas); WhatsApp/Evolution **descartado** |
 | OCR de cupons | **Descartado** — custo/complexidade sem retorno para o escopo gratuito |
 | Open Banking | **Descartado** — custo de integração/certificação incompatível com projeto gratuito; substituído pelo módulo de Importação (OFX/CSV/PDF) |
 | Páginas implementadas | `/` (landing), **`/dashboard`**, `/transactions`, `/transport-voucher`, `/budget`, `/calendar`, `/debts`, `/goals`, `/trips`, **`/groups`**, **`/groups/:id`**, **`/expense-split`**, **`/purchase-planning`**, **`/reports`, **`/achievements`**** |
@@ -690,14 +1331,14 @@ O fluxo atual (criar tag ao digitar na transação, reutilizar no catálogo, íc
 
 ## 📊 Distribuição por Prioridade
 
-Contagem dos **225 requisitos funcionais** ativos (RF-001 a RF-227, incluindo RF-058b e excluindo RF-064/RF-065/RF-144 removidos).
+Contagem dos **809 requisitos funcionais** ativos (RF-001 a RF-819, incluindo RF-058b e excluindo RF-064/RF-065/RF-144/RF-181/RF-182/RF-227 e RF-169–173 removidos).
 
 | Prioridade | Quantidade | Percentual |
 |---|---|---|
-| 🔴 Essencial | 89 | 40% |
-| 🟡 Importante | 99 | 44% |
-| 🟢 Desejável | 37 | 16% |
-| **Total** | **225** | **100%** |
+| 🔴 Essencial | 185 | 23% |
+| 🟡 Importante | 435 | 54% |
+| 🟢 Desejável | 189 | 23% |
+| **Total** | **809** | **100%** |
 
 ---
 
@@ -708,7 +1349,7 @@ Contagem dos **225 requisitos funcionais** ativos (RF-001 a RF-227, incluindo RF
 - [ ] 📺 Gestão de Assinaturas — detectar assinaturas recorrentes, alertar "assinaturas fantasma" e somar custo anual (candidato a módulo formal; reaproveita RF-020/021)
 - [ ] 📈 Patrimônio & Investimentos — patrimônio líquido (ativos − passivos), cotações via brapi.dev/CoinGecko (grátis)
 - [ ] 🏦 Simulador de Financiamentos — SAC vs Price, comparar propostas, simular antecipação/quitação
-- [ ] 📱 **App mobile nativo** (Flutter ou React Native) — reaproveitando a API REST existente; PWA (Módulo 24) cobre o curto prazo, app nativo é objetivo de longo prazo (push nativo, biometria, widgets de tela inicial)
+- [ ] 📱 **App mobile** — promovido ao **Módulo 24** (React Native com Expo)
 
 > **Itens promovidos a módulo formal (jul/2026):** PWA e Notificações Push → **Módulo 24**. Tabela FIPE / gestão de veículos → **Módulo 25** (Veículos & FIPE).
 >

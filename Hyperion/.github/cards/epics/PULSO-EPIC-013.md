@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-013"
 title: "Insights Inteligentes"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "Highest"
 sprint: "Sprint-10"
@@ -26,6 +26,8 @@ categories:
 > **Contexto:** Painel personalizado com IA (Gemini) que lê os dados financeiros do próprio usuário e devolve resumo do mês, variação por categoria, score de saúde, projeções (otimista/atual/pessimista), sugestões de economia, alertas (cobertura/metas) e conteúdos educativos (Instagram, YouTube, sites). Cada usuário recebe insights diferentes porque o contexto é só o dele.
 
 **Refs:** RF-044–048 · RF-107–108 · RF-143 · RF-223–227 · RN-125–128 · RN-185–187 · RF-014 (Dashboard score)  
+
+> **Revisão dez/2026:** Entram explicação, avaliação e avisos na hora (RF-408–411). O resumo semanal (RF-227) será removido.
 **Novos (este épico):** RF-NOVO-I1 conteúdo educativo personalizado · RF-NOVO-I2 chave Gemini dedicada Insights
 
 ## 🎯 Objetivos
@@ -102,6 +104,8 @@ Valem sobre os objetivos e as features abaixo quando houver conflito:
 - PULSO-FEAT-116
 - PULSO-FEAT-117
 - PULSO-FEAT-118
+- PULSO-FEAT-175
+- PULSO-FEAT-176
 
 ## 📋 Resumo
 

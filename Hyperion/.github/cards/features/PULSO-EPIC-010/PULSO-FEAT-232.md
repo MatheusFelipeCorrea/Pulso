@@ -1,0 +1,29 @@
+---
+card_id: "PULSO-FEAT-232"
+title: "Correções do planejamento de compra"
+status: "Backlog"
+type: "Feature"
+priority: "High"
+sprint: null
+story_points: null
+reporter: null
+parent: "PULSO-EPIC-010"
+due_date: null
+board_sync_at: null
+categories:
+  - "Backend"
+  - "Frontend"
+  - "Regra de Negócio"
+---
+
+# [FEATURE] Correções do planejamento de compra
+
+> **Contexto:** Épico PULSO-EPIC-010 · revisão de dez/2026 · RF-669, RF-671 a RF-674
+
+## ✅ Critérios de aceite
+
+- [ ] Alerta correto (RF-669)
+- [ ] Sobra média correta (RF-671)
+- [ ] Sem renda não é saudável (RF-672)
+- [ ] Juros e desconto (RF-673)
+- [ ] Dinheiro da meta (RF-674)

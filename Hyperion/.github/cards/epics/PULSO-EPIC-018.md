@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-018"
 title: "Relatórios Financeiros"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "Highest"
 sprint: "Sprint-9"
@@ -22,7 +22,9 @@ categories:
 
 > **Contexto:** a tela `/reports` está no menu, mas `pages/Reports.jsx` e os componentes em `components/features/reports/` são arquivos vazios. Este épico entrega o **Módulo 09 — Relatórios e Histórico** (RF-067 a RF-072) na **Sprint-9**, seguindo o protótipo aprovado pelo PO (tela "Relatórios" com 7 blocos).
 
-**Refs:** RF-067 · RF-068 (reescrito) · RF-069 · RF-070 · RF-071 · RF-072 · RF-205 a RF-208 (novos, ver PULSO-TASK-253)
+**Refs:** RF-067 · RF-068 (reescrito) · RF-069 · RF-070 · RF-071 · RF-072 · RF-205 a RF-208 (novos, ver PULSO-TASK-253) · RF-453–470
+
+> **Revisão dez/2026:** correção das comparações e novas análises, períodos e filtros.
 
 ## 🎯 Objetivos
 
@@ -74,6 +76,11 @@ O usuário escolhe um período e enxerga, numa única tela:
 - PULSO-FEAT-100
 - PULSO-FEAT-101
 - PULSO-FEAT-102
+- PULSO-FEAT-191
+- PULSO-FEAT-192
+- PULSO-FEAT-193
+- PULSO-FEAT-194
+- PULSO-FEAT-195
 - PULSO-TASK-253
 
 ## 📋 Resumo

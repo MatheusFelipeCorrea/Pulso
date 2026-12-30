@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-008"
 title: "Grupos"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "Highest"
 sprint: null
@@ -23,7 +23,9 @@ categories:
 
 > **Contexto:** Espaços compartilhados para viagens e metas em grupo — convites PULSO-XXXX, papéis admin/membro, viagem compartilhada com pretensões, metas com aportes, chat com polling e notificações de atividade.
 
-**Refs:** RF-088–102 · RN-111–120
+**Refs:** RF-088–102 · RF-520–553 · RN-111–120
+
+> **Revisão dez/2026:** correções de metas, aportes, pretensões e convite; dinheiro do grupo; viagem antes, durante e depois; fase 2. RF-522 muda a regra das pretensões (RN-115–117).
 
 ## 🎯 Objetivos
 
@@ -65,6 +67,12 @@ categories:
 - PULSO-FEAT-043
 - PULSO-FEAT-044
 - PULSO-FEAT-045
+- PULSO-FEAT-205
+- PULSO-FEAT-206
+- PULSO-FEAT-207
+- PULSO-FEAT-208
+- PULSO-FEAT-209
+- PULSO-FEAT-210
 
 ## 📋 Resumo
 
@@ -73,5 +81,5 @@ categories:
 - Hierarquia Epic → 6 Features → 12 Tasks definida
 
 ### ⏳ Pendente
-- Implementar módulo completo backend + frontend
+- Revisão dez/2026: PULSO-FEAT-205 a 210
 - Integração toggle RF-095 ↔ `/expense-split` — evolução futura

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-007"
 title: "Homepage Pública"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "High"
 sprint: null
@@ -22,7 +22,9 @@ categories:
 
 > **Contexto:** Landing page pública em `/` apresentando o Pulso — hero, funcionalidades, público-alvo, benefícios, depoimentos, CTAs e download do app; sem backend dedicado.
 
-**Refs:** RF-084–087
+**Refs:** RF-084–087 · RF-493–519
+
+> **Revisão dez/2026:** correções, conteúdo atualizado, formulário de contato, conversão e fase 2 de crescimento.
 
 ## 🎯 Objetivos
 
@@ -58,6 +60,10 @@ categories:
 - PULSO-FEAT-037
 - PULSO-FEAT-038
 - PULSO-FEAT-039
+- PULSO-FEAT-201
+- PULSO-FEAT-202
+- PULSO-FEAT-203
+- PULSO-FEAT-204
 
 ## 📋 Resumo
 
@@ -66,5 +72,4 @@ categories:
 - Hierarquia Epic → 4 Features → 8 Tasks definida
 
 ### ⏳ Pendente
-- Implementar landing completa frontend
-- Alinhar badges de módulos conforme roadmap evoluir
+- Revisão dez/2026: PULSO-FEAT-201 a 204

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-004"
 title: "Metas Financeiras"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "Highest"
 sprint: null
@@ -23,7 +23,9 @@ categories:
 
 > **Contexto:** Planejamento de objetivos financeiros — criar metas com valor-alvo e prazo, registrar aportes manuais, acompanhar progresso visual, pausar/retomar/concluir; sugerir valor mensal; meta especial de reserva de emergência com base no gasto médio.
 
-**Refs:** RF-026–032 · RF-142 · RN-061–068
+**Refs:** RF-026–032 · RF-142 · RF-353–373 · RN-061–068
+
+> **Revisão dez/2026:** o módulo original está entregue. O aporte passa a separar o dinheiro (RF-353), e entram retirada, planejamento de aportes e novas formas de acompanhar.
 
 ## 🎯 Objetivos
 
@@ -36,6 +38,12 @@ categories:
 - Alerta visual "Meta vencida" quando prazo passou sem conclusão (RN-068)
 - Exclusão de aporte em meta concluída reabre meta para ATIVA quando aplicável
 - Resumo agregado: totais, progresso médio, categorias por tipo/status, atividade recente
+
+## 📏 Decisões
+
+- Guardar numa meta tira o valor do disponível; dinheiro que já estava guardado não muda o saldo.
+- Só dinheiro e poupança podem ir para uma meta; VA, VR e VT não.
+- Excluir uma meta com dinheiro guardado nunca devolve sozinho: o usuário escolhe o destino (RF-373).
 
 ## 🎭 Telas e fluxos
 
@@ -65,14 +73,17 @@ categories:
 - PULSO-FEAT-020
 - PULSO-FEAT-021
 - PULSO-FEAT-022
+- PULSO-FEAT-165
+- PULSO-FEAT-166
+- PULSO-FEAT-167
+- PULSO-FEAT-168
+- PULSO-FEAT-169
 
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Escopo RF-026–032, RF-142 e RN-061–068 mapeado
-- Hierarquia Epic → 5 Features → 12 Tasks definida
-- Contratos API e fluxos de UI documentados como spec
+- Metas, aportes, progresso, sugestão mensal, pausa, conclusão e reserva de emergência
 
 ### ⏳ Pendente
-- Implementar módulo completo backend + frontend
-- Metas de grupo (RF-096–097) — epic Grupos
+- FEAT-165 e FEAT-166 primeiro, depois FEAT-167 e FEAT-168
+- FEAT-169 na fase 2

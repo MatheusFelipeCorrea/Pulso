@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-001"
 title: "Autenticação"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "Highest"
 sprint: null
@@ -24,12 +24,14 @@ categories:
 
 > **Contexto:** Sistema completo de autenticação e autorização do Pulso — base de segurança para todos os módulos financeiros. Deve cobrir cadastro email/senha com verificação, login JWT (access + refresh rotativo), sessão em cookies `httpOnly`, recuperação de senha, Google OAuth 2.0, middleware de rotas protegidas e 9 telas auth responsivas (claro/escuro).
 
-**Refs:** RF-001–006 · RN-131–143
+**Refs:** RF-001–006 · RF-303–312 · RN-131–143
+
+> **Revisão (dez/2026):** RF-001–006 estão entregues. O código foi relido e gerou as correções (FEAT-151) e melhorias (FEAT-152) abaixo, ainda não implementadas.
 
 ## 🎯 Objetivos
 
 - Cadastro com bcrypt (12 rounds), token de verificação (24h) e seed de categorias padrão
-- Login email/senha ou nome + checkbox "Lembrar-me" (refresh 30 dias)
+- Login por email e senha (hoje o código também aceita o nome; ver FEAT-151) + checkbox "Lembrar-me" (refresh 30 dias)
 - Google OAuth via Passport + troca de sessão `POST /auth/oauth/exchange`
 - Recuperação de senha (token 1h) com invalidação de todos os refresh tokens
 - Sessão JWT: access 15min + refresh rotativo 7d (single-use, revoga sessão em replay)
@@ -44,7 +46,7 @@ categories:
 | `/register` | Cadastro | Nome, email, senha, termos; Google; força de senha |
 | `/register/email-sent` | Email enviado | Reenviar verificação; ir para login |
 | `/verify-email/:token` | Verificar email | Valida token; redirect login |
-| `/login` | Login | Email/nome + senha; lembrar-me; Google; reenviar verificação |
+| `/login` | Login | Email + senha; lembrar-me; Google; reenviar verificação |
 | `/auth/callback` | Callback OAuth | `?exchange=` → cookies + redirect área logada |
 | `/forgot-password` | Recuperar senha | Envia email reset (anti-enumeração) |
 | `/forgot-password/email-sent` | Reset enviado | Feedback + voltar login |
@@ -70,16 +72,18 @@ categories:
 - PULSO-FEAT-003
 - PULSO-FEAT-004
 - PULSO-FEAT-005
+- PULSO-FEAT-151 — Correções de segurança e de acesso
+- PULSO-FEAT-152 — Avisos e proteções extras da conta
 
 ## 📋 Resumo
 
 ### ✅ Concluído
-- Escopo do epic refinado com base nos RFs RF-001–006 e RNs RN-131–143
-- Hierarquia Epic → Feature → Task definida (5 features, 12 tasks)
-- Contratos de API, telas e integrações documentados como spec de implementação
+- PULSO-FEAT-001 a 005 (RF-001–006)
+- Sessões ativas, alterar senha e conectar o Google no perfil (PULSO-EPIC-021)
 
 ### ⏳ Pendente
-- Implementar PULSO-FEAT-001 a PULSO-FEAT-005
-- Validar fluxos ponta a ponta (cadastro → verificação → login → sessão → logout)
-- Cobertura de testes API e Web para todos os fluxos auth
-- Decidir login por nome (`Usuario.nome` sem `@unique`) vs. email-only
+- PULSO-FEAT-151 e 152
+
+### ✅ Decidido com o PO
+- Login somente por email: o nome não é único e pode impedir o acesso
+- Biometria só no app Android (RF-313, no módulo mobile); sem login com a Apple

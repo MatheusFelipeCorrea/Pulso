@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-015"
 title: "Chatbot Financeiro"
-status: "Done"
+status: "Backlog"
 type: "Epic"
 priority: "High"
 sprint: "Sprint-10"
@@ -23,6 +23,8 @@ categories:
 > **Contexto:** Assistente de chat do Pulso para **consultas rápidas** sobre as finanças do próprio usuário e **lançamentos rápidos** de transações por texto livre. Também sugere **vídeos do YouTube e materiais de educação financeira** escolhidos a partir dos gastos e movimentações da pessoa, **só quando ela pedir**. Não pode vazar dados de outros usuários nem falar de assuntos fora de finanças. Faz parte da **Fase 4** do plano de dez/2026 e usa o mesmo `aiProviderRouter` do EPIC-013 (Insights).
 
 **Refs:** RF-049–053 · RF-139 (quick-add) · RF-215 (conteúdos sob pedido) · RF-216 (lançamento com prévia) · RF-217–222 (conversas, lote e desfazer, ações, simulação, atalhos, cupom) · RN-121–124 · RN-129–130 · RN-179–184 · RN-185 · RNF-020 · decisão D-009
+
+> **Revisão dez/2026:** O assistente passa a consultar qualquer período, agir mais e acompanhar o usuário nas telas (RF-395–407).
 
 ## 🧭 Decisões do PO (24/12/2026)
 
@@ -73,9 +75,8 @@ categories:
 ## 🚫 Fora de escopo
 
 - Insights e relatórios automáticos (EPIC-013)
-- Chatbot por WhatsApp ou Telegram (módulo 22, Fase 5)
-- Memória de longo prazo: a IA só enxerga as últimas mensagens da conversa aberta, nunca outras conversas
-- Editar transações pelo chat. O único "apagar" permitido é **desfazer o último lote lançado pelo próprio chat**, em até 24 h (RN-183)
+- Chatbot por WhatsApp, Telegram ou Discord (o módulo de bots foi retirado em dez/2026)
+- Acesso do assistente a outras conversas; ele só guarda as preferências do RF-404
 - Recomendação de produto financeiro, ação, cripto ou promessa de rentabilidade
 
 ## ⚠️ Regras gerais
@@ -94,6 +95,10 @@ categories:
 - PULSO-FEAT-113
 - PULSO-FEAT-114
 - PULSO-FEAT-115
+- PULSO-FEAT-177
+- PULSO-FEAT-178
+- PULSO-FEAT-179
+- PULSO-FEAT-180
 
 ## 📋 Resumo
 
