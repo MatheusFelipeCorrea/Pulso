@@ -9,8 +9,8 @@ export function DeleteTripObservationModal({ open, onClose, onConfirm, observaca
       isOpen={open}
       onClose={onClose}
       onConfirm={onConfirm}
-      title="Excluir observação?"
-      message={deleteTripObservationMessage(observacao.titulo ?? 'Observação')}
+      title="Excluir anotação?"
+      message={deleteTripObservationMessage(observacao.titulo ?? 'Anotação')}
       confirmLabel="Excluir"
       cancelLabel="Cancelar"
       tone="danger"

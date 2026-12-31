@@ -30,10 +30,10 @@ export const TRIP_EXPENSE_CATEGORIES = [
   { key: 'ALIMENTACAO', label: 'Alimentação', tableLabel: 'Alimentação', icon: 'UtensilsCrossed' },
   { key: 'PASSEIOS', label: 'Passeios', tableLabel: 'Passeios', icon: 'MapPin' },
   { key: 'COMPRAS', label: 'Compras', tableLabel: 'Compras', icon: 'ShoppingBag' },
-  { key: 'DOCUMENTACAO', label: 'Documentação', tableLabel: 'Documentação', icon: 'FileText' },
+  { key: 'DOCUMENTACAO', label: 'Documentos', tableLabel: 'Documentação', icon: 'FileText' },
   { key: 'SAUDE', label: 'Saúde', tableLabel: 'Saúde', icon: 'HeartPulse' },
   { key: 'EMERGENCIAS', label: 'Emergências', tableLabel: 'Emergências', icon: 'ShieldAlert' },
-  { key: 'ENTRETENIMENTO', label: 'Entretenimento', tableLabel: 'Entretenimento', icon: 'Clapperboard' },
+  { key: 'ENTRETENIMENTO', label: 'Diversão', tableLabel: 'Entretenimento', icon: 'Clapperboard' },
   { key: 'OUTROS', label: 'Outros', tableLabel: 'Outros', icon: 'MoreHorizontal' },
 ]
 

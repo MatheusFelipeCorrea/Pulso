@@ -1,32 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Calendar } from 'lucide-react'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
-import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
+import { ArrowLeft, Pencil, Wallet } from 'lucide-react'
+import { GoalFormModal } from '@/components/features/goals/GoalFormModal.jsx'
 import { CurrencyFlag } from '@/components/features/trips/CurrencyFlag.jsx'
-import { TripDetailGoalCard } from '@/components/features/trips/detail/TripDetailGoalCard.jsx'
-import { TripDetailExpensesSection } from '@/components/features/trips/detail/TripDetailExpensesSection.jsx'
-import { TripDetailObservationsSection } from '@/components/features/trips/detail/TripDetailObservationsSection.jsx'
-import { TripDetailSummarySidebar } from '@/components/features/trips/detail/TripDetailSummarySidebar.jsx'
-import { TripExpenseFormModal } from '@/components/features/trips/TripExpenseFormModal.jsx'
-import { TripObservationFormModal } from '@/components/features/trips/TripObservationFormModal.jsx'
 import { DeleteTripExpenseModal } from '@/components/features/trips/DeleteTripExpenseModal.jsx'
 import { DeleteTripObservationModal } from '@/components/features/trips/DeleteTripObservationModal.jsx'
+import { diaPorExtenso, diasPraIr, falarFalta } from '@/components/features/trips/falasDaViagem.js'
+import { TripExpenseFormModal } from '@/components/features/trips/TripExpenseFormModal.jsx'
 import { TripFormModal } from '@/components/features/trips/TripFormModal.jsx'
-import { formatTripDestinationDisplay } from '@/utils/tripDestinationDisplay.js'
-import { GoalFormModal } from '@/components/features/goals/GoalFormModal.jsx'
-import * as moedaService from '@/services/moedaService.js'
+import { TripObservationFormModal } from '@/components/features/trips/TripObservationFormModal.jsx'
+import { TripAnotacoes, TripGastos, TripMeta, TripTransporte } from '@/components/features/trips/TripQuadros.jsx'
+import { usePaisagem } from '@/components/features/trips/usePaisagem.js'
+import { Cena } from '@/components/illustrations/Cena.jsx'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import * as metaService from '@/services/metaService.js'
+import * as moedaService from '@/services/moedaService.js'
 import * as viagemService from '@/services/viagemService.js'
-import {
-  buildCategoryBreakdown,
-  formatTripDetailDate,
-  resolveTripTotals,
-} from '@/utils/tripDetailUtils.js'
-import {
-  getSavedTripOriginId,
-  saveTripOriginId,
-} from '@/utils/tripOriginStorage.js'
+import { formatarCotacao } from '@/utils/cambio.js'
+import { formatTripDestinationDisplay } from '@/utils/tripDestinationDisplay.js'
+import { formatTripMoney, formatTripRateUpdatedAt, parseValidRate, resolveTripTotals } from '@/utils/tripDetailUtils.js'
+import { getSavedTripOriginId, saveTripOriginId } from '@/utils/tripOriginStorage.js'
 
 export default function TripDetailPage() {
   const { id } = useParams()
@@ -167,19 +163,10 @@ export default function TripDetailPage() {
     saveTripOriginId(nextOriginId)
   }
 
+  const paisagem = usePaisagem(viagem)
   const currencyMeta = catalogMap[viagem?.moeda] ?? { code: viagem?.moeda, name: viagem?.moeda }
-  const breakdown = useMemo(
-    () => buildCategoryBreakdown(viagem?.despesas ?? []),
-    [viagem?.despesas]
-  )
   // PULSO-TASK-215 (PRD-11): totais vêm da API somando cada pretensão conforme sua moeda;
   // `resolveTripTotals` mantém o cálculo antigo (BUG-19) se a API não enviar os campos novos.
-  // const totalMoeda = useMemo(() => {
-  //   // PULSO-TASK-214 (BUG-19): sem cotação válida não exibe o total em BRL como se fosse moeda local.
-  //   const bid = Number(cotacao?.bid)
-  //   if (viagem?.moeda !== 'BRL' && !(Number.isFinite(bid) && bid > 0)) return undefined
-  //   return calcTripTotalInCurrency(viagem?.totalBrl, viagem?.moeda, cotacao?.bid)
-  // }, [viagem?.totalBrl, viagem?.moeda, cotacao?.bid])
   const totals = useMemo(() => resolveTripTotals(viagem, cotacao?.bid), [viagem, cotacao?.bid])
   const totalMoeda = totals.totalMoeda
   const expenseRateBid = useMemo(() => {
@@ -211,11 +198,11 @@ export default function TripDetailPage() {
         : await viagemService.criarDespesa(viagem.id, payload)
 
       setViagem(updated)
-      toast.success(expenseTarget ? 'Pretensão atualizada!' : 'Pretensão adicionada!')
+      toast.success(expenseTarget ? 'Gasto salvo' : 'Gasto na conta')
       setExpenseOpen(false)
       setExpenseTarget(null)
     } catch (err) {
-      toast.error(err.response?.data?.message ?? 'Não foi possível salvar a pretensão')
+      toast.error(err.response?.data?.message ?? 'Não consegui salvar o gasto')
       throw err
     } finally {
       setExpenseSubmitting(false)
@@ -228,13 +215,13 @@ export default function TripDetailPage() {
     try {
       const updated = await viagemService.excluirDespesa(viagem.id, deleteExpenseTarget.id)
       setViagem(updated)
-      toast.success('Pretensão removida!')
+      toast.success('Gasto excluído')
       setDeleteExpenseOpen(false)
       setDeleteExpenseTarget(null)
       setExpenseOpen(false)
       setExpenseTarget(null)
     } catch (err) {
-      toast.error(err.response?.data?.message ?? 'Erro ao excluir pretensão')
+      toast.error(err.response?.data?.message ?? 'Não consegui excluir o gasto')
     } finally {
       setDeletingExpense(false)
     }
@@ -263,11 +250,11 @@ export default function TripDetailPage() {
         : await viagemService.criarObservacao(viagem.id, payload)
 
       setViagem(updated)
-      toast.success(observationTarget ? 'Observação atualizada!' : 'Observação adicionada!')
+      toast.success(observationTarget ? 'Anotação salva' : 'Anotado')
       setObservationOpen(false)
       setObservationTarget(null)
     } catch (err) {
-      toast.error(err.response?.data?.message ?? 'Não foi possível salvar a observação')
+      toast.error(err.response?.data?.message ?? 'Não consegui salvar a anotação')
       throw err
     } finally {
       setObservationSubmitting(false)
@@ -280,13 +267,13 @@ export default function TripDetailPage() {
     try {
       const updated = await viagemService.excluirObservacao(viagem.id, deleteObservationTarget.id)
       setViagem(updated)
-      toast.success('Observação removida!')
+      toast.success('Anotação excluída')
       setDeleteObservationOpen(false)
       setDeleteObservationTarget(null)
       setObservationOpen(false)
       setObservationTarget(null)
     } catch (err) {
-      toast.error(err.response?.data?.message ?? 'Erro ao excluir observação')
+      toast.error(err.response?.data?.message ?? 'Não consegui excluir a anotação')
     } finally {
       setDeletingObservation(false)
     }
@@ -303,7 +290,7 @@ export default function TripDetailPage() {
     try {
       await viagemService.editarViagem(viagem.id, payload)
       await carregar()
-      toast.success('Viagem atualizada!')
+      toast.success('Viagem salva')
       setTripFormOpen(false)
       setTripFormLinkMeta(false)
     } catch (err) {
@@ -318,7 +305,7 @@ export default function TripDetailPage() {
     setGoalSubmitting(true)
     try {
       await metaService.criarMeta(payload)
-      toast.success('Meta criada!')
+      toast.success('Meta criada')
       setGoalFormOpen(false)
       const metasData = await metaService.buscarMetas({ status: 'ATIVA', limite: 50, pagina: 1 })
       setMetas(metasData.metas ?? metasData ?? [])
@@ -329,79 +316,105 @@ export default function TripDetailPage() {
 
   if (loading) {
     return (
-      <div className="trip-detail-page trip-detail-page--loading">
-        <SpinnerDots center label="Carregando viagem..." />
+      <div className="viagem-tela" role="status" aria-label="Abrindo a viagem">
+        <Skeleton variant="card" height={300} />
+        <div className="duas">
+          <Skeleton variant="card" height={320} />
+          <Skeleton variant="card" height={320} />
+        </div>
       </div>
     )
   }
 
   if (!viagem) return null
 
+  const dias = diasPraIr(viagem.dataPrevista)
+  const fora = viagem.moeda !== 'BRL'
+  const bid = parseValidRate(cotacao?.bid)
+
   return (
-    <div className="trip-detail-page">
-      <header className="trip-detail-page__header">
-        <div className="trip-detail-page__intro">
-          <Link to="/trips" className="trip-detail-page__back">
-            <ArrowLeft size={14} aria-hidden />
-            Viagens
-          </Link>
-          <h1 className="trip-detail-page__title">
-            Viagem para {formatTripDestinationDisplay(viagem.destino, viagem.destinoMeta)}
-          </h1>
-          <p className="trip-detail-page__subtitle">
-            Gerencie observações e pretensões de gastos, acompanhe a média de passagens aéreas
-            e receba insights inteligentes para planejar melhor sua viagem.
-          </p>
-          <div className="trip-detail-page__badges">
-            <span className="trip-detail-page__badge trip-detail-page__badge--currency">
-              <CurrencyFlag code={viagem.moeda} size={16} />
-              {viagem.moeda} - {currencyMeta.name}
-            </span>
-            <span className="trip-detail-page__badge trip-detail-page__badge--date">
-              <Calendar size={13} aria-hidden />
-              Data prevista: {formatTripDetailDate(viagem.dataPrevista)}
-            </span>
-          </div>
-        </div>
+    <div className="viagem-tela">
+      <header className="viagem-tela__topo">
+        <Link to="/trips" className="voltar">
+          <ArrowLeft size={18} aria-hidden="true" />
+          Viagens
+        </Link>
+        <Button variant="outline" leftIcon={<Pencil size={18} />} onClick={() => setTripFormOpen(true)}>
+          Editar
+        </Button>
       </header>
 
-      <div className="trip-detail-page__layout">
-        <div className="trip-detail-page__main">
-          <TripDetailGoalCard
-            meta={viagem.meta}
-            totalPlanejadoBrl={viagem.totalBrl}
-            onLinkGoal={openLinkGoal}
-          />
-          <TripDetailExpensesSection
-            despesas={viagem.despesas}
-            moeda={viagem.moeda}
-            totalBrl={totals.totalBrl}
-            totalMoeda={totalMoeda}
-            cotacaoIndisponivel={totals.cotacaoIndisponivel}
-            onAdd={openNewExpense}
-            onEdit={openEditExpense}
-            onDelete={openDeleteExpense}
-          />
-          <TripDetailObservationsSection
-            observacoes={viagem.observacoes}
-            onAdd={openNewObservation}
-            onEdit={openEditObservation}
-            onDelete={openDeleteObservation}
-          />
+      <section className="viagem-capa">
+        <div className="viagem-capa__texto">
+          <CurrencyFlag code={viagem.moeda} size={48} />
+          <h1>{formatTripDestinationDisplay(viagem.destino, viagem.destinoMeta)}</h1>
+          <p>{diaPorExtenso(viagem.dataPrevista)}</p>
+          {dias > 0 ? (
+            <p className="viagem-capa__dias">
+              <strong>{dias}</strong>
+              {dias === 1 ? 'dia pra ir' : 'dias pra ir'}
+            </p>
+          ) : (
+            <p className="viagem-capa__dias">{falarFalta(dias)}</p>
+          )}
         </div>
+        <div className="viagem-capa__cena">
+          {paisagem.foto ? (
+            <img src={paisagem.foto} alt="" referrerPolicy="no-referrer" onError={paisagem.onFotoErro} />
+          ) : (
+            <Cena id={paisagem.cena} />
+          )}
+        </div>
+      </section>
 
-        <TripDetailSummarySidebar
+      <ul className="numeros-soltos" aria-label="Resumo da viagem">
+        <li className="ds-card">
+          <Tile cor="verde" tamanho={46}>
+            <Wallet size={22} />
+          </Tile>
+          <span>
+            Total previsto
+            <strong>{fora ? formatTripMoney(totalMoeda, viagem.moeda) : formatTripMoney(totals.totalBrl)}</strong>
+            {fora && totals.totalBrl != null ? <small>{formatTripMoney(totals.totalBrl)}</small> : null}
+          </span>
+        </li>
+        {fora ? (
+          <li className="ds-card">
+            <CurrencyFlag code={viagem.moeda} size={46} />
+            <span>
+              1 {(currencyMeta.name ?? viagem.moeda).toLowerCase()} custa
+              <strong>{bid ? formatarCotacao(bid) : 'Cotação indisponível'}</strong>
+              {bid && formatTripRateUpdatedAt(cotacao.updatedAt) ? (
+                <small>{formatTripRateUpdatedAt(cotacao.updatedAt)}</small>
+              ) : null}
+            </span>
+          </li>
+        ) : null}
+      </ul>
+
+      <div className="duas">
+        <TripGastos
+          despesas={viagem.despesas}
           moeda={viagem.moeda}
-          totalBrl={totals.totalBrl}
-          totalMoeda={totalMoeda}
-          rateBid={cotacao?.bid ?? (viagem.moeda === 'BRL' ? 1 : null)}
-          rateUpdatedAt={cotacao?.updatedAt}
-          breakdown={breakdown}
-          mediaPassagem={mediaPassagem}
-          mediaPassagemLoading={mediaPassagemLoading}
-          tripOriginId={tripOriginId}
-          tripOriginOptions={tripOriginOptions}
-          onTripOriginChange={handleTripOriginChange}
+          onNovo={openNewExpense}
+          onEditar={openEditExpense}
+          onExcluir={openDeleteExpense}
+        />
+        <TripMeta meta={viagem.meta} onVincular={openLinkGoal} />
+      </div>
+      <div className="duas">
+        <TripAnotacoes
+          observacoes={viagem.observacoes}
+          onNova={openNewObservation}
+          onEditar={openEditObservation}
+          onExcluir={openDeleteObservation}
+        />
+        <TripTransporte
+          dados={mediaPassagem}
+          loading={mediaPassagemLoading}
+          origem={tripOriginId}
+          origens={tripOriginOptions}
+          onOrigem={handleTripOriginChange}
         />
       </div>
 
@@ -413,8 +426,6 @@ export default function TripDetailPage() {
         }}
         viagem={viagem}
         despesa={expenseTarget}
-        /* PULSO-TASK-215 (PRD-11): valor digitado na moeda da viagem; preview no total local
-           (antes: totalAtual={Number(viagem.totalBrl)}). */
         valueCurrency={viagem.moeda}
         rateBid={expenseRateBid}
         totalAtual={totalMoeda}

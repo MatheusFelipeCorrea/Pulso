@@ -1,221 +1,74 @@
-import { useEffect, useMemo, useState } from 'react'
-import { format, parseISO } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
-import { Banknote, Calendar, ChevronRight, Coins, Pencil, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ChevronRight, Pencil, Trash2 } from 'lucide-react'
+import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
-import { TruncatedText } from '@/design-system/components/data-display/TruncatedText/TruncatedText.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { getExpenseValueBrl } from '@/utils/tripDetailUtils.js'
-import { TRIP_EXPENSE_CATEGORY_MAP, getTripExpenseCategoryIcon } from '@/utils/tripExpenseCategories.js'
-import {
-  getTripDestinationImage,
-  getTripDestinationImageFallback,
-  resolveTripDestinationImage,
-  TRIP_FALLBACK_IMAGE,
-} from '@/utils/tripDestinationImages.js'
-import { repairWikiThumbUrl } from '@/utils/tripWikipediaImage.js'
+import { Cartaz } from '@/components/tela/Cartaz.jsx'
 import { formatTripDestinationDisplay } from '@/utils/tripDestinationDisplay.js'
-import { TripDestinationTitle } from '@/components/features/trips/TripDestinationTitle.jsx'
+import { CurrencyFlag } from './CurrencyFlag.jsx'
+import { diaPorExtenso, diasPraIr, falarFalta } from './falasDaViagem.js'
+import { usePaisagem } from './usePaisagem.js'
 
-function formatTripDate(iso) {
-  if (!iso) return ''
-  return format(parseISO(iso), 'dd/MM/yyyy', { locale: ptBR })
-}
-
-export function TripCard({ viagem, catalogMap = {}, onDetails, onEdit, onDelete }) {
-  const currency = catalogMap[viagem.moeda] ?? { code: viagem.moeda, name: viagem.moeda }
-  const coverImage = useMemo(
-    () => getTripDestinationImage(viagem.destino, viagem.moeda, viagem.destinoMeta),
-    [viagem.destino, viagem.moeda, viagem.destinoMeta]
-  )
-  const [imageSrc, setImageSrc] = useState(coverImage)
-  const [imageLoading, setImageLoading] = useState(!coverImage)
-  const [imageAttempt, setImageAttempt] = useState(0)
-
-  useEffect(() => {
-    if (viagem.destinoMeta?.coverImageUrl) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-      setImageSrc(repairWikiThumbUrl(viagem.destinoMeta.coverImageUrl))
-      setImageLoading(false)
-      setImageAttempt(0)
-      return undefined
-    }
-
-    let cancelled = false
-
-    setImageSrc(null)
-    setImageLoading(true)
-    setImageAttempt(0)
-
-    resolveTripDestinationImage(viagem.destino, viagem.moeda, viagem.destinoMeta).then((resolvedImage) => {
-      if (!cancelled) {
-        setImageSrc(resolvedImage || TRIP_FALLBACK_IMAGE)
-        setImageLoading(false)
-      }
-    })
-
-    return () => {
-      cancelled = true
-    }
-  }, [coverImage, viagem.destino, viagem.moeda, viagem.destinoMeta])
-
-  const handleImageError = () => {
-    if (imageSrc && /\/420px-/.test(imageSrc)) {
-      const repaired = imageSrc.replace(/\/420px-/, '/330px-')
-      if (repaired !== imageSrc) {
-        setImageSrc(repaired)
-        setImageAttempt((attempt) => attempt + 1)
-        return
-      }
-    }
-
-    if (imageAttempt === 0) {
-      const fallback = getTripDestinationImageFallback()
-      if (fallback && fallback !== imageSrc) {
-        setImageSrc(fallback)
-        setImageAttempt(1)
-        return
-      }
-    }
-
-    if (imageSrc !== TRIP_FALLBACK_IMAGE) {
-      setImageSrc(TRIP_FALLBACK_IMAGE)
-      setImageAttempt(2)
-    }
-  }
-
-  const destinationLabel = formatTripDestinationDisplay(viagem.destino, viagem.destinoMeta)
-
-  const grouped = viagem.despesas?.reduce((acc, item) => {
-    const current = acc[item.categoria] ?? 0
-    // PULSO-TASK-215 (PRD-11): soma em BRL conforme a moeda de cada pretensão.
-    // acc[item.categoria] = current + Number(item.valorEstimado)
-    acc[item.categoria] = current + (getExpenseValueBrl(item) ?? 0)
-    return acc
-  }, {})
-
-  const expenseRows = Object.entries(grouped ?? {})
-    .map(([categoria, valor]) => ({
-      categoria,
-      valor,
-      meta: TRIP_EXPENSE_CATEGORY_MAP[categoria],
-    }))
-    .filter((item) => item.meta)
-
-  const progress = viagem.meta ? Number(viagem.meta.percentual) : 0
+export function TripCard({ viagem, onEdit, onDelete }) {
+  const paisagem = usePaisagem(viagem)
+  const nome = formatTripDestinationDisplay(viagem.destino, viagem.destinoMeta)
+  const { meta } = viagem
+  const gastos = viagem.despesas?.length ?? viagem.quantidadeDespesas ?? 0
 
   return (
-    <article className="trip-card">
-      <div className={`trip-card__media${imageLoading ? ' trip-card__media--loading' : ''}`}>
-        {imageSrc ? (
-          <img
-            src={imageSrc}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            onError={handleImageError}
-          />
-        ) : null}
-      </div>
-
-      <div className="trip-card__info">
-        <TripDestinationTitle
-          as="h3"
-          className="trip-card__destination"
-          destino={viagem.destino}
-          destinoMeta={viagem.destinoMeta}
-          stacked
-        />
-        <span className="trip-card__badge">Planejada</span>
-        <p className="trip-card__date">
-          <Calendar size={13} aria-hidden />
-          <span>{formatTripDate(viagem.dataPrevista)}</span>
-        </p>
-        <span className="trip-card__currency-badge">
-          <Banknote size={12} aria-hidden />
-          {currency.code}
+    <Cartaz
+      as="li"
+      claro
+      className="viagem"
+      {...paisagem}
+      icone={<CurrencyFlag code={viagem.moeda} size={26} />}
+      nome={nome}
+      aviso={falarFalta(diasPraIr(viagem.dataPrevista))}
+      canto={
+        <span className="cartaz__acoes">
+          <Tooltip content="Editar" bare>
+            <IconButton
+              variant="ghost"
+              size="sm"
+              ariaLabel={`Editar viagem ${nome}`}
+              icon={<Pencil size={18} />}
+              onClick={() => onEdit?.(viagem)}
+            />
+          </Tooltip>
+          <Tooltip content="Excluir" bare>
+            <IconButton
+              variant="ghost"
+              size="sm"
+              ariaLabel={`Excluir viagem ${nome}`}
+              icon={<Trash2 size={18} />}
+              onClick={() => onDelete?.(viagem)}
+            />
+          </Tooltip>
         </span>
-      </div>
-
-      <div className="trip-card__expenses">
-        <h4>Pretensões de gastos</h4>
-        {expenseRows.length === 0 ? (
-          <p className="trip-card__empty-expenses">Nenhuma pretensão cadastrada ainda.</p>
-        ) : (
-          <ul>
-            {expenseRows.map(({ categoria, valor, meta }) => {
-              const Icon = getTripExpenseCategoryIcon(categoria)
-              return (
-                <li key={categoria}>
-                  <Icon size={14} aria-hidden />
-                  <TruncatedText text={meta.label}>{meta.label}</TruncatedText>
-                  <strong>{formatCurrency(valor)}</strong>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
-
-      <aside className="trip-card__aside">
-        <p className="trip-card__total">
-          <Coins size={14} aria-hidden />
-          <span>
-            {/* PULSO-TASK-215: total em BRL parcial (sem cotação) não é exibido como completo. */}
-            Total:{' '}
-            <Tooltip content={viagem.cotacaoIndisponivel ? 'Cotação indisponível' : null}>
-              <strong>{formatCurrency(viagem.cotacaoIndisponivel ? null : viagem.totalBrl)}</strong>
-            </Tooltip>
-          </span>
-        </p>
-
-        {viagem.meta ? (
-          <div className="trip-card__goal">
-            <p>Meta vinculada: {viagem.meta.nome}</p>
-            <div className="trip-card__goal-progress">
-              <ProgressBar
-                value={Number(viagem.meta.valorAtual)}
-                max={Number(viagem.meta.valorAlvo)}
-                variant="primary"
-                size="sm"
-              />
-              <small>{Math.round(progress)}%</small>
-            </div>
-          </div>
-        ) : (
-          <p className="trip-card__no-goal">Sem meta vinculada</p>
-        )}
-
-        <button type="button" className="trip-card__details-btn" onClick={() => onDetails?.(viagem)}>
-          Ver detalhes
-          <ChevronRight size={16} aria-hidden />
-        </button>
-      </aside>
-
-      <div className="trip-card__actions">
-        <Tooltip content="Editar viagem">
-          <button
-            type="button"
-            className="trip-card__action-btn trip-card__action-btn--edit"
-            aria-label={`Editar viagem ${destinationLabel}`}
-            onClick={() => onEdit?.(viagem)}
-          >
-            <Pencil size={15} />
-          </button>
-        </Tooltip>
-        <Tooltip content="Excluir viagem">
-          <button
-            type="button"
-            className="trip-card__action-btn trip-card__action-btn--delete"
-            aria-label={`Excluir viagem ${destinationLabel}`}
-            onClick={() => onDelete?.(viagem)}
-          >
-            <Trash2 size={15} />
-          </button>
-        </Tooltip>
-      </div>
-    </article>
+      }
+      rodape={
+        <Link className="viagem__abrir" to={`/trips/${viagem.id}`}>
+          Ver viagem<span className="sr-only"> para {nome}</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
+      }
+    >
+      <p className="cartaz__dica">{diaPorExtenso(viagem.dataPrevista)}</p>
+      {meta ? (
+        <div className="viagem__meta">
+          <ProgressBar value={Number(meta.valorAtual)} max={Number(meta.valorAlvo)} size="md" />
+          <p>
+            <span>{formatCurrency(Number(meta.valorAtual))} guardados</span>
+            <b>{formatCurrency(Number(meta.valorAlvo))}</b>
+          </p>
+        </div>
+      ) : null}
+      <p className="viagem__plano">
+        {gastos ? `${gastos} ${gastos === 1 ? 'gasto previsto' : 'gastos previstos'}` : 'Nenhum gasto previsto ainda'}
+        {/* total em reais sem cotação seria pela metade (PULSO-TASK-215) */}
+        {gastos ? <b>{viagem.cotacaoIndisponivel ? 'Sem cotação' : formatCurrency(Number(viagem.totalBrl))}</b> : null}
+      </p>
+    </Cartaz>
   )
 }

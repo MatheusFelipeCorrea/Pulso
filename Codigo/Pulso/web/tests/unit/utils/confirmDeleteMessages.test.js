@@ -16,7 +16,7 @@ describe('confirmDeleteMessages', () => {
   it('gera mensagens específicas com nome interpolado', () => {
     expect(deleteTransactionMessage('Mercado')).toContain('"Mercado"')
     expect(deleteRecurringTransactionMessage('Assinatura')).toContain('recorrente')
-    expect(deleteGoalMessage('Reserva')).toContain('aportes')
+    expect(deleteGoalMessage('Reserva')).toContain('O dinheiro continua onde tá')
     expect(deleteTripMessage('Férias')).toContain('dados relacionados')
     expect(deleteTripExpenseMessage('Passagens')).toContain('excluída permanentemente')
     expect(deleteReminderMessage('Pagar fatura')).toContain('excluído permanentemente')

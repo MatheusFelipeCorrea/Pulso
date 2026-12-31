@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-333"
 title: "Viagens e moedas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null
@@ -34,9 +34,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] As cotações continuam atualizando
-- [ ] Claro e escuro, de 390px a 1440px, sem rolagem lateral
-- [ ] Funciona só com o teclado e com leitor de tela
+- [x] As cotações continuam atualizando
+- [x] Claro e escuro, de 390px a 1440px, sem rolagem lateral
+- [x] Funciona só com o teclado e com leitor de tela
 
 ## 🔗 Depende de
 
@@ -47,6 +47,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Paisagens, moedas, casa de câmbio e tela da viagem em 31/12/2026
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

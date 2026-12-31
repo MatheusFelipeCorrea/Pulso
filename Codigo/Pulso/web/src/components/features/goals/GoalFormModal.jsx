@@ -1,14 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
-import { PiggyBank, Shield, Sparkles, Target, Trash2, Zap } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { addMonths, format, parseISO } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
+import { Trash2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { RadioIndicator } from '@/design-system/components/forms/Radio/RadioIndicator.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Textarea } from '@/design-system/components/inputs/Textarea/Textarea.jsx'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { Potes } from '@/components/illustrations/desenhos/Potes.jsx'
+import { Cartaz } from '@/components/tela/Cartaz.jsx'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
 import {
   calcMesesAtePrazo,
   calcValorMensalSugerido,
@@ -17,16 +22,54 @@ import {
 } from '@/utils/goalBalanceUtils.js'
 import { datesIguais } from '@/utils/dateRangeFilterUtils.js'
 import * as metaService from '@/services/metaService.js'
-import { GoalAportesSection } from './GoalAportesSection.jsx'
-import { Potes } from '@/components/illustrations/desenhos/Potes.jsx'
+import { aparenciaDaMeta, DesenhoDaMeta, GoalIcon } from './goalIcons.jsx'
 
-const emptyForm = () => ({
-  nome: '',
-  valorAlvo: 0,
-  prazo: null,
-  tipo: null,
-  descricao: '',
-})
+const PRONTAS = [
+  { nome: 'Reserva de emergência', dica: 'Pelos seus gastos', reserva: true },
+  { nome: 'Viagem', valor: 3000, meses: 10 },
+  { nome: 'Notebook', valor: 4500, meses: 12 },
+  { nome: 'Presente', valor: 300, meses: 3 },
+  { nome: 'Entrada do carro', valor: 15000, meses: 24 },
+  { nome: 'Curso', valor: 1500, meses: 8 },
+  { nome: 'Casa nova', valor: 8000, meses: 18 },
+]
+const PRAZOS = [3, 6, 12, 24]
+const nomeDoPrazo = (m) => (m < 12 ? `${m} meses` : m === 12 ? '1 ano' : `${m / 12} anos`)
+const vazio = () => ({ nome: '', valorAlvo: 0, prazo: null, tipo: null, descricao: '' })
+
+function Guardados({ meta, onExcluir, excluindoId }) {
+  const aportes = meta?.aportes ?? []
+  if (!aportes.length) return null
+  return (
+    <Pergunta
+      titulo="O que você já guardou"
+      dica={
+        meta.status === 'CONCLUIDA'
+          ? 'Lançou algum por engano? Tira ele daqui e a meta será reaberta automaticamente.'
+          : 'Tirar um valor daqui devolve o que falta na meta.'
+      }
+    >
+      <ul className="meta-guardados">
+        {aportes.map((a) => (
+          <li key={a.id}>
+            <span>
+              <b>{formatCurrency(Number(a.valor))}</b>
+              {format(parseISO(a.data), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}
+            </span>
+            <IconButton
+              variant="ghost"
+              ariaLabel={`Remover aporte de ${formatCurrency(Number(a.valor))}`}
+              icon={<Trash2 size={18} />}
+              loading={excluindoId === a.id}
+              disabled={Boolean(excluindoId)}
+              onClick={() => onExcluir?.(a)}
+            />
+          </li>
+        ))}
+      </ul>
+    </Pergunta>
+  )
+}
 
 export function GoalFormModal({
   open,
@@ -39,109 +82,88 @@ export function GoalFormModal({
   deleting = false,
   meta = null,
 }) {
-  const [form, setForm] = useState(emptyForm)
+  const [form, setForm] = useState(vazio)
   const [error, setError] = useState('')
-  const [sugerindoReserva, setSugerindoReserva] = useState(false)
-  const [reservaInfo, setReservaInfo] = useState(null)
+  const [buscandoReserva, setBuscandoReserva] = useState(false)
+  const [reserva, setReserva] = useState(null)
   const isEdit = Boolean(meta)
-  // PRD-12 (PULSO-TASK-201): meta concluída abre só para corrigir aportes; ao remover um aporte
-  // a meta é reaberta (status ATIVA) e o formulário volta a ser editável.
-  const isConcluida = meta?.status === 'CONCLUIDA'
+  // meta realizada abre só para corrigir o que foi guardado; ao tirar um valor ela reabre (PULSO-TASK-201)
+  const feita = meta?.status === 'CONCLUIDA'
+  const mudar = (campos) => setForm((f) => ({ ...f, ...campos }))
 
   useEffect(() => {
     if (!open) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- copia a meta para o formulário ao abrir
     setError('')
-    setReservaInfo(null)
-    if (meta) {
-      setForm({
-        nome: meta.nome ?? '',
-        valorAlvo: Number(meta.valorAlvo) || 0,
-        prazo: meta.prazo ? new Date(meta.prazo) : null,
-        tipo: meta.tipo ?? 'CURTO_PRAZO',
-        descricao: meta.descricao ?? '',
-      })
-    } else {
-      setForm(emptyForm())
-    }
+    setReserva(null)
+    setForm(
+      meta
+        ? {
+            nome: meta.nome ?? '',
+            valorAlvo: Number(meta.valorAlvo) || 0,
+            prazo: meta.prazo ? new Date(meta.prazo) : null,
+            tipo: meta.tipo ?? 'CURTO_PRAZO',
+            descricao: meta.descricao ?? '',
+          }
+        : vazio()
+    )
   }, [open, meta])
 
-  const handleUsarReservaEmergencia = async () => {
-    setSugerindoReserva(true)
+  const mudarPrazo = (prazo) => mudar({ prazo, ...(prazo ? { tipo: inferirTipoMeta(prazo.toISOString()) } : {}) })
+
+  const usarPronta = async (p) => {
     setError('')
+    setReserva(null)
+    if (!p.reserva) {
+      mudar({ nome: p.nome, valorAlvo: p.valor, descricao: '' })
+      mudarPrazo(addMonths(new Date(), p.meses))
+      return
+    }
+    setBuscandoReserva(true)
     try {
       const sugestao = await metaService.sugerirReservaEmergencia()
-      const prazoSugerido = new Date()
-      prazoSugerido.setMonth(prazoSugerido.getMonth() + 12)
-
-      setForm((prev) => ({
-        ...prev,
-        nome: prev.nome.trim() || 'Reserva de Emergência',
-        valorAlvo: Number(sugestao.valorSugerido) || prev.valorAlvo,
-        tipo: 'LONGO_PRAZO',
-        prazo: prev.prazo ?? prazoSugerido,
-        descricao: prev.descricao || 'Fundo para imprevistos e emergências financeiras.',
-      }))
-      setReservaInfo(sugestao)
+      mudar({
+        nome: p.nome,
+        valorAlvo: Number(sugestao.valorSugerido) || 0,
+        descricao: 'Dinheiro pra imprevistos.',
+      })
+      mudarPrazo(addMonths(new Date(), 12))
+      setReserva(sugestao)
     } catch (err) {
-      setError(err.response?.data?.message ?? 'Não foi possível calcular a sugestão.')
+      setError(err.response?.data?.message ?? 'Não consegui calcular a reserva. Preenche o valor você mesmo.')
     } finally {
-      setSugerindoReserva(false)
+      setBuscandoReserva(false)
     }
   }
 
-  const previewMensal = useMemo(() => {
-    if (!form.prazo || !form.valorAlvo) return 0
-    return calcValorMensalSugerido(form.valorAlvo, 0, form.prazo.toISOString())
-  }, [form.prazo, form.valorAlvo])
-
-  const previewSemanal = useMemo(() => calcValorSemanalSugerido(previewMensal), [previewMensal])
-
-  const previewMeses = useMemo(() => {
-    if (!form.prazo) return null
-    return calcMesesAtePrazo(form.prazo.toISOString())
-  }, [form.prazo])
-
-  const handleTipoChange = (tipo) => {
-    setForm((prev) => ({ ...prev, tipo }))
-  }
+  const prazoIso = form.prazo?.toISOString()
+  const porMes =
+    prazoIso && form.valorAlvo ? calcValorMensalSugerido(form.valorAlvo, meta?.valorAtual ?? 0, prazoIso) : 0
+  const meses = prazoIso ? calcMesesAtePrazo(prazoIso) : null
+  const prazoPronto = PRAZOS.find((m) => form.prazo && datesIguais(form.prazo, addMonths(new Date(), m)))
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
-    if (isConcluida) return
-
-    if (!form.nome.trim()) {
-      setError('Informe o nome da meta.')
-      return
-    }
-    if (!form.valorAlvo || form.valorAlvo <= 0) {
-      setError('Informe um valor alvo maior que zero.')
-      return
-    }
-    if (!form.prazo) {
-      setError('Selecione o prazo da meta.')
-      return
-    }
+    if (feita) return
+    if (!form.nome.trim()) return setError('Dá um nome pra essa meta.')
+    if (!(form.valorAlvo > 0)) return setError('Diz quanto você quer juntar.')
+    if (!form.prazo) return setError('Escolhe até quando você quer chegar lá.')
 
     const payload = {
       nome: form.nome.trim(),
       valorAlvo: form.valorAlvo,
-      prazo: form.prazo.toISOString(),
-      tipo: form.tipo || inferirTipoMeta(form.prazo.toISOString()),
+      prazo: prazoIso,
+      tipo: form.tipo || inferirTipoMeta(prazoIso),
       descricao: form.descricao.trim() || null,
     }
-
-    // PRD-12: na edição o prazo só vai quando muda — meta vencida salva outros campos sem
-    // precisar trocar a data (a API exige prazo futuro apenas quando ele é enviado).
-    if (isEdit && meta?.prazo && datesIguais(form.prazo, new Date(meta.prazo))) {
-      delete payload.prazo
-    }
+    // a API exige prazo futuro quando ele vai: meta vencida salva o resto sem trocar a data (PULSO-TASK-201)
+    if (isEdit && meta?.prazo && datesIguais(form.prazo, new Date(meta.prazo))) delete payload.prazo
 
     try {
       await onSubmit?.(payload)
     } catch (err) {
-      setError(err.response?.data?.message ?? 'Não foi possível salvar a meta.')
+      setError(err.response?.data?.message ?? 'Não consegui salvar a meta.')
     }
   }
 
@@ -149,181 +171,149 @@ export function GoalFormModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      size="lg"
-      className="goal-form-modal"
+      size="xl"
       capa={{
-        titulo: isConcluida ? 'Meta concluída' : isEdit ? 'Editar meta' : 'Nova meta',
-        texto: isConcluida ? 'Os dados ficam bloqueados. Remova um aporte lançado por engano para reabrir a meta.' : 'Defina seu objetivo e acompanhe o progresso.',
+        titulo: feita ? 'Meta concluída' : isEdit ? 'Editar meta' : 'Nova meta',
+        texto: feita ? 'Você juntou tudo.' : 'Diz o que você quer que eu faço a conta.',
         cor: 'indigo',
         desenho: <Potes />,
       }}
     >
-      <form className="janela" onSubmit={handleSubmit} noValidate>
-        <div className="janela__corpo">
-          {!isEdit ? (
-            <button
-              type="button"
-              className="goal-form__emergency-suggestion"
-              onClick={handleUsarReservaEmergencia}
-              disabled={sugerindoReserva}
-            >
-              <span className="goal-form__emergency-icon" aria-hidden>
-                <Shield size={18} />
-              </span>
-              <div className="goal-form__emergency-copy">
-                <strong>Criar Reserva de Emergência</strong>
-                <span>Preenchemos nome e valor com base no seu gasto médio mensal</span>
-              </div>
-              {sugerindoReserva ? (
-                <SpinnerDots />
-              ) : (
-                <Sparkles size={16} className="goal-form__emergency-sparkles" aria-hidden />
-              )}
-            </button>
-          ) : null}
-
-          {reservaInfo ? (
-            <p className="goal-form__emergency-hint">
-              Sugestão: {reservaInfo.meses} meses de gasto médio ({formatCurrency(reservaInfo.mediaGastoMensal)}/mês).
-            </p>
-          ) : null}
-
-          <InputText
-            label="Nome da meta"
-            value={form.nome}
-            onChange={(event) => setForm((prev) => ({ ...prev, nome: event.target.value }))}
-            placeholder="Ex: Viagem para Macaé"
-            maxLength={100}
-            disabled={isConcluida}
-          />
-
-          <InputMoney
-            label="Valor alvo"
-            value={form.valorAlvo}
-            onChange={(valor) => setForm((prev) => ({ ...prev, valorAlvo: valor }))}
-            disabled={isConcluida}
-          />
-
-          <DatePicker
-            label="Prazo"
-            value={form.prazo}
-            onChange={(date) =>
-              setForm((prev) => ({
-                ...prev,
-                prazo: date,
-                tipo: date ? inferirTipoMeta(date.toISOString()) : prev.tipo,
-              }))
-            }
-            minDate={new Date()}
-            placeholder="Selecione uma data futura"
-            disabled={isConcluida}
-          />
-
-          <Textarea
-            className="goal-form__notes"
-            label="Descrição (opcional)"
-            value={form.descricao}
-            onChange={(event) => setForm((prev) => ({ ...prev, descricao: event.target.value }))}
-            placeholder="Descreva sua meta..."
-            maxLength={200}
-            rows={3}
-            resize="vertical"
-            disabled={isConcluida}
-          />
-
-          <fieldset className="goal-form__tipo">
-            <legend>
-              <span className="ds-rotulo">Tipo de meta</span>
-            </legend>
-            <div className="goal-form__tipo-options">
-              <label className={`goal-form__tipo-option${form.tipo === 'CURTO_PRAZO' ? ' is-active' : ''}`}>
-                <input
-                  type="radio"
-                  name="goal-form-tipo"
-                  checked={form.tipo === 'CURTO_PRAZO'}
-                  onChange={() => handleTipoChange('CURTO_PRAZO')}
-                  disabled={isConcluida}
-                  className="sr-only"
-                />
-                <RadioIndicator checked={form.tipo === 'CURTO_PRAZO'} disabled={isConcluida} />
-                <Zap size={16} aria-hidden />
-                <span>
-                  Curto prazo <small>(até 6 meses)</small>
-                </span>
-              </label>
-              <label className={`goal-form__tipo-option${form.tipo === 'LONGO_PRAZO' ? ' is-active' : ''}`}>
-                <input
-                  type="radio"
-                  name="goal-form-tipo"
-                  checked={form.tipo === 'LONGO_PRAZO'}
-                  onChange={() => handleTipoChange('LONGO_PRAZO')}
-                  disabled={isConcluida}
-                  className="sr-only"
-                />
-                <RadioIndicator checked={form.tipo === 'LONGO_PRAZO'} disabled={isConcluida} />
-                <Target size={16} aria-hidden />
-                <span>
-                  Longo prazo <small>(mais de 6 meses)</small>
-                </span>
-              </label>
-            </div>
-          </fieldset>
-
-          <section className="goal-form__preview">
-            <span className="ds-rotulo">Preview</span>
-            {form.valorAlvo > 0 && form.prazo ? (
-              <div className="goal-form__preview-content">
-                <PiggyBank size={44} className="goal-form__preview-icon" aria-hidden />
-                <div className="goal-form__preview-text">
-                  <p>
-                    Se guardar <strong>{formatCurrency(previewMensal)}/mês</strong>, atinge em{' '}
-                    <strong>
-                      {previewMeses} {previewMeses === 1 ? 'mês' : 'meses'}
-                    </strong>
-                  </p>
-                  <p data-testid="goal-form-preview-semanal">
-                    Ou cerca de <strong>{formatCurrency(previewSemanal)}/semana</strong>.
-                  </p>
-                  <small>Este cálculo é uma estimativa.</small>
-                </div>
-              </div>
-            ) : (
-              <p className="goal-form__preview-hint">Preencha o valor alvo e o prazo para ver sua simulação.</p>
-            )}
-          </section>
-
-          {isEdit ? (
-            <GoalAportesSection meta={meta} onDeleteAporte={onDeleteAporte} deletingAporteId={deletingAporteId} />
-          ) : null}
-
-          {error ? <p className="goal-form__error">{error}</p> : null}
-        </div>
-
-        <footer className="janela__rodape">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
           <>
             {isEdit ? (
               <Button
                 type="button"
                 variant="ghost"
-                className="goal-form__delete-btn"
-                leftIcon={<Trash2 size={14} />}
+                leftIcon={<Trash2 size={18} />}
                 loading={deleting}
                 onClick={() => onDelete?.(meta)}
               >
                 Excluir
               </Button>
             ) : null}
-            {isConcluida ? null : (
-              <Button type="submit" variant="primary" loading={submitting}>
+            <Button type="button" variant="outline" onClick={onClose}>
+              {feita ? 'Fechar' : 'Cancelar'}
+            </Button>
+            {feita ? null : (
+              <Button type="submit" loading={submitting}>
                 {isEdit ? 'Salvar alterações' : 'Criar meta'}
               </Button>
             )}
           </>
-        </footer>
-      </form>
+        }
+      >
+        {isEdit ? null : (
+          <ul className="meta-prontas" aria-label="Ideias de meta">
+            {PRONTAS.map((p) => (
+              <li key={p.nome}>
+                <button type="button" onClick={() => usarPronta(p)} disabled={buscandoReserva}>
+                  <GoalIcon nome={p.nome} />
+                  <span>
+                    {p.nome}
+                    <small>
+                      {p.reserva && buscandoReserva
+                        ? 'Calculando'
+                        : (p.dica ?? `${formatCurrency(p.valor)}, ${nomeDoPrazo(p.meses)}`)}
+                    </small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="com-previa">
+          <Cartaz
+            as="div"
+            {...aparenciaDaMeta(meta ? { ...meta, nome: form.nome } : { nome: form.nome, id: 'nova' })}
+            icone={<DesenhoDaMeta nome={form.nome} size={18} />}
+            nome={form.nome.trim() || 'Sua meta'}
+          >
+            <div data-testid="goal-form-preview-semanal" aria-live="polite">
+              {porMes > 0 ? (
+                <>
+                  Guardando por mês
+                  <strong className="cartaz__valor">{formatCurrency(porMes)}</strong>
+                  uns {formatCurrency(calcValorSemanalSugerido(porMes))} por semana, durante {meses}{' '}
+                  {meses === 1 ? 'mês' : 'meses'}
+                </>
+              ) : feita ? (
+                <strong className="cartaz__valor">{formatCurrency(form.valorAlvo)}</strong>
+              ) : (
+                'Com o valor e o prazo eu te digo quanto guardar por mês.'
+              )}
+            </div>
+          </Cartaz>
+          <div className="com-previa__campos">
+            <InputText
+              label="Nome da meta"
+              value={form.nome}
+              onChange={(event) => mudar({ nome: event.target.value })}
+              placeholder="Setup do quarto"
+              maxLength={100}
+              disabled={feita}
+            />
+            <InputMoney
+              label="Quanto custa"
+              size="large"
+              value={form.valorAlvo}
+              onChange={(valorAlvo) => mudar({ valorAlvo })}
+              disabled={feita}
+              helperText={
+                reserva
+                  ? `${reserva.meses} meses dos seus gastos, que dão ${formatCurrency(Number(reserva.mediaGastoMensal))} por mês em média.`
+                  : undefined
+              }
+            />
+            <DatePicker
+              label="Pra quando"
+              value={form.prazo}
+              onChange={mudarPrazo}
+              minDate={new Date()}
+              placeholder="Escolher o dia"
+              disabled={feita}
+            />
+            {feita ? null : (
+              <>
+                <Chips
+                  aria-label="Prazos prontos"
+                  value={prazoPronto}
+                  onChange={(m) => mudarPrazo(addMonths(new Date(), m))}
+                  options={PRAZOS.map((m) => ({ value: m, label: nomeDoPrazo(m) }))}
+                />
+                <Pergunta titulo="Que tipo de meta é?" dica="Escolho pelo prazo, mas você pode trocar.">
+                  <Chips
+                    aria-label="Tipo de meta"
+                    value={form.tipo}
+                    onChange={(tipo) => mudar({ tipo })}
+                    options={[
+                      { value: 'CURTO_PRAZO', label: 'Curto prazo, até 6 meses' },
+                      { value: 'LONGO_PRAZO', label: 'Longo prazo' },
+                    ]}
+                  />
+                </Pergunta>
+              </>
+            )}
+            <Textarea
+              label="Anotação"
+              value={form.descricao}
+              onChange={(event) => mudar({ descricao: event.target.value })}
+              placeholder="Se quiser, conta por que ela importa"
+              maxLength={200}
+              rows={2}
+              disabled={feita}
+            />
+            {isEdit ? <Guardados meta={meta} onExcluir={onDeleteAporte} excluindoId={deletingAporteId} /> : null}
+          </div>
+        </div>
+        {error ? (
+          <p className="pergunta__erro" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

@@ -101,34 +101,6 @@
   color: var(--ds-color-text-secondary);
 }
 
-.rel-numeros {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
-  gap: 14px;
-}
-
-.rel-numeros li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 20px;
-  font-size: var(--ds-font-size-14);
-}
-
-.rel-numeros strong {
-  display: block;
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-font-size-21);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
-}
-
-.rel-numeros small {
-  font-size: var(--ds-font-size-14);
-  color: var(--ds-color-text-secondary);
-}
-
 .rel-categorias {
   display: flex;
   gap: 8px;

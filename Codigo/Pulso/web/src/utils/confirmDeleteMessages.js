@@ -21,19 +21,19 @@ export function deleteRecurringTransactionMessage(nome, { isMae = false } = {}) 
 }
 
 export function deleteGoalMessage(nome) {
-  return `A meta "${nome}" e todos os aportes serão excluídos.`
+  return `A meta "${nome}" e tudo que você anotou nela somem de vez. O dinheiro continua onde tá.`
 }
 
 export function deleteTripMessage(nome) {
-  return `A viagem "${nome}" e todos os dados relacionados serão excluídos.`
+  return `A viagem "${nome}", os gastos e as anotações dela somem de vez.`
 }
 
 export function deleteTripExpenseMessage(nome) {
-  return `A pretensão "${nome}" será excluída permanentemente.`
+  return `"${nome}" sai da conta da viagem, e não dá pra desfazer.`
 }
 
 export function deleteTripObservationMessage(nome) {
-  return `A observação "${nome}" será excluída permanentemente.`
+  return `"${nome}" some de vez, e não dá pra desfazer.`
 }
 
 export function deleteReminderMessage(nome) {

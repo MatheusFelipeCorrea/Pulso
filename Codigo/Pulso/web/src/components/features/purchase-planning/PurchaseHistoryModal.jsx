@@ -1,139 +1,93 @@
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { Calendar, CheckCircle2, ExternalLink, MessageSquare, Receipt, ShoppingCart, Target } from 'lucide-react'
+import { CircleCheck, ExternalLink, Flag, Heart, Receipt } from 'lucide-react'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { PRIORIDADE_LABELS, capitalizeNomeItem } from '@/utils/purchasePlanningUtils.js'
 import { Sacola } from '@/components/illustrations/desenhos/Sacola.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
+import { Linha } from '@/components/tela/Linha.jsx'
+import { capitalizeNomeItem, PRIORIDADE_LABELS } from '@/utils/purchasePlanningUtils.js'
+import { getSafeHttpUrl } from '@/utils/safeExternalUrl.js'
 
-function formatDate(iso) {
-  if (!iso) return '—'
-  return format(parseISO(iso), 'dd/MM/yyyy', { locale: ptBR })
-}
-
-function formatTimelineDate(iso) {
-  if (!iso) return '—'
-  return format(parseISO(iso), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
-}
+const dia = (iso) => (iso ? format(parseISO(iso), "d 'de' MMMM 'de' yyyy", { locale: ptBR }) : null)
 
 export function PurchaseHistoryModal({ open, onClose, item }) {
   if (!item) return null
-
-  const prioridadeLabel = PRIORIDADE_LABELS[item.prioridade]
-
-  const timeline = [
+  const link = getSafeHttpUrl(item.linkProduto)
+  const passos = [
+    { id: 'criado', Icone: Heart, cor: 'rosa', nome: 'Entrou na lista', apoio: dia(item.criadoEm) },
     {
-      key: 'criado',
-      icon: ShoppingCart,
-      data: item.criadoEm,
-      texto: `Adicionado à lista com valor estimado de ${formatCurrency(item.valorEstimado)}`,
+      id: 'comprado',
+      Icone: CircleCheck,
+      cor: 'verde',
+      nome: 'Você comprou',
+      apoio: [
+        dia(item.compradoEm),
+        item.diasNaLista != null ? `${item.diasNaLista} ${item.diasNaLista === 1 ? 'dia' : 'dias'} depois` : null,
+      ]
+        .filter(Boolean)
+        .join(', '),
     },
-    {
-      key: 'comprado',
-      icon: CheckCircle2,
-      data: item.compradoEm,
-      texto: 'Marcado como comprado',
-      nota:
-        item.diasNaLista != null
-          ? `Ficou ${item.diasNaLista} ${item.diasNaLista === 1 ? 'dia' : 'dias'} na lista de desejos.`
-          : null,
+    item.transacao && {
+      id: 'transacao',
+      Icone: Receipt,
+      cor: 'azul',
+      nome: 'Virou despesa',
+      apoio: `${dia(item.transacao.data)}, em ${item.transacao.recursoLabel}`,
+      valor: formatCurrency(Number(item.transacao.valor)),
     },
-    item.transacao
-      ? {
-          key: 'transacao',
-          icon: Receipt,
-          data: item.transacao.data,
-          texto: `Despesa de ${formatCurrency(item.transacao.valor)} registrada em ${item.transacao.recursoLabel}`,
-        }
-      : null,
+    item.meta && {
+      id: 'meta',
+      Icone: Flag,
+      cor: 'indigo',
+      nome: item.meta.nome,
+      apoio: `Meta com ${formatCurrency(Number(item.meta.valorAtual))} de ${formatCurrency(Number(item.meta.valorAlvo))}`,
+    },
   ].filter(Boolean)
 
   return (
     <Modal
       isOpen={open}
       onClose={onClose}
-      size="lg"
-      className="pp-history-modal"
-      capa={{
-        titulo: capitalizeNomeItem(item.nome),
-        texto: `Histórico da compra, ${item.categoriaLabel}`,
-        cor: 'laranja',
-        desenho: <Sacola />,
-      }}
+      size="md"
+      capa={{ titulo: capitalizeNomeItem(item.nome), texto: item.categoriaLabel, cor: 'laranja', desenho: <Sacola /> }}
     >
-      <div className="pp-history">
-        <div className="pp-history__body">
-          <section className="pp-history__summary">
-            <article className="pp-history__stat">
-              <span className="pp-history__stat-label">Valor</span>
-              <strong>{formatCurrency(item.valorEstimado)}</strong>
-            </article>
-            <article className="pp-history__stat">
-              <span className="pp-history__stat-label">Prioridade</span>
-              <strong>{prioridadeLabel ?? '—'}</strong>
-            </article>
-            <article className="pp-history__stat pp-history__stat--highlight">
-              <span className="pp-history__stat-label">Comprado em</span>
-              <strong>{formatDate(item.compradoEm)}</strong>
-            </article>
-          </section>
-
-          {item.meta ? (
-            <section className="pp-history__info-item">
-              <Target size={15} aria-hidden />
-              <div>
-                <span>Meta vinculada</span>
-                <strong>
-                  {item.meta.nome} — {formatCurrency(item.meta.valorAtual)} de{' '}
-                  {formatCurrency(item.meta.valorAlvo)} ({Math.round(Number(item.meta.percentual) || 0)}%)
-                </strong>
-              </div>
-            </section>
-          ) : null}
-
-          {item.observacoes ? (
-            <section className="pp-history__info-item">
-              <MessageSquare size={15} aria-hidden />
-              <div>
-                <span>Observações</span>
-                <p>{item.observacoes}</p>
-              </div>
-            </section>
-          ) : null}
-
-          {item.linkProduto ? (
-            <a className="pp-history__link" href={item.linkProduto} target="_blank" rel="noopener noreferrer">
-              Ver produto
-              <ExternalLink size={13} aria-hidden />
-            </a>
-          ) : null}
-
-          <section className="pp-history__timeline-section">
-            <h3>
-              <Calendar size={14} aria-hidden />
-              Linha do tempo
-            </h3>
-
-            <ol className="pp-history__timeline">
-              {timeline.map((evento) => {
-                const Icon = evento.icon
-                return (
-                  <li key={evento.key} className="pp-history__timeline-item">
-                    <span className="pp-history__timeline-marker" aria-hidden>
-                      <Icon size={14} />
-                    </span>
-                    <div className="pp-history__timeline-content">
-                      <time dateTime={evento.data ?? undefined}>{formatTimelineDate(evento.data)}</time>
-                      <p className="pp-history__timeline-text">{evento.texto}</p>
-                      {evento.nota ? <p className="pp-history__timeline-note">{evento.nota}</p> : null}
-                    </div>
-                  </li>
-                )
-              })}
-            </ol>
-          </section>
-        </div>
-      </div>
+      <CorpoDaJanela
+        rodape={
+          <Button variant="outline" onClick={onClose}>
+            Fechar
+          </Button>
+        }
+      >
+        <p className="desejo-historico">
+          <strong>{formatCurrency(Number(item.valorEstimado))}</strong>
+          {PRIORIDADE_LABELS[item.prioridade]
+            ? `Era prioridade ${PRIORIDADE_LABELS[item.prioridade].toLowerCase()}`
+            : null}
+        </p>
+        <ol>
+          {passos.map(({ id, Icone, cor, ...linha }) => (
+            <Linha
+              key={id}
+              as="li"
+              icone={
+                <Tile cor={cor}>
+                  <Icone size={19} />
+                </Tile>
+              }
+              {...linha}
+            />
+          ))}
+        </ol>
+        {item.observacoes ? <p className="desejo__nota">{item.observacoes}</p> : null}
+        {link ? (
+          <a className="link-tela" href={link} target="_blank" rel="noopener noreferrer">
+            Ver produto <ExternalLink size={15} aria-hidden="true" />
+          </a>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

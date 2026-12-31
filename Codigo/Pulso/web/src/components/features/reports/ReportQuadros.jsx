@@ -42,7 +42,7 @@ export function ReportNumeros({ metricas }) {
     },
   ]
   return (
-    <ul className="rel-numeros" aria-label="Três números do período">
+    <ul className="numeros-soltos" aria-label="Três números do período">
       {numeros.map(({ nome, valor, apoio, Icone, cor }) => (
         <li key={nome} className="ds-card">
           <Tile cor={cor} tamanho={46}>

@@ -30,12 +30,12 @@ describe('TripExpenseFormModal — valor na moeda da viagem (PULSO-TASK-215)', (
     const input = screen.getByLabelText(/Valor estimado \(USD\)/)
     fireEvent.change(input, { target: { value: '10000' } })
 
-    expect(screen.getByText(/≈ R\$\s?500,00 \(conversão aproximada em BRL\)/)).toBeInTheDocument()
+    expect(screen.getByText(/Uns R\$\s?500,00 hoje/)).toBeInTheDocument()
   })
 
   it('sem cotação indica que a conversão está indisponível', () => {
     renderModal({ onSubmit: vi.fn(), rateBid: null })
-    expect(screen.getByText(/Cotação indisponível para converter em R\$/)).toBeInTheDocument()
+    expect(screen.getByText(/Sem cotação agora pra converter/)).toBeInTheDocument()
   })
 
   it('editar pretensão legada (BRL) sem mexer no valor não reenvia o valor', async () => {

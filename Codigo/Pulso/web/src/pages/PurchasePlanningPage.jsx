@@ -1,23 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CheckCircle2, Plus, ShoppingCart } from 'lucide-react'
-import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmModal.jsx'
-import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
-import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
-import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
-import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { PurchasePlanningAlert } from '@/components/features/purchase-planning/PurchasePlanningAlert.jsx'
-import { PurchasePlanningSidebar } from '@/components/features/purchase-planning/PurchasePlanningSidebar.jsx'
+import { Plus, TriangleAlert } from 'lucide-react'
+import { montarFila } from '@/components/features/purchase-planning/fila.js'
+import { LinkGoalModal } from '@/components/features/purchase-planning/LinkGoalModal.jsx'
+import { PurchaseFila } from '@/components/features/purchase-planning/PurchaseFila.jsx'
+import { PurchaseHistoryModal } from '@/components/features/purchase-planning/PurchaseHistoryModal.jsx'
 import { PurchaseItemCard } from '@/components/features/purchase-planning/PurchaseItemCard.jsx'
 import { PurchaseItemFormModal } from '@/components/features/purchase-planning/PurchaseItemFormModal.jsx'
-import { LinkGoalModal } from '@/components/features/purchase-planning/LinkGoalModal.jsx'
-import { PurchaseRecentTable } from '@/components/features/purchase-planning/PurchaseRecentTable.jsx'
-import { PurchaseHistoryModal } from '@/components/features/purchase-planning/PurchaseHistoryModal.jsx'
-import { shouldShowImpactAlert } from '@/utils/purchasePlanningUtils.js'
-import * as purchasePlanningService from '@/services/purchasePlanningService.js'
+import { PurchaseQuadros } from '@/components/features/purchase-planning/PurchaseQuadros.jsx'
 import { CompraFeita } from '@/components/illustrations/desenhos/CompraFeita.jsx'
+import { Sacola } from '@/components/illustrations/desenhos/Sacola.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
+import { Tela } from '@/components/tela/Tela.jsx'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
+import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
+import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
+import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmModal.jsx'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
+import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import * as purchasePlanningService from '@/services/purchasePlanningService.js'
+import { formatPercent } from '@/utils/formatPercent.js'
+import { shouldShowImpactAlert } from '@/utils/purchasePlanningUtils.js'
 
 export default function PurchasePlanningPage() {
   const toast = useToast()
@@ -27,6 +32,7 @@ export default function PurchasePlanningPage() {
 
   const [painel, setPainel] = useState({ resumo: null, itens: [], comprados: [] })
   const [loading, setLoading] = useState(true)
+  const [falhou, setFalhou] = useState(false)
 
   const [formOpen, setFormOpen] = useState(false)
   const [selected, setSelected] = useState(null)
@@ -55,8 +61,10 @@ export default function PurchasePlanningPage() {
       const data = await purchasePlanningService.listarPainel({ signal })
       if (signal?.aborted) return
       setPainel(data)
+      setFalhou(false)
     } catch (err) {
       if (signal?.aborted) return
+      setFalhou(true)
       toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar planejamento')
     } finally {
       if (!signal?.aborted) setLoading(false)
@@ -91,10 +99,10 @@ export default function PurchasePlanningPage() {
       let saved
       if (selected) {
         saved = await purchasePlanningService.editarItem(selected.id, payload)
-        toast.success('Item atualizado!')
+        toast.success('Desejo salvo')
       } else {
         saved = await purchasePlanningService.criarItem(payload)
-        toast.success('Item adicionado à lista!')
+        toast.success('Tá na lista')
       }
 
       if (imageFile && saved?.id) {
@@ -122,7 +130,7 @@ export default function PurchasePlanningPage() {
     setLinking(true)
     try {
       await purchasePlanningService.vincularMeta(linkTarget.id, payload)
-      toast.success('Meta vinculada!')
+      toast.success('Meta ligada')
       setLinkOpen(false)
       setLinkTarget(null)
       await recarregar()
@@ -138,7 +146,7 @@ export default function PurchasePlanningPage() {
     setUnlinkingId(item.id)
     try {
       await purchasePlanningService.desvincularMeta(item.id)
-      toast.success('Meta desvinculada!')
+      toast.success('Soltei a meta')
       await recarregar()
     } catch (err) {
       toast.error(err.response?.data?.message ?? 'Erro ao desvincular meta')
@@ -157,7 +165,7 @@ export default function PurchasePlanningPage() {
     setDeleting(true)
     try {
       await purchasePlanningService.excluirItem(deleteTarget.id)
-      toast.success('Item excluído!')
+      toast.success('Tirei da lista')
       setDeleteOpen(false)
       setDeleteTarget(null)
       await recarregar()
@@ -181,11 +189,7 @@ export default function PurchasePlanningPage() {
       await purchasePlanningService.marcarComprado(buyTarget.id, {
         registrarTransacao: registrarDespesa,
       })
-      toast.success(
-        registrarDespesa
-          ? 'Compra registrada! Transação criada automaticamente.'
-          : 'Compra registrada sem lançamento de despesa.'
-      )
+      toast.success(registrarDespesa ? 'Boa compra! Já anotei a despesa' : 'Boa compra!')
       setBuyOpen(false)
       setBuyTarget(null)
       await recarregar()
@@ -196,6 +200,12 @@ export default function PurchasePlanningPage() {
     }
   }
 
+  const fecharCompra = () => {
+    if (buyingId) return
+    setBuyOpen(false)
+    setBuyTarget(null)
+  }
+
   const abrirHistorico = (item) => {
     setHistoryTarget(item)
     setHistoryOpen(true)
@@ -203,83 +213,78 @@ export default function PurchasePlanningPage() {
 
   const resumo = painel.resumo
   const itens = painel.itens ?? []
-  const comprados = painel.comprados ?? []
-  // PULSO-TASK-206 (PRD-02 / RN-091): usar comprometimento total das parcelas no alerta global (> 30%)
-  // const showAlert = shouldShowImpactAlert(resumo?.mediaImpactoRenda)
-  const totalImpactoRenda = resumo?.totalImpactoRenda ?? resumo?.mediaImpactoRenda ?? 0
-  const showAlert = shouldShowImpactAlert(totalImpactoRenda)
+  const fila = montarFila(itens, Number(resumo?.sobraMensal ?? 0))
+  // alerta só acima de 30% somando todas as parcelas (PULSO-TASK-206)
+  const pesado = shouldShowImpactAlert(resumo?.totalImpactoRenda ?? resumo?.mediaImpactoRenda ?? 0)
 
   return (
-    <div className="purchase-planning-page">
-      <header className="purchase-planning-page__header">
-        <div>
-          <h1 className="purchase-planning-page__title">Planejamento de Compra</h1>
-          <p className="purchase-planning-page__subtitle">
-            Planeje suas compras de forma inteligente e sem comprometer seu futuro.
-          </p>
-        </div>
-        <div className="purchase-planning-page__actions">
-          <Button variant="primary" leftIcon={<Plus size={16} />} onClick={abrirNovo}>
-            Novo Item
-          </Button>
-        </div>
-      </header>
-
-      {showAlert ? <PurchasePlanningAlert totalImpactoRenda={totalImpactoRenda} /> : null}
-
-      <div className="purchase-planning-page__layout">
-        <div className="purchase-planning-page__main">
-          <section className="purchase-planning-page__section">
-            <div className="purchase-planning-page__panel-head">
-              <h2>Itens desejados</h2>
-            </div>
-
-            {loading ? (
-              <div className="purchase-planning-page__loading">
-                <SpinnerDots center label="Carregando itens..." />
+    <Tela
+      titulo="Planejar compra"
+      acoes={
+        <Button leftIcon={<Plus size={18} />} onClick={abrirNovo}>
+          Quero comprar
+        </Button>
+      }
+    >
+      {falhou ? (
+        <ErrorState
+          title="Não consegui abrir sua lista"
+          message="Ela tá guardada, foi só a busca que falhou."
+          onRetry={() => carregarPainel()}
+          loading={loading}
+        />
+      ) : !loading && !itens.length ? (
+        <EmptyState
+          title="Tá de olho em alguma coisa?"
+          description="Anota aqui. Eu te digo em que mês cabe e quanto pesa se parcelar."
+          desenho={<Sacola />}
+          action={{ label: 'Pôr na lista', onClick: abrirNovo, leftIcon: <Plus size={18} /> }}
+        />
+      ) : (
+        <>
+          <PurchaseFila resumo={resumo} fila={fila} loading={loading} />
+          {pesado ? (
+            <section className="faixa faixa--alerta" role="status">
+              <TriangleAlert size={24} aria-hidden="true" />
+              <div className="faixa__texto">
+                <strong>Parcelar tudo pesa demais</strong>
+                <p>
+                  As parcelas dos seus desejos somam{' '}
+                  {formatPercent(resumo.totalImpactoRenda ?? resumo.mediaImpactoRenda)} da renda. Escolhe um de cada
+                  vez.
+                </p>
               </div>
-            ) : itens.length ? (
-              <ul className="pp-item-list" role="list">
-                {itens.map((item) => (
-                  <PurchaseItemCard
-                    key={item.id}
-                    item={item}
-                    sobraMensal={resumo?.sobraMensal ?? 0}
-                    buying={buyingId === item.id}
-                    unlinking={unlinkingId === item.id}
-                    onLinkGoal={abrirVincular}
-                    onUnlinkGoal={handleDesvincular}
-                    onBuy={abrirComprar}
-                    onEdit={abrirEditar}
-                    onDelete={abrirExcluir}
-                  />
-                ))}
-              </ul>
-            ) : (
-              <EmptyState
-                className="purchase-planning-page__empty"
-                icon={<ShoppingCart size={28} />}
-                title="Nenhum item na lista"
-                description="Adicione o que você deseja comprar e acompanhe quanto tempo levará para realizar."
-                action={{
-                  label: 'Adicionar item',
-                  onClick: abrirNovo,
-                  leftIcon: <Plus size={16} />,
-                }}
-              />
-            )}
-          </section>
-
-          <section className="purchase-planning-page__panel purchase-planning-page__panel--recent">
-            <div className="purchase-planning-page__panel-head">
-              <h2>Comprados recentemente</h2>
+            </section>
+          ) : null}
+          {resumo ? (
+            <ul className="cartazes">
+              {fila.map((naFila) => (
+                <PurchaseItemCard
+                  key={naFila.item.id}
+                  item={naFila.item}
+                  naFila={naFila}
+                  sobraMensal={resumo.sobraMensal ?? 0}
+                  buying={buyingId === naFila.item.id}
+                  unlinking={unlinkingId === naFila.item.id}
+                  onLinkGoal={abrirVincular}
+                  onUnlinkGoal={handleDesvincular}
+                  onBuy={abrirComprar}
+                  onEdit={abrirEditar}
+                  onDelete={abrirExcluir}
+                />
+              ))}
+            </ul>
+          ) : (
+            <div className="cartazes">
+              <Skeleton variant="card" height={420} />
+              <Skeleton variant="card" height={420} />
+              <Skeleton variant="card" height={420} />
             </div>
-            <PurchaseRecentTable comprados={comprados} onViewDetails={abrirHistorico} />
-          </section>
-        </div>
+          )}
+        </>
+      )}
 
-        <PurchasePlanningSidebar resumo={resumo} loading={loading} />
-      </div>
+      {resumo ? <PurchaseQuadros comprados={painel.comprados} resumo={resumo} onAbrir={abrirHistorico} /> : null}
 
       <PurchaseItemFormModal
         open={formOpen}
@@ -311,11 +316,9 @@ export default function PurchasePlanningPage() {
           setDeleteTarget(null)
         }}
         onConfirm={confirmarExcluir}
-        title="Excluir item?"
+        title="Tirar da lista?"
         message={
-          deleteTarget
-            ? `Remover "${deleteTarget.nome}" (${formatCurrency(deleteTarget.valorEstimado)}) da lista?`
-            : ''
+          deleteTarget ? `Remover "${deleteTarget.nome}" (${formatCurrency(deleteTarget.valorEstimado)}) da lista?` : ''
         }
         confirmLabel="Excluir"
         cancelLabel="Cancelar"
@@ -323,62 +326,37 @@ export default function PurchasePlanningPage() {
         loading={deleting}
       />
 
-      {/* PULSO-TASK-207 (PRD-14 / RN-092): escolha opcional de registrar a despesa mantendo padrão ativo */}
+      {/* registrar a despesa é escolha da pessoa, ligada por padrão (PULSO-TASK-207) */}
       <Modal
         isOpen={buyOpen}
-        onClose={() => {
-          if (buyingId) return
-          setBuyOpen(false)
-          setBuyTarget(null)
-        }}
+        onClose={fecharCompra}
         size="sm"
-        className="pp-form-modal"
         capa={{
           titulo: 'Registrar compra?',
+          texto: buyTarget ? `${buyTarget.nome}, ${formatCurrency(Number(buyTarget.valorEstimado))}` : undefined,
           cor: 'verde',
           desenho: <CompraFeita />,
         }}
       >
-        <div className="pp-form">
-          <div className="pp-form__body">
-            {buyTarget ? (
-              <p className="pp-form__hint">
-                Marcar &quot;{buyTarget.nome}&quot; como comprado por{' '}
-                {formatCurrency(buyTarget.valorEstimado)}?
-              </p>
-            ) : null}
-
-            <Toggle
-              checked={registrarDespesa}
-              onChange={setRegistrarDespesa}
-              label="Registrar despesa automaticamente"
-              description="Cria uma transação de despesa na categoria Compras."
-            />
-          </div>
-
-          <footer className="pp-form__footer">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={Boolean(buyingId)}
-              onClick={() => {
-                setBuyOpen(false)
-                setBuyTarget(null)
-              }}
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              loading={Boolean(buyingId)}
-              leftIcon={<CheckCircle2 size={16} />}
-              onClick={confirmarComprar}
-            >
-              Comprei!
-            </Button>
-          </footer>
-        </div>
+        <CorpoDaJanela
+          rodape={
+            <>
+              <Button variant="outline" disabled={Boolean(buyingId)} onClick={fecharCompra}>
+                Cancelar
+              </Button>
+              <Button loading={Boolean(buyingId)} onClick={confirmarComprar}>
+                Comprei!
+              </Button>
+            </>
+          }
+        >
+          <Toggle
+            checked={registrarDespesa}
+            onChange={setRegistrarDespesa}
+            label="Anotar como despesa"
+            description="Entra em Transações, na categoria Compras."
+          />
+        </CorpoDaJanela>
       </Modal>
 
       <PurchaseHistoryModal
@@ -389,6 +367,6 @@ export default function PurchasePlanningPage() {
         }}
         item={historyTarget}
       />
-    </div>
+    </Tela>
   )
 }

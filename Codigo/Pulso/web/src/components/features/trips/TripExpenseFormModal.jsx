@@ -1,26 +1,33 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Calendar, Eye, Globe, Info, Trash2 } from 'lucide-react'
-import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
+import { Trash2 } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
-import { Select } from '@/design-system/components/selects/Select/Select.jsx'
+import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { CurrencyFlag } from '@/components/features/trips/CurrencyFlag.jsx'
-import { buildTripExpenseCategorySelectOptions } from '@/utils/tripExpenseCategorySelect.jsx'
+import { Mala } from '@/components/illustrations/desenhos/Mala.jsx'
+import { EscolherIcone } from '@/components/tela/Escolhas.jsx'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
+import { formatTripDestinationDisplay } from '@/utils/tripDestinationDisplay.js'
 import {
-  formatTripDetailDate,
   formatTripMoney,
   getExpenseCurrency,
   parseValidRate,
   resolveExpenseFormValue,
 } from '@/utils/tripDetailUtils.js'
-import { formatTripDestinationDisplay } from '@/utils/tripDestinationDisplay.js'
-import { Mala } from '@/components/illustrations/desenhos/Mala.jsx'
+import {
+  getTripExpenseCategoryColor,
+  getTripExpenseCategoryIcon,
+  TRIP_EXPENSE_CATEGORIES,
+} from '@/utils/tripExpenseCategories.js'
+import { diaPorExtenso } from './falasDaViagem.js'
 
 const DESCRIPTION_MAX = 100
 
-const categoryOptions = buildTripExpenseCategorySelectOptions()
+const TIPOS = TRIP_EXPENSE_CATEGORIES.map(({ key, label }) => {
+  const Icone = getTripExpenseCategoryIcon(key)
+  return { value: key, label, cor: getTripExpenseCategoryColor(key), icon: <Icone size={20} /> }
+})
 
 const emptyForm = () => ({
   categoria: 'TRANSPORTE',
@@ -48,7 +55,7 @@ export function TripExpenseFormModal({
   viagem = null,
   despesa = null,
   totalAtual = 0,
-  previewTotalLabel = 'Total da viagem com esta pretensão:',
+  previewTotalLabel = 'A viagem fica em',
   // PULSO-TASK-215 (PRD-11): moeda em que o valor é digitado (viagem pessoal = moeda da viagem;
   // viagem de grupo segue em BRL) e cotação (R$ por 1 unidade) para a conversão aproximada.
   valueCurrency = 'BRL',
@@ -97,9 +104,9 @@ export function TripExpenseFormModal({
 
   const conversionLabel = useMemo(() => {
     const value = Number(form.valorEstimado) || 0
-    if (moeda === 'BRL') return `≈ ${formatCurrency(value)} (conversão em BRL)`
-    if (!rate) return 'Cotação indisponível para converter em R$'
-    return `≈ ${formatCurrency(value * rate)} (conversão aproximada em BRL)`
+    if (moeda === 'BRL') return ''
+    if (!rate) return 'Sem cotação agora pra converter em reais.'
+    return `Uns ${formatCurrency(value * rate)} hoje.`
   }, [form.valorEstimado, moeda, rate])
 
   const handleSubmit = async (event) => {
@@ -110,7 +117,7 @@ export function TripExpenseFormModal({
     const manterValorOriginal = registroEmOutraMoeda && !valorAlterado
 
     if (!manterValorOriginal && (!form.valorEstimado || form.valorEstimado <= 0)) {
-      setError('Informe um valor estimado maior que zero.')
+      setError('Diz mais ou menos quanto vai gastar.')
       return
     }
 
@@ -123,7 +130,7 @@ export function TripExpenseFormModal({
     try {
       await onSubmit?.(payload)
     } catch (err) {
-      setError(err.response?.data?.message ?? 'Não foi possível salvar a pretensão.')
+      setError(err.response?.data?.message ?? 'Não consegui salvar o gasto.')
     }
   }
 
@@ -132,118 +139,78 @@ export function TripExpenseFormModal({
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="trip-expense-modal"
       capa={{
         titulo: isEdit ? 'Editar gasto previsto' : 'Novo gasto previsto',
-        texto: 'Quanto você imagina gastar.',
+        texto: viagem
+          ? `${formatTripDestinationDisplay(viagem.destino, viagem.destinoMeta)}, ${diaPorExtenso(viagem.dataPrevista)}`
+          : 'Quanto você imagina gastar.',
         cor: 'verde',
         desenho: <Mala />,
       }}
     >
-      <form className="janela" onSubmit={handleSubmit} noValidate>
-        <div className="janela__corpo">
-          {viagem ? (
-            <div className="trip-expense-form__context">
-              <span>
-                <Globe size={14} aria-hidden />
-                {formatTripDestinationDisplay(viagem.destino, viagem.destinoMeta)}
-              </span>
-              <span>
-                <CurrencyFlag code={viagem.moeda} size={14} />
-                {viagem.moeda}
-              </span>
-              <span>
-                <Calendar size={14} aria-hidden />
-                {formatTripDetailDate(viagem.dataPrevista)}
-              </span>
-            </div>
-          ) : null}
-
-          <Select
-            label="Categoria"
-            value={form.categoria}
-            onChange={(categoria) => setForm((prev) => ({ ...prev, categoria }))}
-            options={categoryOptions}
-            placeholder="Selecione uma categoria"
-            className="trip-expense-form__category-select"
-          />
-
-          <InputText
-            label={
-              <span className="ds-rotulo">
-                Descrição <span className="trip-expense-form__optional">(opcional)</span>
-              </span>
-            }
-            value={form.descricao}
-            onChange={(event) =>
-              setForm((prev) => ({
-                ...prev,
-                descricao: event.target.value.slice(0, DESCRIPTION_MAX),
-              }))
-            }
-            placeholder="Ex: Airbnb 3 noites"
-            helperText={`${form.descricao.length}/${DESCRIPTION_MAX}`}
-          />
-
-          <InputMoney
-            label={
-              <span className="ds-rotulo">Valor estimado ({moeda})</span>
-            }
-            prefix={currencySymbol(moeda)}
-            value={form.valorEstimado}
-            onChange={(valorEstimado) => {
-              setValorAlterado(true)
-              setForm((prev) => ({ ...prev, valorEstimado }))
-            }}
-            placeholder="0,00"
-            helperText={
-              <span className="trip-expense-form__conversion">
-                <Info size={13} aria-hidden />
-                {conversionLabel}
-                {registroEmOutraMoeda && !valorAlterado ? (
-                  <>
-                    {' · '}
-                    Registrado como {formatTripMoney(despesa?.valorEstimado, moedaRegistro)}
-                  </>
-                ) : null}
-              </span>
-            }
-          />
-
-          <div className="trip-expense-form__preview">
-            <p className="trip-expense-form__preview-label">
-              <Eye size={15} aria-hidden />
-              Preview
-            </p>
-            <span>{previewTotalLabel}</span>
-            <strong>{formatTripMoney(previewTotal, moeda)}</strong>
-          </div>
-
-          {error ? <p className="trip-expense-form__error">{error}</p> : null}
-        </div>
-
-        <footer className="janela__rodape">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
           <>
             {isEdit ? (
-              <Button
-                type="button"
-                variant="ghost"
-                className="trip-expense-form__delete-btn"
-                leftIcon={<Trash2 size={14} />}
-                onClick={() => onDelete?.()}
-              >
+              <Button type="button" variant="ghost" leftIcon={<Trash2 size={18} />} onClick={() => onDelete?.()}>
                 Excluir
               </Button>
             ) : null}
-            <Button type="submit" variant="primary" loading={submitting}>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={submitting}>
               {isEdit ? 'Salvar' : 'Adicionar'}
             </Button>
           </>
-        </footer>
-      </form>
+        }
+      >
+        <InputMoney
+          label={`Valor estimado (${moeda})`}
+          size="large"
+          prefix={currencySymbol(moeda)}
+          value={form.valorEstimado}
+          onChange={(valorEstimado) => {
+            setValorAlterado(true)
+            setForm((prev) => ({ ...prev, valorEstimado }))
+          }}
+          helperText={
+            <>
+              {conversionLabel}
+              {registroEmOutraMoeda && !valorAlterado
+                ? ` Registrado como ${formatTripMoney(despesa?.valorEstimado, moedaRegistro)}.`
+                : ''}
+            </>
+          }
+        />
+        <Pergunta titulo="Com o quê?">
+          <EscolherIcone
+            rotulo="Tipo de gasto"
+            valor={form.categoria}
+            onChange={(categoria) => setForm((prev) => ({ ...prev, categoria }))}
+            opcoes={TIPOS}
+          />
+        </Pergunta>
+        <InputText
+          label="Descrição"
+          value={form.descricao}
+          maxLength={DESCRIPTION_MAX}
+          onChange={(event) => setForm((prev) => ({ ...prev, descricao: event.target.value }))}
+          placeholder="Hotel, 3 noites"
+        />
+        {previewTotal === null ? null : (
+          <p className="gasto-total" aria-live="polite">
+            {previewTotalLabel}
+            <strong>{formatTripMoney(previewTotal, moeda)}</strong>
+          </p>
+        )}
+        {error ? (
+          <p className="pergunta__erro" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

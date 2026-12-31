@@ -9,6 +9,8 @@ function formatTripDate(iso) {
   return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
+const NENHUMA = []
+
 export function DestinationSearchPicker({
   destino = '',
   destinoMeta = null,
@@ -17,10 +19,8 @@ export function DestinationSearchPicker({
   label = null,
   className = '',
   disabled = false,
-  loading = false,
-  totalDestinos = null,
-  placeholder = 'Busque cidade ou país...',
-  existingTrips = [],
+  placeholder = 'Cidade ou país',
+  existingTrips = NENHUMA,
   linkedTripId = null,
   onSelectExistingTrip,
 }) {
@@ -49,9 +49,7 @@ export function DestinationSearchPicker({
   const matchingTrips = useMemo(() => {
     if (!existingTrips.length) return []
     const term = query.trim().toLowerCase()
-    const filtered = term
-      ? existingTrips.filter((trip) => trip.destino?.toLowerCase().includes(term))
-      : existingTrips
+    const filtered = term ? existingTrips.filter((trip) => trip.destino?.toLowerCase().includes(term)) : existingTrips
     return filtered.slice(0, 6)
   }, [existingTrips, query])
 
@@ -196,26 +194,18 @@ export function DestinationSearchPicker({
     }
   }
 
-  const showDropdown =
-    open && !loading && (query.trim().length > 0 || matchingTrips.length > 0)
-  const helperText = loading
-    ? 'Carregando destinos...'
-    : linkedTripId
-      ? 'Viagem existente selecionada'
-      : selectedEntry
-        ? `${selectedEntry.label} · ${selectedEntry.subtitle}`
-        : existingTrips.length > 0
-          ? 'Vincule uma viagem existente ou busque um novo destino'
-          : totalDestinos
-            ? `Busque cidades e países do mundo`
-            : 'Digite e selecione um destino da lista'
+  const showDropdown = open && (query.trim().length > 0 || matchingTrips.length > 0)
+  const helperText = linkedTripId
+    ? 'É uma viagem sua'
+    : selectedEntry
+      ? [selectedEntry.label, selectedEntry.subtitle].filter(Boolean).join(', ')
+      : 'Digita e escolhe na lista.'
 
   return (
     <div className={`trip-destination-picker ${className}`.trim()} ref={containerRef}>
-      {label}
-
       <div className="trip-destination-picker__input-wrap">
         <InputText
+          label={label}
           value={query}
           onChange={handleInputChange}
           onFocus={() => setOpen(true)}
@@ -246,13 +236,13 @@ export function DestinationSearchPicker({
             {searching ? (
               <div className="trip-destination-picker__empty">
                 <Search size={22} aria-hidden />
-                <p>Buscando destinos...</p>
+                <p>Procurando</p>
               </div>
             ) : dropdownItems.length === 0 ? (
               <div className="trip-destination-picker__empty">
                 <MapPin size={22} aria-hidden />
-                <p>Nenhum destino encontrado</p>
-                <span>Tente outro nome de cidade ou país.</span>
+                <p>Não achei esse lugar</p>
+                <span>Tenta outra cidade ou o país.</span>
               </div>
             ) : (
               dropdownItems.map((item, index) => {
@@ -279,9 +269,7 @@ export function DestinationSearchPicker({
                       </span>
                       <span className="trip-destination-picker__option-copy">
                         <strong>{trip.destino}</strong>
-                        <span>
-                          Minha viagem · {formatTripDate(trip.dataPrevista)} · {trip.moeda}
-                        </span>
+                        <span>Viagem sua, {formatTripDate(trip.dataPrevista)}</span>
                       </span>
                       {selected ? (
                         <Check size={16} className="trip-destination-picker__option-check" aria-hidden />

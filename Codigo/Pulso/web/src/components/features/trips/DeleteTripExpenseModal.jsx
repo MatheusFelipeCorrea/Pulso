@@ -5,7 +5,7 @@ import { TRIP_EXPENSE_CATEGORY_MAP } from '@/utils/tripExpenseCategories.js'
 function getExpenseLabel(despesa) {
   const category = TRIP_EXPENSE_CATEGORY_MAP[despesa?.categoria]
   if (despesa?.descricao?.trim()) return despesa.descricao.trim()
-  return category?.label ?? despesa?.categoria ?? 'Pretensão de gasto'
+  return category?.label ?? despesa?.categoria ?? 'Gasto previsto'
 }
 
 export function DeleteTripExpenseModal({ open, onClose, onConfirm, despesa, loading }) {
@@ -16,7 +16,7 @@ export function DeleteTripExpenseModal({ open, onClose, onConfirm, despesa, load
       isOpen={open}
       onClose={onClose}
       onConfirm={onConfirm}
-      title="Excluir pretensão?"
+      title="Excluir gasto?"
       message={deleteTripExpenseMessage(getExpenseLabel(despesa))}
       confirmLabel="Excluir"
       cancelLabel="Cancelar"

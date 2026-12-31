@@ -65,9 +65,9 @@ describe('GoalCard — meta concluída (PRD-12)', () => {
     const meta = { ...metaBase, status: 'CONCLUIDA', vencida: false }
     render(<GoalCard meta={meta} onEdit={onEdit} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ver aportes da meta Viagem' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ver o que guardou em Viagem' }))
     expect(onEdit).toHaveBeenCalledWith(meta)
-    expect(screen.getByText('CONCLUÍDA')).toBeInTheDocument()
+    expect(screen.getByText(/Concluída em/)).toBeInTheDocument()
   })
 })
 

@@ -1,45 +1,28 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
-import { TripQuickConverter } from '@/components/features/trips/TripQuickConverter.jsx'
-import { TripFavoriteCurrencies } from '@/components/features/trips/TripFavoriteCurrencies.jsx'
-import { TripList } from '@/components/features/trips/TripList.jsx'
-import { TripExchangeChart } from '@/components/features/trips/TripExchangeChart.jsx'
-import { TripFormModal } from '@/components/features/trips/TripFormModal.jsx'
 import { GoalFormModal } from '@/components/features/goals/GoalFormModal.jsx'
 import { AddFavoriteCurrencyModal } from '@/components/features/trips/AddFavoriteCurrencyModal.jsx'
 import { DeleteTripModal } from '@/components/features/trips/DeleteTripModal.jsx'
+import { separarViagens } from '@/components/features/trips/falasDaViagem.js'
+import { TripCambio } from '@/components/features/trips/TripCambio.jsx'
+import { TripCard } from '@/components/features/trips/TripCard.jsx'
+import { TripFormModal } from '@/components/features/trips/TripFormModal.jsx'
+import { TripMoedas } from '@/components/features/trips/TripMoedas.jsx'
+import { Mala } from '@/components/illustrations/desenhos/Mala.jsx'
+import { Tela } from '@/components/tela/Tela.jsx'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
+import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import * as grupoService from '@/services/grupoService.js'
+import * as metaService from '@/services/metaService.js'
 import * as moedaService from '@/services/moedaService.js'
 import * as viagemService from '@/services/viagemService.js'
-import * as metaService from '@/services/metaService.js'
-import * as grupoService from '@/services/grupoService.js'
-
-function formatRatesStatus(iso) {
-  if (!iso) return null
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return null
-
-  const diffMin = Math.max(0, Math.round((Date.now() - date.getTime()) / 60000))
-  const relative = diffMin <= 1 ? 'há 1 min' : `há ${diffMin} min`
-  const full = date.toLocaleString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-
-  return `Atualizado ${relative} · ${full}`
-}
 
 export default function TripsPage() {
-  const navigate = useNavigate()
   const toast = useToast()
-  const toastRef = useRef(toast)
-  // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
-  toastRef.current = toast
 
   const [catalog, setCatalog] = useState([])
   const [favoritas, setFavoritas] = useState([])
@@ -49,6 +32,9 @@ export default function TripsPage() {
   const [metas, setMetas] = useState([])
   const [grupos, setGrupos] = useState([])
   const [loading, setLoading] = useState(true)
+  const [falhou, setFalhou] = useState(false)
+  const [aba, setAba] = useState('frente')
+  const [moeda, setMoeda] = useState('USD')
 
   const [formOpen, setFormOpen] = useState(false)
   const [selected, setSelected] = useState(null)
@@ -64,10 +50,7 @@ export default function TripsPage() {
   const [deleteTripOpen, setDeleteTripOpen] = useState(false)
   const [deleteTripTarget, setDeleteTripTarget] = useState(null)
 
-  const catalogMap = useMemo(
-    () => Object.fromEntries(catalog.map((item) => [item.code, item])),
-    [catalog]
-  )
+  const catalogMap = useMemo(() => Object.fromEntries(catalog.map((item) => [item.code, item])), [catalog])
 
   const recarregar = useCallback(async () => {
     // PULSO-TASK-214 (BUG-19): falha na cotação (ex.: 502 do provider) não derruba a lista de viagens.
@@ -88,22 +71,22 @@ export default function TripsPage() {
     setGrupos(gruposData ?? [])
   }, [])
 
-  useEffect(() => {
-    const controller = new AbortController()
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
+  const carregar = useCallback(async () => {
     setLoading(true)
-    recarregar()
-      .catch((err) => {
-        if (!controller.signal.aborted) {
-          toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar viagens')
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false)
-      })
-
-    return () => controller.abort()
+    try {
+      await recarregar()
+      setFalhou(false)
+    } catch {
+      setFalhou(true)
+    } finally {
+      setLoading(false)
+    }
   }, [recarregar])
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca ao abrir a tela
+    carregar()
+  }, [carregar])
 
   const abrirNova = () => {
     setSelected(null)
@@ -115,22 +98,18 @@ export default function TripsPage() {
     setFormOpen(true)
   }
 
-  const abrirDetalhes = (viagem) => {
-    navigate(`/trips/${viagem.id}`)
-  }
-
   const handleSalvar = async (payload) => {
     setSubmitting(true)
     try {
       if (selected) {
         await viagemService.editarViagem(selected.id, payload)
-        toast.success('Viagem atualizada!')
+        toast.success('Viagem salva')
       } else {
         const viagem = await viagemService.criarViagem(payload)
         if (payload.grupoId) {
           await grupoService.criarViagemGrupo(payload.grupoId, { viagemId: viagem.id })
         }
-        toast.success(payload.grupoId ? 'Viagem criada e vinculada ao grupo!' : 'Viagem criada!')
+        toast.success(payload.grupoId ? 'Viagem criada e posta no grupo' : 'Viagem criada')
       }
       setFormOpen(false)
       setSelected(null)
@@ -150,7 +129,7 @@ export default function TripsPage() {
     setDeleting(true)
     try {
       await viagemService.excluirViagem(deleteTripTarget.id)
-      toast.success('Viagem excluída!')
+      toast.success('Viagem excluída')
       setDeleteTripOpen(false)
       setDeleteTripTarget(null)
       setFormOpen(false)
@@ -181,7 +160,7 @@ export default function TripsPage() {
       setFavoritas(data.favoritas ?? [])
       setRatesUpdatedAt(data.atualizadoEm ?? null)
       setRatesUnavailable(false)
-      toast.success('Moeda adicionada aos favoritos!')
+      toast.success('Tô acompanhando essa moeda')
       setFavoriteModalOpen(false)
     } catch (err) {
       toast.error(err.response?.data?.message ?? 'Não foi possível adicionar a moeda')
@@ -195,7 +174,7 @@ export default function TripsPage() {
     setGoalSubmitting(true)
     try {
       await metaService.criarMeta(payload)
-      toast.success('Meta criada!')
+      toast.success('Meta criada')
       setGoalFormOpen(false)
       const metasData = await metaService.buscarMetas({ status: 'ATIVA', limite: 50, pagina: 1 })
       setMetas(metasData.metas ?? [])
@@ -204,54 +183,74 @@ export default function TripsPage() {
     }
   }
 
+  const { frente, fui } = separarViagens(viagens)
+  const lista = aba === 'fui' ? fui : frente
+
   return (
-    <div className="trips-page">
-      <header className="trips-page__header">
-        <div>
-          <h1 className="trips-page__title">Viagens e Moedas</h1>
-          <p className="trips-page__subtitle">
-            Acompanhe cotações, converta moedas e planeje suas viagens.
-          </p>
-          {ratesUnavailable ? (
-            <span className="trips-page__status" role="status">
-              Cotação indisponível no momento
-            </span>
-          ) : ratesUpdatedAt ? (
-            <span className="trips-page__status">{formatRatesStatus(ratesUpdatedAt)}</span>
-          ) : null}
-        </div>
-        <div className="trips-page__actions">
-          <Button variant="primary" leftIcon={<Plus size={16} />} onClick={abrirNova}>
-            Nova viagem
-          </Button>
-        </div>
-      </header>
-
-      <TripQuickConverter
-        catalog={catalog}
-        favoritas={favoritas}
-        ratesUpdatedAt={ratesUpdatedAt}
-      />
-
-      <TripFavoriteCurrencies
-        favoritas={favoritas}
-        catalog={catalog}
-        onToggleFavorite={handleToggleFavorite}
-        onAddFavorite={() => setFavoriteModalOpen(true)}
-      />
-
-      <div className="trips-page__bottom">
-        <TripList
-          viagens={viagens}
+    <Tela
+      titulo="Viagens"
+      acoes={
+        <Button leftIcon={<Plus size={18} />} onClick={abrirNova}>
+          Nova viagem
+        </Button>
+      }
+    >
+      {falhou ? (
+        <ErrorState
+          title="Não consegui abrir suas viagens"
+          message="Elas tão guardadas, foi só a busca que falhou."
+          onRetry={carregar}
           loading={loading}
-          catalogMap={catalogMap}
-          onNew={abrirNova}
-          onDetails={abrirDetalhes}
-          onEdit={abrirEditar}
-          onDelete={abrirExcluirViagem}
         />
-        <TripExchangeChart catalog={catalog} />
-      </div>
+      ) : loading && !viagens.length ? (
+        <div className="cartazes">
+          <Skeleton variant="card" height={360} />
+          <Skeleton variant="card" height={360} />
+          <Skeleton variant="card" height={360} />
+        </div>
+      ) : !viagens.length ? (
+        <EmptyState
+          title="Pra onde vamos?"
+          description="Escolhe o destino e a data. Eu somo os gastos, converto a moeda e estimo a passagem."
+          desenho={<Mala />}
+          action={{ label: 'Planejar viagem', onClick: abrirNova, leftIcon: <Plus size={18} /> }}
+        />
+      ) : (
+        <>
+          {fui.length ? (
+            <Chips
+              aria-label="Quais viagens"
+              value={aba}
+              onChange={setAba}
+              options={[
+                { value: 'frente', label: `Pela frente ${frente.length}` },
+                { value: 'fui', label: `Já fui ${fui.length}` },
+              ]}
+            />
+          ) : null}
+          {lista.length ? (
+            <ul className="cartazes">
+              {lista.map((viagem) => (
+                <TripCard key={viagem.id} viagem={viagem} onEdit={abrirEditar} onDelete={abrirExcluirViagem} />
+              ))}
+            </ul>
+          ) : (
+            <p className="vazio-curto">Nenhuma viagem marcada pra frente.</p>
+          )}
+        </>
+      )}
+
+      <TripMoedas
+        favoritas={favoritas}
+        catalogMap={catalogMap}
+        atualizadoEm={ratesUpdatedAt}
+        semCotacao={ratesUnavailable}
+        escolhida={moeda}
+        onEscolher={setMoeda}
+        onTirar={handleToggleFavorite}
+        onNova={() => setFavoriteModalOpen(true)}
+      />
+      <TripCambio catalog={catalog} favoritas={favoritas} estrangeira={moeda} onEstrangeira={setMoeda} />
 
       <TripFormModal
         open={formOpen}
@@ -296,6 +295,6 @@ export default function TripsPage() {
         viagem={deleteTripTarget}
         loading={deleting}
       />
-    </div>
+    </Tela>
   )
 }

@@ -902,3 +902,355 @@ a.linha:hover {
   font-size: var(--ds-font-size-14);
   color: var(--ds-color-text-secondary);
 }
+
+/* ── Cartaz: paisagem em cima, cor embaixo ─────────────────── */
+
+.cartazes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 18px;
+}
+
+.cartaz {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--cor);
+  color: var(--ds-color-on-solid);
+}
+
+.cartaz__cena {
+  position: relative;
+  height: 168px;
+  flex-shrink: 0;
+}
+
+.cartaz__cena > svg,
+.cartaz__cena > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cartaz__cena > i {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  backdrop-filter: grayscale(1) contrast(0.8);
+  transition: width var(--ds-transition-slow);
+}
+
+.cartaz__canto {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.cartaz__acoes {
+  display: flex;
+  padding: 3px;
+  border-radius: 15px;
+  background: var(--ds-color-card-bg);
+  color: var(--ds-color-text);
+}
+
+.cartaz__corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  font-size: var(--ds-font-size-14);
+  line-height: 1.45;
+}
+
+.cartaz__topo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.cartaz__topo h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--ds-font-size-18);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.cartaz__selo {
+  padding: 5px 11px;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.24);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cartaz__valor {
+  display: block;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-34);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.cartaz__dica {
+  margin: 0;
+}
+
+.cartaz__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+}
+
+/* janela com prévia do lado */
+.com-previa {
+  display: grid;
+  grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.com-previa > .cartaz {
+  position: sticky;
+  top: 0;
+}
+
+.com-previa__campos {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .com-previa {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .com-previa > .cartaz {
+    position: static;
+  }
+
+  .com-previa .cartaz__cena {
+    height: 120px;
+  }
+}
+
+/* cartaz de corpo claro: compra e viagem */
+.cartaz--claro {
+  background: var(--ds-color-card-bg);
+  color: var(--ds-color-text);
+  box-shadow: var(--ds-shadow-md);
+}
+
+.cartaz--claro .cartaz__selo {
+  background: var(--ds-color-hover);
+  font-weight: 600;
+}
+
+.cartaz__aviso {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 110px);
+  padding: 8px 13px;
+  border-radius: 13px;
+  background: var(--ds-color-card-bg);
+  font-size: var(--ds-font-size-14);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ds-color-primary);
+}
+
+.com-previa__lado {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.com-previa__lado .cartaz {
+  position: static;
+}
+
+.escolher-foto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* escolher uma meta que já existe */
+.vincular {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 9px;
+}
+
+.vincular button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--ds-color-hover);
+  font-size: var(--ds-font-size-15);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.vincular button[aria-pressed='true'] {
+  background: var(--ds-color-primary-soft);
+  box-shadow: inset 0 0 0 2px var(--ds-color-primary);
+}
+
+.vincular small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--ds-font-size-14);
+  font-weight: 400;
+  color: var(--ds-color-text-secondary);
+}
+
+/* números soltos em cartão */
+.numeros-soltos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 14px;
+}
+
+.numeros-soltos li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  font-size: var(--ds-font-size-14);
+}
+
+.numeros-soltos strong {
+  display: block;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-21);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.numeros-soltos small {
+  font-size: var(--ds-font-size-14);
+  color: var(--ds-color-text-secondary);
+}
+
+/* editar e excluir no fim da linha */
+.mexer {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-right: -8px;
+}
+
+.linha__conversao {
+  display: block;
+  font-size: var(--ds-font-size-14);
+  font-weight: 400;
+  color: var(--ds-color-text-secondary);
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 15px;
+  background: var(--ds-color-card-bg);
+  box-shadow: var(--ds-shadow-sm);
+  font-weight: 600;
+}
+
+.anotacoes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.anotacoes button:first-child {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 10px;
+  margin-left: -10px;
+  border-radius: 16px;
+  text-align: left;
+}
+
+.anotacoes button:first-child:hover {
+  background: var(--ds-color-hover);
+}
+
+.anotacoes button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--ds-font-size-15);
+  overflow-wrap: anywhere;
+}
+
+.anotacoes small {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--ds-font-size-14);
+  line-height: 1.4;
+  color: var(--ds-color-text-secondary);
+}
+
+.lista-marcar li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lista-marcar__nova {
+  display: flex;
+  gap: 8px;
+}
+
+.lista-marcar__nova > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.gasto-total {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 19px;
+  background: var(--ds-color-hover);
+  font-size: var(--ds-font-size-14);
+}
+
+.gasto-total strong {
+  display: block;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}

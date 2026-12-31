@@ -1,18 +1,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { Pagination } from '@/design-system/components/navigation/Pagination/Pagination.jsx'
-import { InputSearch } from '@/design-system/components/inputs/InputSearch/InputSearch.jsx'
-import { DateRangePicker } from '@/design-system/components/pickers/DateRangePicker/DateRangePicker.jsx'
-import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
-import { GoalTabs } from '@/components/features/goals/GoalTabs.jsx'
-import { GoalList } from '@/components/features/goals/GoalList.jsx'
-import { GoalSidebar } from '@/components/features/goals/GoalSidebar.jsx'
-import { GoalFormModal } from '@/components/features/goals/GoalFormModal.jsx'
-import { GoalContributionModal } from '@/components/features/goals/GoalContributionModal.jsx'
 import { DeleteGoalModal } from '@/components/features/goals/DeleteGoalModal.jsx'
+import { GoalCard } from '@/components/features/goals/GoalCard.jsx'
+import { GoalContributionModal } from '@/components/features/goals/GoalContributionModal.jsx'
+import { GoalFormModal } from '@/components/features/goals/GoalFormModal.jsx'
+import { GoalsDestaque } from '@/components/features/goals/GoalsDestaque.jsx'
+import { GoalsMovimento } from '@/components/features/goals/GoalsMovimento.jsx'
+import { Potes } from '@/components/illustrations/desenhos/Potes.jsx'
+import { Tela } from '@/components/tela/Tela.jsx'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
+import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
+import { InputSearch } from '@/design-system/components/inputs/InputSearch/InputSearch.jsx'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import { Pagination } from '@/design-system/components/navigation/Pagination/Pagination.jsx'
+import { DateRangePicker } from '@/design-system/components/pickers/DateRangePicker/DateRangePicker.jsx'
+import { useAtraso } from '@/hooks/useAtraso.js'
 import * as metaService from '@/services/metaService.js'
 import { buildApiFiltros, DEFAULT_GOAL_FILTROS, GOAL_TABS } from '@/utils/goalFilters.js'
+
+const ABAS = [
+  { value: GOAL_TABS.TODAS, label: 'Todas', conta: 'todas' },
+  { value: GOAL_TABS.ATIVAS, label: 'Guardando', conta: 'ativas' },
+  { value: GOAL_TABS.PAUSADAS, label: 'Pausadas', conta: 'pausadas' },
+  { value: GOAL_TABS.CONCLUIDAS, label: 'Realizadas', conta: 'concluidas' },
+]
 
 export default function GoalsPage() {
   const toast = useToast()
@@ -21,10 +35,11 @@ export default function GoalsPage() {
   toastRef.current = toast
   const listaRequestRef = useRef(0)
 
-  const [tabAtiva, setTabAtiva] = useState(GOAL_TABS.TODAS)
+  const [tabAtiva, setTab] = useState(GOAL_TABS.TODAS)
   const [filtros, setFiltros] = useState(() => DEFAULT_GOAL_FILTROS())
-  const [filtrosAplicados, setFiltrosAplicados] = useState(() => DEFAULT_GOAL_FILTROS())
-  const [loadingFilter, setLoadingFilter] = useState(false)
+  const busca = useAtraso(filtros.busca)
+  const [ativas, setAtivas] = useState([])
+  const [falhou, setFalhou] = useState(false)
 
   const [resumo, setResumo] = useState(null)
   const [lista, setLista] = useState({ metas: [], total: 0, paginas: 1, pagina: 1 })
@@ -44,82 +59,64 @@ export default function GoalsPage() {
   const [deleting, setDeleting] = useState(false)
   const [deletingAporteId, setDeletingAporteId] = useState(null)
 
-  const apiFiltros = useMemo(
-    () => buildApiFiltros(tabAtiva, filtrosAplicados),
-    [tabAtiva, filtrosAplicados]
-  )
+  const chave = JSON.stringify(buildApiFiltros(tabAtiva, { ...filtros, busca }))
+  const apiFiltros = useMemo(() => JSON.parse(chave), [chave])
 
-  const carregarResumo = useCallback(async (signal) => {
-    setLoadingResumo(true)
-    try {
-      const data = await metaService.obterResumo({ signal })
-      setResumo(data)
-    } catch (err) {
-      if (signal?.aborted) return
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar resumo')
-    } finally {
-      if (!signal?.aborted) setLoadingResumo(false)
-    }
+  // a linha do tempo mostra as ativas mesmo quando a lista está filtrada
+  const buscarResumo = useCallback(async (signal) => {
+    const [novoResumo, doTempo] = await Promise.all([
+      metaService.obterResumo({ signal }),
+      metaService.buscarMetas({ status: 'ATIVA', limite: 50 }, { signal }),
+    ])
+    if (signal?.aborted) return
+    setResumo(novoResumo)
+    setAtivas(doTempo.metas)
   }, [])
-
-  const carregarLista = useCallback(
-    async (signal) => {
-      const requestId = ++listaRequestRef.current
-      setLoadingLista(true)
-      try {
-        const data = await metaService.buscarMetas(apiFiltros, { signal })
-        if (signal?.aborted || requestId !== listaRequestRef.current) return
-        setLista(data)
-      } catch (err) {
-        if (signal?.aborted || requestId !== listaRequestRef.current) return
-        toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar metas')
-      } finally {
-        if (!signal?.aborted && requestId === listaRequestRef.current) {
-          setLoadingLista(false)
-          setLoadingFilter(false)
-        }
-      }
-    },
-    [apiFiltros]
-  )
 
   const recarregarTudo = useCallback(async () => {
     const requestId = ++listaRequestRef.current
-    const [resumoData, listaData] = await Promise.all([
-      metaService.obterResumo(),
-      metaService.buscarMetas(apiFiltros),
-    ])
-    if (requestId !== listaRequestRef.current) return
-    setResumo(resumoData)
-    setLista(listaData)
+    const [listaData] = await Promise.all([metaService.buscarMetas(apiFiltros), buscarResumo()])
+    if (requestId === listaRequestRef.current) setLista(listaData)
+  }, [apiFiltros, buscarResumo])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca os totais ao abrir
+    buscarResumo(controller.signal)
+      .catch((err) => {
+        if (!controller.signal.aborted)
+          toastRef.current.error(err.response?.data?.message ?? 'Não consegui somar suas metas')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingResumo(false)
+      })
+    return () => controller.abort()
+  }, [buscarResumo])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const requestId = ++listaRequestRef.current
+    const atual = () => !controller.signal.aborted && requestId === listaRequestRef.current
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca a lista do filtro escolhido
+    setLoadingLista(true)
+    metaService
+      .buscarMetas(apiFiltros, { signal: controller.signal })
+      .then((data) => {
+        if (!atual()) return
+        setLista(data)
+        setFalhou(false)
+      })
+      .catch(() => {
+        if (atual()) setFalhou(true)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingLista(false)
+      })
+    return () => controller.abort()
   }, [apiFiltros])
 
-  useEffect(() => {
-    const controller = new AbortController()
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    carregarResumo(controller.signal)
-    return () => controller.abort()
-  }, [carregarResumo])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    carregarLista(controller.signal)
-    return () => controller.abort()
-  }, [carregarLista])
-
-  const handleTabChange = (tab) => {
-    listaRequestRef.current += 1
-    setLoadingLista(true)
-    setLista({ metas: [], total: 0, paginas: 1, pagina: 1 })
-    setTabAtiva(tab)
-    setFiltros((prev) => ({ ...prev, pagina: 1 }))
-    setFiltrosAplicados((prev) => ({ ...prev, pagina: 1 }))
-  }
-
-  const handleFiltrar = () => {
-    setLoadingFilter(true)
-    setFiltrosAplicados({ ...filtros, pagina: 1 })
+  const setTabAtiva = (tab) => {
+    setTab(tab)
     setFiltros((prev) => ({ ...prev, pagina: 1 }))
   }
 
@@ -138,10 +135,10 @@ export default function GoalsPage() {
     try {
       if (selected) {
         await metaService.atualizarMeta(selected.id, payload)
-        toast.success('Meta atualizada!')
+        toast.success('Meta salva')
       } else {
         await metaService.criarMeta(payload)
-        toast.success('Meta criada!')
+        toast.success('Meta criada')
       }
       setFormOpen(false)
       setSelected(null)
@@ -165,9 +162,7 @@ export default function GoalsPage() {
     try {
       const result = await metaService.registrarAporte(contributionTarget.id, payload)
       const concluiu = result.meta?.status === 'CONCLUIDA'
-      toast.success(
-        concluiu ? 'Aporte registrado e meta concluída!' : 'Aporte registrado com sucesso!'
-      )
+      toast.success(concluiu ? 'Você chegou lá! Meta realizada' : 'Guardado')
       setContributionOpen(false)
       setContributionTarget(null)
       await recarregarTudo()
@@ -193,8 +188,8 @@ export default function GoalsPage() {
       setSelected(metaAtualizada)
       toast.success(
         estavaConcluida && metaAtualizada.status === 'ATIVA'
-          ? 'Aporte removido. Meta reaberta.'
-          : 'Aporte removido.'
+          ? 'Tirei esse valor e a meta voltou a valer'
+          : 'Tirei esse valor'
       )
       await recarregarTudo()
     } catch (err) {
@@ -209,7 +204,7 @@ export default function GoalsPage() {
     setDeleting(true)
     try {
       await metaService.excluirMeta(deleteTarget.id)
-      toast.success('Meta excluída!')
+      toast.success('Meta excluída')
       setDeleteOpen(false)
       setDeleteTarget(null)
       setFormOpen(false)
@@ -225,7 +220,7 @@ export default function GoalsPage() {
   const handlePausar = async (meta) => {
     try {
       await metaService.pausarMeta(meta.id)
-      toast.success('Meta pausada!')
+      toast.success('Meta pausada')
       await recarregarTudo()
     } catch (err) {
       toast.error(err.response?.data?.message ?? 'Erro ao pausar meta')
@@ -235,86 +230,124 @@ export default function GoalsPage() {
   const handleRetomar = async (meta) => {
     try {
       await metaService.retomarMeta(meta.id)
-      toast.success('Meta retomada!')
+      toast.success('Meta de volta')
       await recarregarTudo()
     } catch (err) {
       toast.error(err.response?.data?.message ?? 'Erro ao retomar meta')
     }
   }
 
+  const filtrando = Boolean(filtros.busca || filtros.prazoInicio || filtros.prazoFim) || tabAtiva !== GOAL_TABS.TODAS
+  const contadores = resumo?.contadores ?? {}
+  const ordem = { ATIVA: 0, PAUSADA: 1, CONCLUIDA: 2 }
+  const metas = [...lista.metas].sort((a, b) => (ordem[a.status] ?? 0) - (ordem[b.status] ?? 0))
+  const abertas = metas.filter((m) => m.status === 'ATIVA')
+  const outras = metas.filter((m) => m.status !== 'ATIVA')
+  const cartao = (meta) => (
+    <GoalCard
+      key={meta.id}
+      meta={meta}
+      onContribution={abrirAporte}
+      onEdit={abrirEditar}
+      onPause={handlePausar}
+      onResume={handleRetomar}
+      onDelete={abrirExcluir}
+    />
+  )
+
   return (
-    <div className="goals-page">
-      <header className="goals-page__header">
-        <div>
-          <h1 className="goals-page__title">Metas Financeiras</h1>
-          <p className="goals-page__subtitle">Acompanhe suas metas e realize seus sonhos.</p>
-        </div>
-        <div className="goals-page__actions">
-          <Button variant="primary" leftIcon={<Plus size={16} />} onClick={abrirNova}>
-            Nova meta
-          </Button>
-        </div>
-      </header>
+    <Tela
+      titulo="Metas"
+      acoes={
+        <Button leftIcon={<Plus size={18} />} onClick={abrirNova}>
+          Nova meta
+        </Button>
+      }
+    >
+      {contadores.todas === 0 ? null : <GoalsDestaque resumo={resumo} ativas={ativas} loading={loadingResumo} />}
 
-      <div className="goals-page__layout">
-        <div className="goals-page__main">
-          <div className="goals-page__panel">
-            <div className="goals-page__toolbar">
-              <GoalTabs
-                tabAtiva={tabAtiva}
-                onChangeTab={handleTabChange}
-                contadores={resumo?.contadores}
-              />
-              <div className="goals-page__search">
-                <InputSearch
-                  value={filtros.busca}
-                  onChange={(busca) => setFiltros((prev) => ({ ...prev, busca }))}
-                  placeholder="Buscar por nome da meta..."
-                  size="compact"
-                />
-                {/* PRD-12 (PULSO-TASK-201): filtro de prazo já existia no estado/serviço, faltava o campo. */}
-                <DateRangePicker
-                  id="goals-filtro-prazo"
-                  startDate={filtros.prazoInicio}
-                  endDate={filtros.prazoFim}
-                  onChange={({ start, end }) =>
-                    setFiltros((prev) => ({ ...prev, prazoInicio: start, prazoFim: end }))
-                  }
-                />
-                <Button variant="primary" size="sm" onClick={handleFiltrar} loading={loadingFilter}>
-                  Filtrar
-                </Button>
-              </div>
-            </div>
-
-            <GoalList
-            metas={lista.metas}
-            loading={loadingLista || loadingFilter}
-            tabAtiva={tabAtiva}
-            onNew={abrirNova}
-            onContribution={abrirAporte}
-            onEdit={abrirEditar}
-            onPause={handlePausar}
-            onResume={handleRetomar}
-            onDelete={abrirExcluir}
+      {contadores.todas === 0 && !filtrando ? null : (
+        <div className="metas-filtros">
+          <Chips
+            inline
+            aria-label="Quais metas"
+            value={tabAtiva}
+            onChange={setTabAtiva}
+            options={ABAS.map(({ value, label, conta }) => ({
+              value,
+              label: `${label} ${contadores[conta] ?? ''}`.trim(),
+            }))}
           />
+          <InputSearch
+            aria-label="Buscar meta"
+            placeholder="Buscar meta"
+            value={filtros.busca}
+            onChange={(busca) => setFiltros((prev) => ({ ...prev, busca, pagina: 1 }))}
+          />
+          <DateRangePicker
+            id="metas-prazo"
+            startDate={filtros.prazoInicio}
+            endDate={filtros.prazoFim}
+            onChange={({ start, end }) =>
+              setFiltros((prev) => ({ ...prev, prazoInicio: start, prazoFim: end, pagina: 1 }))
+            }
+          />
+        </div>
+      )}
 
+      {falhou ? (
+        <ErrorState
+          title="Não consegui abrir suas metas"
+          message="Elas tão guardadas, foi só a busca que falhou."
+          onRetry={() =>
+            recarregarTudo().then(
+              () => setFalhou(false),
+              () => {}
+            )
+          }
+        />
+      ) : loadingLista && !metas.length ? (
+        <div className="cartazes">
+          <Skeleton variant="card" height={430} />
+          <Skeleton variant="card" height={430} />
+          <Skeleton variant="card" height={430} />
+        </div>
+      ) : !metas.length ? (
+        filtrando ? (
+          <EmptyState
+            title="Nenhuma meta aqui"
+            description="Tenta outro filtro ou outra palavra."
+            action={{
+              label: 'Limpar filtros',
+              onClick: () => {
+                setTabAtiva(GOAL_TABS.TODAS)
+                setFiltros(DEFAULT_GOAL_FILTROS())
+              },
+            }}
+          />
+        ) : (
+          <EmptyState
+            title="O que você quer conquistar?"
+            description="Uma viagem, um notebook, uma reserva. Diz o valor e o prazo que eu conto quanto guardar por mês."
+            desenho={<Potes />}
+            action={{ label: 'Criar meta', onClick: abrirNova, leftIcon: <Plus size={18} /> }}
+          />
+        )
+      ) : (
+        <div aria-busy={loadingLista || undefined} className="metas-lista">
+          {abertas.length ? <ul className="cartazes">{abertas.map(cartao)}</ul> : null}
+          {outras.length ? <ul className="metas-curtas">{outras.map(cartao)}</ul> : null}
           {lista.paginas > 1 ? (
             <Pagination
-              className="goals-page__pagination"
               page={lista.pagina}
               totalPages={lista.paginas}
-              onChange={(pagina) => {
-                setFiltros((prev) => ({ ...prev, pagina }))
-                setFiltrosAplicados((prev) => ({ ...prev, pagina }))
-              }}
+              onChange={(pagina) => setFiltros((prev) => ({ ...prev, pagina }))}
             />
-            ) : null}
-          </div>
+          ) : null}
         </div>
+      )}
 
-        <GoalSidebar resumo={resumo} loading={loadingResumo} />
-      </div>
+      <GoalsMovimento resumo={resumo} />
 
       <GoalFormModal
         open={formOpen}
@@ -352,6 +385,6 @@ export default function GoalsPage() {
         meta={deleteTarget}
         loading={deleting}
       />
-    </div>
+    </Tela>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Globe, Info, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
@@ -9,7 +10,6 @@ import { IconButton } from '@/design-system/components/buttons/IconButton/IconBu
 import { inferObservationTipo } from '@/utils/tripObservationTypes.js'
 import { isHttpUrl } from '@/utils/safeExternalUrl.js'
 import { REQUIRED_FIELD_ERROR, isRequiredValueEmpty } from '@/utils/formValidation.js'
-import { formatTripDetailDate } from '@/utils/tripDetailUtils.js'
 import { formatTripDestinationDisplay } from '@/utils/tripDestinationDisplay.js'
 import { Caderno } from '@/components/illustrations/desenhos/Caderno.jsx'
 
@@ -88,9 +88,7 @@ export function TripObservationFormModal({
   const toggleChecklistItem = (itemId, concluido) => {
     setForm((prev) => ({
       ...prev,
-      checklist: prev.checklist.map((item) =>
-        item.id === itemId ? { ...item, concluido } : item
-      ),
+      checklist: prev.checklist.map((item) => (item.id === itemId ? { ...item, concluido } : item)),
     }))
   }
 
@@ -115,7 +113,7 @@ export function TripObservationFormModal({
     const linkUrl = form.linkUrl.trim()
     // PULSO-TASK-176 (SEC-13): `new URL` aceitava qualquer esquema (ex.: javascript:).
     if (linkUrl && !isHttpUrl(linkUrl)) {
-      setError('Informe uma URL válida começando com http:// ou https://.')
+      setError('O link precisa começar com http:// ou https://.')
       return
     }
 
@@ -136,7 +134,7 @@ export function TripObservationFormModal({
         checklist,
       })
     } catch (err) {
-      setError(err.response?.data?.message ?? 'Não foi possível salvar a observação.')
+      setError(err.response?.data?.message ?? 'Não consegui salvar a anotação.')
     }
   }
 
@@ -145,173 +143,103 @@ export function TripObservationFormModal({
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="trip-observation-modal"
       capa={{
-        titulo: isEdit ? 'Editar observação' : 'Nova observação',
+        titulo: isEdit ? 'Editar anotação' : 'Nova anotação',
+        texto: viagem ? formatTripDestinationDisplay(viagem.destino, viagem.destinoMeta) : undefined,
         cor: 'ambar',
         desenho: <Caderno />,
       }}
     >
-      <form className="trip-observation-form" onSubmit={handleSubmit} noValidate>
-        <div className="trip-observation-form__body">
-          {viagem ? (
-            <div className="trip-observation-form__context">
-              <Globe size={14} aria-hidden />
-              <span>
-                {formatTripDestinationDisplay(viagem.destino, viagem.destinoMeta)} · {formatTripDetailDate(viagem.dataPrevista)}
-              </span>
-            </div>
-          ) : null}
-
-          <InputText
-            label="Título"
-            value={form.titulo}
-            onChange={(event) => {
-              const titulo = event.target.value.slice(0, TITLE_MAX)
-              setForm((prev) => ({ ...prev, titulo }))
-              if (fieldErrors.titulo) {
-                setFieldErrors((prev) => {
-                  const next = { ...prev }
-                  delete next.titulo
-                  return next
-                })
-              }
-            }}
-            placeholder="Ex: Documentos necessários"
-            required
-            error={fieldErrors.titulo}
-          />
-
-          <Textarea
-            className="trip-observation-form__content"
-            label="Conteúdo"
-            value={form.conteudo}
-            onChange={(event) =>
-              setForm((prev) => ({
-                ...prev,
-                conteudo: event.target.value.slice(0, CONTENT_MAX),
-              }))
-            }
-            placeholder="Escreva sua observação, dica ou informação..."
-            maxLength={CONTENT_MAX}
-            resize="vertical"
-          />
-
-          <div className="trip-observation-form__info">
-            <Info size={16} aria-hidden />
-            <p>
-              O checklist e o link são opcionais. Use o que fizer sentido para sua observação.
-            </p>
-          </div>
-
-          <section className="trip-observation-form__panel">
-            <span className="ds-rotulo">Checklist (itens)</span>
-
-            {form.checklist.length > 0 ? (
-              <ul className="trip-observation-form__checklist">
-                {form.checklist.map((item) => (
-                  <li key={item.id} className="trip-observation-form__checklist-item">
-                    <div className="trip-observation-form__checklist-main">
-                      <Checkbox
-                        checked={item.concluido}
-                        onChange={(concluido) => toggleChecklistItem(item.id, concluido)}
-                        className="trip-observation-form__checklist-check"
-                      />
-                      <span
-                        className={`trip-observation-form__checklist-text${item.concluido ? ' is-done' : ''}`}
-                      >
-                        {item.texto}
-                      </span>
-                    </div>
-                    <IconButton
-                      variant="ghost"
-                      size="sm"
-                      ariaLabel="Remover item"
-                      icon={<Trash2 size={14} />}
-                      className="trip-observation-form__checklist-remove"
-                      onClick={() => removeChecklistItem(item.id)}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-
-            <div className="trip-observation-form__checklist-add">
-              <InputText
-                className="trip-observation-form__checklist-add-input"
-                value={newItemText}
-                onChange={(event) => setNewItemText(event.target.value.slice(0, 200))}
-                placeholder="Novo item do checklist..."
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault()
-                    addChecklistItem()
-                  }
-                }}
-              />
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                leftIcon={<Plus size={14} />}
-                onClick={addChecklistItem}
-              >
-                Adicionar
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
+          <>
+            {isEdit ? (
+              <Button type="button" variant="ghost" leftIcon={<Trash2 size={18} />} onClick={() => onDelete?.()}>
+                Excluir
               </Button>
-            </div>
-          </section>
-
-          <section className="trip-observation-form__panel">
-            <span className="ds-rotulo">Link útil</span>
-            <InputText
-              value={form.linkUrl}
-              onChange={(event) =>
-                setForm((prev) => ({ ...prev, linkUrl: event.target.value }))
-              }
-              placeholder="https://..."
-              type="url"
-            />
-            <p className="trip-observation-form__helper">
-              Adicione um link relacionado à sua observação.
-            </p>
-          </section>
-
-          {error ? <p className="trip-observation-form__error">{error}</p> : null}
-        </div>
-
-        <footer
-          className={`trip-observation-form__footer${isEdit ? ' trip-observation-form__footer--edit' : ''}`}
-        >
-          <Button
-            type="button"
-            variant="outline"
-            className="trip-observation-form__footer-cancel"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
-          {isEdit ? (
-            <Button
-              type="button"
-              variant="secondary"
-              className="trip-observation-form__delete-btn trip-observation-form__footer-delete"
-              leftIcon={<Trash2 size={14} />}
-              onClick={() => onDelete?.()}
-            >
-              Excluir
+            ) : null}
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancelar
             </Button>
+            <Button type="submit" loading={submitting}>
+              Salvar
+            </Button>
+          </>
+        }
+      >
+        <InputText
+          label="Título"
+          value={form.titulo}
+          maxLength={TITLE_MAX}
+          onChange={(event) => {
+            setForm((prev) => ({ ...prev, titulo: event.target.value }))
+            setFieldErrors({})
+          }}
+          placeholder="Documentos"
+          error={fieldErrors.titulo}
+        />
+        <Textarea
+          label="Anotação"
+          value={form.conteudo}
+          onChange={(event) => setForm((prev) => ({ ...prev, conteudo: event.target.value }))}
+          placeholder="Passaporte vale até março"
+          maxLength={CONTENT_MAX}
+          rows={3}
+        />
+        <Pergunta titulo="Lista pra marcar">
+          {form.checklist.length ? (
+            <ul className="lista-marcar">
+              {form.checklist.map((item) => (
+                <li key={item.id}>
+                  <Checkbox
+                    checked={item.concluido}
+                    onChange={(concluido) => toggleChecklistItem(item.id, concluido)}
+                    label={item.texto}
+                  />
+                  <IconButton
+                    variant="ghost"
+                    size="sm"
+                    ariaLabel={`Tirar ${item.texto}`}
+                    icon={<Trash2 size={17} />}
+                    onClick={() => removeChecklistItem(item.id)}
+                  />
+                </li>
+              ))}
+            </ul>
           ) : null}
-          <Button
-            type="submit"
-            variant="primary"
-            className="trip-observation-form__footer-save"
-            loading={submitting}
-          >
-            Salvar Observação
-          </Button>
-        </footer>
-      </form>
+          <div className="lista-marcar__nova">
+            <InputText
+              aria-label="Item novo da lista"
+              value={newItemText}
+              maxLength={200}
+              onChange={(event) => setNewItemText(event.target.value)}
+              placeholder="Casaco"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  addChecklistItem()
+                }
+              }}
+            />
+            <Button type="button" variant="secondary" leftIcon={<Plus size={18} />} onClick={addChecklistItem}>
+              Pôr na lista
+            </Button>
+          </div>
+        </Pergunta>
+        <InputText
+          label="Link"
+          value={form.linkUrl}
+          onChange={(event) => setForm((prev) => ({ ...prev, linkUrl: event.target.value }))}
+          placeholder="https://"
+          type="url"
+        />
+        {error ? (
+          <p className="pergunta__erro" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }
-

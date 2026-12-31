@@ -1,152 +1,111 @@
-import { Lightbulb, Pencil, Pause, Play, Plus, Trash2 } from 'lucide-react'
-import { formatPercent } from '@/utils/formatPercent.js'
+import { Check, Flag, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
-import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
-import { PulsoBadgeByKind } from '@/components/badges/PulsoBadge.jsx'
-import { badgeKindFromMetaStatus, badgeKindFromMetaTipo } from '@/components/badges/enumMappers.js'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import {
-  formatGoalDeadlineLabel,
-  getGoalInsight,
-  getGoalProgressVariant,
-} from '@/utils/goalStatusUtils.js'
-import { podeReceberAporte } from '@/utils/goalBalanceUtils.js'
-import { GoalIcon } from './goalIcons.jsx'
+import { Cena } from '@/components/illustrations/Cena.jsx'
+import { Cartaz } from '@/components/tela/Cartaz.jsx'
+import { calcProgressoMeta } from '@/utils/goalBalanceUtils.js'
+import { formatGoalDeadlineLabel, getGoalInsight } from '@/utils/goalStatusUtils.js'
+import { aparenciaDaMeta, DesenhoDaMeta } from './goalIcons.jsx'
 
-export function GoalCard({
-  meta,
-  onContribution,
-  onEdit,
-  onPause,
-  onResume,
-  onDelete,
-}) {
-  const status = meta.status ?? 'ATIVA'
-  const progressVariant = getGoalProgressVariant(status)
-  const insight = getGoalInsight(meta)
-  const statusKind = badgeKindFromMetaStatus(status)
-  const tipoKind = badgeKindFromMetaTipo(meta.tipo)
-  const percentual = Math.round(Number(meta.percentual) || 0)
-
+function Acao({ nome, meta, Icone, onClick }) {
   return (
-    <li className={`goal-card goal-card--${status.toLowerCase()}`}>
-      <div className="goal-card__body">
-        <GoalIcon nome={meta.nome} status={status} className="goal-card__icon" />
+    <Tooltip content={nome} bare>
+      <IconButton
+        variant="ghost"
+        size="sm"
+        ariaLabel={`${nome} ${meta.nome}`}
+        icon={<Icone size={18} />}
+        onClick={() => onClick?.(meta)}
+      />
+    </Tooltip>
+  )
+}
 
-        <div className="goal-card__content">
-          <header className="goal-card__header">
-            <div className="goal-card__heading">
-              <h3>{meta.nome}</h3>
-              <div className="goal-card__badges">
-                {tipoKind ? <PulsoBadgeByKind kind={tipoKind} size="sm" /> : null}
-                {statusKind ? <PulsoBadgeByKind kind={statusKind} size="sm" /> : null}
-              </div>
-            </div>
-            <span className="goal-card__deadline">{formatGoalDeadlineLabel(meta)}</span>
-          </header>
+/** Meta ativa em cartaz; pausada ou realizada em faixa curta. */
+export function GoalCard({ meta, onContribution, onEdit, onPause, onResume, onDelete }) {
+  const status = meta.status ?? 'ATIVA'
+  const { cena, cor } = aparenciaDaMeta(meta)
+  const { valorAtual, valorAlvo, valorRestante, percentual } = calcProgressoMeta(meta)
 
-          <div className="goal-card__progress-block">
-            <div className="goal-card__progress-head">
-              <span>
-                {formatCurrency(meta.valorAtual)} de {formatCurrency(meta.valorAlvo)}
-              </span>
-              <strong>{formatPercent(percentual)}</strong>
-            </div>
-            <ProgressBar
-              value={Number(meta.valorAtual)}
-              max={Number(meta.valorAlvo)}
-              variant={progressVariant}
-              size="lg"
-              className="goal-card__progress"
-            />
-          </div>
-
-          <p className="goal-card__insight">
-            <Lightbulb size={14} aria-hidden />
-            <span>{insight}</span>
+  if (status !== 'ATIVA') {
+    const feita = status === 'CONCLUIDA'
+    return (
+      <li className={`ds-card meta-curta${feita ? ' meta-curta--feita' : ''}`}>
+        <Cena id={cena} />
+        <div>
+          <h3>{meta.nome}</h3>
+          <p>
+            {feita
+              ? `${formatCurrency(valorAlvo)}. ${formatGoalDeadlineLabel(meta)}`
+              : `Pausada com ${formatCurrency(valorAtual)} de ${formatCurrency(valorAlvo)}`}
           </p>
         </div>
-
-        {status === 'CONCLUIDA' ? (
-          <aside className="goal-card__actions">
-            <span className="goal-card__completed-badge" aria-label="Meta concluída">
-              CONCLUÍDA
-            </span>
-            {/* PRD-12 (PULSO-TASK-201): abre o modal com o histórico para corrigir aportes (reabre a meta). */}
-            <div className="goal-card__toolbar" role="group" aria-label={`Ações de ${meta.nome}`}>
-              <IconButton
-                variant="ghost"
-                size="sm"
-                className="goal-card__toolbar-btn goal-card__edit"
-                ariaLabel={`Ver aportes da meta ${meta.nome}`}
-                icon={<Pencil size={14} />}
-                onClick={() => onEdit?.(meta)}
-              />
-            </div>
-          </aside>
-        ) : (
-          <aside className="goal-card__actions">
-            {podeReceberAporte(meta) ? (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="goal-card__contribute-btn"
-                leftIcon={<Plus size={14} />}
-                onClick={() => onContribution?.(meta)}
-              >
-                Aporte
-              </Button>
-            ) : null}
-
-            {status === 'ATIVA' ? (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="goal-card__pause-btn"
-                leftIcon={<Pause size={14} />}
-                onClick={() => onPause?.(meta)}
-              >
-                Pausar
-              </Button>
-            ) : null}
-
-            {status === 'PAUSADA' ? (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="goal-card__resume-btn"
-                leftIcon={<Play size={14} />}
-                onClick={() => onResume?.(meta)}
-              >
+        <span className="meta-curta__acoes">
+          {feita ? (
+            <>
+              <Acao nome="Ver o que guardou em" meta={meta} Icone={Pencil} onClick={onEdit} />
+              <i className="meta-curta__ok">
+                <Check size={18} aria-hidden="true" />
+              </i>
+            </>
+          ) : (
+            <>
+              <Acao nome="Editar" meta={meta} Icone={Pencil} onClick={onEdit} />
+              <Acao nome="Excluir" meta={meta} Icone={Trash2} onClick={onDelete} />
+              <Button variant="outline" size="sm" leftIcon={<Play size={16} />} onClick={() => onResume?.(meta)}>
                 Retomar
               </Button>
-            ) : null}
+            </>
+          )}
+        </span>
+      </li>
+    )
+  }
 
-            <div className="goal-card__toolbar" role="group" aria-label={`Ações de ${meta.nome}`}>
-              <IconButton
-                variant="ghost"
-                size="sm"
-                className="goal-card__toolbar-btn goal-card__edit"
-                ariaLabel={`Editar meta ${meta.nome}`}
-                icon={<Pencil size={14} />}
-                onClick={() => onEdit?.(meta)}
-              />
-              <IconButton
-                variant="ghost"
-                size="sm"
-                className="goal-card__toolbar-btn goal-card__delete"
-                ariaLabel={`Excluir meta ${meta.nome}`}
-                icon={<Trash2 size={14} />}
-                onClick={() => onDelete?.(meta)}
-              />
-            </div>
-          </aside>
+  return (
+    <Cartaz
+      as="li"
+      className="meta"
+      cena={cena}
+      cor={cor}
+      parte={percentual}
+      icone={<DesenhoDaMeta nome={meta.nome} size={18} />}
+      nome={meta.nome}
+      selo={`${Math.round(percentual)}%`}
+      canto={
+        <span className="cartaz__acoes">
+          <Acao nome="Editar" meta={meta} Icone={Pencil} onClick={onEdit} />
+          <Acao nome="Pausar" meta={meta} Icone={Pause} onClick={onPause} />
+          <Acao nome="Excluir" meta={meta} Icone={Trash2} onClick={onDelete} />
+        </span>
+      }
+      rodape={
+        <>
+          <span className={meta.vencida ? 'meta__prazo meta__prazo--passou' : 'meta__prazo'}>
+            <Flag size={15} aria-hidden="true" />
+            {formatGoalDeadlineLabel(meta)}
+          </span>
+          <button type="button" className="btn-heroi btn-heroi--claro" onClick={() => onContribution?.(meta)}>
+            <Plus size={18} aria-hidden="true" />
+            Guardar<span className="sr-only"> em {meta.nome}</span>
+          </button>
+        </>
+      }
+    >
+      <div>
+        {valorRestante > 0 ? (
+          <>
+            Faltam
+            <strong className="cartaz__valor">{formatCurrency(valorRestante)}</strong>
+          </>
+        ) : (
+          <strong className="cartaz__valor">Juntou tudo</strong>
         )}
+        {formatCurrency(valorAtual)} de {formatCurrency(valorAlvo)}
       </div>
-    </li>
+      <p className="cartaz__dica">{getGoalInsight(meta)}</p>
+    </Cartaz>
   )
 }

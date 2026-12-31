@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { getCurrencyFlagCode, getCurrencyFlagUrl } from '@/utils/currencyFlags.js'
 
 export function CurrencyFlag({ code, size = 20, className = '' }) {
   const flagCode = getCurrencyFlagCode(code)
   const src = getCurrencyFlagUrl(code)
+  const [falhou, setFalhou] = useState(null)
 
-  if (!src) {
+  if (!src || falhou === src) {
     return (
       <span
         className={`currency-flag currency-flag--fallback ${className}`.trim()}
@@ -26,6 +28,7 @@ export function CurrencyFlag({ code, size = 20, className = '' }) {
       className={`currency-flag ${className}`.trim()}
       loading="lazy"
       decoding="async"
+      onError={() => setFalhou(src)}
     />
   )
 }

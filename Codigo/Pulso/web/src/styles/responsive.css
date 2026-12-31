@@ -14,16 +14,9 @@
     padding-inline: 16px;
   }
 
-  .trips-chart__head,
-  .trips-list__head,
   .trip-detail-page__section-head {
     flex-wrap: wrap;
     align-items: stretch;
-  }
-
-  .trips-chart__select {
-    min-width: 0;
-    width: 100%;
   }
 
   .trip-detail-page__table {

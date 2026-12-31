@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { getSafeHttpUrl, isHttpUrl } from '@/utils/safeExternalUrl.js'
-import { TripDetailObservationsSection } from '@/components/features/trips/detail/TripDetailObservationsSection.jsx'
+import { TripAnotacoes } from '@/components/features/trips/TripQuadros.jsx'
 
 describe('safeExternalUrl (PULSO-TASK-176 / SEC-13)', () => {
   it('aceita apenas http e https', () => {
@@ -22,7 +22,7 @@ describe('safeExternalUrl (PULSO-TASK-176 / SEC-13)', () => {
 
   it('não renderiza link para observação gravada com javascript:', () => {
     render(
-      <TripDetailObservationsSection
+      <TripAnotacoes
         observacoes={[
           { id: 'o1', titulo: 'Perigoso', linkUrl: 'javascript:alert(1)', checklist: [] },
           { id: 'o2', titulo: 'Seguro', linkUrl: 'https://exemplo.com/roteiro', checklist: [] },

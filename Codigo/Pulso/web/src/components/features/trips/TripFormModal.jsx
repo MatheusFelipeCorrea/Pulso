@@ -1,18 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Info, Plus, Target, Trash2, TrendingUp } from 'lucide-react'
-import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
+import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
-import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
-import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { CurrencySearchPicker } from '@/components/features/trips/CurrencySearchPicker.jsx'
-import { DestinationSearchPicker } from '@/components/features/trips/DestinationSearchPicker.jsx'
-import { getGoalIcon } from '@/utils/goalIconRules.js'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
+import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
+import { VincularMeta } from '@/components/features/goals/VincularMeta.jsx'
+import { Mala } from '@/components/illustrations/desenhos/Mala.jsx'
+import { Cartaz } from '@/components/tela/Cartaz.jsx'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
 import * as moedaService from '@/services/moedaService.js'
 import * as viagemService from '@/services/viagemService.js'
-import { Mala } from '@/components/illustrations/desenhos/Mala.jsx'
+import { formatarCotacao } from '@/utils/cambio.js'
+import { formatTripDestinationDisplay } from '@/utils/tripDestinationDisplay.js'
+import { CurrencyFlag } from './CurrencyFlag.jsx'
+import { CurrencySearchPicker } from './CurrencySearchPicker.jsx'
+import { DestinationSearchPicker } from './DestinationSearchPicker.jsx'
+import { diasPraIr, falarFalta } from './falasDaViagem.js'
+import { usePaisagem } from './usePaisagem.js'
+
+const SEM_VIAGENS = []
 
 const emptyForm = () => ({
   destino: '',
@@ -25,20 +32,6 @@ const emptyForm = () => ({
   vincularGrupo: false,
   grupoId: null,
 })
-
-function formatRateValue(value) {
-  const amount = Number(value)
-  if (!Number.isFinite(amount)) return formatCurrency(0)
-  if (amount > 0 && amount < 0.01) {
-    return amount.toLocaleString('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-      minimumFractionDigits: 4,
-      maximumFractionDigits: 4,
-    })
-  }
-  return formatCurrency(amount)
-}
 
 export function TripFormModal({
   open,
@@ -60,25 +53,10 @@ export function TripFormModal({
   const [form, setForm] = useState(emptyForm)
   const [error, setError] = useState('')
   const [cotacao, setCotacao] = useState(null)
-  const [destinosTotal, setDestinosTotal] = useState(null)
-  const [destinosLoading, setDestinosLoading] = useState(false)
   const isEdit = Boolean(viagem) && !groupMode
   const isGroupEdit = Boolean(viagem) && groupMode
-  const isDomesticCurrency = form.moeda === 'BRL'
+  const paisagem = usePaisagem(form)
   const memberCount = grupo?.quantidadeMembros ?? grupo?.membros?.length ?? 0
-
-  const metaOptions = useMemo(
-    () =>
-      metas.map((meta) => {
-        const Icon = getGoalIcon(meta.nome)
-        return {
-          value: meta.id,
-          label: meta.nome,
-          icon: <Icon size={14} aria-hidden className="trip-form__meta-option-icon" />,
-        }
-      }),
-    [metas]
-  )
 
   const grupoOptions = useMemo(
     () =>
@@ -115,31 +93,6 @@ export function TripFormModal({
       setForm(emptyForm())
     }
   }, [open, viagem, defaultVincularMeta, groupMode])
-
-  useEffect(() => {
-    if (!open) return undefined
-
-    let active = true
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    setDestinosLoading(true)
-
-    viagemService
-      .listarDestinosViagem({ limit: 1 })
-      .then((data) => {
-        if (!active) return
-        setDestinosTotal(data.total ?? data.destinos?.length ?? null)
-      })
-      .catch(() => {
-        if (active) setDestinosTotal(null)
-      })
-      .finally(() => {
-        if (active) setDestinosLoading(false)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [open])
 
   useEffect(() => {
     if (!open || !viagem?.destino || form.destinoMeta?.catalogId) return
@@ -208,8 +161,6 @@ export function TripFormModal({
     }
   }, [open, form.moeda])
 
-  const selectedMeta = metas.find((meta) => meta.id === form.metaId)
-
   const handleSelectExistingTrip = (trip) => {
     if (!trip) {
       setForm((prev) => ({ ...prev, viagemVinculadaId: null }))
@@ -239,20 +190,20 @@ export function TripFormModal({
       !form.destinoMeta?.catalogId &&
       !form.destinoMeta?.geonameId
     ) {
-      setError('Selecione um destino da lista de sugestões ou uma viagem existente.')
+      setError('Escolhe um destino da lista que aparece quando você digita.')
       return
     }
     if (!form.dataPrevista) {
-      setError('Selecione a data prevista.')
+      setError('Escolhe quando você quer ir.')
       return
     }
     if (!groupMode && form.vincularMeta && !form.metaId) {
-      setError('Selecione uma meta para vincular.')
+      setError('Escolhe a meta dessa viagem.')
       return
     }
 
     if (!groupMode && form.vincularGrupo && !form.grupoId) {
-      setError('Selecione um grupo para vincular.')
+      setError('Escolhe o grupo.')
       return
     }
 
@@ -269,7 +220,7 @@ export function TripFormModal({
     try {
       await onSubmit?.(payload)
     } catch (err) {
-      setError(err.response?.data?.message ?? 'Não foi possível salvar a viagem.')
+      setError(err.response?.data?.message ?? 'Não consegui salvar a viagem.')
     }
   }
 
@@ -277,33 +228,71 @@ export function TripFormModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      size="lg"
-      className="trip-form-modal"
+      size="xl"
       capa={{
         titulo: isGroupEdit
-        ? 'Editar viagem do grupo'
-        : groupMode
-          ? 'Vincular viagem ao grupo'
-          : isEdit
-            ? 'Editar viagem'
-            : 'Pra onde vamos?',
-        texto: groupMode && grupo
-        ? `${grupo.nome}, ${memberCount} ${memberCount === 1 ? 'membro' : 'membros'}`
-        : 'Planeje sua próxima viagem.',
+          ? 'Editar viagem do grupo'
+          : groupMode
+            ? 'Viagem do grupo'
+            : isEdit
+              ? 'Editar viagem'
+              : 'Pra onde vamos?',
+        texto:
+          groupMode && grupo
+            ? `${grupo.nome}, ${memberCount} ${memberCount === 1 ? 'membro' : 'membros'}`
+            : 'Escolhe o lugar e o dia.',
         cor: 'azul',
         desenho: <Mala />,
       }}
     >
-      <form className="janela" onSubmit={handleSubmit} noValidate>
-        <div className="janela__corpo">
-          <div className="trip-form__field trip-form__field--destination">
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
+          <>
+            {isEdit || (isGroupEdit && onDelete) ? (
+              <Button
+                type="button"
+                variant="ghost"
+                leftIcon={<Trash2 size={18} />}
+                loading={deleting}
+                onClick={() => onDelete?.(viagem)}
+              >
+                {isGroupEdit ? 'Desvincular' : 'Excluir'}
+              </Button>
+            ) : null}
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={submitting}>
+              {isEdit || isGroupEdit ? 'Salvar alterações' : groupMode ? 'Pôr no grupo' : 'Criar viagem'}
+            </Button>
+          </>
+        }
+      >
+        <div className="com-previa">
+          <Cartaz
+            as="div"
+            claro
+            {...paisagem}
+            icone={<CurrencyFlag code={form.moeda} size={26} />}
+            nome={form.destino ? formatTripDestinationDisplay(form.destino, form.destinoMeta) : 'Seu destino'}
+            aviso={form.dataPrevista ? falarFalta(diasPraIr(form.dataPrevista.toISOString())) : null}
+          >
+            {cotacao && form.moeda !== 'BRL' ? (
+              <div>
+                1 {form.moeda} custa
+                <strong className="cartaz__valor">{formatarCotacao(cotacao.bid)}</strong>
+                Na hora de trocar o valor pode ser um pouco diferente.
+              </div>
+            ) : null}
+          </Cartaz>
+          <div className="com-previa__campos">
             <DestinationSearchPicker
+              label="Pra onde"
               destino={form.destino}
               destinoMeta={form.destinoMeta}
-              loading={destinosLoading}
-              totalDestinos={destinosTotal}
               onSearch={searchDestinos}
-              existingTrips={groupMode && !isGroupEdit ? existingTrips : []}
+              existingTrips={groupMode && !isGroupEdit ? existingTrips : SEM_VIAGENS}
               linkedTripId={form.viagemVinculadaId}
               onSelectExistingTrip={groupMode && !isGroupEdit ? handleSelectExistingTrip : undefined}
               onChange={({ destino, destinoMeta, moedaSugerida }) =>
@@ -315,194 +304,78 @@ export function TripFormModal({
                     moedaSugerida && catalog.some((item) => item.code === moedaSugerida) ? moedaSugerida : prev.moeda,
                 }))
               }
-              label={groupMode ? 'Destino da viagem' : 'Destino'}
-              placeholder={
-                groupMode
-                  ? 'Vincule uma viagem existente ou busque um destino...'
-                  : 'Ex: Vitória, Buenos Aires, Paris...'
-              }
+              placeholder={groupMode ? 'Uma viagem sua ou um lugar novo' : 'Vitória, Buenos Aires, Paris'}
             />
-          </div>
-
-          <div className="trip-form__field trip-form__field--currency">
+            <DatePicker
+              label="Quando"
+              value={form.dataPrevista}
+              onChange={(date) => setForm((prev) => ({ ...prev, dataPrevista: date, viagemVinculadaId: null }))}
+              minDate={new Date()}
+              placeholder="Escolher o dia"
+            />
             <CurrencySearchPicker
+              label="Moeda de lá"
               catalog={catalog}
               value={form.moeda}
-              onChange={(moeda) =>
-                setForm((prev) => ({
-                  ...prev,
-                  moeda,
-                  viagemVinculadaId: groupMode && prev.viagemVinculadaId ? null : prev.viagemVinculadaId,
-                }))
-              }
-              exclude={[]}
-              listMaxHeight="11rem"
-              label="Moeda local"
+              onChange={(moeda) => setForm((prev) => ({ ...prev, moeda, viagemVinculadaId: null }))}
             />
-
-            {catalog.length === 0 ? <p className="trip-form__hint">Carregando moedas disponíveis...</p> : null}
-
-            {cotacao && !isDomesticCurrency ? (
-              <div className="trip-form__rate-box">
-                <TrendingUp size={16} aria-hidden className="trip-form__rate-icon" />
-                <div className="trip-form__rate-copy">
-                  <strong>
-                    Cotação atual: {formatRateValue(cotacao.bid)} por 1 {cotacao.code}
-                  </strong>
-                  <span>
-                    Atualizado{' '}
-                    {cotacao.updatedAt
-                      ? new Date(cotacao.updatedAt).toLocaleString('pt-BR', {
-                          day: '2-digit',
-                          month: '2-digit',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })
-                      : 'recentemente'}
-                  </span>
-                </div>
-                {/* <Info size={14} aria-hidden className="trip-form__rate-info" /> */}
-                <Tooltip content="Cotação de referência (AwesomeAPI). O valor real pode variar na hora da compra.">
-                  <span className="trip-form__rate-info" tabIndex={0} role="img" aria-label="Sobre a cotação">
-                    <Info size={14} aria-hidden />
-                  </span>
-                </Tooltip>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="trip-form__field">
-            <DatePicker
-              label="Data prevista"
-              value={form.dataPrevista}
-              onChange={(date) =>
-                setForm((prev) => ({
-                  ...prev,
-                  dataPrevista: date,
-                  viagemVinculadaId: groupMode && prev.viagemVinculadaId ? null : prev.viagemVinculadaId,
-                }))
-              }
-              minDate={new Date()}
-              placeholder="Selecione uma data futura"
-            />
-          </div>
-
-          {!groupMode ? (
-            <>
-              <section className="trip-form__section">
-                <div className="trip-form__toggle-row">
-                  <span className="ds-rotulo">
-                    Vincular a uma meta financeira? <span className="trip-form__optional">(opcional)</span>
-                  </span>
-                  <Toggle
-                    checked={form.vincularMeta}
-                    onChange={(checked) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        vincularMeta: checked,
-                        metaId: checked ? prev.metaId : null,
-                      }))
-                    }
-                  />
-                </div>
-
+            {groupMode ? null : (
+              <>
+                <Toggle
+                  checked={form.vincularMeta}
+                  onChange={(vincularMeta) =>
+                    setForm((prev) => ({ ...prev, vincularMeta, metaId: vincularMeta ? prev.metaId : null }))
+                  }
+                  label="Juntar numa meta"
+                  description="Mostra quanto você já guardou pra essa viagem."
+                />
                 {form.vincularMeta ? (
-                  <div className="trip-form__nested">
-                    <Select
-                      value={form.metaId}
-                      onChange={(metaId) => setForm((prev) => ({ ...prev, metaId }))}
-                      options={metaOptions}
-                      placeholder="Selecione uma meta"
+                  <>
+                    <VincularMeta
+                      comNova={false}
+                      metas={metas}
+                      valor={{ metaId: form.metaId, nova: {} }}
+                      onChange={({ metaId }) => setForm((prev) => ({ ...prev, metaId }))}
                     />
-
-                    {selectedMeta ? (
-                      <div className="trip-form__meta-card">
-                        <Target size={16} aria-hidden className="trip-form__meta-card-icon" />
-                        <div>
-                          <strong>{selectedMeta.nome}</strong>
-                          <span>
-                            {formatCurrency(selectedMeta.valorAtual)} de {formatCurrency(selectedMeta.valorAlvo)} (
-                            {Math.round(Number(selectedMeta.percentual))}%)
-                          </span>
-                        </div>
-                      </div>
+                    <div>
+                      <Button type="button" variant="secondary" leftIcon={<Plus size={18} />} onClick={onCreateGoal}>
+                        Criar meta pra essa viagem
+                      </Button>
+                    </div>
+                  </>
+                ) : null}
+                {isEdit || !grupoOptions.length ? null : (
+                  <>
+                    <Toggle
+                      checked={form.vincularGrupo}
+                      onChange={(vincularGrupo) =>
+                        setForm((prev) => ({ ...prev, vincularGrupo, grupoId: vincularGrupo ? prev.grupoId : null }))
+                      }
+                      label="É de um grupo"
+                      description="Quem tá no grupo vê a viagem e os gastos dela."
+                    />
+                    {form.vincularGrupo ? (
+                      <Pergunta titulo="Qual grupo?">
+                        <Chips
+                          aria-label="Grupo"
+                          value={form.grupoId}
+                          onChange={(grupoId) => setForm((prev) => ({ ...prev, grupoId }))}
+                          options={grupoOptions}
+                        />
+                      </Pergunta>
                     ) : null}
-
-                    <button type="button" className="trip-form__dashed-btn" onClick={onCreateGoal}>
-                      <Plus size={14} aria-hidden />
-                      Criar nova meta para esta viagem
-                    </button>
-                  </div>
-                ) : null}
-              </section>
-
-              <section className="trip-form__section trip-form__section--muted">
-                <div className="trip-form__toggle-row">
-                  <span className="ds-rotulo">
-                    Esta viagem é de um grupo? <span className="trip-form__optional">(opcional)</span>
-                  </span>
-                  <Toggle
-                    checked={form.vincularGrupo}
-                    disabled={!grupoOptions.length}
-                    onChange={(checked) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        vincularGrupo: checked,
-                        grupoId: checked ? prev.grupoId : null,
-                      }))
-                    }
-                  />
-                </div>
-
-                {form.vincularGrupo ? (
-                  <Select
-                    value={form.grupoId}
-                    onChange={(value) => setForm((prev) => ({ ...prev, grupoId: value }))}
-                    options={grupoOptions}
-                    placeholder="Selecione um grupo"
-                  />
-                ) : null}
-                <p className="trip-form__hint">
-                  {grupoOptions.length
-                    ? 'A viagem será compartilhada com os membros do grupo selecionado.'
-                    : 'Participe de um grupo para vincular viagens compartilhadas.'}
-                </p>
-              </section>
-            </>
-          ) : null}
-
-          {error ? <p className="trip-form__error">{error}</p> : null}
+                  </>
+                )}
+              </>
+            )}
+          </div>
         </div>
-
-        <footer className="janela__rodape">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
-          <>
-            {isEdit || (isGroupEdit && onDelete) ? (
-              <Button
-                type="button"
-                variant="ghost"
-                className="trip-form__delete-btn"
-                leftIcon={<Trash2 size={14} />}
-                loading={deleting}
-                onClick={() => onDelete?.(viagem)}
-              >
-                {isGroupEdit ? 'Desvincular' : 'Excluir'}
-              </Button>
-            ) : null}
-            <Button type="submit" variant="primary" loading={submitting}>
-              {isGroupEdit
-                ? 'Salvar alterações'
-                : groupMode
-                  ? 'Vincular viagem'
-                  : isEdit
-                    ? 'Salvar alterações'
-                    : 'Criar viagem'}
-            </Button>
-          </>
-        </footer>
-      </form>
+        {error ? (
+          <p className="pergunta__erro" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

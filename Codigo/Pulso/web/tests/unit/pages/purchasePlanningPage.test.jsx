@@ -81,7 +81,7 @@ describe(
     fireEvent.click(buyCardBtn)
 
     expect(await screen.findByText('Registrar compra?')).toBeInTheDocument()
-    const toggle = screen.getByRole('switch', { name: /Registrar despesa automaticamente/i })
+    const toggle = screen.getByRole('switch', { name: 'Anotar como despesa' })
     expect(toggle).toHaveAttribute('aria-checked', 'true')
 
     const buttons = screen.getAllByRole('button', { name: /Comprei!/i })
@@ -101,7 +101,7 @@ describe(
     fireEvent.click(buyCardBtn)
 
     const toggle = await screen.findByRole('switch', {
-      name: /Registrar despesa automaticamente/i,
+      name: 'Anotar como despesa',
     })
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-checked', 'false')
@@ -145,21 +145,18 @@ describe(
 
     render(<PurchasePlanningPage />)
 
-    const novoBtn = await screen.findByRole('button', { name: /Novo Item/i })
+    const novoBtn = await screen.findByRole('button', { name: /Quero comprar/i })
     fireEvent.click(novoBtn)
 
-    const nomeInput = await screen.findByPlaceholderText(/Notebook Dell Inspiron/i)
+    const nomeInput = await screen.findByPlaceholderText(/Notebook pra faculdade/i)
     fireEvent.change(nomeInput, { target: { value: 'Bicicleta urbana' } })
 
-    const valorInput = screen.getByLabelText(/Valor estimado/i)
+    const valorInput = screen.getByLabelText(/Quanto custa/i)
     fireEvent.change(valorInput, { target: { value: '250000' } })
 
-    const categoriaTrigger = screen.getByLabelText('Categoria')
-    fireEvent.keyDown(categoriaTrigger, { key: 'ArrowDown' })
-    fireEvent.keyDown(categoriaTrigger, { key: 'ArrowDown' })
-    fireEvent.keyDown(categoriaTrigger, { key: 'Enter' })
+    fireEvent.click(screen.getByRole('button', { name: 'Eletrônicos' }))
 
-    const submitBtn = screen.getByRole('button', { name: /Adicionar item/i })
+    const submitBtn = screen.getByRole('button', { name: /Pôr na lista/i })
     fireEvent.click(submitBtn)
 
     await waitFor(() => {

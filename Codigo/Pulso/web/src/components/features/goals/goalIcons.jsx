@@ -1,17 +1,26 @@
+import { escolherCena } from '@/components/illustrations/cenas.js'
+import { corDoItem } from '@/components/tela/cores.js'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
 import { getGoalIcon } from '@/utils/goalIconRules.js'
 
-// eslint-disable-next-line react-refresh/only-export-components -- exporta utilitário junto do componente; afeta só o fast refresh em dev
-export { getGoalIcon } from '@/utils/goalIconRules.js'
+/** Paisagem e cor de uma meta, tiradas do nome. */
+// eslint-disable-next-line react-refresh/only-export-components -- função pura usada junto do ícone
+export const aparenciaDaMeta = (meta) => ({
+  cena: escolherCena(meta?.nome) ?? 'reserva',
+  cor: corDoItem(meta?.id ?? meta?.nome),
+})
 
-export function GoalIcon({ nome, status, className = '' }) {
-  const Icon = getGoalIcon(nome)
-  const tone =
-    status === 'CONCLUIDA' ? 'success' : status === 'PAUSADA' ? 'warning' : 'primary'
+/** Só o ícone que combina com o nome. */
+export function DesenhoDaMeta({ nome, size = 20 }) {
+  const Icone = getGoalIcon(nome)
+  // eslint-disable-next-line react-hooks/static-components -- vem de um mapa fixo, não é criado a cada desenho
+  return <Icone size={size} />
+}
 
+export function GoalIcon({ nome, id, tamanho = 40, estilo }) {
   return (
-    <span className={`goal-icon goal-icon--${tone} ${className}`.trim()} aria-hidden>
-      {/* eslint-disable-next-line react-hooks/static-components -- ícone vem de mapa estático, não é um componente novo a cada render */}
-      <Icon size={20} />
-    </span>
+    <Tile cor={corDoItem(id ?? nome)} tamanho={tamanho} estilo={estilo}>
+      <DesenhoDaMeta nome={nome} size={Math.round(tamanho * 0.48)} />
+    </Tile>
   )
 }

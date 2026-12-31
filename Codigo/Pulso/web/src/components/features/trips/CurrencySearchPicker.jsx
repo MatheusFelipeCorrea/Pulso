@@ -7,16 +7,18 @@ import { SelectChevron } from '@/design-system/components/selects/shared/SelectC
 import { selectDropdownVariants } from '@/design-system/components/selects/shared/select.styles.jsx'
 import { buildCurrencySelectOptions } from '@/components/features/trips/CurrencyFlag.jsx'
 
+const NENHUMA = []
+
 export function CurrencySearchPicker({
   catalog = [],
   value = '',
   onChange,
-  exclude = [],
+  exclude = NENHUMA,
   filterItems,
   label = null,
   className = '',
   listMaxHeight,
-  searchPlaceholder = 'Buscar por código ou nome...',
+  searchPlaceholder = 'Buscar moeda',
 }) {
   const [query, setQuery] = useState('')
   const { isOpen, toggle, close, ref } = useSelectDropdown()
@@ -31,8 +33,7 @@ export function CurrencySearchPicker({
     if (!term) return options
 
     return options.filter(
-      (option) =>
-        option.label.toLowerCase().includes(term) || option.value.toLowerCase().includes(term)
+      (option) => option.label.toLowerCase().includes(term) || option.value.toLowerCase().includes(term)
     )
   }, [options, query])
 
@@ -62,19 +63,21 @@ export function CurrencySearchPicker({
 
   return (
     <div className={`trip-currency-picker ${className}`.trim()}>
-      {label}
+      {label ? <span className="ds-rotulo">{label}</span> : null}
 
       <div ref={ref} className="relative">
-        <SelectTrigger open={isOpen} onClick={toggle}>
+        <SelectTrigger
+          open={isOpen}
+          onClick={toggle}
+          aria-label={[label, selectedOption?.label].filter(Boolean).join(', ') || undefined}
+        >
           {selectedOption ? (
             <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
               <span className="ds-select-option__icon">{selectedOption.icon}</span>
               <span className="truncate">{selectedOption.label}</span>
             </span>
           ) : (
-            <span className="flex-1 truncate text-left text-[var(--ds-color-placeholder)]">
-              Selecione uma moeda
-            </span>
+            <span className="flex-1 truncate text-left text-[var(--ds-color-placeholder)]">Selecione uma moeda</span>
           )}
           <SelectChevron open={isOpen} />
         </SelectTrigger>
@@ -97,7 +100,6 @@ export function CurrencySearchPicker({
                 <div className="trip-currency-picker__empty">
                   <Search size={28} aria-hidden />
                   <p>Nenhuma moeda encontrada</p>
-                  <span>Tente outro código ou nome.</span>
                 </div>
               ) : (
                 filteredOptions.map((option) => {
@@ -114,9 +116,7 @@ export function CurrencySearchPicker({
                     >
                       <span className="ds-select-option__icon">{option.icon}</span>
                       <span className="flex-1 truncate">{option.label}</span>
-                      {selected ? (
-                        <Check size={16} className="shrink-0 text-[var(--ds-color-primary-light)]" />
-                      ) : null}
+                      {selected ? <Check size={16} className="shrink-0 text-[var(--ds-color-primary-light)]" /> : null}
                     </button>
                   )
                 })

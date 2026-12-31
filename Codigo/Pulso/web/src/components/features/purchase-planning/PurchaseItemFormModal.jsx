@@ -1,227 +1,166 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { format } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
-import { Plus } from 'lucide-react'
-import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
+import { useEffect, useState } from 'react'
+import { Search } from 'lucide-react'
+import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
+import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { InputNumber } from '@/design-system/components/inputs/InputNumber/InputNumber.jsx'
+import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { Textarea } from '@/design-system/components/inputs/Textarea/Textarea.jsx'
-import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
-import { Select } from '@/design-system/components/selects/Select/Select.jsx'
-import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { inferirTipoMeta } from '@/utils/goalBalanceUtils.js'
 import {
-  CATEGORIA_OPTIONS,
-  PRIORIDADE_OPTIONS,
-  capitalizeNomeItem,
-} from '@/utils/purchasePlanningUtils.js'
-import { PurchaseItemImagePicker } from '@/components/features/purchase-planning/PurchaseItemImagePicker.jsx'
-import { PurchaseInstallmentGauge } from '@/components/features/purchase-planning/PurchaseInstallmentGauge.jsx'
-import {
-  GOAL_LINK_TABS,
-  GoalLinkModeToggle,
-} from '@/components/features/purchase-planning/GoalLinkModeToggle.jsx'
-import { getGoalIcon } from '@/utils/goalIconRules.js'
-import * as metaService from '@/services/metaService.js'
-import * as purchasePlanningService from '@/services/purchasePlanningService.js'
+  faltaNoVinculo,
+  semVinculo,
+  useMetasAtivas,
+  VincularMeta,
+  vinculoParaApi,
+} from '@/components/features/goals/VincularMeta.jsx'
 import { Sacola } from '@/components/illustrations/desenhos/Sacola.jsx'
+import { Cartaz } from '@/components/tela/Cartaz.jsx'
+import { EscolherFoto } from '@/components/tela/EscolherFoto.jsx'
+import { EscolherIcone } from '@/components/tela/Escolhas.jsx'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
+import { useFotoPrevia } from '@/hooks/useFotoPrevia.js'
+import * as purchasePlanningService from '@/services/purchasePlanningService.js'
+import {
+  calcComprometimentoParcela,
+  capitalizeNomeItem,
+  CATEGORIA_OPTIONS,
+  COMPROMETIMENTO_NIVEL,
+  formatComprometimentoPercentual,
+  getCategoryIconConfig,
+  PRIORIDADE_OPTIONS,
+} from '@/utils/purchasePlanningUtils.js'
+import { desenhoDoItem } from './fila.js'
 
-const emptyForm = () => ({
+const vazio = () => ({
   nome: '',
   valorEstimado: 0,
   prioridade: 'MEDIA',
-  // PULSO-TASK-208 (PRD-13b): null mantém inferência automática pelo nome quando não escolhida
+  // nula: a API escolhe pelo nome (PULSO-TASK-208)
   categoria: null,
   observacoes: '',
   linkProduto: '',
   imagemUrl: '',
   simularParcelas: true,
-  parcelas: 0,
-  vincularMeta: false,
-  metaId: null,
-  criarMeta: {
-    nome: '',
-    valorAlvo: 0,
-    prazo: null,
-  },
-  goalTab: GOAL_LINK_TABS.EXISTING,
+  parcelas: 10,
+  vincular: false,
+  vinculo: semVinculo(),
 })
 
-export function PurchaseItemFormModal({
-  open,
-  onClose,
-  onSubmit,
-  item = null,
-  submitting = false,
-  rendaMensal = 0,
-}) {
-  const [form, setForm] = useState(emptyForm)
-  const [imageFile, setImageFile] = useState(null)
-  const [imageFonte, setImageFonte] = useState(null)
-  const [buscandoImagem, setBuscandoImagem] = useState(false)
-  const [metas, setMetas] = useState([])
-  const [loadingMetas, setLoadingMetas] = useState(false)
-  const [error, setError] = useState('')
-  const isEdit = Boolean(item)
+const CONSELHO = {
+  [COMPROMETIMENTO_NIVEL.SAUDAVEL]: 'Cabe tranquilo.',
+  [COMPROMETIMENTO_NIVEL.ATENCAO]: 'Cabe apertado, pensa bem.',
+  [COMPROMETIMENTO_NIVEL.ARRISCADO]: 'É pesado pra sua renda.',
+}
 
-  const carregarMetas = useCallback(async (signal) => {
-    setLoadingMetas(true)
-    try {
-      const data = await metaService.buscarMetas(
-        { status: 'ATIVA', limite: 50, pagina: 1 },
-        { signal }
-      )
-      setMetas(data.metas ?? [])
-    } catch {
-      if (!signal?.aborted) setMetas([])
-    } finally {
-      if (!signal?.aborted) setLoadingMetas(false)
-    }
-  }, [])
+const FONTES = {
+  link_produto: 'Achei no link da loja.',
+  pagina_imagem: 'Achei na página do link.',
+  busca_internet: 'Achei na internet pelo nome.',
+}
+
+export function PurchaseItemFormModal({ open, onClose, onSubmit, item = null, submitting = false, rendaMensal = 0 }) {
+  const [form, setForm] = useState(vazio)
+  const [arquivo, setArquivo] = useState(null)
+  const [fonte, setFonte] = useState(null)
+  const [buscando, setBuscando] = useState(false)
+  const [semFoto, setSemFoto] = useState(null)
+  const [error, setError] = useState('')
+  const metas = useMetasAtivas(open && !item)
+  const previa = useFotoPrevia(arquivo)
+  const isEdit = Boolean(item)
+  const mudar = (campos) => setForm((f) => ({ ...f, ...campos }))
 
   useEffect(() => {
     if (!open) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- copia o item para o formulário ao abrir
     setError('')
+    setArquivo(null)
+    setFonte(null)
+    setForm(
+      item
+        ? {
+            ...vazio(),
+            nome: item.nome ?? '',
+            valorEstimado: Number(item.valorEstimado) || 0,
+            prioridade: item.prioridade ?? 'MEDIA',
+            categoria: item.categoria ?? 'OUTROS',
+            observacoes: item.observacoes ?? '',
+            linkProduto: item.linkProduto ?? '',
+            imagemUrl: item.imagemUrl ?? '',
+            simularParcelas: item.simularParcelas ?? true,
+            parcelas: item.parcelas ?? 12,
+          }
+        : vazio()
+    )
+  }, [open, item])
 
-    if (item) {
-      setForm({
-        nome: item.nome ?? '',
-        valorEstimado: Number(item.valorEstimado) || 0,
-        prioridade: item.prioridade ?? 'MEDIA',
-        categoria: item.categoria ?? 'OUTROS',
-        observacoes: item.observacoes ?? '',
-        linkProduto: item.linkProduto ?? '',
-        imagemUrl: item.imagemUrl ?? '',
-        simularParcelas: item.simularParcelas ?? true,
-        parcelas: item.parcelas ?? 12,
-        vincularMeta: false,
-        metaId: null,
-        criarMeta: {
-          nome: item.nome ? `Comprar: ${item.nome}` : '',
-          valorAlvo: Number(item.valorEstimado) || 0,
-          prazo: null,
-        },
-        goalTab: GOAL_LINK_TABS.EXISTING,
-      })
-    } else {
-      setForm(emptyForm())
-    }
-    setImageFile(null)
-    setImageFonte(null)
-
-    const controller = new AbortController()
-    carregarMetas(controller.signal)
-    return () => controller.abort()
-  }, [open, item, carregarMetas])
-
-  const metaOptions = useMemo(
-    () =>
-      metas.map((meta) => {
-        const Icon = getGoalIcon(meta.nome)
-        return {
-          value: meta.id,
-          label: meta.nome,
-          icon: <Icon size={14} aria-hidden />,
-          trailingText: formatCurrency(meta.valorAlvo),
-        }
-      }),
-    [metas]
-  )
-
-  const updateForm = (patch) => setForm((prev) => ({ ...prev, ...patch }))
+  const nome = form.nome.trim()
+  const link = form.linkProduto.trim()
+  const imagem = form.imagemUrl.trim()
+  const foto = previa || (imagem && semFoto !== imagem ? imagem : null)
+  const parcela = calcComprometimentoParcela(form.valorEstimado, form.parcelas, rendaMensal)
 
   const buscarImagem = async () => {
-    if (!form.nome.trim() && !form.linkProduto.trim() && !form.imagemUrl.trim()) {
-      setError('Informe o nome do item ou um link para buscar a imagem.')
+    if (!nome && !link && !imagem) {
+      setError('Diz o nome ou cola o link que eu procuro a foto.')
       return
     }
-
-    setBuscandoImagem(true)
+    setBuscando(true)
     setError('')
     try {
-      const resultado = await purchasePlanningService.resolverImagem({
-        nome: form.nome.trim() || undefined,
-        imagemUrl: form.imagemUrl.trim() || null,
-        linkProduto: form.linkProduto.trim() || null,
+      const achada = await purchasePlanningService.resolverImagem({
+        nome: nome || undefined,
+        imagemUrl: imagem || null,
+        linkProduto: link || null,
         buscarNaInternet: true,
       })
-      if (resultado?.imagemUrl) {
-        setImageFile(null)
-        updateForm({ imagemUrl: resultado.imagemUrl })
-        setImageFonte(resultado.fonte)
+      if (achada?.imagemUrl) {
+        setArquivo(null)
+        mudar({ imagemUrl: achada.imagemUrl })
+        setFonte(achada.fonte)
       } else {
-        setError('Não encontramos uma imagem. Tente outro link ou envie da galeria.')
+        setError('Não achei nenhuma foto. Tenta outro link ou escolhe uma sua.')
       }
     } catch (err) {
-      setError(err.response?.data?.message ?? 'Erro ao buscar imagem')
+      setError(err.response?.data?.message ?? 'Não consegui procurar a foto.')
     } finally {
-      setBuscandoImagem(false)
+      setBuscando(false)
     }
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    setError('')
-
-    if (!form.nome.trim()) {
-      setError('Informe o nome do item.')
-      return
-    }
-    if (!form.valorEstimado || form.valorEstimado <= 0) {
-      setError('Informe um valor estimado maior que zero.')
-      return
-    }
-
-    if (form.vincularMeta && !isEdit) {
-      if (form.goalTab === GOAL_LINK_TABS.EXISTING && !form.metaId) {
-        setError('Selecione uma meta ou desative o vínculo.')
-        return
-      }
-      if (form.goalTab === GOAL_LINK_TABS.CREATE && !form.criarMeta.prazo) {
-        setError('Informe o prazo da nova meta.')
-        return
-      }
-    }
-
-    const link = form.linkProduto.trim()
-    const imagem = form.imagemUrl.trim()
+    const falta = !nome
+      ? 'Diz o que você quer comprar.'
+      : !(form.valorEstimado > 0)
+        ? 'Diz mais ou menos quanto custa.'
+        : form.vincular && !isEdit
+          ? faltaNoVinculo(form.vinculo)
+          : null
+    setError(falta ?? '')
+    if (falta) return
 
     const payload = {
-      nome: capitalizeNomeItem(form.nome.trim()),
+      nome: capitalizeNomeItem(nome),
       valorEstimado: form.valorEstimado,
       prioridade: form.prioridade,
       ...(form.categoria ? { categoria: form.categoria } : {}),
       observacoes: form.observacoes.trim() || null,
       linkProduto: link || null,
-      imagemUrl: imageFile ? null : imagem || null,
-      buscarImagemAuto: !imagem && !imageFile,
+      imagemUrl: arquivo ? null : imagem || null,
+      buscarImagemAuto: !imagem && !arquivo,
       simularParcelas: form.simularParcelas,
       parcelas: form.parcelas,
+      ...(form.vincular && !isEdit ? { vincularMeta: true, ...vinculoParaApi(form.vinculo, `Comprar: ${nome}`) } : {}),
     }
-
-    if (!isEdit && form.vincularMeta) {
-      payload.vincularMeta = true
-      if (form.goalTab === GOAL_LINK_TABS.EXISTING) {
-        payload.metaId = form.metaId
-      } else {
-        payload.criarMeta = {
-          nome: form.criarMeta.nome.trim() || `Comprar: ${form.nome.trim()}`,
-          valorAlvo: form.criarMeta.valorAlvo || form.valorEstimado,
-          prazo: form.criarMeta.prazo.toISOString(),
-          tipo: inferirTipoMeta(form.criarMeta.prazo.toISOString()),
-        }
-      }
-    }
-
     try {
-      await onSubmit?.(payload, imageFile)
+      await onSubmit?.(payload, arquivo)
     } catch (err) {
-      setError(err.response?.data?.message ?? 'Não foi possível salvar o item.')
+      setError(err.response?.data?.message ?? 'Não consegui salvar.')
     }
   }
 
@@ -229,198 +168,181 @@ export function PurchaseItemFormModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      size="lg"
-      className="pp-form-modal"
+      size="xl"
       capa={{
-        titulo: isEdit ? 'Editar item' : 'O que você quer comprar?',
-        texto: 'Anote o desejo e veja se cabe no mês.',
+        titulo: isEdit ? 'Editar desejo' : 'O que você quer comprar?',
+        texto: 'Anota o desejo e vê se cabe no mês.',
         cor: 'laranja',
         desenho: <Sacola />,
       }}
     >
-      <form className="janela" onSubmit={handleSubmit} noValidate>
-        <div className="janela__corpo">
-          <InputText
-            label="Nome do item"
-            value={form.nome}
-            onChange={(event) => updateForm({ nome: event.target.value })}
-            placeholder="Ex.: Notebook Dell Inspiron"
-            required
-          />
-
-          <div className="pp-form__row">
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
+          <>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={submitting}>
+              {isEdit ? 'Salvar alterações' : 'Pôr na lista'}
+            </Button>
+          </>
+        }
+      >
+        <div className="com-previa">
+          <div className="com-previa__lado">
+            <Cartaz
+              as="div"
+              claro
+              cena={desenhoDoItem(form)}
+              foto={foto}
+              onFotoErro={() => setSemFoto(imagem)}
+              nome={capitalizeNomeItem(nome) || 'Seu desejo'}
+            >
+              <div>
+                <strong className="cartaz__valor">{formatCurrency(form.valorEstimado)}</strong>
+                {form.simularParcelas && form.valorEstimado > 0
+                  ? `ou ${form.parcelas}x de ${formatCurrency(parcela.parcela)}`
+                  : null}
+              </div>
+            </Cartaz>
+            <EscolherFoto
+              dica={FONTES[fonte] ?? 'Sem foto eu ponho um desenho.'}
+              temFoto={Boolean(arquivo || imagem)}
+              disabled={buscando}
+              onEscolher={(file) => {
+                setArquivo(file)
+                mudar({ imagemUrl: '' })
+              }}
+              onTirar={() => {
+                setArquivo(null)
+                setFonte(null)
+                mudar({ imagemUrl: '' })
+              }}
+            >
+              <Button
+                type="button"
+                variant="secondary"
+                leftIcon={<Search size={18} />}
+                loading={buscando}
+                onClick={buscarImagem}
+              >
+                Procurar
+              </Button>
+            </EscolherFoto>
+          </div>
+          <div className="com-previa__campos">
+            <InputText
+              label="O que é"
+              value={form.nome}
+              onChange={(e) => mudar({ nome: e.target.value })}
+              placeholder="Notebook pra faculdade"
+            />
             <InputMoney
-              label="Valor estimado"
+              label="Quanto custa"
+              size="large"
               value={form.valorEstimado}
-              onChange={(valorEstimado) => updateForm({ valorEstimado })}
-              required
+              onChange={(valorEstimado) => mudar({ valorEstimado })}
             />
-            <Select
-              label="Prioridade"
-              options={PRIORIDADE_OPTIONS}
-              value={form.prioridade}
-              onChange={(prioridade) => updateForm({ prioridade })}
-            />
-          </div>
-
-          <Select
-            label="Categoria"
-            options={CATEGORIA_OPTIONS}
-            value={form.categoria}
-            onChange={(categoria) => updateForm({ categoria })}
-            placeholder="Automática (pelo nome)"
-          />
-
-          <Textarea
-            className="pp-form__notes"
-            label="Observações"
-            value={form.observacoes}
-            onChange={(event) => updateForm({ observacoes: event.target.value })}
-            placeholder="Detalhes, cor, loja preferida..."
-            maxLength={300}
-            rows={3}
-          />
-
-          <InputText
-            label="Link do produto"
-            value={form.linkProduto}
-            onChange={(event) => updateForm({ linkProduto: event.target.value })}
-            placeholder="https://loja.com/produto..."
-            type="url"
-          />
-
-          <PurchaseItemImagePicker
-            nome={form.nome}
-            categoria={form.categoria || 'OUTROS'}
-            imagemUrl={form.imagemUrl}
-            onImagemUrlChange={(imagemUrl) => {
-              updateForm({ imagemUrl })
-              setImageFonte(null)
-            }}
-            file={imageFile}
-            onFileChange={setImageFile}
-            onBuscarImagem={buscarImagem}
-            buscando={buscandoImagem}
-            fonte={imageFonte}
-          />
-
-          <div className="pp-form__installment">
-            <Toggle
-              checked={form.simularParcelas}
-              onChange={(simularParcelas) => updateForm({ simularParcelas })}
-              label="Simulação de parcelamento"
-              description="Calcula o impacto das parcelas na sua renda."
-            />
-            {form.simularParcelas ? (
-              <>
-                <InputNumber
-                  label="Número de parcelas"
-                  value={form.parcelas}
-                  onChange={(parcelas) => updateForm({ parcelas })}
-                  min={1}
-                  max={48}
-                />
-                <PurchaseInstallmentGauge
-                  valorEstimado={form.valorEstimado}
-                  parcelas={form.parcelas}
-                  rendaMensal={rendaMensal}
-                />
-              </>
-            ) : null}
-          </div>
-
-          {!isEdit ? (
-            <div className="pp-form__goal-fields">
-              <Toggle
-                checked={form.vincularMeta}
-                onChange={(vincularMeta) => updateForm({ vincularMeta })}
-                label="Vincular a uma meta"
-                description="Acompanhe o progresso da compra com uma meta financeira."
+            <Pergunta titulo="Quanto você quer isso?">
+              <Chips
+                aria-label="Prioridade"
+                value={form.prioridade}
+                onChange={(prioridade) => mudar({ prioridade })}
+                options={PRIORIDADE_OPTIONS.map((p) => ({
+                  ...p,
+                  label: { ALTA: 'Muito', MEDIA: 'Quero', BAIXA: 'Pode esperar' }[p.value],
+                }))}
               />
-
-              {form.vincularMeta ? (
+            </Pergunta>
+            <Pergunta titulo="Tipo" dica="Se não escolher, eu descubro pelo nome.">
+              <EscolherIcone
+                rotulo="Tipo"
+                valor={form.categoria}
+                onChange={(categoria) =>
+                  mudar({ categoria: categoria === form.categoria && !isEdit ? null : categoria })
+                }
+                opcoes={CATEGORIA_OPTIONS.map((c) => {
+                  const { icon, color } = getCategoryIconConfig(c.value)
+                  return { ...c, label: c.value === 'CASA_ELETRODOMESTICOS' ? 'Casa' : c.label, icon: resolveBadgeIcon(icon, { size: 20 }), cor: color }
+                })}
+              />
+            </Pergunta>
+            <div className="desejo-parcelas">
+              <Toggle
+                checked={form.simularParcelas}
+                onChange={(simularParcelas) => mudar({ simularParcelas })}
+                label="Ver parcelado"
+                description="Comparo a parcela com a sua renda."
+              />
+              {form.simularParcelas ? (
                 <>
-                  <GoalLinkModeToggle
-                    value={form.goalTab}
-                    onChange={(goalTab) => updateForm({ goalTab })}
-                    existingSlot={
-                      loadingMetas ? (
-                        <SpinnerDots center label="Carregando metas..." />
-                      ) : (
-                        <Select
-                          options={metaOptions}
-                          value={form.metaId}
-                          onChange={(metaId) => updateForm({ metaId })}
-                          placeholder="Selecione uma meta ativa..."
-                        />
-                      )
-                    }
+                  <InputNumber
+                    label="Em quantas vezes"
+                    value={form.parcelas}
+                    onChange={(parcelas) => mudar({ parcelas })}
+                    min={1}
+                    max={48}
                   />
-
-                  {form.goalTab === GOAL_LINK_TABS.CREATE ? (
-                    <>
-                      <InputText
-                        label="Nome da meta"
-                        value={form.criarMeta.nome}
-                        onChange={(event) =>
-                          updateForm({
-                            criarMeta: { ...form.criarMeta, nome: event.target.value },
-                          })
-                        }
-                        placeholder="Ex.: Comprar notebook"
-                      />
-                      <InputMoney
-                        label="Valor alvo"
-                        value={form.criarMeta.valorAlvo}
-                        onChange={(valorAlvo) =>
-                          updateForm({
-                            criarMeta: { ...form.criarMeta, valorAlvo },
-                          })
-                        }
-                      />
-                      <DatePicker
-                        label="Prazo"
-                        value={form.criarMeta.prazo}
-                        onChange={(prazo) =>
-                          updateForm({
-                            criarMeta: { ...form.criarMeta, prazo },
-                          })
-                        }
-                        minDate={new Date()}
-                        placeholder="Selecione a data"
-                      />
-                      {form.criarMeta.prazo ? (
-                        <p className="pp-form__hint">
-                          Prazo:{' '}
-                          {format(form.criarMeta.prazo, "dd 'de' MMMM 'de' yyyy", {
-                            locale: ptBR,
-                          })}
-                        </p>
-                      ) : null}
-                    </>
+                  {form.valorEstimado > 0 ? (
+                    <p className="ds-dica" aria-live="polite">
+                      {rendaMensal > 0
+                        ? `${formatCurrency(parcela.parcela)} por mês, ${formatComprometimentoPercentual(parcela.percentual)} da sua renda. ${CONSELHO[parcela.nivel]}`
+                        : `${formatCurrency(parcela.parcela)} por mês. Conta sua renda em Configurações pra eu dizer se cabe.`}
+                    </p>
                   ) : null}
                 </>
               ) : null}
             </div>
-          ) : null}
-
-          {error ? <p className="pp-form__error">{error}</p> : null}
+            {isEdit ? null : (
+              <>
+                <Toggle
+                  checked={form.vincular}
+                  onChange={(vincular) =>
+                    mudar({ vincular, vinculo: semVinculo(nome ? `Comprar: ${nome}` : '', form.valorEstimado) })
+                  }
+                  label="Juntar numa meta"
+                  description="Você guarda aos poucos e acompanha quanto falta."
+                />
+                {form.vincular ? (
+                  <VincularMeta metas={metas} valor={form.vinculo} onChange={(vinculo) => mudar({ vinculo })} />
+                ) : null}
+              </>
+            )}
+            <InputText
+              label="Link do produto"
+              value={form.linkProduto}
+              onChange={(e) => mudar({ linkProduto: e.target.value })}
+              placeholder="https://"
+              type="url"
+            />
+            <InputText
+              label="Link da foto"
+              value={form.imagemUrl}
+              onChange={(e) => {
+                setArquivo(null)
+                setFonte(null)
+                mudar({ imagemUrl: e.target.value })
+              }}
+              placeholder="https://"
+              type="url"
+            />
+            <Textarea
+              label="Anotação"
+              value={form.observacoes}
+              onChange={(e) => mudar({ observacoes: e.target.value })}
+              placeholder="Cor, tamanho, loja preferida"
+              maxLength={300}
+              rows={2}
+            />
+          </div>
         </div>
-
-        <footer className="janela__rodape">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            loading={submitting}
-            leftIcon={isEdit ? null : <Plus size={16} />}
-          >
-            {isEdit ? 'Salvar alterações' : 'Adicionar item'}
-          </Button>
-        </footer>
-      </form>
+        {error ? (
+          <p className="pergunta__erro" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

@@ -109,6 +109,7 @@ export function calcComprometimentoParcela(valorEstimado, parcelas, rendaMensal)
 
 export function capitalizeNomeItem(nome) {
   const texto = String(nome ?? '').trim()
-  if (!texto) return texto
+  // "iPhone" e "eBike" já vêm escritos do jeito certo
+  if (!texto || /^.\p{Lu}/u.test(texto)) return texto
   return texto.charAt(0).toLocaleUpperCase('pt-BR') + texto.slice(1)
 }

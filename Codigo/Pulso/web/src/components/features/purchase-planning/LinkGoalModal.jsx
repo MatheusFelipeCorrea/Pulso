@@ -1,250 +1,87 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { format } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
-import { Link2, Package, Plus } from 'lucide-react'
-import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
+import { useEffect, useState } from 'react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
-import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
-import { Select } from '@/design-system/components/selects/Select/Select.jsx'
-import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { inferirTipoMeta } from '@/utils/goalBalanceUtils.js'
 import {
-  capitalizeNomeItem,
-  PRIORIDADE_LABELS,
-} from '@/utils/purchasePlanningUtils.js'
-import {
-  GOAL_LINK_TABS,
-  GoalLinkModeToggle,
-} from '@/components/features/purchase-planning/GoalLinkModeToggle.jsx'
-import { getGoalIcon } from '@/utils/goalIconRules.js'
-import * as metaService from '@/services/metaService.js'
+  faltaNoVinculo,
+  semVinculo,
+  useMetasAtivas,
+  VincularMeta,
+  vinculoParaApi,
+} from '@/components/features/goals/VincularMeta.jsx'
 import { Potes } from '@/components/illustrations/desenhos/Potes.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
+import { capitalizeNomeItem } from '@/utils/purchasePlanningUtils.js'
 
-const emptyCreateMeta = () => ({
-  nome: '',
-  valorAlvo: 0,
-  prazo: null,
-})
-
-export function LinkGoalModal({
-  open,
-  onClose,
-  onSubmit,
-  item,
-  submitting = false,
-}) {
-  const [tab, setTab] = useState(GOAL_LINK_TABS.EXISTING)
-  const [metas, setMetas] = useState([])
-  const [loadingMetas, setLoadingMetas] = useState(false)
-  const [metaId, setMetaId] = useState(null)
-  const [ajustarMetaValor, setAjustarMetaValor] = useState(true)
-  const [criarMeta, setCriarMeta] = useState(emptyCreateMeta)
+export function LinkGoalModal({ open, onClose, onSubmit, item, submitting = false }) {
+  const metas = useMetasAtivas(open)
+  const [vinculo, setVinculo] = useState(semVinculo)
+  const [ajustar, setAjustar] = useState(true)
   const [error, setError] = useState('')
-
-  const carregarMetas = useCallback(async (signal) => {
-    setLoadingMetas(true)
-    try {
-      const data = await metaService.buscarMetas(
-        { status: 'ATIVA', limite: 50, pagina: 1 },
-        { signal }
-      )
-      setMetas(data.metas ?? [])
-    } catch {
-      if (!signal?.aborted) setMetas([])
-    } finally {
-      if (!signal?.aborted) setLoadingMetas(false)
-    }
-  }, [])
 
   useEffect(() => {
     if (!open) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    setTab(GOAL_LINK_TABS.EXISTING)
-    setMetaId(null)
-    setAjustarMetaValor(true)
-    setCriarMeta({
-      ...emptyCreateMeta(),
-      nome: item?.nome ? `Comprar: ${item.nome}` : '',
-      valorAlvo: Number(item?.valorEstimado) || 0,
-    })
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- começa limpo a cada item
+    setVinculo(semVinculo(item?.nome ? `Comprar: ${item.nome}` : '', Number(item?.valorEstimado) || 0))
+    setAjustar(true)
     setError('')
+  }, [open, item])
 
-    const controller = new AbortController()
-    carregarMetas(controller.signal)
-    return () => controller.abort()
-  }, [open, item, carregarMetas])
-
-  const metaOptions = useMemo(
-    () =>
-      metas.map((meta) => {
-        const Icon = getGoalIcon(meta.nome)
-        return {
-          value: meta.id,
-          label: meta.nome,
-          icon: <Icon size={14} aria-hidden />,
-          trailingText: formatCurrency(meta.valorAlvo),
-        }
-      }),
-    [metas]
-  )
-
-  const selectedMeta = metas.find((meta) => meta.id === metaId)
-  const itemNome = capitalizeNomeItem(item?.nome)
+  if (!item) return null
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    setError('')
-
-    if (tab === GOAL_LINK_TABS.EXISTING) {
-      if (!metaId) {
-        setError('Selecione uma meta para vincular.')
-        return
-      }
-    } else if (!criarMeta.prazo) {
-      setError('Informe o prazo da nova meta.')
-      return
-    }
-
-    const payload =
-      tab === GOAL_LINK_TABS.EXISTING
-        ? { metaId, ajustarMetaValor }
-        : {
-            ajustarMetaValor,
-            criarMeta: {
-              nome: criarMeta.nome.trim() || `Comprar: ${item?.nome ?? 'item'}`,
-              valorAlvo: criarMeta.valorAlvo || Number(item?.valorEstimado) || 0,
-              prazo: criarMeta.prazo.toISOString(),
-              tipo: inferirTipoMeta(criarMeta.prazo.toISOString()),
-            },
-          }
-
+    const falta = faltaNoVinculo(vinculo)
+    setError(falta ?? '')
+    if (falta) return
     try {
-      await onSubmit?.(payload)
+      await onSubmit?.({ ...vinculoParaApi(vinculo, `Comprar: ${item.nome}`), ajustarMetaValor: ajustar })
     } catch (err) {
-      setError(err.response?.data?.message ?? 'Não foi possível vincular a meta.')
+      setError(err.response?.data?.message ?? 'Não consegui ligar a meta.')
     }
   }
-
-  if (!item) return null
 
   return (
     <Modal
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="pp-form-modal"
       capa={{
-        titulo: 'Vincular meta',
+        titulo: 'Juntar numa meta',
+        texto: `${capitalizeNomeItem(item.nome)}, ${formatCurrency(Number(item.valorEstimado))}`,
         cor: 'rosa',
         desenho: <Potes />,
       }}
     >
-      <form className="janela" onSubmit={handleSubmit} noValidate>
-        <div className="janela__corpo">
-          <div className="pp-link-goal-item">
-            <span className="pp-link-goal-item__icon" aria-hidden>
-              <Package size={18} />
-            </span>
-            <div className="pp-link-goal-item__copy">
-              <strong>
-                {itemNome} — {formatCurrency(item.valorEstimado)}
-              </strong>
-            </div>
-            {item.prioridade ? (
-              <span className={`pp-link-goal-item__priority pp-link-goal-item__priority--${item.prioridade.toLowerCase()}`}>
-                {PRIORIDADE_LABELS[item.prioridade]}
-              </span>
-            ) : null}
-          </div>
-
-          <GoalLinkModeToggle
-            value={tab}
-            onChange={setTab}
-            existingSlot={
-              loadingMetas ? (
-                <SpinnerDots center label="Carregando metas..." />
-              ) : metaOptions.length ? (
-                <>
-                  <Select
-                    options={metaOptions}
-                    value={metaId}
-                    onChange={setMetaId}
-                    placeholder="Selecione uma meta ativa..."
-                    required
-                  />
-                  {selectedMeta ? (
-                    <p className="pp-form__hint">
-                      Progresso atual: {formatCurrency(selectedMeta.valorAtual)} de{' '}
-                      {formatCurrency(selectedMeta.valorAlvo)} (
-                      {Math.round(Number(selectedMeta.percentual) || 0)}%)
-                    </p>
-                  ) : null}
-                  <Toggle
-                    checked={ajustarMetaValor}
-                    onChange={setAjustarMetaValor}
-                    label="Ajustar valor alvo da meta"
-                    description={`Atualizar meta para ${formatCurrency(item.valorEstimado)} (valor do item).`}
-                  />
-                </>
-              ) : (
-                <p className="pp-form__hint">
-                  Nenhuma meta ativa encontrada. Use a opção &quot;Criar nova meta&quot;.
-                </p>
-              )
-            }
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
+          <>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={submitting}>
+              Vincular
+            </Button>
+          </>
+        }
+      >
+        <VincularMeta metas={metas} valor={vinculo} onChange={setVinculo} />
+        {vinculo.metaId && vinculo.metaId !== 'nova' ? (
+          <Toggle
+            checked={ajustar}
+            onChange={setAjustar}
+            label="Mudar o valor da meta"
+            description={`Ela passa a ser de ${formatCurrency(Number(item.valorEstimado))}, o preço do item.`}
           />
-
-          {tab === GOAL_LINK_TABS.CREATE ? (
-            <>
-              <InputText
-                label="Nome da meta"
-                value={criarMeta.nome}
-                onChange={(event) =>
-                  setCriarMeta((prev) => ({ ...prev, nome: event.target.value }))
-                }
-                placeholder="Ex.: Comprar notebook"
-              />
-              <InputMoney
-                label="Valor alvo"
-                value={criarMeta.valorAlvo}
-                onChange={(valorAlvo) => setCriarMeta((prev) => ({ ...prev, valorAlvo }))}
-              />
-              <DatePicker
-                label="Prazo"
-                value={criarMeta.prazo}
-                onChange={(prazo) => setCriarMeta((prev) => ({ ...prev, prazo }))}
-                minDate={new Date()}
-                placeholder="Selecione a data"
-              />
-              {criarMeta.prazo ? (
-                <p className="pp-form__hint">
-                  Prazo: {format(criarMeta.prazo, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
-                </p>
-              ) : null}
-            </>
-          ) : null}
-
-          {error ? <p className="pp-form__error">{error}</p> : null}
-        </div>
-
-        <footer className="janela__rodape">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            loading={submitting}
-            leftIcon={tab === GOAL_LINK_TABS.CREATE ? <Plus size={16} /> : <Link2 size={16} />}
-          >
-            {tab === GOAL_LINK_TABS.CREATE ? 'Criar e vincular' : 'Vincular'}
-          </Button>
-        </footer>
-      </form>
+        ) : null}
+        {error ? (
+          <p className="pergunta__erro" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

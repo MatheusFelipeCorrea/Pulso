@@ -71,7 +71,7 @@ describe('TripsPage', { timeout: 15000 }, () => {
         <TripsPage />
       </MemoryRouter>
     )
-    expect(await screen.findByText('Viagens e Moedas')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Viagens' })).toBeInTheDocument()
   })
 
   it('mantém a lista de viagens quando a cotação falha (PULSO-TASK-214 / BUG-19)', async () => {
@@ -149,7 +149,7 @@ describe('TripDetailPage', { timeout: 15000 }, () => {
       </MemoryRouter>
     )
 
-    expect(await screen.findByText('Valor estimado (USD)')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Gastos previstos' })).toBeInTheDocument()
     expect(screen.getAllByText(/US\$\s?100,00/).length).toBeGreaterThanOrEqual(2)
     expect(screen.getAllByText(/≈ R\$\s?500,00/).length).toBe(2)
     expect(screen.getAllByText(/US\$\s?200,00/).length).toBeGreaterThanOrEqual(1)

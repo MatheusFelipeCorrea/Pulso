@@ -1,64 +1,23 @@
-import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { useState } from 'react'
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ExternalLink,
-  Link2,
-  Pencil,
-  Trash2,
-  Unlink,
-  XCircle,
-} from 'lucide-react'
+import { CircleAlert, CircleCheck, ExternalLink, Link2, Pencil, Trash2, Unlink } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
-import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { Cartaz } from '@/components/tela/Cartaz.jsx'
 import {
-  COMPROMETIMENTO_COLORS,
-  COMPROMETIMENTO_NIVEL,
-  PRIORIDADE_LABELS,
   capitalizeNomeItem,
+  COMPROMETIMENTO_NIVEL,
   formatComprometimentoPercentual,
-  formatMesesParaComprar,
-  getCategoryIconConfig,
+  PRIORIDADE_LABELS,
 } from '@/utils/purchasePlanningUtils.js'
-
-const PRIORIDADE_DOT = {
-  ALTA: '#EF4444',
-  MEDIA: '#F59E0B',
-  BAIXA: '#22C55E',
-}
-
-function SimulationStatusIcon({ nivel }) {
-  if (nivel === COMPROMETIMENTO_NIVEL.ARRISCADO) {
-    return <XCircle size={14} aria-hidden />
-  }
-  if (nivel === COMPROMETIMENTO_NIVEL.ATENCAO) {
-    return <AlertTriangle size={14} aria-hidden />
-  }
-  return <CheckCircle2 size={14} aria-hidden />
-}
-
-function PriorityTag({ prioridade }) {
-  const label = PRIORIDADE_LABELS[prioridade]
-  const dot = PRIORIDADE_DOT[prioridade]
-  if (!label || !dot) return null
-
-  return (
-    <span
-      className="pp-item-card__priority"
-      style={{ borderColor: `color-mix(in srgb, ${dot} 50%, transparent)` }}
-    >
-      <span className="pp-item-card__priority-dot" style={{ background: dot }} aria-hidden />
-      {label}
-    </span>
-  )
-}
+import { getSafeHttpUrl } from '@/utils/safeExternalUrl.js'
+import { desenhoDoItem, falarQuando } from './fila.js'
 
 export function PurchaseItemCard({
   item,
+  naFila,
   sobraMensal = 0,
   onLinkGoal,
   onUnlinkGoal,
@@ -68,195 +27,105 @@ export function PurchaseItemCard({
   buying = false,
   unlinking = false,
 }) {
-  const categoryConfig = getCategoryIconConfig(item.categoria)
-  const meta = item.meta
-  const percentualMeta = meta ? Math.round(Number(meta.percentual) || 0) : 0
-  const mesesLabel = formatMesesParaComprar(item.mesesParaComprar)
-  const semSobraMensal = item.mesesParaComprar == null
-  const [imageError, setImageError] = useState(false)
-  const showPhoto = item.imagemUrl && !imageError
+  const [semFoto, setSemFoto] = useState(null)
+  const { meta } = item
+  const nome = capitalizeNomeItem(item.nome)
+  const link = getSafeHttpUrl(item.linkProduto)
+  const foto = item.imagemUrl && semFoto !== item.imagemUrl ? item.imagemUrl : null
 
   return (
-    <li className="pp-item-card">
-      <div className="pp-item-card__left">
-        <div
-          className={`pp-item-card__media${showPhoto ? ' pp-item-card__media--photo' : ''}`}
-          style={
-            showPhoto
-              ? undefined
-              : {
-                  background: `linear-gradient(160deg, color-mix(in srgb, ${categoryConfig.color} 22%, var(--ds-color-surface-elevated)), color-mix(in srgb, ${categoryConfig.color} 8%, var(--ds-color-surface)))`,
-                }
-          }
-        >
-          {showPhoto ? (
-            <img
-              src={item.imagemUrl}
-              alt=""
-              onError={() => setImageError(true)}
-            />
-          ) : (
-            resolveBadgeIcon(categoryConfig.icon, { size: 36 })
-          )}
-        </div>
-
-        <div className="pp-item-card__info">
-          <h3>{capitalizeNomeItem(item.nome)}</h3>
-          <PriorityTag prioridade={item.prioridade} />
-          <strong className="pp-item-card__value">{formatCurrency(item.valorEstimado)}</strong>
-          <div className="pp-item-card__savings">
-            <span className="pp-item-card__savings-line">
-              Sobra atual: <strong>{formatCurrency(sobraMensal)}/mês</strong>
-            </span>
-            <span className="pp-item-card__savings-line">
-              {semSobraMensal ? (
-                <span className="pp-item-card__savings-highlight">Sem sobra mensal</span>
-              ) : (
-                <>
-                  Compra à vista em{' '}
-                  <span className="pp-item-card__savings-highlight">~{mesesLabel}</span>
-                </>
-              )}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="pp-item-card__divider" aria-hidden />
-
-      <div className="pp-item-card__panel">
-        {item.simulacoes?.length ? (
-          <div className="pp-item-card__simulations">
-            <span className="pp-item-card__simulations-label">Simulação de parcelamento</span>
-            <div className="pp-item-card__simulations-box">
-              <ul className="pp-item-card__simulations-list">
-                {item.simulacoes.map((sim) => {
-                  // parcela maior que a sobra atual não pode parecer aprovada
-                  const naoCabe = Number(sim.parcela) > Number(sobraMensal)
-                  const nivel =
-                    naoCabe && sim.nivel !== COMPROMETIMENTO_NIVEL.ARRISCADO ? COMPROMETIMENTO_NIVEL.ATENCAO : sim.nivel
-                  const tone = COMPROMETIMENTO_COLORS[nivel] ?? '#94A3B8'
-                  return (
-                    <li key={`${item.id}-${sim.parcelas}`} className="pp-item-card__simulation-row">
-                      <span className="pp-item-card__simulation-copy">
-                        <strong>
-                          {sim.parcelas}x de {formatCurrency(sim.parcela)}
-                        </strong>
-                        <span className="pp-item-card__simulation-arrow" aria-hidden>
-                          →
-                        </span>
-                        <span>
-                          compromete {formatComprometimentoPercentual(sim.percentual)} da renda
-                        </span>
-                      </span>
-                      <Tooltip content={naoCabe ? 'A parcela é maior que a sua sobra mensal' : null}>
-                        <span
-                          className="pp-item-card__simulation-icon"
-                          style={{ color: tone }}
-                          aria-label={naoCabe ? 'A parcela é maior que a sua sobra mensal' : undefined}
-                        >
-                          <SimulationStatusIcon nivel={nivel} />
-                        </span>
-                      </Tooltip>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          </div>
-        ) : null}
-
-        {meta ? (
-          <div className="pp-item-card__goal">
-            <span className="pp-item-card__goal-label">Meta vinculada: {meta.nome}</span>
-            <div className="pp-item-card__goal-row">
-              <ProgressBar
-                value={Number(meta.valorAtual)}
-                max={Number(meta.valorAlvo)}
-                variant="primary"
-                size="md"
-                className="pp-item-card__goal-progress"
-              />
-              <span className="pp-item-card__goal-values">
-                {formatCurrency(meta.valorAtual)} / {formatCurrency(meta.valorAlvo)}
-              </span>
-              <strong className="pp-item-card__goal-percent">{percentualMeta}%</strong>
-            </div>
-          </div>
-        ) : null}
-
-        {item.observacoes ? <p className="pp-item-card__notes">{item.observacoes}</p> : null}
-
-        {item.linkProduto ? (
-          <a
-            className="pp-item-card__link"
-            href={item.linkProduto}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ver produto
-            <ExternalLink size={13} aria-hidden />
-          </a>
-        ) : null}
-
-        <div className="pp-item-card__actions" role="group" aria-label={`Ações de ${item.nome}`}>
-          <div className="pp-item-card__actions-primary">
-            {meta ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="pp-item-card__link-btn"
-                leftIcon={<Unlink size={14} />}
-                loading={unlinking}
-                onClick={() => onUnlinkGoal?.(item)}
-              >
-                Desvincular meta
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="pp-item-card__link-btn"
-                leftIcon={<Link2 size={14} />}
-                onClick={() => onLinkGoal?.(item)}
-              >
-                Vincular meta
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              className="pp-item-card__buy-btn"
-              leftIcon={<CheckCircle2 size={14} />}
-              loading={buying}
-              onClick={() => onBuy?.(item)}
-            >
-              Comprei!
-            </Button>
-          </div>
-          <div className="pp-item-card__actions-secondary">
+    <Cartaz
+      as="li"
+      claro
+      className="desejo"
+      cena={desenhoDoItem(item)}
+      foto={foto}
+      onFotoErro={() => setSemFoto(item.imagemUrl)}
+      nome={nome}
+      selo={
+        PRIORIDADE_LABELS[item.prioridade] ? `Prioridade ${PRIORIDADE_LABELS[item.prioridade].toLowerCase()}` : null
+      }
+      aviso={naFila && naFila.daqui !== null ? falarQuando(naFila) : null}
+      canto={
+        <span className="cartaz__acoes">
+          <Tooltip content="Editar" bare>
             <IconButton
-              variant="outline"
+              variant="ghost"
               size="sm"
-              className="pp-item-card__icon-action"
-              ariaLabel={`Editar ${item.nome}`}
-              icon={<Pencil size={14} />}
+              ariaLabel={`Editar ${nome}`}
+              icon={<Pencil size={18} />}
               onClick={() => onEdit?.(item)}
             />
+          </Tooltip>
+          <Tooltip content="Excluir" bare>
             <IconButton
-              variant="outline"
+              variant="ghost"
               size="sm"
-              className="pp-item-card__icon-action pp-item-card__icon-action--danger"
-              ariaLabel={`Excluir ${item.nome}`}
-              icon={<Trash2 size={14} />}
+              ariaLabel={`Excluir ${nome}`}
+              icon={<Trash2 size={18} />}
               onClick={() => onDelete?.(item)}
             />
-          </div>
-        </div>
+          </Tooltip>
+        </span>
+      }
+      rodape={
+        <>
+          <Button
+            variant="outline"
+            leftIcon={meta ? <Unlink size={18} /> : <Link2 size={18} />}
+            loading={unlinking}
+            onClick={() => (meta ? onUnlinkGoal : onLinkGoal)?.(item)}
+          >
+            {meta ? 'Desvincular meta' : 'Vincular meta'}
+          </Button>
+          <Button leftIcon={<CircleCheck size={18} />} loading={buying} onClick={() => onBuy?.(item)}>
+            Comprei!
+          </Button>
+        </>
+      }
+    >
+      <div>
+        <strong className="cartaz__valor">{formatCurrency(Number(item.valorEstimado))}</strong>
+        {item.categoriaLabel ?? item.categoria}
       </div>
-    </li>
+      {meta ? (
+        <div className="desejo__meta">
+          <span>
+            Juntando em <b>{meta.nome}</b>
+          </span>
+          <ProgressBar value={Number(meta.valorAtual)} max={Number(meta.valorAlvo)} size="md" />
+          <span>
+            {formatCurrency(Number(meta.valorAtual))} de {formatCurrency(Number(meta.valorAlvo))}
+          </span>
+        </div>
+      ) : null}
+      {item.simulacoes?.length ? (
+        <ul className="desejo__parcelas" aria-label={`Parcelando ${nome}`}>
+          {item.simulacoes.map((s) => {
+            // parcela maior que a sobra do mês não pode parecer aprovada
+            const naoCabe = Number(s.parcela) > Number(sobraMensal)
+            const bom = !naoCabe && s.nivel === COMPROMETIMENTO_NIVEL.SAUDAVEL
+            return (
+              <li key={s.parcelas} data-bom={bom || undefined}>
+                {bom ? <CircleCheck size={17} aria-hidden="true" /> : <CircleAlert size={17} aria-hidden="true" />}
+                <span>
+                  <b>
+                    {s.parcelas}x de {formatCurrency(Number(s.parcela))}
+                  </b>
+                  {formatComprometimentoPercentual(s.percentual)} da renda
+                  {naoCabe ? ', mais do que costuma sobrar' : ''}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+      {item.observacoes ? <p className="desejo__nota">{item.observacoes}</p> : null}
+      {link ? (
+        <a className="link-tela" href={link} target="_blank" rel="noopener noreferrer">
+          Ver produto <ExternalLink size={15} aria-hidden="true" />
+        </a>
+      ) : null}
+    </Cartaz>
   )
 }

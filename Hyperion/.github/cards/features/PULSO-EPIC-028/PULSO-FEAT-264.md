@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-264"
 title: "Meus planos no visual novo"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null
@@ -29,10 +29,10 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ## ✅ Critérios de aceite
 
-- [ ] Metas
-- [ ] Planejar compra
-- [ ] Viagens e moedas
-- [ ] Nenhuma função que existe hoje deixa de funcionar
+- [x] Metas
+- [x] Planejar compra
+- [x] Viagens e moedas
+- [x] Nenhuma função que existe hoje deixa de funcionar
 
 ## 🔗 Sub-issues
 
@@ -44,6 +44,7 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Metas, Planejar compra e Viagens no desenho novo em 31/12/2026
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

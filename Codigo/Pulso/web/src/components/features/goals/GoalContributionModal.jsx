@@ -1,161 +1,137 @@
-import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Clock } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
-import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { calcProgressoMeta } from '@/utils/goalBalanceUtils.js'
-import { GoalIcon } from './goalIcons.jsx'
 import { Potes } from '@/components/illustrations/desenhos/Potes.jsx'
+import { Cartaz } from '@/components/tela/Cartaz.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
+import { calcProgressoMeta, roundMoney } from '@/utils/goalBalanceUtils.js'
+import { aparenciaDaMeta, DesenhoDaMeta } from './goalIcons.jsx'
+
+/** Valores prontos que cabem no que falta, sem repetir. */
+// eslint-disable-next-line react-refresh/only-export-components -- função pura testada junto do componente
+export function atalhosDeAporte(meta) {
+  const { valorRestante } = calcProgressoMeta(meta)
+  const vistos = new Set()
+  return [
+    { nome: 'Pra chegar no prazo', valor: Number(meta?.valorMensalSugerido) },
+    { nome: 'Igual ao último', valor: Number(meta?.aportes?.[0]?.valor) },
+    { nome: 'Completar', valor: valorRestante },
+  ].filter(({ valor }) => {
+    if (!(valor > 0) || valor > valorRestante || vistos.has(valor)) return false
+    vistos.add(valor)
+    return true
+  })
+}
 
 export function GoalContributionModal({ open, onClose, onSubmit, submitting = false, meta = null }) {
   const [valor, setValor] = useState(0)
   const [data, setData] = useState(new Date())
   const [error, setError] = useState('')
-
-  const saldo = useMemo(() => (meta ? calcProgressoMeta(meta) : null), [meta])
+  const metaId = meta?.id
 
   useEffect(() => {
-    if (!open || !meta) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
+    if (!open || !metaId) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- limpa a janela ao abrir em outra meta
     setError('')
     setValor(0)
     setData(new Date())
-  }, [open, meta?.id])
+  }, [open, metaId])
 
-  const preview = useMemo(() => {
-    if (!saldo || valor <= 0) return null
-    const novoAtual = Math.min(saldo.valorAlvo, saldo.valorAtual + valor)
-    const novoRestante = Math.max(0, saldo.valorAlvo - novoAtual)
-    const percentual = saldo.valorAlvo > 0 ? (novoAtual / saldo.valorAlvo) * 100 : 0
-    return { novoAtual, novoRestante, percentual }
-  }, [saldo, valor])
+  if (!meta) return null
 
-  const excedeLimite = Boolean(saldo && valor > saldo.valorRestante)
+  const { valorAlvo, valorAtual, valorRestante } = calcProgressoMeta(meta)
+  const passou = valor > valorRestante
+  const novo = Math.min(valorAlvo, roundMoney(valorAtual + valor))
+  const falta = roundMoney(valorAlvo - novo)
+  const parte = valorAlvo > 0 ? (novo / valorAlvo) * 100 : 0
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
-
-    if (!valor || valor <= 0) {
-      setError('Informe um valor maior que zero.')
+    if (!(valor > 0)) {
+      setError('Diz quanto você vai guardar.')
       return
     }
-    if (excedeLimite) {
-      setError(`O valor do aporte não pode ultrapassar ${formatCurrency(saldo.valorRestante)}.`)
-      return
-    }
-
+    if (passou) return
     try {
-      await onSubmit?.({
-        valor,
-        data: data.toISOString(),
-      })
+      await onSubmit?.({ valor, data: data.toISOString() })
     } catch (err) {
-      setError(err.response?.data?.message ?? 'Não foi possível registrar o aporte.')
+      setError(err.response?.data?.message ?? 'Não consegui guardar. Tenta de novo?')
     }
   }
-
-  if (!meta) return null
 
   return (
     <Modal
       isOpen={open}
       onClose={onClose}
-      size="md"
-      className="goal-contribution-modal"
+      size="xl"
       capa={{
         titulo: 'Guardar dinheiro',
-        texto: 'O valor entra na sua meta.',
+        texto: 'Eu só anoto. Quem move o dinheiro é você, no banco.',
         cor: 'rosa',
         desenho: <Potes />,
       }}
     >
-      <form className="janela" onSubmit={handleSubmit} noValidate>
-        <div className="janela__corpo">
-          <div className="goal-contribution-form__meta-card">
-            <div className="goal-contribution-form__meta">
-              <GoalIcon nome={meta.nome} status={meta.status} />
-              <div>
-                <strong>{meta.nome}</strong>
-                <span className="goal-contribution-form__meta-subtitle">Progresso atual</span>
-              </div>
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
+          <>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={submitting} disabled={passou}>
+              {valor > 0 && !passou ? `Guardar ${formatCurrency(valor)}` : 'Guardar'}
+            </Button>
+          </>
+        }
+      >
+        <div className="com-previa">
+          <Cartaz
+            as="div"
+            {...aparenciaDaMeta(meta)}
+            parte={parte}
+            icone={<DesenhoDaMeta nome={meta.nome} size={18} />}
+            nome={meta.nome}
+            selo={`${Math.round(parte)}%`}
+          >
+            <div aria-live="polite">
+              {falta > 0 ? (valor > 0 ? 'Vão faltar' : 'Faltam') : 'Com esse valor'}
+              <strong className="cartaz__valor">{falta > 0 ? formatCurrency(falta) : 'você chega lá'}</strong>
+              {formatCurrency(novo)} de {formatCurrency(valorAlvo)}
             </div>
-
-            <div className="goal-contribution-form__progress-block">
-              <p className="goal-contribution-form__progress-headline goal-contribution-form__progress-headline--success">
-                {formatCurrency(saldo.valorAtual)}{' '}
-                <span>de {formatCurrency(saldo.valorAlvo)} ({Math.round(saldo.percentual)}%)</span>
-              </p>
-              <ProgressBar value={saldo.valorAtual} max={saldo.valorAlvo} variant="success" size="lg" />
-              <div className="goal-contribution-form__progress-range goal-contribution-form__progress-range--success">
-                <span>{formatCurrency(saldo.valorAtual)}</span>
-                <span>{formatCurrency(saldo.valorAlvo)}</span>
-              </div>
+          </Cartaz>
+          <div className="com-previa__campos">
+            <InputMoney
+              label="Quanto vai guardar"
+              size="large"
+              value={valor}
+              onChange={setValor}
+              error={
+                passou
+                  ? `Faltam só ${formatCurrency(valorRestante)} pra essa meta. Diminui o valor.`
+                  : error || undefined
+              }
+            />
+            <div className="ds-chips" role="group" aria-label="Valores prontos">
+              {atalhosDeAporte(meta).map((a) => (
+                <button
+                  key={a.nome}
+                  type="button"
+                  className={`ds-chip${valor === a.valor ? ' ds-chip--ativo' : ''}`}
+                  aria-pressed={valor === a.valor}
+                  onClick={() => setValor(a.valor)}
+                >
+                  {a.nome} {formatCurrency(a.valor)}
+                </button>
+              ))}
             </div>
+            <DatePicker label="Quando" value={data} onChange={setData} maxDate={new Date()} />
           </div>
-
-          <InputMoney
-            className="goal-contribution-form__valor-input"
-            label="Valor do aporte"
-            value={valor}
-            onChange={setValor}
-            helperText={`Valor disponível para aportar: ${formatCurrency(saldo.valorRestante)}`}
-          />
-
-          <DatePicker
-            label="Data"
-            value={data}
-            onChange={setData}
-            maxDate={new Date()}
-          />
-
-          {preview ? (
-            <section className="goal-contribution-form__preview">
-              <span className="ds-rotulo">Preview</span>
-              <p>Após este aporte:</p>
-              <div className="goal-contribution-form__progress-block">
-                <p className="goal-contribution-form__progress-headline goal-contribution-form__progress-headline--success">
-                  {formatCurrency(preview.novoAtual)}{' '}
-                  <span>de {formatCurrency(saldo.valorAlvo)} ({Math.round(preview.percentual)}%)</span>
-                </p>
-                <ProgressBar value={preview.novoAtual} max={saldo.valorAlvo} variant="primary" size="lg" />
-                <div className="goal-contribution-form__progress-range goal-contribution-form__progress-range--primary">
-                  <span>{formatCurrency(preview.novoAtual)}</span>
-                  <span>{formatCurrency(saldo.valorAlvo)}</span>
-                </div>
-              </div>
-              <p className="goal-contribution-form__remaining">
-                <Clock size={14} aria-hidden />
-                Faltam {formatCurrency(preview.novoRestante)} para concluir sua meta
-              </p>
-            </section>
-          ) : null}
-
-          {excedeLimite ? (
-            <div className="goal-contribution-form__warning" role="alert">
-              <AlertTriangle size={16} aria-hidden />
-              <div>
-                <strong>O valor do aporte não pode ultrapassar {formatCurrency(saldo.valorRestante)}</strong>
-                <span>Esse é o valor restante para atingir sua meta.</span>
-              </div>
-            </div>
-          ) : null}
-
-          {error ? <p className="goal-contribution-form__error">{error}</p> : null}
         </div>
-
-        <footer className="janela__rodape">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="primary" loading={submitting} disabled={excedeLimite}>
-            Registrar aporte
-          </Button>
-        </footer>
-      </form>
+      </CorpoDaJanela>
     </Modal>
   )
 }
