@@ -70,3 +70,75 @@
   width: 100%;
   height: 100%;
 }
+
+/* Vale: o mês em forma de paisagem */
+.vale-ceu {
+  --vale-sol: #ffffff;
+  --vale-nuvem: #ffffff;
+  --vale-longe: #c4b5fd;
+  --vale-morro: #7c3aed;
+  --vale-perto: #5b21b6;
+  --vale-chao: #3b0764;
+  --vale-arvore: #2e1065;
+  background: #fbcfe8;
+  color: #210a4c;
+  transition: background-color 600ms ease;
+}
+
+.vale-ceu[data-hora='1'] {
+  --vale-sol: #fef08a;
+  background: #bae6fd;
+}
+
+.vale-ceu[data-hora='2'] {
+  --vale-sol: #fef3c7;
+  background: #c7d2fe;
+}
+
+.vale-ceu[data-hora='3'] {
+  --vale-sol: #fef3c7;
+  background: #fdba74;
+}
+
+.dark .vale-ceu {
+  --vale-sol: #fef9c3;
+  --vale-nuvem: #4c1d95;
+  --vale-longe: #4c1d95;
+  --vale-morro: #6d28d9;
+  --vale-perto: #3b0764;
+  --vale-chao: #210a4c;
+  --vale-arvore: #1e0b45;
+  background: #2e1065;
+  color: #ffffff;
+}
+
+.dark .vale-ceu[data-hora='1'] {
+  background: #1e1b4b;
+}
+
+.dark .vale-ceu[data-hora='2'] {
+  background: #172554;
+}
+
+.dark .vale-ceu[data-hora='3'] {
+  background: #3b0764;
+}
+
+.vale {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.vale__sol {
+  transition: transform 700ms var(--ds-ease-move), fill 600ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vale-ceu,
+  .vale__sol {
+    transition: none;
+  }
+}

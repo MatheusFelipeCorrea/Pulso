@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Loader2 } from 'lucide-react'
 import { useDispatch } from 'react-redux'
-import { AuthLayout } from '@/components/layouts/AuthLayout'
-import { Button, Alert, useToast } from '@/design-system/components'
+import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { AuthLayout, Recado } from '@/components/layouts/AuthLayout'
+import { useToast } from '@/design-system/components'
 import { exchangeOAuth, getMe } from '@/services/authService'
 import { setUser } from '@/store/slices/authSlice'
 import { DEFAULT_AUTHENTICATED_ROUTE } from '@/config/defaultAuthenticatedRoute.js'
@@ -45,43 +45,19 @@ export default function AuthCallback() {
     completeLogin()
   }, [dispatch, error, exchange, navigate, toast])
 
-  if (error) {
+  if (error || !exchange) {
     return (
-      <AuthLayout activeAuth="login" heroVariant="login">
-        <div className="auth-card text-center">
-          <h1 className="auth-card-title">Não foi possível entrar</h1>
-          <p className="auth-card-subtitle">
-            {message || 'A autenticação com Google não pôde ser concluída.'}
-          </p>
-          <div className="mt-6 text-left">
-            <Alert
-              type="error"
-              title="O que fazer agora?"
-              message="Tente novamente com Google ou faça login com email e senha."
-            />
-          </div>
-          <Link to="/login" className="mt-8 block">
-            <Button variant="primary" size="lg" fullWidth>
-              Voltar ao Login
-            </Button>
-          </Link>
-        </div>
-      </AuthLayout>
-    )
-  }
-
-  if (!exchange) {
-    return (
-      <AuthLayout activeAuth="login" heroVariant="login">
-        <div className="auth-card text-center">
-          <h1 className="auth-card-title">Link inválido</h1>
-          <p className="auth-card-subtitle">
-            Não encontramos credenciais válidas neste link.
-          </p>
-          <Link to="/login" className="mt-8 block">
-            <Button variant="primary" size="lg" fullWidth>
-              Ir para o Login
-            </Button>
+      <AuthLayout activeAuth="login" titulo="Não deu pra entrar" humor="preocupado">
+        <div className="entrar__campos">
+          <h2>Tenta mais uma vez</h2>
+          <Recado tom="erro">
+            {error
+              ? message || 'O Google não terminou a entrada.'
+              : 'Esse link não tem o que eu preciso pra te reconhecer.'}
+          </Recado>
+          <p>Pode ser com o Google de novo ou com seu email e senha.</p>
+          <Link to="/login" className="publico-botao publico-botao--largo">
+            Voltar pra entrar
           </Link>
         </div>
       </AuthLayout>
@@ -89,16 +65,10 @@ export default function AuthCallback() {
   }
 
   return (
-    <AuthLayout activeAuth="login" heroVariant="login">
-      <div className="auth-card flex flex-col items-center justify-center py-12 text-center">
-        <Loader2
-          className="animate-spin text-[#7C3AED]"
-          size={40}
-          strokeWidth={1.75}
-        />
-        <p className="mt-4 text-sm text-[var(--ds-color-text-secondary)]">
-          Entrando no Pulso...
-        </p>
+    <AuthLayout activeAuth="login" titulo="Oi de novo">
+      <div className="entrar__campos">
+        <SpinnerDots center label="Entrando" />
+        <p className="entrar__meio">Tô te colocando pra dentro.</p>
       </div>
     </AuthLayout>
   )

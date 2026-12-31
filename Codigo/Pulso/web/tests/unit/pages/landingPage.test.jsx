@@ -29,7 +29,7 @@ function renderLanding() {
   )
 }
 
-const landingTitle = () => document.querySelector('.landing-hero__title')
+const landingTitle = () => screen.queryByRole('heading', { level: 1 })
 
 describe('LandingPage — sessão (PULSO-TASK-223 / PRD-16)', { timeout: 20000 }, () => {
   it('usuário com sessão: não renderiza a landing enquanto o GET /me não termina', () => {

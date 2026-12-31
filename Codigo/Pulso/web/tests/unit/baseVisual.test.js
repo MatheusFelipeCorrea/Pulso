@@ -88,7 +88,8 @@ describe('cores do protótipo', () => {
 })
 
 describe('cor escrita à mão', () => {
-  const IGNORAR = ['design-system/styles/tokens.css', 'styles/globals.css']
+  // a marca do Google tem cor obrigatória
+  const IGNORAR = ['design-system/styles/tokens.css', 'styles/globals.css', 'components/features/auth/GoogleIcon.jsx']
   const contar = (arquivo) => (semComentarios(ler(`src/${arquivo}`)).match(/#[0-9a-fA-F]{3,8}\b(?![\w-])/g) || []).length
 
   it('não existe no design system', () => {
@@ -110,17 +111,15 @@ describe('cor escrita à mão', () => {
 })
 
 describe('letra', () => {
-  // miniaturas desenhadas: são ilustração, não texto para ler
-  const MINIATURAS = ['styles/landing.css']
   const PERMITIDO = /^(var\(--ds-font-size-[\w]+\)|inherit|0|[\d.]+em|clamp\(var\(--ds-font-size-\w+\),[^;]*, var\(--ds-font-size-\w+\)\))( !important)?$/
 
-  it('usa só a escala de 13 a 58', () => {
+  it('usa só a escala de 13 a 86', () => {
     const degraus = Object.entries(claro).filter(([n]) => /^font-size-\d\d$/.test(n)).map(([, v]) => parseInt(v, 10))
-    expect(degraus).toEqual([13, 14, 15, 16, 18, 21, 26, 34, 46, 58])
+    expect(degraus).toEqual([13, 14, 15, 16, 18, 21, 26, 34, 46, 58, 86])
 
     const fora = []
     for (const arquivo of arquivos(SRC)) {
-      if (MINIATURAS.includes(arquivo) || arquivo.endsWith('tokens.css') || arquivo.includes('reportPdf')) continue
+      if (arquivo.endsWith('tokens.css') || arquivo.includes('reportPdf')) continue
       const linhas = semComentarios(ler(`src/${arquivo}`)).split('\n')
       let seletor = ''
       linhas.forEach((linha, i) => {

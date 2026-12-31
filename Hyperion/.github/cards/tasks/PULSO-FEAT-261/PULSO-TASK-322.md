@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-322"
 title: "Termos, privacidade e página não encontrada"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null
@@ -34,9 +34,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Texto legível, com até 80 letras por linha
-- [ ] Claro e escuro, de 390px a 1440px, sem rolagem lateral
-- [ ] Funciona só com o teclado e com leitor de tela
+- [x] Texto legível, com até 80 letras por linha
+- [x] Claro e escuro, de 390px a 1440px, sem rolagem lateral
+- [x] Funciona só com o teclado e com leitor de tela
 
 ## 🔗 Depende de
 
@@ -47,6 +47,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Termos e privacidade com índice e resumo por parte
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

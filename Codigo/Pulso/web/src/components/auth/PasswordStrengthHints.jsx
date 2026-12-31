@@ -7,16 +7,16 @@ export function PasswordStrengthBar({ password }) {
   const strength = getPasswordStrength(password)
 
   return (
-    <div className="auth-password-strength">
-      <p className="auth-password-strength__label">
+    <div className="forca-senha">
+      <p className="forca-senha__label">
         Força da senha:{' '}
         <strong style={{ color: strength.color }}>{strength.label}</strong>
       </p>
-      <div className="auth-password-strength__bar" aria-hidden="true">
+      <div className="forca-senha__bar" aria-hidden="true">
         {[0, 1, 2, 3].map((index) => (
           <span
             key={index}
-            className="auth-password-strength__segment"
+            className="forca-senha__segment"
             style={{
               backgroundColor:
                 index < strength.segments ? strength.fillColor : undefined,
@@ -30,24 +30,17 @@ export function PasswordStrengthBar({ password }) {
 
 export function PasswordRulesChecklist({ password }) {
   return (
-    <div className="auth-password-rules">
-      <p className="auth-password-rules__title">Sua senha deve conter:</p>
-      <ul className="auth-password-rules__grid">
-        {PASSWORD_RULES.map((rule) => {
-          const passed = rule.test(password)
-          return (
-            <li
-              key={rule.id}
-              className={`auth-password-rules__item${passed ? ' auth-password-rules__item--passed' : ''}`}
-            >
-              <span className="auth-password-rules__check" aria-hidden="true">
-                {passed ? <Check size={14} strokeWidth={2.5} /> : null}
-              </span>
-              {rule.label}
-            </li>
-          )
-        })}
-      </ul>
-    </div>
+    <ul className="regras-senha" aria-label="Regras da senha">
+      {PASSWORD_RULES.map((rule) => {
+        const passou = rule.test(password ?? '')
+        return (
+          <li key={rule.id} className={passou ? 'regras-senha__ok' : undefined}>
+            <span aria-hidden="true">{passou ? <Check size={14} strokeWidth={3} /> : null}</span>
+            {rule.label}
+            {passou ? <span className="sr-only">, ok</span> : null}
+          </li>
+        )
+      })}
+    </ul>
   )
 }

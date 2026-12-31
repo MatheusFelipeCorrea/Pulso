@@ -1,1 +1,1 @@
-export { AuthLayout } from './AuthLayout.jsx'
+export { AuthLayout, EntrarComGoogle, Recado } from './AuthLayout.jsx'

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-321"
 title: "Entrar, criar conta e recuperar senha"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null
@@ -36,10 +36,10 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Entrar com email, com Google e recuperar senha continuam funcionando
-- [ ] O gerenciador de senhas do navegador preenche os campos
-- [ ] Claro e escuro, de 390px a 1440px, sem rolagem lateral
-- [ ] Funciona só com o teclado e com leitor de tela
+- [x] Entrar com email, com Google e recuperar senha continuam funcionando
+- [x] O gerenciador de senhas do navegador preenche os campos
+- [x] Claro e escuro, de 390px a 1440px, sem rolagem lateral
+- [x] Funciona só com o teclado e com leitor de tela
 
 ## 🔗 Depende de
 
@@ -50,6 +50,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Entrar, criar conta, recuperar e confirmar no desenho novo; navegador preenche a senha
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

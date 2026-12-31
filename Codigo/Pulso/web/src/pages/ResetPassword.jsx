@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { UserRound, ArrowLeft, Shield, Loader2, XCircle } from 'lucide-react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AuthLayout } from '@/components/layouts/AuthLayout'
-import { Button, InputPassword, Alert, useToast } from '@/design-system/components'
-import {
-  PasswordRulesChecklist,
-  PasswordStrengthBar,
-} from '@/components/auth/PasswordStrengthHints'
+import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { AuthLayout, Recado } from '@/components/layouts/AuthLayout'
+import { Button, InputPassword, useToast } from '@/design-system/components'
+import { PasswordRulesChecklist } from '@/components/auth/PasswordStrengthHints'
 import { allPasswordRulesPassed } from '@/utils/passwordStrength'
 import { resetPasswordSchema } from '@/schemas/authSchemas'
 import * as authService from '@/services/authService'
@@ -23,12 +20,7 @@ export default function ResetPassword() {
   const [errorMessage, setErrorMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const {
-    control,
-    handleSubmit,
-    watch,
-    formState: { errors },
-  } = useForm({
+  const { control, handleSubmit, watch, setValue } = useForm({
     resolver: zodResolver(resetPasswordSchema),
     mode: 'onChange',
     defaultValues: {
@@ -38,11 +30,7 @@ export default function ResetPassword() {
   })
 
   const senha = watch('senha')
-  const confirmarSenha = watch('confirmarSenha')
-
-  const allRulesPassed = allPasswordRulesPassed(senha)
-  const passwordsMatch = senha && confirmarSenha && senha === confirmarSenha
-  const canSubmit = allRulesPassed && passwordsMatch && !isSubmitting
+  const canSubmit = allPasswordRulesPassed(senha) && !isSubmitting
 
   useEffect(() => {
     if (validatedRef.current || !token) return
@@ -53,9 +41,7 @@ export default function ResetPassword() {
         await authService.validateResetToken(token)
         setPageStatus('ready')
       } catch (error) {
-        setErrorMessage(
-          error.response?.data?.message || 'Link expirado ou inválido.'
-        )
+        setErrorMessage(error.response?.data?.message || 'Link expirado ou inválido.')
         setPageStatus('error')
       }
     }
@@ -84,13 +70,10 @@ export default function ResetPassword() {
 
   if (pageStatus === 'loading') {
     return (
-      <AuthLayout activeAuth="login" heroVariant="reset-password">
-        <div className="auth-card flex flex-col items-center justify-center py-14 text-center">
-          <Loader2 className="animate-spin text-[#7C3AED]" size={40} strokeWidth={1.75} />
-          <h1 className="auth-card-title mt-6">Validando link...</h1>
-          <p className="auth-card-subtitle auth-card-subtitle--wide mt-2">
-            Aguarde enquanto verificamos seu link de recuperação.
-          </p>
+      <AuthLayout activeAuth="login" titulo="Só um instante" humor="curioso">
+        <div className="entrar__campos">
+          <SpinnerDots center label="Conferindo o link" />
+          <p className="entrar__meio">Tô conferindo o link.</p>
         </div>
       </AuthLayout>
     )
@@ -98,31 +81,15 @@ export default function ResetPassword() {
 
   if (pageStatus === 'error') {
     return (
-      <AuthLayout activeAuth="login" heroVariant="reset-password">
-        <div className="auth-card text-center">
-          <div className="auth-card-icon auth-card-icon--outline auth-card-icon--error">
-            <XCircle size={28} strokeWidth={1.75} />
-          </div>
-          <h1 className="auth-card-title">Link expirado ou inválido</h1>
-          <p className="auth-card-subtitle auth-card-subtitle--wide">{errorMessage}</p>
-
-          <div className="auth-email-sent-alert mt-6">
-            <Alert
-              type="warning"
-              title="O que fazer?"
-              message="Solicite um novo link de recuperação para continuar."
-            />
-          </div>
-
-          <Link to="/forgot-password" className="auth-email-sent-cta mt-8 block">
-            <Button variant="primary" size="lg" fullWidth>
-              Solicitar novo link
-            </Button>
+      <AuthLayout activeAuth="login" titulo="Esse link não vale mais" humor="preocupado">
+        <div className="entrar__campos">
+          <h2>Pede outro, é rapidinho</h2>
+          <Recado tom="erro">{errorMessage}</Recado>
+          <Link to="/forgot-password" className="publico-botao publico-botao--largo">
+            Pedir outro link
           </Link>
-
-          <Link to="/login" className="auth-forgot-back text-sm">
-            <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
-            Voltar para o Login
+          <Link to="/login" className="entrar__link entrar__link--meio">
+            Voltar pra entrar
           </Link>
         </div>
       </AuthLayout>
@@ -130,82 +97,29 @@ export default function ResetPassword() {
   }
 
   return (
-    <AuthLayout activeAuth="login" heroVariant="reset-password">
-      <div className="auth-card auth-card--reset-password">
-        <div className="auth-card-icon auth-card-icon--outline">
-          <UserRound size={28} strokeWidth={1.75} />
-        </div>
-        <h1 className="auth-card-title">Altere sua Senha</h1>
-        <p className="auth-card-subtitle auth-card-subtitle--wide">
-          Crie uma nova senha forte para sua conta.
-        </p>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="auth-form" noValidate>
-          <div className="auth-form-inputs">
-            <Controller
-              name="senha"
-              control={control}
-              render={({ field }) => (
-                <div>
-                  <InputPassword
-                    placeholder="Nova senha"
-                    error={errors.senha?.message}
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    name={field.name}
-                    autoComplete="new-password"
-                  />
-                  <PasswordStrengthBar password={senha} />
-                </div>
-              )}
+    <AuthLayout activeAuth="login" titulo="Senha nova, vida nova" texto="Escolhe uma que só você saiba.">
+      <form onSubmit={handleSubmit(onSubmit)} className="entrar__campos" noValidate>
+        <h2>Cria uma senha nova</h2>
+        <Controller
+          name="senha"
+          control={control}
+          render={({ field }) => (
+            <InputPassword
+              {...field}
+              label="Senha nova"
+              autoComplete="new-password"
+              onChange={(e) => {
+                field.onChange(e)
+                setValue('confirmarSenha', e.target.value, { shouldValidate: true })
+              }}
             />
-
-            <Controller
-              name="confirmarSenha"
-              control={control}
-              render={({ field }) => (
-                <InputPassword
-                  placeholder="Confirmar nova senha"
-                  error={errors.confirmarSenha?.message}
-                  value={field.value}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  name={field.name}
-                  autoComplete="new-password"
-                />
-              )}
-            />
-          </div>
-
-          <PasswordRulesChecklist password={senha} />
-
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            fullWidth
-            loading={isSubmitting}
-            disabled={!canSubmit}
-          >
-            {isSubmitting ? 'Alterando...' : 'Alterar Senha'}
-          </Button>
-        </form>
-
-        <div className="auth-divider auth-divider--compact">
-          <span>ou</span>
-        </div>
-
-        <Link to="/login" className="auth-forgot-back auth-forgot-back--center text-sm">
-          <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
-          Voltar para o Login
-        </Link>
-
-        <p className="auth-forgot-expiry-badge">
-          <Shield size={14} strokeWidth={2} aria-hidden="true" />
-          Este link expira em 1 hora por segurança.
-        </p>
-      </div>
+          )}
+        />
+        <PasswordRulesChecklist password={senha} />
+        <Button type="submit" size="lg" fullWidth loading={isSubmitting} disabled={!canSubmit}>
+          Trocar senha
+        </Button>
+      </form>
     </AuthLayout>
   )
 }

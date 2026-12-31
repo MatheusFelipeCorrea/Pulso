@@ -907,12 +907,6 @@
   color: var(--ds-color-danger);
 }
 
-/* Senha mascarada (bullets) */
-.ds-input-masked {
-  -webkit-text-security: disc;
-  font-family: inherit;
-}
-
 /* ── Checkbox ──────────────────────────────────────────────── */
 
 .ds-checkbox-box {

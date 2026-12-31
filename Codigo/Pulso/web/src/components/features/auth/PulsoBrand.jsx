@@ -41,9 +41,7 @@ export function PulsoBrand({ to = '/', showTagline = true, className = '' }) {
         height={logoHeight}
         className="pulso-brand__logo pulso-brand__logo--dark"
       />
-      {showTagline && (
-        <span className="pulso-brand__tagline">Seu monitoramento financeiro</span>
-      )}
+      {showTagline && <span className="pulso-brand__tagline">Seu monitoramento financeiro</span>}
     </div>
   )
 

@@ -15,9 +15,7 @@ import './design-system/styles/base.css'
 import './design-system/styles/components.css'
 import './design-system/styles/animations.css'
 import './styles/globals.css'
-import './styles/auth.css'
-import './styles/legal.css'
-import './styles/landing.css'
+import './styles/publico.css'
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>

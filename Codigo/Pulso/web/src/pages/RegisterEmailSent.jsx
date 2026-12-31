@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Mail } from 'lucide-react'
-import { AuthLayout } from '@/components/layouts/AuthLayout'
-import { Button, useToast } from '@/design-system/components'
-import { AuthInfoAlert } from '@/components/features/auth/AuthInfoAlert'
+import { AuthLayout, Recado } from '@/components/layouts/AuthLayout'
+import { useToast } from '@/design-system/components'
 import * as authService from '@/services/authService'
 
 export default function RegisterEmailSent() {
@@ -31,52 +29,25 @@ export default function RegisterEmailSent() {
   }
 
   return (
-    <AuthLayout activeAuth="register" heroVariant="email-sent">
-      <div className="auth-card auth-card--email-sent text-center">
-        <div className="auth-card-icon auth-card-icon--outline">
-          <Mail size={28} strokeWidth={1.75} />
-        </div>
-        <h1 className="auth-card-title">Email Enviado!</h1>
-        <p className="auth-card-subtitle auth-card-subtitle--wide">
-          Enviamos um email de confirmação para o endereço:
+    <AuthLayout activeAuth="register" titulo="Falta um clique" texto="É só confirmar que o email é seu." dia={5}>
+      <div className="entrar__campos">
+        <h2>Olha seu email</h2>
+        <p>
+          Se estiver tudo certo com o cadastro, o link chega em <strong>{email || 'seu email'}</strong>. É só clicar
+          nele que sua conta tá pronta.
         </p>
-
-        <p className="auth-email-display">{email || 'seu@email.com'}</p>
-
-        <div className="auth-email-sent-alert">
-          <AuthInfoAlert
-            icon={Mail}
-            title="Não recebeu o email?"
-            message="Verifique sua caixa de entrada, spam ou lixo eletrônico."
-          />
+        <Recado titulo="Não chegou?">Dá uma olhada no spam. Às vezes demora um minutinho.</Recado>
+        <Link to="/login" className="publico-botao publico-botao--largo">
+          Já cliquei, quero entrar
+        </Link>
+        <div className="entrar__opcoes">
+          <button type="button" className="entrar__link" disabled={isResending || !email} onClick={handleResend}>
+            {isResending ? 'Mandando' : 'Mandar de novo'}
+          </button>
+          <Link to="/register" className="entrar__link">
+            Errei o email
+          </Link>
         </div>
-
-        <p className="auth-email-sent-note">
-          Clique no link do email para ativar sua conta e desbloquear todas as funcionalidades do Pulso.
-        </p>
-
-        <Button
-          type="button"
-          variant="secondary"
-          size="lg"
-          fullWidth
-          className="auth-email-resend-btn"
-          loading={isResending}
-          disabled={isResending || !email}
-          onClick={handleResend}
-        >
-          {isResending ? 'Reenviando...' : 'Reenviar email de verificação'}
-        </Button>
-
-        <Link to="/login" className="auth-email-sent-cta block">
-          <Button variant="primary" size="lg" fullWidth>
-            Ir para o Login
-          </Button>
-        </Link>
-
-        <Link to="/register" className="auth-email-sent-back auth-footer-link inline-block text-sm">
-          ← Voltar para o Cadastro
-        </Link>
       </div>
     </AuthLayout>
   )

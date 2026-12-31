@@ -219,6 +219,7 @@
   --ds-font-size-34: 34px;
   --ds-font-size-46: 46px;
   --ds-font-size-58: 58px;
+  --ds-font-size-86: 86px; /* só na abertura das páginas abertas */
 
   /* Apelidos que já existiam */
   --ds-font-size-xs: var(--ds-font-size-13);

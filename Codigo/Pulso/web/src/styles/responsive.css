@@ -232,18 +232,4 @@
   .pulso-notification-panel__mark-all {
     white-space: normal;
   }
-
-  .landing-header__inner,
-  .legal-header {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .legal-header {
-    padding: 12px 16px;
-  }
-
-  .auth-card {
-    padding: 1.25rem;
-  }
 }

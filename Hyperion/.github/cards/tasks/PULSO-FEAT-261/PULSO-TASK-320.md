@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-320"
 title: "Homepage"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null
@@ -34,10 +34,10 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Abre sem baixar o código da área logada
-- [ ] Imagem de compartilhamento e descrição certas
-- [ ] Claro e escuro, de 390px a 1440px, sem rolagem lateral
-- [ ] Funciona só com o teclado e com leitor de tela
+- [x] Abre sem baixar o código da área logada
+- [x] Imagem de compartilhamento e descrição certas
+- [x] Claro e escuro, de 390px a 1440px, sem rolagem lateral
+- [x] Funciona só com o teclado e com leitor de tela
 
 ## 🔗 Depende de
 
@@ -48,6 +48,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Homepage nova, com mês de exemplo, telas de exemplo e imagem de compartilhamento
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

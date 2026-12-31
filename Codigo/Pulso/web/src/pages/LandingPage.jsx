@@ -1,20 +1,18 @@
 import { DEFAULT_AUTHENTICATED_ROUTE } from '@/config/defaultAuthenticatedRoute.js'
 import { useEffect } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useAppSelector } from '@/store/hooks'
 import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
 import { hasSessionHint } from '@/utils/sessionHint.js'
 import { PublicHeader } from '@/components/features/landing/PublicHeader.jsx'
 import { LandingHero } from '@/components/features/landing/LandingHero.jsx'
 import {
-  LandingHighlights,
-  LandingFeatures,
   LandingAudience,
   LandingBenefits,
-  LandingMobile,
-  // PULSO-TASK-222 (PRD-07): depoimentos fictícios fora da homepage.
-  // LandingTestimonials,
   LandingCta,
+  LandingFeatures,
+  LandingMobile,
+  LandingVales,
 } from '@/components/features/landing/LandingSections.jsx'
 import { LandingFooter } from '@/components/features/landing/LandingFooter.jsx'
 import { comportamentoDaRolagem } from '@/design-system/hooks/useReducedMotion.js'
@@ -23,14 +21,16 @@ export default function LandingPage() {
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated)
   const sessionChecked = useAppSelector((state) => state.auth.sessionChecked)
 
+  const { hash } = useLocation()
+
   useEffect(() => {
-    const hash = window.location.hash.replace('#', '')
-    if (!hash) return
+    const id = hash.replace('#', '')
+    if (!id) return undefined
     const timer = window.setTimeout(() => {
-      document.getElementById(hash)?.scrollIntoView({ behavior: comportamentoDaRolagem(), block: 'start' })
+      document.getElementById(id)?.scrollIntoView({ behavior: comportamentoDaRolagem(), block: 'start' })
     }, 100)
     return () => window.clearTimeout(timer)
-  }, [])
+  }, [hash])
 
   if (sessionChecked && isAuthenticated) {
     return <Navigate to={DEFAULT_AUTHENTICATED_ROUTE} replace />
@@ -41,23 +41,22 @@ export default function LandingPage() {
   // sem depender do tempo de resposta da API.
   if (!sessionChecked && hasSessionHint()) {
     return (
-      <div className="landing-page landing-page--checking">
+      <div className="publico publico--esperando">
         <SpinnerDots center label="Carregando..." />
       </div>
     )
   }
 
   return (
-    <div className="landing-page">
+    <div className="publico">
       <PublicHeader />
       <main>
         <LandingHero />
-        <LandingHighlights />
+        <LandingVales />
         <LandingFeatures />
         <LandingAudience />
         <LandingBenefits />
         <LandingMobile />
-        {/* PULSO-TASK-222 (PRD-07): <LandingTestimonials /> */}
         <LandingCta />
       </main>
       <LandingFooter />

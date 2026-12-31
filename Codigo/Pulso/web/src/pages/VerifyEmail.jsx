@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CheckCircle2, Loader2, Mail, XCircle } from 'lucide-react'
-import { AuthLayout } from '@/components/layouts/AuthLayout'
-import { Button, Alert, InputText, useToast } from '@/design-system/components'
+import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { AuthLayout, Recado } from '@/components/layouts/AuthLayout'
+import { Button, InputText, useToast } from '@/design-system/components'
 import * as authService from '@/services/authService'
 
 export default function VerifyEmail() {
@@ -28,8 +28,7 @@ export default function VerifyEmail() {
         const verifiedParam = result.alreadyVerified ? 'already' : 'true'
         navigate(`/login?verified=${verifiedParam}`, { replace: true })
       } catch (error) {
-        const message =
-          error.response?.data?.message || 'Não foi possível verificar seu email.'
+        const message = error.response?.data?.message || 'Não foi possível verificar seu email.'
         setErrorMessage(message)
         setIsExpired(message.toLowerCase().includes('expirado'))
         setStatus('error')
@@ -71,78 +70,41 @@ export default function VerifyEmail() {
 
   if (status === 'loading') {
     return (
-      <AuthLayout activeAuth="register" heroVariant="email-sent">
-        <div className="auth-card auth-card--email-sent flex flex-col items-center justify-center py-14 text-center">
-          <Loader2
-            className="animate-spin text-[#7C3AED]"
-            size={40}
-            strokeWidth={1.75}
-          />
-          <h1 className="auth-card-title mt-6">Verificando seu email...</h1>
-          <p className="auth-card-subtitle auth-card-subtitle--wide mt-2">
-            Aguarde enquanto confirmamos seu cadastro.
-          </p>
-        </div>
-      </AuthLayout>
-    )
-  }
-
-  if (status === 'error') {
-    return (
-      <AuthLayout activeAuth="register" heroVariant="email-sent">
-        <div className="auth-card auth-card--email-sent text-center">
-          <div className="auth-card-icon auth-card-icon--outline auth-card-icon--error">
-            <XCircle size={28} strokeWidth={1.75} />
-          </div>
-          <h1 className="auth-card-title">Não foi possível verificar</h1>
-          <p className="auth-card-subtitle auth-card-subtitle--wide">{errorMessage}</p>
-
-          <div className="auth-email-sent-alert mt-6">
-            <Alert
-              type={isExpired ? 'warning' : 'error'}
-              title={isExpired ? 'Link expirado' : 'Link inválido'}
-              message={
-                isExpired
-                  ? 'Solicite um novo email de verificação abaixo.'
-                  : 'Verifique se copiou o link completo ou solicite um novo email.'
-              }
-            />
-          </div>
-
-          <form onSubmit={handleResend} className="auth-verify-resend-form" noValidate>
-            <InputText
-              type="email"
-              placeholder="Seu email"
-              value={resendEmail}
-              onChange={(e) => setResendEmail(e.target.value)}
-              leftIcon={<Mail size={20} />}
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              fullWidth
-              loading={isResending}
-              disabled={isResending}
-            >
-              {isResending ? 'Reenviando...' : 'Reenviar email de verificação'}
-            </Button>
-          </form>
-
-          <Link to="/register" className="auth-email-sent-back auth-footer-link inline-block text-sm">
-            ← Voltar para o Cadastro
-          </Link>
+      <AuthLayout activeAuth="register" titulo="Só um instante" humor="curioso" dia={5}>
+        <div className="entrar__campos">
+          <SpinnerDots center label="Confirmando seu email" />
+          <p className="entrar__meio">Tô confirmando seu email.</p>
         </div>
       </AuthLayout>
     )
   }
 
   return (
-    <AuthLayout activeAuth="register" heroVariant="email-sent">
-      <div className="auth-card auth-card--email-sent flex flex-col items-center py-12 text-center">
-        <CheckCircle2 className="text-[#10B981]" size={48} strokeWidth={1.75} />
-        <p className="mt-4 text-sm text-[var(--ds-color-text-secondary)]">Redirecionando...</p>
-      </div>
+    <AuthLayout
+      activeAuth="register"
+      titulo={isExpired ? 'Esse link venceu' : 'Esse link não funcionou'}
+      humor="preocupado"
+      dia={5}
+    >
+      <form onSubmit={handleResend} className="entrar__campos" noValidate>
+        <h2>Eu te mando outro</h2>
+        <Recado tom="erro">{errorMessage}</Recado>
+        <InputText
+          label="Email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          placeholder="voce@email.com"
+          value={resendEmail}
+          onChange={(e) => setResendEmail(e.target.value)}
+        />
+        <Button type="submit" size="lg" fullWidth loading={isResending}>
+          Mandar outro link
+        </Button>
+        <Link to="/register" className="entrar__link entrar__link--meio">
+          Voltar pro cadastro
+        </Link>
+      </form>
     </AuthLayout>
   )
 }

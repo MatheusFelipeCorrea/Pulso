@@ -72,7 +72,7 @@ export const InputPassword = forwardRef(
           <input
             ref={ref}
             id={inputId}
-            type="text"
+            type={isVisible ? 'text' : 'password'}
             value={value}
             onChange={onChange}
             disabled={disabled}
@@ -81,7 +81,7 @@ export const InputPassword = forwardRef(
             autoComplete="current-password"
             aria-invalid={hasError || undefined}
             aria-describedby={hasError ? errorId : undefined}
-            className={cn('ds-input-field', !isVisible && 'ds-input-masked')}
+            className="ds-input-field"
             onFocus={handleFocus}
             onBlur={handleBlur}
             {...rest}

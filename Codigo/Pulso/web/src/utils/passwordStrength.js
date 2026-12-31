@@ -1,27 +1,27 @@
 export const PASSWORD_RULES = [
   {
     id: 'length',
-    label: 'Mínimo de 8 caracteres',
+    label: '8 letras ou mais',
     test: (value) => value.length >= 8,
   },
   {
     id: 'lower',
-    label: 'Uma letra minúscula',
+    label: 'Letra minúscula',
     test: (value) => /[a-z]/.test(value),
   },
   {
     id: 'upper',
-    label: 'Uma letra maiúscula',
+    label: 'Letra maiúscula',
     test: (value) => /[A-Z]/.test(value),
   },
   {
     id: 'number',
-    label: 'Um número',
+    label: 'Número',
     test: (value) => /\d/.test(value),
   },
   {
     id: 'special',
-    label: 'Um caractere especial (@$!%*?&#)',
+    label: 'Um símbolo @$!%*?&#',
     test: (value) => /[@$!%*?&#]/.test(value),
   },
 ]
@@ -30,18 +30,18 @@ export function getPasswordStrength(password) {
   const passed = PASSWORD_RULES.filter((rule) => rule.test(password)).length
 
   if (!password) {
-    return { label: 'Fraca', color: '#EF4444', segments: 0, fillColor: '#EF4444' }
+    return { label: 'Fraca', color: 'var(--ds-color-danger)', segments: 0, fillColor: 'var(--ds-color-danger)' }
   }
 
   if (passed <= 2) {
-    return { label: 'Fraca', color: '#EF4444', segments: 1, fillColor: '#EF4444' }
+    return { label: 'Fraca', color: 'var(--ds-color-danger)', segments: 1, fillColor: 'var(--ds-color-danger)' }
   }
 
   if (passed <= 4) {
-    return { label: 'Média', color: '#F59E0B', segments: 2, fillColor: '#7C3AED' }
+    return { label: 'Média', color: 'var(--ds-color-warning)', segments: 2, fillColor: 'var(--ds-color-warning)' }
   }
 
-  return { label: 'Forte', color: '#10B981', segments: 4, fillColor: '#10B981' }
+  return { label: 'Forte', color: 'var(--ds-color-success)', segments: 4, fillColor: 'var(--ds-color-success)' }
 }
 
 export function allPasswordRulesPassed(password) {

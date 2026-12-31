@@ -1,85 +1,59 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { APP_DOWNLOADS, HIGHLIGHTS, FEATURES, AUDIENCE, BENEFITS, TESTIMONIALS } from './landingData.js'
-import { LandingPhoneHomeShowcase } from './LandingPhoneHomeMockup.jsx'
-import { Briefcase, Check, Download, GraduationCap, Laptop, Star, UserRound } from 'lucide-react'
+import { Download, FileSpreadsheet, Gift, LockKeyhole, SunMoon } from 'lucide-react'
+import { cn } from '@/design-system/utils/cn.js'
+import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
+import { Cena } from '@/components/illustrations/Cena.jsx'
+import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
+import { getResourceConfig } from '@/components/tela/recursos.js'
+import { APP_DOWNLOADS, AUDIENCE, BENEFITS, FEATURE_GROUPS, FEATURES, VALES_DE_EXEMPLO } from './landingData.js'
 
-const AUDIENCE_ICONS = {
-  graduation: GraduationCap,
-  briefcase: Briefcase,
-  laptop: Laptop,
-  user: UserRound,
-}
+const solido = (cor) => `var(--ds-mod-${cor}-solid)`
 
-export function LandingHighlights() {
+export function LandingVales() {
+  const [modo, setModo] = useState('separado')
+  const separado = modo === 'separado'
+  const total = separado ? VALES_DE_EXEMPLO[0].valor : VALES_DE_EXEMPLO.reduce((s, v) => s + v.valor, 0)
   return (
-    <section className="landing-highlights">
-      <div className="landing-container landing-highlights__grid">
-        {HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
-          <div key={title} className="landing-highlight">
-            <span className="landing-highlight__icon">
-              <Icon size={20} />
-            </span>
-            <div>
-              <strong>{title}</strong>
-              <p>{description}</p>
-            </div>
+    <section className="home-parte">
+      <div className="publico-largura">
+        <div className="home-parte__topo">
+          <div>
+            <h2>Vale não é dinheiro. O Pulso sabe disso.</h2>
+            <p>Se tudo vira um número só, parece que dá pra pagar o aluguel com o Vale-Refeição. E não dá.</p>
           </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-export function LandingFeatures() {
-  return (
-    <section id="funcionalidades" className="landing-section">
-      <div className="landing-container">
-        <div className="landing-section__header">
-          <h2>Tudo que você precisa num só lugar</h2>
-          <p>Ferramentas completas para organizar, planejar e evoluir suas finanças.</p>
+          <SegmentedControl
+            aria-label="Como somar"
+            value={modo}
+            onChange={setModo}
+            options={[
+              { value: 'somado', label: 'Tudo somado' },
+              { value: 'separado', label: 'No Pulso' },
+            ]}
+          />
         </div>
-        <div className="landing-features__grid">
-          {FEATURES.map(({ icon: Icon, title, description, tone, badge }) => (
-            <article key={title} className={`landing-feature landing-feature--${tone}`}>
-              {badge ? (
-                <span className="landing-feature__badge">{badge}</span>
-              ) : null}
-              <span className="landing-feature__icon">
-                <Icon size={22} />
-              </span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-export function LandingAudience() {
-  return (
-    <section id="para-quem" className="landing-section landing-section--muted">
-      <div className="landing-container">
-        <div className="landing-section__header">
-          <h2>Pulso é para todo mundo</h2>
-          <p>
-            Não importa como você trabalha — estagiário, CLT, PJ ou pessoa física. O Pulso se adapta
-            ao seu perfil e à sua rotina financeira.
-          </p>
-        </div>
-        <div className="landing-audience__grid">
-          {AUDIENCE.map(({ title, tag, description, tone, icon }) => {
-            const Icon = AUDIENCE_ICONS[icon] ?? UserRound
+        <p className="home-vales__total" aria-live="polite">
+          {separado ? 'De verdade, você tem' : 'Parece que você tem'}
+          <strong>{formatCurrency(total)}</strong>
+        </p>
+        <div className={cn('home-vales', !separado && 'home-vales--somado')}>
+          {VALES_DE_EXEMPLO.map(({ recurso, valor, texto }) => {
+            const { label, icon: Icone, cor } = getResourceConfig(recurso)
             return (
-              <article key={title} className={`landing-audience landing-audience--${tone}`}>
-                <span className="landing-audience__icon" aria-hidden>
-                  <Icon size={22} strokeWidth={2} />
+              <div key={recurso} style={{ '--cor': solido(cor), '--peso': recurso === 'DINHEIRO' ? 2 : 1.15 }}>
+                <span>
+                  <Tile estilo="claro" tamanho={42}>
+                    <Icone size={21} />
+                  </Tile>
+                  <b>{label}</b>
                 </span>
-                <span className="landing-audience__tag">{tag}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </article>
+                <span>
+                  <strong>{formatCurrency(valor)}</strong>
+                  {texto}
+                </span>
+              </div>
             )
           })}
         </div>
@@ -88,115 +62,128 @@ export function LandingAudience() {
   )
 }
 
-export function LandingBenefits() {
+function TelaDeExemplo({ tela, cor }) {
+  const itens = tela.barras ?? tela.linhas
   return (
-    <section id="diferenciais" className="landing-section">
-      <div className="landing-container landing-benefits">
-        <div className="landing-section__header landing-section__header--left">
-          <h2>Por que o Pulso?</h2>
-          <p>Muito mais que uma planilha — uma experiência pensada para o dia a dia.</p>
-        </div>
-        <ul className="landing-benefits__list">
-          {BENEFITS.map((item) => (
-            <li key={item}>
-              <Check size={18} aria-hidden />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
+    <div className="home-tela" style={{ '--cor': solido(cor) }}>
+      <div className="home-tela__topo">
+        {tela.cena ? <Cena id={tela.cena} /> : null}
+        <span>{tela.rotulo}</span>
+        <strong>{tela.numero}</strong>
       </div>
-    </section>
+      <ul>
+        {itens.map(({ icone: Icone, cor: corItem, nome, apoio, valor, entrou, parte }) => (
+          <li key={nome}>
+            <Tile cor={corItem}>
+              <Icone size={19} />
+            </Tile>
+            <span className="home-tela__texto">
+              <b>{nome}</b>
+              <small>{apoio}</small>
+              {parte ? (
+                <i>
+                  <i style={{ width: `${parte}%`, background: solido(corItem) }} />
+                </i>
+              ) : null}
+            </span>
+            {valor ? <b className={entrou ? 'home-tela__entrou' : undefined}>{valor}</b> : null}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
-export function LandingMobile({ downloads = APP_DOWNLOADS }) {
-  // PULSO-TASK-220 (PRD-05): só exibe botão quando há APK publicado; sem IPA (D-012).
-  const hasDownloads = downloads.length > 0
+export function LandingFeatures() {
+  const [aberta, setAberta] = useState(FEATURES[0].title)
+  const atual = FEATURES.find((f) => f.title === aberta)
+  const doGrupo = FEATURES.filter((f) => f.grupo === atual.grupo)
+
+  const aoTeclar = (e) => {
+    const passo = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+    if (!passo) return
+    e.preventDefault()
+    const i = doGrupo.findIndex((f) => f.title === aberta)
+    const alvo = doGrupo[(i + passo + doGrupo.length) % doGrupo.length].title
+    setAberta(alvo)
+    e.currentTarget.querySelector(`[data-tela="${alvo}"]`)?.focus()
+  }
 
   return (
-    <section className="landing-section landing-section--muted">
-      <div className="landing-container landing-mobile">
-        <div className="landing-mobile__content">
-          <h2>Leve o Pulso com você</h2>
-          {hasDownloads ? (
-            <p>
-              Baixe o app Android direto aqui na homepage — sem precisar da Google Play. Acesse
-              saldo, metas e viagens de qualquer lugar.
-            </p>
-          ) : (
-            <p>
-              O app Android está a caminho e poderá ser baixado direto aqui na homepage. Enquanto
-              isso, use o Pulso pelo navegador do celular.
-            </p>
-          )}
-          {/* PULSO-TASK-220 (PRD-05): texto antigo citava App Store e iOS.
-          <p>
-            Baixe o app direto aqui na homepage — sem Google Play nem App Store. Acesse saldo,
-            metas e insights de qualquer lugar.
-          </p>
-          */}
-          {hasDownloads ? (
-            <div className="landing-mobile__downloads">
-              {downloads.map(({ id, label, hint, href, filename }) => (
-                <a
+    <section id="funcionalidades" className="home-parte home-parte--clara">
+      <div className="publico-largura">
+        <h2>Mexe aí, é assim por dentro</h2>
+        <p>São telas do Pulso com dados de mentira. Pode clicar à vontade.</p>
+        <div className="home-dentro">
+          <div className="home-dentro__menu">
+            <div className="home-dentro__grupos" role="group" aria-label="Assunto">
+              {FEATURE_GROUPS.map(({ id, nome, icone: Icone, cor }) => (
+                <button
                   key={id}
-                  href={href}
-                  download={filename}
-                  className={`landing-download-btn landing-download-btn--${id}`}
+                  type="button"
+                  aria-pressed={atual.grupo === id}
+                  style={{ '--cor': solido(cor) }}
+                  onClick={() => setAberta(FEATURES.find((f) => f.grupo === id).title)}
                 >
-                  <span className="landing-download-btn__icon" aria-hidden>
-                    <Download size={20} />
-                  </span>
-                  <span className="landing-download-btn__text">
-                    <small>Baixar para</small>
-                    <strong>{label}</strong>
-                    <em>{hint}</em>
-                  </span>
-                </a>
+                  <Icone size={22} aria-hidden="true" />
+                  {nome}
+                </button>
               ))}
             </div>
-          ) : null}
-          {hasDownloads ? (
-            <p className="landing-mobile__note">
-              No Android, pode ser necessário permitir a instalação de apps de fontes desconhecidas.
-            </p>
-          ) : null}
-          {/* PULSO-TASK-220 (PRD-05): nota de iOS removida junto com o IPA (D-012).
-          <p className="landing-mobile__note">
-            No iOS, pode ser necessário autorizar o app em Ajustes → Geral → VPN e Gerenciamento
-            de Dispositivo.
-          </p>
-          */}
+            <div className="home-dentro__telas" role="tablist" aria-label="Telas" onKeyDown={aoTeclar}>
+              {doGrupo.map(({ title, icon: Icone, cor }) => (
+                <button
+                  key={title}
+                  type="button"
+                  role="tab"
+                  data-tela={title}
+                  aria-selected={title === aberta}
+                  aria-controls="home-tela-aberta"
+                  tabIndex={title === aberta ? 0 : -1}
+                  style={{ '--cor': solido(cor) }}
+                  onClick={() => setAberta(title)}
+                >
+                  <Tile cor={cor} estilo={title === aberta ? 'claro' : 'suave'} tamanho={36}>
+                    <Icone size={19} />
+                  </Tile>
+                  {title}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div
+            id="home-tela-aberta"
+            role="tabpanel"
+            aria-label={atual.title}
+            className="home-dentro__palco"
+            style={{ '--cor': `var(--ds-mod-${atual.cor}-deep)` }}
+          >
+            <div>
+              <h3>{atual.chamada}</h3>
+              <p>{atual.description}</p>
+            </div>
+            <TelaDeExemplo key={atual.title} tela={atual.tela} cor={atual.cor} />
+          </div>
         </div>
-        <LandingPhoneHomeShowcase />
       </div>
     </section>
   )
 }
 
-export function LandingTestimonials() {
+export function LandingAudience() {
   return (
-    <section className="landing-section">
-      <div className="landing-container">
-        <div className="landing-section__header">
-          <h2>O que nossos usuários dizem</h2>
-        </div>
-        <div className="landing-testimonials__grid">
-          {TESTIMONIALS.map(({ name, role, quote, initials, tone }) => (
-            <article key={name} className={`landing-testimonial landing-testimonial--${tone}`}>
-              <div className="landing-testimonial__stars" aria-label="5 estrelas">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} size={14} fill="currentColor" aria-hidden />
-                ))}
+    <section id="para-quem" className="home-parte">
+      <div className="publico-largura">
+        <h2>Cada um ganha dinheiro de um jeito</h2>
+        <p>O Pulso se ajeita ao seu.</p>
+        <div className="home-quem">
+          {AUDIENCE.map(({ title, cena, cor, description }) => (
+            <article key={title} style={{ '--cor': solido(cor) }}>
+              <Cena id={cena} />
+              <div>
+                <h3>{title}</h3>
+                <p>{description}</p>
               </div>
-              <blockquote>&ldquo;{quote}&rdquo;</blockquote>
-              <footer>
-                <span className="landing-testimonial__avatar">{initials}</span>
-                <div>
-                  <strong>{name}</strong>
-                  <span>{role}</span>
-                </div>
-              </footer>
             </article>
           ))}
         </div>
@@ -205,17 +192,84 @@ export function LandingTestimonials() {
   )
 }
 
+const ICONES = { cadeado: LockKeyhole, presente: Gift, extrato: FileSpreadsheet, tema: SunMoon }
+
+export function LandingBenefits() {
+  return (
+    <section id="diferenciais" className="home-parte home-parte--clara">
+      <div className="publico-largura">
+        <h2>Seu dinheiro é assunto seu</h2>
+        <p>O que muda usando o Pulso, sem letra miúda.</p>
+        <ul className="home-porque">
+          {BENEFITS.map(({ title, description, icone }) => {
+            const Icone = ICONES[icone]
+            return (
+              <li key={title}>
+                <Tile tamanho={50}>
+                  <Icone size={24} />
+                </Tile>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+export function LandingMobile({ downloads = APP_DOWNLOADS }) {
+  // PULSO-TASK-220 (PRD-05): só exibe botão quando há APK publicado; sem IPA (D-012).
+  const temApp = downloads.length > 0
+  return (
+    <section id="app" className="home-parte">
+      <div className="publico-largura home-app">
+        <div>
+          <h2>Leva o Pulso no bolso</h2>
+          <p>
+            {temApp
+              ? 'Sem loja no meio do caminho. Baixa direto daqui e entra com a mesma conta.'
+              : 'O app Android está a caminho e vai ficar aqui pra baixar. Enquanto isso, o site funciona inteiro no navegador do celular.'}
+          </p>
+          {temApp ? (
+            <>
+              {downloads.map(({ id, label, hint, href, filename }) => (
+                <a key={id} href={href} download={filename} className="publico-botao">
+                  <Download size={20} aria-hidden="true" />
+                  Baixar para {label}
+                  <small>{hint}</small>
+                </a>
+              ))}
+              <p className="home-app__nota">O Android pergunta se você confia nessa fonte. É só permitir.</p>
+            </>
+          ) : (
+            <Link to="/register" className="publico-botao publico-botao--claro">
+              Usar pelo navegador
+            </Link>
+          )}
+        </div>
+        <div className="home-app__aparelho" aria-hidden="true">
+          <div>
+            <TelaDeExemplo tela={FEATURES[0].tela} cor="roxo" />
+            <TelaDeExemplo tela={FEATURES[4].tela} cor="azul" />
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function LandingCta() {
   return (
-    <section id="precos" className="landing-section landing-section--cta">
-      <div className="landing-container">
-        <div className="landing-cta">
-          <h2>Comece agora a ter pulso firme nas suas finanças.</h2>
-          <p>Cadastro em 30 segundos. Sem cartão. Sem complicação.</p>
-          <Link to="/register" className="landing-cta__button">
-            Criar Conta Grátis →
-          </Link>
-        </div>
+    <section className="home-final">
+      <div className="publico-largura">
+        <Pulsinho humor="comemorando" tamanho={128} />
+        <h2>Bora ter pulso firme?</h2>
+        <p>Leva uns 30 segundos. Sem cartão, sem complicação.</p>
+        <Link to="/register" className="publico-botao publico-botao--claro">
+          Criar conta
+        </Link>
       </div>
     </section>
   )

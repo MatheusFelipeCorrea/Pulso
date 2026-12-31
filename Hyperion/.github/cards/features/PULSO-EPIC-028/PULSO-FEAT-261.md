@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-261"
 title: "Entrada, home e páginas abertas no visual novo"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null
@@ -29,10 +29,10 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ## ✅ Critérios de aceite
 
-- [ ] Homepage
-- [ ] Entrar, criar conta e recuperar senha
-- [ ] Termos, privacidade e página não encontrada
-- [ ] Nenhuma função que existe hoje deixa de funcionar
+- [x] Homepage
+- [x] Entrar, criar conta e recuperar senha
+- [x] Termos, privacidade e página não encontrada
+- [x] Nenhuma função que existe hoje deixa de funcionar
 
 ## 🔗 Sub-issues
 
@@ -44,6 +44,7 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Páginas abertas refeitas; ver spec PULSO-FEAT-261
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

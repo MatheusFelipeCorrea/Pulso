@@ -1,13 +1,30 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
-export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-  ],
+/**
+ * Quem compartilha o link (WhatsApp, redes) só aceita imagem com endereço completo.
+ * Na Vercel o domínio de produção já vem pronto; fora dela, use VITE_SITE_URL.
+ */
+export const enderecoCompleto = (env = process.env) => {
+  const vercel = env.VERCEL_PROJECT_PRODUCTION_URL
+  return (env.VITE_SITE_URL || (vercel ? `https://${vercel}` : '')).replace(/\/$/, '')
+}
+
+const compartilhar = (mode) => ({
+  name: 'pulso-compartilhar',
+  transformIndexHtml(html) {
+    const site = enderecoCompleto({ ...process.env, ...loadEnv(mode, process.cwd(), 'VITE_SITE_URL') })
+    if (!site) return html
+    return html
+      .replace('content="/brand/compartilhar.png"', `content="${site}/brand/compartilhar.png"`)
+      .replace('</title>', `</title>\n    <meta property="og:url" content="${site}/" />`)
+  },
+})
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss(), compartilhar(mode)],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -58,4 +75,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
