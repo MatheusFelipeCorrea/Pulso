@@ -26,7 +26,7 @@ export function TripList({
       <div className="trips-list__head">
         <h2>Minhas Viagens</h2>
         <Button variant="primary" size="sm" leftIcon={<Plus size={14} />} onClick={onNew}>
-          Nova Viagem
+          Nova viagem
         </Button>
       </div>
 
@@ -36,7 +36,7 @@ export function TripList({
           title="Nenhuma viagem planejada"
           description="Crie sua primeira viagem, defina a moeda local e acompanhe suas pretensões de gastos."
           action={{
-            label: 'Nova Viagem',
+            label: 'Nova viagem',
             onClick: onNew,
             leftIcon: <Plus size={16} />,
           }}

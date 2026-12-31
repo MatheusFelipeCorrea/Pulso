@@ -1,5 +1,6 @@
 import { Inbox, ArrowRight } from 'lucide-react'
 import { cn } from '../../../utils/cn.js'
+import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
 import { Button } from '../../buttons/Button/Button.jsx'
 
 const EmptyLinkAction = ({ label, onClick }) => (
@@ -44,6 +45,8 @@ export const EmptyState = ({
   size = 'default',
   bordered = false,
   className,
+  humor = 'curioso',
+  desenho,
 }) => {
   const iconNode = icon ?? <Inbox strokeWidth={1.5} />
 
@@ -152,14 +155,11 @@ export const EmptyState = ({
         className
       )}
     >
-      <div
-        className={cn(
-          'ds-empty-illustration',
-          isCompact ? 'ds-empty-illustration--md' : 'ds-empty-illustration--hero'
-        )}
-      >
-        {iconNode}
-      </div>
+      {isCompact ? (
+        <div className="ds-empty-illustration ds-empty-illustration--md">{iconNode}</div>
+      ) : (
+        (desenho ?? <Pulsinho humor={humor} tamanho={112} />)
+      )}
       <h3 className="ds-empty-default__title">{title}</h3>
       {description && <p className="ds-empty-default__desc">{description}</p>}
       {(action || secondaryAction) && (

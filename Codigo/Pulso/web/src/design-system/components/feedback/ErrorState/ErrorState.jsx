@@ -1,5 +1,6 @@
 import { AlertTriangle, RefreshCw, ArrowLeft, Unplug, Lock, Wrench, Loader2 } from 'lucide-react'
 import { cn } from '../../../utils/cn.js'
+import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
 import { Button } from '../../buttons/Button/Button.jsx'
 import { errorStateRootVariants, errorStateIconWrapVariants } from './ErrorState.styles.jsx'
 
@@ -115,8 +116,8 @@ export const ErrorState = ({
       role="alert"
       className={cn(errorStateRootVariants({ variant, size }), className)}
     >
-      <div className={errorStateIconWrapVariants({ variant, size })}>{iconNode}</div>
-      <h3 className="text-base font-semibold text-[var(--ds-color-text)] sm:text-lg">
+      <Pulsinho humor={errorType === 'connection' ? 'preocupado' : 'curioso'} tamanho={size === 'compact' ? 72 : 112} />
+      <h3 className="ds-empty-default__title">
         {title}
       </h3>
       {message && (

@@ -10,6 +10,7 @@ import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import { useChatbot } from '@/hooks/useChatbot.js'
 import { ChatPanel } from '@/components/features/chatbot/ChatPanel.jsx'
 import { ConversationList } from '@/components/features/chatbot/ConversationList.jsx'
+import { Caderno } from '@/components/illustrations/desenhos/Caderno.jsx'
 
 const limparPergunta = (valor) =>
   String(valor ?? '')
@@ -114,7 +115,12 @@ export default function ChatbotPage() {
         </section>
       </div>
 
-      <Modal isOpen={Boolean(renomeando)} onClose={salvando ? undefined : () => setRenomeando(null)} size="sm">
+      <Modal
+        isOpen={Boolean(renomeando)}
+        onClose={salvando ? undefined : () => setRenomeando(null)}
+        size="md"
+        capa={{ titulo: 'Renomear conversa', cor: 'roxo', desenho: <Caderno /> }}
+      >
         <form
           className="chat-modal"
           onSubmit={(evento) => {
@@ -122,7 +128,6 @@ export default function ChatbotPage() {
             if (novoTitulo.trim()) salvarTitulo()
           }}
         >
-          <h2 className="chat-modal__title">Renomear conversa</h2>
           <InputText
             label="Título"
             value={novoTitulo}

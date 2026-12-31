@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Layers, Pencil, Plus, Sparkles, Tags, Trash2, X } from 'lucide-react'
+import { Layers, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
@@ -10,6 +10,7 @@ import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { cn } from '@/design-system/utils/cn.js'
 import * as categoryService from '@/services/categoryService.js'
 import { CategoryFormModal } from './CategoryFormModal.jsx'
+import { CaixaAberta } from '@/components/illustrations/desenhos/CaixaAberta.jsx'
 
 export function CategoryManageModal({ open, onClose, onChanged, tipoInicial = 'DESPESA' }) {
   const toast = useToast()
@@ -96,21 +97,19 @@ export function CategoryManageModal({ open, onClose, onChanged, tipoInicial = 'D
 
   return (
     <>
-      <Modal isOpen={open} onClose={onClose} size="lg" className="category-modal category-modal--manage">
+      <Modal
+        isOpen={open}
+        onClose={onClose}
+        size="lg"
+        className="category-modal category-modal--manage"
+        capa={{
+          titulo: 'Categorias personalizadas',
+          texto: 'Crie categorias com ícone e cor para usar nas transações.',
+          cor: 'indigo',
+          desenho: <CaixaAberta />,
+        }}
+      >
         <div className="category-manage">
-          <header className="category-manage__header">
-            <div className="category-manage__header-main">
-              <span className="category-manage__header-icon" aria-hidden>
-                <Tags size={20} />
-              </span>
-              <div>
-                <h2>Categorias personalizadas</h2>
-                <p>Crie categorias com ícone e cor para usar nas transações.</p>
-              </div>
-            </div>
-            <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-          </header>
-
           <div className="category-manage__body">
             {loading ? (
               <div className="category-manage__loading">

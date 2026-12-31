@@ -251,7 +251,7 @@ export default function GoalsPage() {
         </div>
         <div className="goals-page__actions">
           <Button variant="primary" leftIcon={<Plus size={16} />} onClick={abrirNova}>
-            Nova Meta
+            Nova meta
           </Button>
         </div>
       </header>

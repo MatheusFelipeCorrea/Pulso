@@ -5,6 +5,7 @@ import { Spinner, useToast } from '@/design-system/components'
 import * as perfilService from '@/services/perfilService.js'
 import { mensagemDeErro } from '@/utils/modoUso.js'
 import { ProfileModal } from './ProfileModal.jsx'
+import { CelularCatalogo } from '@/components/illustrations/desenhos/CelularCatalogo.jsx'
 
 const quando = (valor) =>
   new Date(valor).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
@@ -69,9 +70,11 @@ export function SessionsModal({ onClose, onDone }) {
       isOpen
       onClose={onClose}
       titulo="Sessões ativas"
+      cor="indigo"
+      desenho={<CelularCatalogo />}
       subtitulo="Aparelhos com a sua conta aberta."
       rodape={
-        <Button variant="ghost" onClick={onClose}>
+        <Button variant="outline" onClick={onClose}>
           Fechar
         </Button>
       }

@@ -54,7 +54,7 @@ describe('BudgetEditModal — base e sobra herdada (BUG-20)', () => {
     const onSalvar = vi.fn().mockResolvedValue(undefined)
     renderModal({ onSalvar })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar Limites' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar limites' }))
 
     await waitFor(() => expect(onSalvar).toHaveBeenCalled())
     expect(onSalvar.mock.calls[0][0].limites).toEqual([
@@ -70,13 +70,13 @@ describe('BudgetEditModal — base e sobra herdada (BUG-20)', () => {
     globalThis.process.on('unhandledRejection', onUnhandled)
 
     renderModal({ onSalvar })
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar Limites' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar limites' }))
 
     await waitFor(() => expect(onSalvar).toHaveBeenCalled())
     await new Promise((resolve) => setTimeout(resolve, 0))
     globalThis.process.off('unhandledRejection', onUnhandled)
 
     expect(rejeicoes).toEqual([])
-    expect(screen.getByRole('button', { name: 'Salvar Limites' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Salvar limites' })).toBeInTheDocument()
   })
 })

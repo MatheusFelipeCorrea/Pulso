@@ -1,19 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import {
-  Calendar,
-  CircleDollarSign,
-  Link2,
-  Package,
-  Plus,
-  Target,
-  X,
-} from 'lucide-react'
+import { Calendar, CircleDollarSign, Link2, Package, Plus, Target } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
@@ -32,6 +23,7 @@ import {
 } from '@/components/features/purchase-planning/GoalLinkModeToggle.jsx'
 import { getGoalIcon } from '@/utils/goalIconRules.js'
 import * as metaService from '@/services/metaService.js'
+import { Potes } from '@/components/illustrations/desenhos/Potes.jsx'
 
 const emptyCreateMeta = () => ({
   nome: '',
@@ -141,15 +133,18 @@ export function LinkGoalModal({
   if (!item) return null
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="md" className="pp-form-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="md"
+      className="pp-form-modal"
+      capa={{
+        titulo: 'Vincular meta',
+        cor: 'rosa',
+        desenho: <Potes />,
+      }}
+    >
       <form className="pp-form" onSubmit={handleSubmit} noValidate>
-        <header className="pp-form__header">
-          <div>
-            <h2>Vincular meta</h2>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="pp-form__body">
           <div className="pp-link-goal-item">
             <span className="pp-link-goal-item__icon" aria-hidden>
@@ -250,7 +245,7 @@ export function LinkGoalModal({
         </div>
 
         <footer className="pp-form__footer">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <Button

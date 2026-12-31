@@ -1,29 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Calendar,
-  Check,
-  CircleDollarSign,
-  FileText,
-  Info,
-  Lightbulb,
-  Pencil,
-  Plus,
-  Trash2,
-  Users,
-  X,
-} from 'lucide-react'
+import { Calendar, Check, CircleDollarSign, FileText, Info, Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Textarea } from '@/design-system/components/inputs/Textarea/Textarea.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { Potes } from '@/components/illustrations/desenhos/Potes.jsx'
 
 const MAX_METAS = 5
 
@@ -96,21 +84,19 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
   if (!grupo) return null
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="lg" className="group-goals-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="lg"
+      className="group-goals-modal"
+      capa={{
+        titulo: 'Nova meta do grupo',
+        texto: `${grupo.nome}, ${memberCount} ${memberCount === 1 ? 'membro' : 'membros'}`,
+        cor: 'rosa',
+        desenho: <Potes />,
+      }}
+    >
       <form className="group-goals-modal__form" onSubmit={handleSubmit} noValidate>
-        <header className="group-goals-modal__header">
-          <div>
-            <h2>Nova Meta do Grupo</h2>
-            <p className="group-goals-modal__context">
-              <Users size={14} aria-hidden />
-              <span>
-                {grupo.nome} • {memberCount} {memberCount === 1 ? 'membro' : 'membros'}
-              </span>
-            </p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="group-goals-modal__body">
           {metas.map((meta, index) => (
             <section key={`meta-${index}`} className="group-goals-modal__block">
@@ -237,7 +223,7 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
         </div>
 
         <footer className="group-goals-modal__footer">
-          <Button type="button" variant="ghost" className="group-goals-modal__cancel" onClick={onClose}>
+          <Button type="button" variant="outline" className="group-goals-modal__cancel" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" loading={loading} disabled={!validMetas.length}>

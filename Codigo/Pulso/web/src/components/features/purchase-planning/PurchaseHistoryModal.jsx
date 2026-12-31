@@ -1,24 +1,10 @@
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import {
-  Calendar,
-  CheckCircle2,
-  ExternalLink,
-  MessageSquare,
-  Receipt,
-  ShoppingCart,
-  Target,
-  X,
-} from 'lucide-react'
+import { Calendar, CheckCircle2, ExternalLink, MessageSquare, Receipt, ShoppingCart, Target } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
-import {
-  PRIORIDADE_LABELS,
-  capitalizeNomeItem,
-  getCategoryIconConfig,
-} from '@/utils/purchasePlanningUtils.js'
+import { PRIORIDADE_LABELS, capitalizeNomeItem } from '@/utils/purchasePlanningUtils.js'
+import { Sacola } from '@/components/illustrations/desenhos/Sacola.jsx'
 
 function formatDate(iso) {
   if (!iso) return '—'
@@ -33,7 +19,6 @@ function formatTimelineDate(iso) {
 export function PurchaseHistoryModal({ open, onClose, item }) {
   if (!item) return null
 
-  const categoryConfig = getCategoryIconConfig(item.categoria)
   const prioridadeLabel = PRIORIDADE_LABELS[item.prioridade]
 
   const timeline = [
@@ -64,27 +49,19 @@ export function PurchaseHistoryModal({ open, onClose, item }) {
   ].filter(Boolean)
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="lg" className="pp-history-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="lg"
+      className="pp-history-modal"
+      capa={{
+        titulo: capitalizeNomeItem(item.nome),
+        texto: `Histórico da compra, ${item.categoriaLabel}`,
+        cor: 'laranja',
+        desenho: <Sacola />,
+      }}
+    >
       <div className="pp-history">
-        <header className="pp-history__header">
-          <div className="pp-history__identity">
-            <div
-              className="pp-history__media"
-              style={{
-                background: `linear-gradient(160deg, color-mix(in srgb, ${categoryConfig.color} 22%, var(--ds-color-surface-elevated)), color-mix(in srgb, ${categoryConfig.color} 8%, var(--ds-color-surface)))`,
-              }}
-            >
-              {resolveBadgeIcon(categoryConfig.icon, { size: 28 })}
-            </div>
-            <div>
-              <p className="pp-history__eyebrow">Histórico da compra</p>
-              <h2>{capitalizeNomeItem(item.nome)}</h2>
-              <span className="pp-history__category">{item.categoriaLabel}</span>
-            </div>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="pp-history__body">
           <section className="pp-history__summary">
             <article className="pp-history__stat">

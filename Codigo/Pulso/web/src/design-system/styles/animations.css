@@ -157,22 +157,22 @@
 @keyframes toast-enter {
   from {
     opacity: 0;
-    transform: translateX(100%);
+    transform: translateY(24px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: none;
   }
 }
 
 @keyframes toast-exit {
   from {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: none;
   }
   to {
     opacity: 0;
-    transform: translateX(20px) scale(0.95);
+    transform: translateY(12px) scale(0.97);
   }
 }
 
@@ -306,7 +306,7 @@
 }
 
 .animate-toast-exit {
-  animation: toast-exit var(--ds-duration-fast) var(--ds-ease-out);
+  animation: toast-exit var(--ds-duration-fast) var(--ds-ease-out) forwards;
 }
 
 /* ============================================================

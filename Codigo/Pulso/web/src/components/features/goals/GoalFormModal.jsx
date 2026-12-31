@@ -1,18 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Calendar,
-  CircleDollarSign,
-  Eye,
-  FileText,
-  Pencil,
-  PiggyBank,
-  Shield,
-  Sparkles,
-  Target,
-  Trash2,
-  X,
-  Zap,
-} from 'lucide-react'
+import { Calendar, CircleDollarSign, Eye, FileText, Pencil, PiggyBank, Shield, Sparkles, Target, Trash2, Zap } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { RadioIndicator } from '@/design-system/components/forms/Radio/RadioIndicator.jsx'
@@ -21,7 +8,6 @@ import { InputText } from '@/design-system/components/inputs/InputText/InputText
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Textarea } from '@/design-system/components/inputs/Textarea/Textarea.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import {
@@ -33,6 +19,7 @@ import {
 import { datesIguais } from '@/utils/dateRangeFilterUtils.js'
 import * as metaService from '@/services/metaService.js'
 import { GoalAportesSection } from './GoalAportesSection.jsx'
+import { Potes } from '@/components/illustrations/desenhos/Potes.jsx'
 
 const emptyForm = () => ({
   nome: '',
@@ -160,20 +147,19 @@ export function GoalFormModal({
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="lg" className="goal-form-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="lg"
+      className="goal-form-modal"
+      capa={{
+        titulo: isConcluida ? 'Meta concluída' : isEdit ? 'Editar meta' : 'Nova meta',
+        texto: isConcluida ? 'Os dados ficam bloqueados. Remova um aporte lançado por engano para reabrir a meta.' : 'Defina seu objetivo e acompanhe o progresso.',
+        cor: 'indigo',
+        desenho: <Potes />,
+      }}
+    >
       <form className="goal-form" onSubmit={handleSubmit} noValidate>
-        <header className="goal-form__header">
-          <div>
-            <h2>{isConcluida ? 'Meta concluída' : isEdit ? 'Editar Meta' : 'Nova Meta'}</h2>
-            <p>
-              {isConcluida
-                ? 'Os dados ficam bloqueados. Remova um aporte lançado por engano para reabrir a meta.'
-                : 'Defina seu objetivo e acompanhe o progresso.'}
-            </p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="goal-form__body">
           {!isEdit ? (
             <button
@@ -335,7 +321,7 @@ export function GoalFormModal({
         </div>
 
         <footer className="goal-form__footer">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <div className="goal-form__footer-actions">
@@ -353,7 +339,7 @@ export function GoalFormModal({
             ) : null}
             {isConcluida ? null : (
               <Button type="submit" variant="primary" loading={submitting}>
-                {isEdit ? 'Salvar alterações' : 'Criar Meta'}
+                {isEdit ? 'Salvar alterações' : 'Criar meta'}
               </Button>
             )}
           </div>

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Banknote, Bus, Calendar, CheckCircle2, Info, User, X } from 'lucide-react'
+import { Banknote, Bus, Calendar, CheckCircle2, Info, User } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
@@ -10,6 +9,7 @@ import { VtFieldHint, VtFieldLabel } from '@/components/features/transport/VtFie
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { toISODate } from '@/utils/transportUtils.js'
 import { cn } from '@/design-system/utils/cn.js'
+import { Acerto } from '@/components/illustrations/desenhos/Acerto.jsx'
 
 export function VtSaleModal({ open, saldo, onClose, onSubmit, submitting, error }) {
   const [nomeComprador, setNomeComprador] = useState('')
@@ -63,19 +63,17 @@ export function VtSaleModal({ open, saldo, onClose, onSubmit, submitting, error 
   const diffTone = diferenca > 0 ? 'positive' : diferenca < 0 ? 'negative' : 'neutral'
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="xl">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="xl"
+      capa={{
+        titulo: 'Vendi passagem',
+        cor: 'verde',
+        desenho: <Acerto />,
+      }}
+    >
       <form className="tx-form vt-form" onSubmit={handleSubmit} noValidate>
-        <header className="tx-form__header">
-          <h2 className="tx-form__title">Registrar Venda de VT</h2>
-          <IconButton
-            variant="ghost"
-            size="sm"
-            ariaLabel="Fechar"
-            icon={<X size={18} />}
-            onClick={onClose}
-          />
-        </header>
-
         <div className="tx-form__body">
           <div className="vt-info-card">
             <div className="vt-info-card__icon vt-info-card__icon--bus" aria-hidden>
@@ -183,11 +181,11 @@ export function VtSaleModal({ open, saldo, onClose, onSubmit, submitting, error 
         <footer className="tx-form__footer">
           <span />
           <div className="tx-form__footer-actions">
-            <Button type="button" variant="secondary" onClick={onClose} disabled={submitting}>
+            <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
               Cancelar
             </Button>
             <Button type="submit" variant="primary" loading={submitting}>
-              Registrar Venda
+              Registrar venda
             </Button>
           </div>
         </footer>

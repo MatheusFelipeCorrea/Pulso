@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CircleDollarSign, X } from 'lucide-react'
+import { CircleDollarSign } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { CurrencySearchPicker } from '@/components/features/trips/CurrencySearchPicker.jsx'
+import { Mundo } from '@/components/illustrations/desenhos/Mundo.jsx'
 
 export function AddFavoriteCurrencyModal({
   open,
@@ -52,16 +52,19 @@ export function AddFavoriteCurrencyModal({
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="md" className="trip-favorite-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="md"
+      className="trip-favorite-modal"
+      capa={{
+        titulo: 'Adicionar moeda favorita',
+        texto: 'Pra acompanhar a cotação.',
+        cor: 'ciano',
+        desenho: <Mundo />,
+      }}
+    >
       <form className="trip-favorite-form" onSubmit={handleSubmit} noValidate>
-        <header className="trip-favorite-form__header">
-          <div>
-            <h2>Adicionar moeda favorita</h2>
-            <p>Escolha uma moeda para acompanhar a cotação em tempo real.</p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="trip-favorite-form__body">
           {availableCount === 0 ? (
             <p className="trip-favorite-form__empty">
@@ -85,7 +88,7 @@ export function AddFavoriteCurrencyModal({
         </div>
 
         <footer className="trip-favorite-form__footer">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <Button

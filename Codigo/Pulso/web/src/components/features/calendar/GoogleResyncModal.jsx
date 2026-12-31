@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { X } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { RadioIndicator } from '@/design-system/components/forms/Radio/RadioIndicator.jsx'
 import * as calendarService from '@/services/calendarService.js'
+import { CalendarioRepete } from '@/components/illustrations/desenhos/CalendarioRepete.jsx'
 
 export function GoogleResyncModal({ open, onClose, pendentes = { futuros: 0, todos: 0 }, onSynced }) {
   const [escopo, setEscopo] = useState('futuros')
@@ -35,19 +34,19 @@ export function GoogleResyncModal({ open, onClose, pendentes = { futuros: 0, tod
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="md" className="calendar-google-resync-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="md"
+      className="calendar-google-resync-modal"
+      capa={{
+        titulo: 'Sincronizar lembretes anteriores?',
+        texto: <>Estes lembretes foram criados <strong>antes</strong> de conectar o Google Agenda. Escolha quais enviar para o calendário <strong>&quot;Pulso&quot;</strong>.</>,
+        cor: 'azul',
+        desenho: <CalendarioRepete />,
+      }}
+    >
       <div className="calendar-google-resync">
-        <header className="calendar-google-resync__header">
-          <div>
-            <h2>Sincronizar lembretes anteriores?</h2>
-            <p>
-              Estes lembretes foram criados <strong>antes</strong> de conectar o Google Agenda. Escolha quais enviar
-              para o calendário <strong>&quot;Pulso&quot;</strong>.
-            </p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="calendar-google-resync__options">
           {pendentes.futuros > 0 ? (
             <label

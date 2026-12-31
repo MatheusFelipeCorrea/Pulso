@@ -1,7 +1,6 @@
-import { useId, useMemo, useState } from 'react'
-import { ArrowLeft, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { InputSearch } from '@/design-system/components/inputs/InputSearch/InputSearch.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
@@ -17,6 +16,7 @@ import {
   formatarData,
   percentual,
 } from '@/utils/gamification/achievementsView.js'
+import { Trofeu } from '@/components/illustrations/desenhos/Trofeu.jsx'
 
 const FILTROS_INICIAIS = { status: 'TODAS', categoria: 'TODAS', raridade: 'TODAS', busca: '' }
 
@@ -88,7 +88,6 @@ export function AllAchievementsModal({ isOpen, onClose, catalogo = [], codigoIni
 }
 
 function ConteudoDoModal({ onClose, catalogo, codigoInicial }) {
-  const tituloId = useId()
   const [filtros, setFiltros] = useState(FILTROS_INICIAIS)
   const [codigo, setCodigo] = useState(codigoInicial)
 
@@ -118,20 +117,19 @@ function ConteudoDoModal({ onClose, catalogo, codigoInicial }) {
   const filtrando = JSON.stringify(filtros) !== JSON.stringify(FILTROS_INICIAIS)
 
   return (
-    <Modal isOpen onClose={onClose} size="xl" className="ach-modal max-w-[980px]">
-      <div className="ach-modal__cabecalho">
-        <div>
-          <h2 id={tituloId} className="ach-modal__titulo">
-            Todas as conquistas
-          </h2>
-          <p className="ach-modal__sub">
-            {desbloqueadas} de {total} desbloqueadas
-          </p>
-        </div>
-        <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-      </div>
-
-      <div className="ach-modal__corpo" aria-labelledby={tituloId} role="region">
+    <Modal
+      isOpen
+      onClose={onClose}
+      size="2xl"
+      className="ach-modal"
+      capa={{
+        titulo: 'Todas as conquistas',
+        texto: `${desbloqueadas} de ${total} desbloqueadas`,
+        cor: 'roxo',
+        desenho: <Trofeu />,
+      }}
+    >
+      <div className="ach-modal__corpo" aria-label="Conquistas" role="region">
         {selecionada ? (
           <Detalhe
             conquista={selecionada}

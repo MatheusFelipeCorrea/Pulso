@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { Calendar, CircleDollarSign, MessageSquare, X } from 'lucide-react'
+import { Calendar, CircleDollarSign, MessageSquare } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Textarea } from '@/design-system/components/inputs/Textarea/Textarea.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { formatPersonName } from '@/utils/personName.js'
 import { calcSaldoDivida } from '@/utils/debtBalanceUtils.js'
+import { Acerto } from '@/components/illustrations/desenhos/Acerto.jsx'
 
 export function DebtPaymentModal({ open, onClose, onSubmit, submitting = false, divida = null }) {
   const [valor, setValor] = useState(0)
@@ -60,18 +60,19 @@ export function DebtPaymentModal({ open, onClose, onSubmit, submitting = false, 
   if (!divida) return null
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="md" className="debt-payment-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="md"
+      className="debt-payment-modal"
+      capa={{
+        titulo: 'Registrar pagamento',
+        texto: `${nomePessoa}, faltam ${formatCurrency(saldo?.valorRestante ?? 0)}`,
+        cor: 'verde',
+        desenho: <Acerto />,
+      }}
+    >
       <form className="debt-payment-form" onSubmit={handleSubmit} noValidate>
-        <header className="debt-payment-form__header">
-          <div>
-            <h2>Registrar pagamento</h2>
-            <p>
-              {nomePessoa} · saldo restante {formatCurrency(saldo?.valorRestante ?? 0)}
-            </p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="debt-payment-form__body">
           <InputMoney
             label={
@@ -120,7 +121,7 @@ export function DebtPaymentModal({ open, onClose, onSubmit, submitting = false, 
         </div>
 
         <footer className="debt-payment-form__footer">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={submitting}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" loading={submitting}>

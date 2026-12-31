@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
@@ -7,6 +7,7 @@ import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { TRIP_EXPENSE_CATEGORY_MAP } from '@/utils/tripExpenseCategories.js'
 import { formatTripDestinationDisplay } from '@/utils/tripDestinationDisplay.js'
 import { TripExpenseFormModal } from './TripExpenseFormModal.jsx'
+import { Mala } from '@/components/illustrations/desenhos/Mala.jsx'
 
 export function TripDetailModal({
   open,
@@ -43,16 +44,19 @@ export function TripDetailModal({
 
   return (
     <>
-      <Modal isOpen={open} onClose={onClose} size="lg" className="trip-detail-modal">
+      <Modal
+        isOpen={open}
+        onClose={onClose}
+        size="lg"
+        className="trip-detail-modal"
+        capa={{
+          titulo: formatTripDestinationDisplay(viagem.destino, viagem.destinoMeta),
+          texto: 'Gastos previstos e progresso da viagem.',
+          cor: 'azul',
+          desenho: <Mala />,
+        }}
+      >
         <div className="trip-detail">
-          <header className="trip-detail__header">
-            <div>
-              <h2>{formatTripDestinationDisplay(viagem.destino, viagem.destinoMeta)}</h2>
-              <p>Pretensões de gastos e progresso da viagem</p>
-            </div>
-            <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-          </header>
-
           <div className="trip-detail__summary">
             <div>
               <span>Total planejado</span>

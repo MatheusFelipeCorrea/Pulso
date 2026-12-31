@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Bell, Calendar, CircleDollarSign, Clock, Hash, Paperclip, RefreshCw, Tag, X } from 'lucide-react'
+import { Bell, Calendar, CircleDollarSign, Clock, Hash, Paperclip, RefreshCw, Tag } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
@@ -10,12 +10,12 @@ import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePi
 import { TimePicker } from '@/design-system/components/pickers/TimePicker/TimePicker.jsx'
 import { Checkbox } from '@/design-system/components/forms/Checkbox/Checkbox.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { REQUIRED_FIELD_ERROR, isRequiredValueEmpty } from '@/utils/formValidation.js'
 import {
   buildReminderCategorySelectOptions,
   getReminderCategoryMeta,
 } from '@/utils/reminderCategories.jsx'
+import { Calendario } from '@/components/illustrations/desenhos/Calendario.jsx'
 
 const ANTECEDENCIA_OPTIONS = [
   { value: 'NO_DIA', label: 'No dia' },
@@ -122,22 +122,19 @@ export function ReminderFormModal({
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="xl" className="calendar-reminder-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="xl"
+      className="calendar-reminder-modal"
+      capa={{
+        titulo: isEdit ? 'Editar lembrete' : 'Novo lembrete',
+        texto: 'Pra não esquecer o que importa.',
+        cor: 'rosa',
+        desenho: <Calendario />,
+      }}
+    >
       <form className="calendar-reminder-form" onSubmit={handleSubmit} noValidate>
-        <header className="calendar-reminder-form__header">
-          <div>
-            <h2>{isEdit ? 'Editar Lembrete' : 'Novo Lembrete'}</h2>
-            <p>Crie um lembrete para não esquecer o que importa.</p>
-          </div>
-          <IconButton
-            variant="ghost"
-            size="sm"
-            ariaLabel="Fechar"
-            icon={<X size={18} />}
-            onClick={onClose}
-          />
-        </header>
-
         <div className="calendar-reminder-form__body">
           <InputText
             label={
@@ -316,11 +313,11 @@ export function ReminderFormModal({
         </div>
 
         <footer className="calendar-reminder-form__footer">
-          <Button type="button" variant="secondary" size="md" onClick={onClose} disabled={submitting}>
+          <Button type="button" variant="outline" size="md" onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" size="md" disabled={submitting || !form.titulo.trim()}>
-            {submitting ? 'Salvando...' : isEdit ? 'Salvar alterações' : 'Criar Lembrete'}
+            {submitting ? 'Salvando...' : isEdit ? 'Salvar alterações' : 'Criar lembrete'}
           </Button>
         </footer>
       </form>

@@ -266,7 +266,7 @@ export default function TransactionsPage() {
             leftIcon={<Plus size={18} />}
             onClick={abrirCriar}
           >
-            Nova Transação
+            Nova transação
           </Button>
         </div>
       </header>

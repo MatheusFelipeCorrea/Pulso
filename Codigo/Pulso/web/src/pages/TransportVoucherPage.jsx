@@ -302,14 +302,14 @@ export default function TransportVoucherPage() {
           leftIcon={<Plus size={18} />}
           onClick={() => setModalUso(true)}
         >
-          Registrar Uso
+          Registrar uso
         </Button>
         <Button
           variant="primary"
           leftIcon={<Plus size={18} />}
           onClick={() => setModalVenda(true)}
         >
-          Registrar Venda
+          Registrar venda
         </Button>
       </div>
 

@@ -1,26 +1,16 @@
 import { cva } from 'class-variance-authority'
 
-export const modalOverlayVariants = cva(
-  'fixed inset-0 z-[var(--ds-z-modal)] overflow-y-auto bg-[var(--ds-color-overlay)] p-4 sm:p-6 animate-[fade-in_var(--ds-duration-fast)_var(--ds-ease-out)]'
-)
+export const modalOverlayVariants = cva('ds-modal-overlay')
 
-export const modalContentVariants = cva(
-  [
-    'relative my-auto w-full',
-    'flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden',
-    'rounded-[var(--ds-radius-xl)] border border-[var(--ds-color-border)]',
-    'bg-[var(--ds-color-modal-bg)] shadow-[var(--ds-shadow-lg)]',
-    'animate-[scale-in_var(--ds-duration-base)_var(--ds-ease-move)]',
-  ],
-  {
-    variants: {
-      size: {
-        sm: 'max-w-sm',
-        md: 'max-w-md',
-        lg: 'max-w-lg',
-        xl: 'max-w-[600px]',
-      },
+export const modalContentVariants = cva('ds-modal', {
+  variants: {
+    size: {
+      sm: 'ds-modal--sm',
+      md: 'ds-modal--md',
+      lg: 'ds-modal--lg',
+      xl: 'ds-modal--xl',
+      '2xl': 'ds-modal--2xl',
     },
-    defaultVariants: { size: 'md' },
-  }
-)
+  },
+  defaultVariants: { size: 'md' },
+})

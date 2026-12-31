@@ -1,22 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Calculator,
-  Calendar,
-  Check,
-  CircleDollarSign,
-  Coins,
-  PartyPopper,
-  Target,
-  TrendingUp,
-  UserRound,
-  Users,
-  X,
-} from 'lucide-react'
+import { Calculator, Calendar, Check, CircleDollarSign, Coins, PartyPopper, Target, TrendingUp, UserRound, Users } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
@@ -26,6 +13,7 @@ import { GroupThumbnail } from '@/components/features/groups/GroupThumbnail.jsx'
 import { getGrupoImagemExibicao } from '@/utils/groupImage.js'
 import { mergeMetaAportes } from '@/utils/groupDetailUtils.js'
 import { formatGrupoMembroDisplayNome } from '@/utils/groupFormat.js'
+import { PotesTroca } from '@/components/illustrations/desenhos/PotesTroca.jsx'
 
 export function GroupContributionModal({
   open,
@@ -92,13 +80,18 @@ export function GroupContributionModal({
   if (!grupo || !meta) return null
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="lg" className="group-contribution-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="lg"
+      className="group-contribution-modal"
+      capa={{
+        titulo: 'Fazer aporte no grupo',
+        cor: 'verde',
+        desenho: <PotesTroca />,
+      }}
+    >
       <form className="group-contribution-modal__form" onSubmit={handleSubmit} noValidate>
-        <header className="group-contribution-modal__header">
-          <h2>Fazer Aporte no Grupo</h2>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="group-contribution-modal__body">
           <section className="group-contribution-modal__summary" aria-label="Resumo da meta">
             <GroupThumbnail
@@ -253,7 +246,7 @@ export function GroupContributionModal({
         <footer className="group-contribution-modal__footer">
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="md"
             className="group-contribution-modal__cancel"
             onClick={onClose}
@@ -269,7 +262,7 @@ export function GroupContributionModal({
             loading={loading}
             disabled={!valor}
           >
-            Registrar Aporte
+            Registrar aporte
           </Button>
         </footer>
       </form>

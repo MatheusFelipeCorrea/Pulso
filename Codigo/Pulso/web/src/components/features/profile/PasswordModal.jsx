@@ -8,6 +8,7 @@ import { allPasswordRulesPassed } from '@/utils/passwordStrength.js'
 import * as perfilService from '@/services/perfilService.js'
 import { formatarData, mensagemDeErro } from '@/utils/modoUso.js'
 import { ProfileModal } from './ProfileModal.jsx'
+import { Escudo } from '@/components/illustrations/desenhos/Escudo.jsx'
 
 /** "Alterar senha" para quem já tem; "Definir senha" para conta criada pelo Google. */
 export function PasswordModal({ perfil, onClose, onDone }) {
@@ -47,10 +48,12 @@ export function PasswordModal({ perfil, onClose, onDone }) {
       onClose={onClose}
       onSubmit={salvar}
       titulo={definindo ? 'Definir senha' : 'Alterar senha'}
+      cor="roxo"
+      desenho={<Escudo />}
       subtitulo={definindo ? 'Para entrar também com email e senha.' : 'Escolha uma senha que você não usa em outro lugar.'}
       rodape={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" loading={salvando} disabled={!valido}>

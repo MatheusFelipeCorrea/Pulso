@@ -1,16 +1,5 @@
 import { useEffect, useState } from 'react'
-import {
-  Bookmark,
-  Bus,
-  Calculator,
-  Calendar,
-  CircleDollarSign,
-  Hash,
-  Info,
-  Minus,
-  Plus,
-  X,
-} from 'lucide-react'
+import { Bookmark, Bus, Calculator, Calendar, CircleDollarSign, Hash, Info, Minus, Plus } from 'lucide-react'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
@@ -21,6 +10,7 @@ import { IconButton } from '@/design-system/components/buttons/IconButton/IconBu
 import { VtFieldHint, VtFieldLabel } from '@/components/features/transport/VtFieldLabel.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { toISODate } from '@/utils/transportUtils.js'
+import { Onibus } from '@/components/illustrations/desenhos/Onibus.jsx'
 
 const DEFAULT_PASSAGEM = 4.8
 
@@ -83,19 +73,17 @@ export function VtUsageModal({
   const displayError = error || localError
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="lg">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="lg"
+      capa={{
+        titulo: 'Usei passagem',
+        cor: 'azul',
+        desenho: <Onibus />,
+      }}
+    >
       <form className="tx-form vt-form" onSubmit={handleSubmit} noValidate>
-        <header className="tx-form__header">
-          <h2 className="tx-form__title">Registrar Uso de VT</h2>
-          <IconButton
-            variant="ghost"
-            size="sm"
-            ariaLabel="Fechar"
-            icon={<X size={18} />}
-            onClick={onClose}
-          />
-        </header>
-
         <div className="tx-form__body">
           <div className="vt-info-card">
             <div className="vt-info-card__icon vt-info-card__icon--bus" aria-hidden>
@@ -209,11 +197,11 @@ export function VtUsageModal({
         <footer className="tx-form__footer">
           <span />
           <div className="tx-form__footer-actions">
-            <Button type="button" variant="secondary" onClick={onClose} disabled={submitting}>
+            <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
               Cancelar
             </Button>
             <Button type="submit" variant="primary" loading={submitting}>
-              Registrar Uso
+              Registrar uso
             </Button>
           </div>
         </footer>

@@ -12,6 +12,7 @@ import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { categoriaToSelectOption } from '@/utils/filterOptions.js'
+import { Colunas } from '@/components/illustrations/desenhos/Colunas.jsx'
 
 const roundMoney = (valor) => Math.round(Number(valor) * 100) / 100
 
@@ -131,12 +132,18 @@ export function BudgetEditModal({
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="xl" className="budget-edit-modal">
-      <header className="budget-edit-modal__header">
-        <h2 className="budget-edit-modal__title">Editar Limites de Orçamento</h2>
-        <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-      </header>
-
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="xl"
+      className="budget-edit-modal"
+      capa={{
+        titulo: 'Ajustar limites',
+        texto: 'Quanto dá pra gastar em cada categoria por mês.',
+        cor: 'roxo',
+        desenho: <Colunas />,
+      }}
+    >
       <div className="budget-edit-modal__body">
         <div className="budget-edit-modal__info">
           <Info size={18} aria-hidden />
@@ -283,11 +290,11 @@ export function BudgetEditModal({
       </div>
 
       <footer className="budget-edit-modal__footer">
-        <Button variant="ghost" size="md" onClick={onClose} disabled={submitting}>
+        <Button variant="outline" size="md" onClick={onClose} disabled={submitting}>
           Cancelar
         </Button>
         <Button variant="primary" size="md" onClick={handleSalvar} disabled={submitting}>
-          {submitting ? 'Salvando...' : 'Salvar Limites'}
+          {submitting ? 'Salvando...' : 'Salvar limites'}
         </Button>
       </footer>
     </Modal>

@@ -222,7 +222,7 @@ export default function TripsPage() {
         </div>
         <div className="trips-page__actions">
           <Button variant="primary" leftIcon={<Plus size={16} />} onClick={abrirNova}>
-            Nova Viagem
+            Nova viagem
           </Button>
         </div>
       </header>

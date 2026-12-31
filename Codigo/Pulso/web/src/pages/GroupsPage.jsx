@@ -181,7 +181,7 @@ export default function GroupsPage() {
           </p>
         </div>
         <Button variant="primary" leftIcon={<Plus size={16} />} onClick={() => setCreateOpen(true)}>
-          Novo Grupo
+          Novo grupo
         </Button>
       </header>
 

@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
-import { ArrowDownCircle, ArrowUpCircle, Layers, Tag, Ticket, X } from 'lucide-react'
+import { ArrowDownCircle, ArrowUpCircle, Layers, Tag, Ticket } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { CategoryIconPicker } from './CategoryIconPicker.jsx'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { CATEGORIA_BENEFICIO_PRESETS } from '@/constants/categoryBeneficioGroups.js'
 import { REQUIRED_FIELD_ERROR, isRequiredValueEmpty } from '@/utils/formValidation.js'
 import { cn } from '@/design-system/utils/cn.js'
+import { CaixaAberta } from '@/components/illustrations/desenhos/CaixaAberta.jsx'
 
 const emptyForm = (tipo = 'DESPESA') => ({
   nome: '',
@@ -74,16 +74,19 @@ export function CategoryFormModal({
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="xl" className="category-modal category-modal--form">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="xl"
+      className="category-modal category-modal--form"
+      capa={{
+        titulo: isEdit ? 'Editar categoria' : 'Nova categoria',
+        texto: 'Escolha o ícone e a cor.',
+        cor: 'indigo',
+        desenho: <CaixaAberta />,
+      }}
+    >
       <form className="category-form" onSubmit={handleSubmit} noValidate>
-        <header className="category-form__header">
-          <div>
-            <h2>{isEdit ? 'Editar categoria' : 'Nova categoria'}</h2>
-            <p>Escolha ícone e cor — o mesmo visual das categorias padrão do Pulso.</p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="category-form__body">
           <div
             className="category-form__preview-card"
@@ -213,7 +216,7 @@ export function CategoryFormModal({
         </div>
 
         <footer className="category-form__footer">
-          <Button type="button" variant="secondary" size="md" onClick={onClose} disabled={submitting}>
+          <Button type="button" variant="outline" size="md" onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" size="md" disabled={submitting || !form.nome.trim()}>

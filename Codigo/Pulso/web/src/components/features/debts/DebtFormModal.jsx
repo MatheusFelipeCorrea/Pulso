@@ -1,18 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Check,
-  Calendar,
-  CalendarClock,
-  CircleDollarSign,
-  Heart,
-  MessageSquare,
-  User,
-  X,
-} from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Check, Calendar, CalendarClock, CircleDollarSign, Heart, MessageSquare, User } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
@@ -21,9 +10,9 @@ import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMo
 import { Textarea } from '@/design-system/components/inputs/Textarea/Textarea.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { getDebtSummaryText } from '@/utils/debtStatusUtils.js'
 import { formatPersonName } from '@/utils/personName.js'
+import { MaoDinheiro } from '@/components/illustrations/desenhos/MaoDinheiro.jsx'
 
 const emptyForm = () => ({
   direcao: 'ME_DEVEM',
@@ -106,16 +95,19 @@ export function DebtFormModal({ open, onClose, onSubmit, submitting = false, div
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="xl" className="debt-form-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="xl"
+      className="debt-form-modal"
+      capa={{
+        titulo: isEdit ? 'Editar empréstimo' : 'Novo empréstimo',
+        texto: 'Quem te deve ou a quem você deve.',
+        cor: 'verde',
+        desenho: <MaoDinheiro />,
+      }}
+    >
       <form className="debt-form" onSubmit={handleSubmit} noValidate>
-        <header className="debt-form__header">
-          <div>
-            <h2>{isEdit ? 'Editar Empréstimo' : 'Novo Empréstimo'}</h2>
-            <p>Registre quem te deve ou a quem você deve.</p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="debt-form__body">
           <section className="debt-form__section">
               <h3 className="debt-form__section-title">
@@ -289,7 +281,7 @@ export function DebtFormModal({ open, onClose, onSubmit, submitting = false, div
         </div>
 
         <footer className="debt-form__footer">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={submitting}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" loading={submitting}>

@@ -1,21 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import {
-  Calendar,
-  CalendarClock,
-  CircleDollarSign,
-  Link2,
-  MessageSquare,
-  Package,
-  Plus,
-  Target,
-  X,
-} from 'lucide-react'
+import { Calendar, CalendarClock, CircleDollarSign, Link2, MessageSquare, Package, Plus, Target } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { InputNumber } from '@/design-system/components/inputs/InputNumber/InputNumber.jsx'
@@ -40,6 +29,7 @@ import {
 import { getGoalIcon } from '@/utils/goalIconRules.js'
 import * as metaService from '@/services/metaService.js'
 import * as purchasePlanningService from '@/services/purchasePlanningService.js'
+import { Sacola } from '@/components/illustrations/desenhos/Sacola.jsx'
 
 const emptyForm = () => ({
   nome: '',
@@ -237,16 +227,19 @@ export function PurchaseItemFormModal({
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="lg" className="pp-form-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="lg"
+      className="pp-form-modal"
+      capa={{
+        titulo: isEdit ? 'Editar item' : 'O que você quer comprar?',
+        texto: 'Anote o desejo e veja se cabe no mês.',
+        cor: 'laranja',
+        desenho: <Sacola />,
+      }}
+    >
       <form className="pp-form" onSubmit={handleSubmit} noValidate>
-        <header className="pp-form__header">
-          <div>
-            <h2>{isEdit ? 'Editar item' : 'Novo item desejado'}</h2>
-            <p>Registre o que você quer comprar e simule o impacto no orçamento.</p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="pp-form__body">
           <InputText
             label={
@@ -448,7 +441,7 @@ export function PurchaseItemFormModal({
         </div>
 
         <footer className="pp-form__footer">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <Button

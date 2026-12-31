@@ -28,9 +28,10 @@ export const ToastProvider = ({ children }) => {
   // ============================================================
   // ADICIONAR TOAST
   // ============================================================
-  const addToast = useCallback(({ type, title, message, duration = 4000 }) => {
+  const addToast = useCallback(({ type, title, message, duration, icon, action }) => {
     const id = Date.now() + Math.random()
-    const newToast = { id, type, title, message, duration }
+    // com ação, fica mais tempo: a pessoa precisa ler e decidir
+    const newToast = { id, type, title, message, icon, action, duration: duration ?? (action ? 8000 : 4000) }
     const fingerprint = `${type}::${title ?? ''}::${message ?? ''}`
 
     setToasts((prev) => {

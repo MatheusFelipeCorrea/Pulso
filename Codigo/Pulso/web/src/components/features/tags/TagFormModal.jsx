@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Tag, X } from 'lucide-react'
+import { Tag } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { REQUIRED_FIELD_ERROR, isRequiredValueEmpty } from '@/utils/formValidation.js'
+import { Caderno } from '@/components/illustrations/desenhos/Caderno.jsx'
 
 export function TagFormModal({ open, onClose, onSubmit, submitting = false, tag = null }) {
   const [nome, setNome] = useState('')
@@ -30,16 +30,19 @@ export function TagFormModal({ open, onClose, onSubmit, submitting = false, tag 
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="md" className="category-modal category-modal--form">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="md"
+      className="category-modal category-modal--form"
+      capa={{
+        titulo: isEdit ? 'Editar tag' : 'Nova tag',
+        texto: 'Pra filtrar e agrupar suas transações.',
+        cor: 'ciano',
+        desenho: <Caderno />,
+      }}
+    >
       <form className="category-form" onSubmit={handleSubmit} noValidate>
-        <header className="category-form__header">
-          <div>
-            <h2>{isEdit ? 'Editar tag' : 'Nova tag'}</h2>
-            <p>Use tags para filtrar e agrupar transações rapidamente.</p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="category-form__body">
           <InputText
             label={
@@ -68,7 +71,7 @@ export function TagFormModal({ open, onClose, onSubmit, submitting = false, tag 
         </div>
 
         <footer className="category-form__footer">
-          <Button type="button" variant="secondary" size="md" onClick={onClose} disabled={submitting}>
+          <Button type="button" variant="outline" size="md" onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" size="md" disabled={submitting || !nome.trim()}>

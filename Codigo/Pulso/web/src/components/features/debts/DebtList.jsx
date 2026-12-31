@@ -39,7 +39,7 @@ export function DebtList({
         action={
           tabAtiva !== 'QUITADAS'
             ? {
-                label: 'Novo Empréstimo',
+                label: 'Novo empréstimo',
                 onClick: onNew,
                 leftIcon: <Plus size={16} />,
               }

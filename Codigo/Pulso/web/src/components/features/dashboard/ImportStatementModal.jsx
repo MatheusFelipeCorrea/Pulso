@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { FileText, Loader2, Upload, Wallet, X } from 'lucide-react'
+import { FileText, Loader2, Upload, Wallet } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import { getResourceConfig } from '@/components/features/dashboard/ResourceCard/resourceConfig.js'
 import { ImportColumnMappingStep } from '@/components/features/dashboard/ImportColumnMappingStep.jsx'
@@ -17,6 +16,7 @@ import {
   IMPORT_STATEMENT_TYPES,
   isImportFileAllowed,
 } from '@/utils/importStatementTypes.js'
+import { Extrato } from '@/components/illustrations/desenhos/Extrato.jsx'
 
 export function ImportStatementModal({ isOpen, onClose, onImported }) {
   const toast = useToast()
@@ -187,22 +187,19 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
       onClose={onClose}
       size={modalSize}
       className={`dashboard-import-modal-wrap dashboard-import-modal-wrap--${step}`}
+      capa={{
+        titulo: 'Importar extrato',
+        texto: {
+        pick: 'PDF, OFX, CSV ou planilha do seu banco.',
+        mapping: 'Diga o que é cada coluna do arquivo.',
+        preview: 'Confira antes. Nada é gravado sem a sua confirmação.',
+        manual: `Quanto você tem hoje em ${tipoAtual?.label ?? 'benefício'}?`,
+      }[step],
+        cor: 'azul',
+        desenho: <Extrato />,
+      }}
     >
       <div className="dashboard-import-modal">
-        <header className="dashboard-import-modal__header">
-          <div>
-            <h2>Importar extrato</h2>
-            <p>
-              {step === 'pick' &&
-                'Escolha o recurso. Suporte a extratos em PDF, OFX, CSV e XLSX.'}
-              {step === 'mapping' && 'Mapeie as colunas do arquivo antes de continuar.'}
-              {step === 'preview' && 'Confira saldo, categorias e o que entra na importação.'}
-              {step === 'manual' && `Informe o saldo atual de ${tipoAtual?.label ?? 'benefício'}.`}
-            </p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="dashboard-import-modal__body">
           {loading && step === 'pick' ? (
             <div className="dashboard-import-modal__loading">
@@ -318,7 +315,7 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
               <FileText size={14} aria-hidden />
               PDF, OFX, CSV e XLSX · leitura inteligente
             </span>
-            <Button variant="ghost" onClick={onClose}>
+            <Button variant="outline" onClick={onClose}>
               Cancelar
             </Button>
           </footer>

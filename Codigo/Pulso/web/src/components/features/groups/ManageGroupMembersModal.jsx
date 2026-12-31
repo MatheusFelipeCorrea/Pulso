@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Crown, Shield, Trash2, UserMinus, Users, X } from 'lucide-react'
+import { Crown, Shield, Trash2, UserMinus, Users } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
@@ -8,6 +8,7 @@ import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmM
 import { PulsoBadgeByKind } from '@/components/badges/PulsoBadge.jsx'
 import { badgeKindFromPapelGrupo } from '@/components/badges/enumMappers.js'
 import { formatGrupoMembroDisplayNome } from '@/utils/groupFormat.js'
+import { Pessoas } from '@/components/illustrations/desenhos/Pessoas.jsx'
 
 export function ManageGroupMembersModal({
   open,
@@ -52,21 +53,19 @@ export function ManageGroupMembersModal({
 
   return (
     <>
-      <Modal isOpen={open} onClose={onClose} size="lg" className="group-create-modal group-manage-modal">
+      <Modal
+        isOpen={open}
+        onClose={onClose}
+        size="lg"
+        className="group-create-modal group-manage-modal"
+        capa={{
+          titulo: 'Gerenciar membros',
+          texto: grupo.nome,
+          cor: 'roxo',
+          desenho: <Pessoas />,
+        }}
+      >
         <div className="group-create-modal__form">
-          <header className="group-create-modal__header group-manage-modal__header">
-            <div className="group-manage-modal__header-main">
-              <span className="group-manage-modal__header-icon" aria-hidden>
-                <Users size={20} />
-              </span>
-              <div>
-                <h2>Gerenciar membros</h2>
-                <p>{grupo.nome}</p>
-              </div>
-            </div>
-            <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-          </header>
-
           <div className="group-create-modal__body group-manage-modal__body">
             <div className="group-manage-modal__toolbar">
               <span className="group-manage-modal__count">
@@ -145,7 +144,7 @@ export function ManageGroupMembersModal({
           </div>
 
           <footer className="group-create-modal__footer group-create-modal__footer--end">
-            <Button type="button" variant="ghost" className="group-create-modal__cancel" onClick={onClose}>
+            <Button type="button" variant="outline" className="group-create-modal__cancel" onClick={onClose}>
               Fechar
             </Button>
           </footer>

@@ -469,7 +469,7 @@ export default function CalendarPage() {
           leftIcon={<Plus size={16} />}
           onClick={abrirNovoLembrete}
         >
-          Novo Lembrete
+          Novo lembrete
         </Button>
       </header>
 

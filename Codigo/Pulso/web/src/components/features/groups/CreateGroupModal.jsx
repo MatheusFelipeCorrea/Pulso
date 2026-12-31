@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Copy, Info, Link2, Lock, Pencil, Users, X } from 'lucide-react'
+import { Copy, Info, Link2, Lock, Pencil, Users } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { Textarea } from '@/design-system/components/inputs/Textarea/Textarea.jsx'
 import { GroupImagePicker } from '@/components/features/groups/GroupImagePicker.jsx'
+import { Pessoas } from '@/components/illustrations/desenhos/Pessoas.jsx'
 
 const DESCRIPTION_MAX = 500
 
@@ -41,13 +41,18 @@ export function CreateGroupModal({ open, onClose, onSubmit, loading }) {
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="md" className="group-create-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="md"
+      className="group-create-modal"
+      capa={{
+        titulo: 'Criar novo grupo',
+        cor: 'roxo',
+        desenho: <Pessoas />,
+      }}
+    >
       <form className="group-create-modal__form" onSubmit={handleSubmit} noValidate>
-        <header className="group-create-modal__header">
-          <h2>Criar Novo Grupo</h2>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="group-create-modal__body">
           <section className="group-create-modal__photo" aria-label="Foto do grupo">
             <GroupImagePicker
@@ -116,7 +121,7 @@ export function CreateGroupModal({ open, onClose, onSubmit, loading }) {
         <footer className="group-create-modal__footer">
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             className="group-create-modal__cancel"
             onClick={onClose}
             disabled={loading}
@@ -124,7 +129,7 @@ export function CreateGroupModal({ open, onClose, onSubmit, loading }) {
             Cancelar
           </Button>
           <Button type="submit" variant="primary" loading={loading}>
-            Criar Grupo
+            Criar grupo
           </Button>
         </footer>
       </form>

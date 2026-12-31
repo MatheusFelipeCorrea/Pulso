@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ImageIcon, Link2, RotateCcw, X } from 'lucide-react'
+import { ImageIcon, Link2, RotateCcw } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { GroupImagePicker } from '@/components/features/groups/GroupImagePicker.jsx'
 import { getGrupoImagemExibicao, grupoUsaImagemDaViagem } from '@/utils/groupImage.js'
+import { Fotos } from '@/components/illustrations/desenhos/Fotos.jsx'
 
 export function ChangeGroupImageModal({ open, onClose, grupo, onSubmit, loading }) {
   const [url, setUrl] = useState('')
@@ -72,20 +72,19 @@ export function ChangeGroupImageModal({ open, onClose, grupo, onSubmit, loading 
   if (!grupo) return null
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="md" className="group-image-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="md"
+      className="group-image-modal"
+      capa={{
+        titulo: 'Foto do grupo',
+        texto: usaViagem ? 'Usando a foto da viagem vinculada. Envie uma imagem para personalizar.' : 'Escolha uma foto da galeria ou cole um link.',
+        cor: 'ciano',
+        desenho: <Fotos />,
+      }}
+    >
       <form className="group-image-modal__form" onSubmit={handleSubmit} noValidate>
-        <header className="group-image-modal__header">
-          <div>
-            <h2>Foto do grupo</h2>
-            <p>
-              {usaViagem
-                ? 'Usando a foto da viagem vinculada. Envie uma imagem para personalizar.'
-                : 'Escolha uma foto da galeria ou cole um link.'}
-            </p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="group-image-modal__body">
           <GroupImagePicker
             nome={grupo.nome}
@@ -140,7 +139,7 @@ export function ChangeGroupImageModal({ open, onClose, grupo, onSubmit, loading 
         </div>
 
         <footer className="group-image-modal__footer">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" loading={loading}>

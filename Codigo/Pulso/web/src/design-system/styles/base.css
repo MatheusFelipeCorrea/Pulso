@@ -313,8 +313,8 @@ button.btn-success,
   flex-shrink: 0;
   white-space: nowrap;
   overflow: visible;
-  font-weight: 500;
-  border-radius: var(--ds-radius-md);
+  font-weight: 600;
+  border-radius: 14px;
   line-height: 1.25;
   cursor: pointer;
   transition:
@@ -324,21 +324,21 @@ button.btn-success,
 }
 
 .btn-sm {
-  min-height: 2rem;
-  padding: 0 1rem;
+  min-height: 40px;
+  padding: 0 14px;
   font-size: var(--ds-font-size-14);
 }
 
 .btn-md {
-  min-height: 2.5rem;
-  padding: 0 1.25rem;
-  font-size: var(--ds-font-size-16);
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: var(--ds-font-size-15);
 }
 
 .btn-lg {
-  min-height: 3rem;
-  padding: 0 1.5rem;
-  font-size: var(--ds-font-size-18);
+  min-height: 52px;
+  padding: 0 24px;
+  font-size: var(--ds-font-size-16);
 }
 
 .btn-full {
@@ -348,12 +348,12 @@ button.btn-success,
 /* PRIMARY */
 .btn-primary {
   background-color: var(--ds-color-button-primary);
-  color: white;
+  color: var(--ds-color-on-solid);
 }
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--ds-color-button-primary-hover);
-  color: white;
+  color: var(--ds-color-on-solid);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -365,38 +365,45 @@ button.btn-success,
   outline-offset: 2px;
 }
 
-/* SECONDARY / OUTLINE */
-.btn-secondary,
+/* SECONDARY: suave, para a segunda ação da tela */
+.btn-secondary {
+  background-color: var(--ds-color-primary-soft);
+  color: var(--ds-color-primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ds-color-primary) 14%, var(--ds-color-primary-soft));
+}
+
+.btn-secondary:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ds-color-primary) 22%, var(--ds-color-primary-soft));
+}
+
+/* OUTLINE: neutro, para cancelar e ações de apoio */
 .btn-outline {
-  background-color: transparent;
-  color: var(--ds-color-button-primary);
-  border: 1px solid var(--ds-color-button-primary-border);
+  background-color: var(--ds-color-card-bg);
+  color: var(--ds-color-text);
+  box-shadow: inset 0 0 0 1.5px var(--ds-color-border);
 }
 
-.btn-secondary:hover:not(:disabled),
 .btn-outline:hover:not(:disabled) {
-  background-color: var(--ds-color-button-primary-hover);
-  border-color: var(--ds-color-button-primary-hover);
-  color: white;
+  background-color: var(--ds-color-hover);
 }
 
-.btn-secondary:active:not(:disabled),
 .btn-outline:active:not(:disabled) {
-  background-color: var(--ds-color-button-primary);
-  border-color: var(--ds-color-button-primary);
-  color: white;
+  background-color: var(--ds-color-border);
 }
 
 .btn-secondary:focus-visible,
 .btn-outline:focus-visible {
-  outline: 2px solid var(--ds-color-button-primary);
+  outline: 2px solid var(--ds-color-primary);
   outline-offset: 2px;
 }
 
 /* GHOST */
 .btn-ghost {
   background-color: transparent;
-  color: var(--ds-color-button-primary);
+  color: var(--ds-color-primary);
 }
 
 .btn-ghost:hover:not(:disabled) {
@@ -414,16 +421,18 @@ button.btn-success,
 
 /* DANGER */
 .btn-danger {
-  background-color: var(--ds-color-danger-solid);
-  color: white;
+  background-color: color-mix(in srgb, var(--ds-color-danger) 13%, var(--ds-color-card-bg));
+  color: var(--ds-color-danger);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: var(--ds-color-danger-solid-hover);
+  background-color: var(--ds-color-danger-solid);
+  color: var(--ds-color-on-solid);
 }
 
 .btn-danger:active:not(:disabled) {
   background-color: var(--ds-color-danger-solid-hover);
+  color: var(--ds-color-on-solid);
 }
 
 .btn-danger:focus-visible {
@@ -434,7 +443,7 @@ button.btn-success,
 /* SUCCESS */
 .btn-success {
   background-color: var(--ds-color-success-solid);
-  color: white;
+  color: var(--ds-color-on-solid);
 }
 
 .btn-success:hover:not(:disabled) {
@@ -469,79 +478,99 @@ button.iconbtn-success,
   box-sizing: border-box;
   flex-shrink: 0;
   padding: 0;
-  border-radius: 9999px;
   cursor: pointer;
   transition: background-color var(--ds-transition-fast), color var(--ds-transition-fast);
 }
 
+/* O alvo de toque vai a 44px por fora do desenho, sem empurrar os vizinhos */
 .iconbtn-sm {
-  width: 2rem;
-  height: 2rem;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
 }
 
 .iconbtn-md {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
 }
 
 .iconbtn-lg {
-  width: 3rem;
-  height: 3rem;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+
+@media (pointer: coarse) {
+  .iconbtn-sm::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
 }
 
 .iconbtn-primary {
   background-color: var(--ds-color-button-primary);
-  color: white;
+  color: var(--ds-color-on-solid);
 }
 
 .iconbtn-primary:hover:not(:disabled) {
   background-color: var(--ds-color-button-primary-hover);
 }
 
-.iconbtn-secondary,
-.iconbtn-outline {
-  background-color: transparent;
-  color: var(--ds-color-button-primary);
-  border: 1px solid var(--ds-color-button-primary-border);
+.iconbtn-secondary {
+  background-color: var(--ds-color-primary-soft);
+  color: var(--ds-color-primary);
 }
 
-.iconbtn-secondary:hover:not(:disabled),
+.iconbtn-secondary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ds-color-primary) 14%, var(--ds-color-primary-soft));
+}
+
+.iconbtn-outline {
+  background-color: var(--ds-color-card-bg);
+  color: var(--ds-color-text);
+  box-shadow: inset 0 0 0 1.5px var(--ds-color-border);
+}
+
 .iconbtn-outline:hover:not(:disabled) {
-  background-color: var(--ds-color-button-primary-hover);
-  border-color: var(--ds-color-button-primary-hover);
-  color: white;
+  background-color: var(--ds-color-hover);
 }
 
 .iconbtn-ghost {
   background-color: transparent;
-  color: var(--ds-color-button-primary);
+  color: var(--ds-color-text-secondary);
 }
 
 .iconbtn-ghost:hover:not(:disabled) {
   background-color: var(--ds-color-hover);
+  color: var(--ds-color-text);
 }
 
 .iconbtn-danger {
-  background-color: var(--ds-color-danger-solid);
-  color: white;
+  background-color: color-mix(in srgb, var(--ds-color-danger) 13%, var(--ds-color-card-bg));
+  color: var(--ds-color-danger);
 }
 
 .iconbtn-danger:hover:not(:disabled) {
-  background-color: var(--ds-color-danger-solid-hover);
+  background-color: var(--ds-color-danger-solid);
+  color: var(--ds-color-on-solid);
 }
 
 .iconbtn-success {
-  background-color: var(--ds-color-success-solid);
-  color: white;
+  background-color: color-mix(in srgb, var(--ds-color-success) 13%, var(--ds-color-card-bg));
+  color: var(--ds-color-success);
 }
 
 .iconbtn-success:hover:not(:disabled) {
-  background-color: var(--ds-color-success-solid-hover);
+  background-color: var(--ds-color-success-solid);
+  color: var(--ds-color-on-solid);
 }
 
 /* Desabilitado é cinza; carregando (aria-busy) mantém a cor */
 .btn-primary:disabled:not([aria-busy='true']):not([aria-current]) {
-  background-color: var(--ds-color-surface-elevated);
+  background-color: var(--ds-color-hover);
   border-color: transparent;
   color: var(--ds-color-text-secondary);
   opacity: 1;

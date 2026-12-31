@@ -74,7 +74,7 @@
   /* ============================================================
      OVERLAY / MODAL / TOOLTIP
      ============================================================ */
-  --ds-color-overlay: rgba(0, 0, 0, 0.4);
+  --ds-color-overlay: rgba(24, 8, 60, 0.6);
   --ds-color-modal-bg: #FFFFFF;
   --ds-color-tooltip-bg: #FFFFFF;
   --ds-color-tooltip-text: #18181B;
@@ -145,7 +145,25 @@
   --ds-mod-indigo-solid: #4338CA;
   --ds-mod-vermelho-solid: #B91C1C;
   --ds-mod-cinza-solid: #52525B;
+  /* a "deep" é o fundo grande: capa de janela e cartão de destaque */
+  --ds-mod-roxo-deep: #5B21B6;
+  --ds-mod-laranja-deep: #9A3412;
+  --ds-mod-verde-deep: #065F46;
+  --ds-mod-azul-deep: #1E3A8A;
+  --ds-mod-rosa-deep: #9D174D;
+  --ds-mod-ciano-deep: #155E75;
+  --ds-mod-ambar-deep: #854D0E;
+  --ds-mod-indigo-deep: #3730A3;
+  --ds-mod-vermelho-deep: #991B1B;
+  --ds-mod-cinza-deep: #3F3F46;
   --ds-mod-tint: 8%;
+
+  /* Aviso: sempre escuro, nos dois temas */
+  --ds-toast-bg: #2E1065;
+  --ds-toast-success: #6EE7B7;
+  --ds-toast-warning: #FDE68A;
+  --ds-toast-danger: #FCA5A5;
+  --ds-toast-info: #93C5FD;
 
   /* ============================================================
      ESPAÇAMENTOS

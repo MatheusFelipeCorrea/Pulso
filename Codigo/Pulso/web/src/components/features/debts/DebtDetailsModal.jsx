@@ -1,8 +1,7 @@
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { ArrowDownLeft, ArrowUpRight, Calendar, CircleDollarSign, MessageSquare, Trash2, X } from 'lucide-react'
+import { Calendar, CircleDollarSign, MessageSquare, Trash2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
@@ -10,6 +9,7 @@ import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { calcSaldoDivida } from '@/utils/debtBalanceUtils.js'
 import { getDebtStatusBadge } from '@/utils/debtStatusUtils.js'
 import { formatPersonName } from '@/utils/personName.js'
+import { Acerto } from '@/components/illustrations/desenhos/Acerto.jsx'
 
 function formatDate(iso) {
   if (!iso) return '—'
@@ -44,36 +44,22 @@ export function DebtDetailsModal({ open, onClose, divida, onDeletePayment, delet
     (a, b) => new Date(a.dataPagamento) - new Date(b.dataPagamento)
   )
 
-  const directionLabel = isReceive ? 'Me devem' : 'Eu devo'
   const tone = isReceive ? 'receive' : 'pay'
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="lg" className="debt-details-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="lg"
+      className="debt-details-modal"
+      capa={{
+        titulo: nomePessoa,
+        texto: `${isReceive ? 'Te deve' : 'Você deve'}. ${status.label}`,
+        cor: isReceive ? 'verde' : 'laranja',
+        desenho: <Acerto />,
+      }}
+    >
       <div className="debt-details">
-        <header className={`debt-details__header debt-details__header--${tone}`}>
-          <div className="debt-details__identity">
-            <Avatar name={nomePessoa} size="lg" fallback="color" />
-            <div>
-              <p className="debt-details__direction">
-                {isReceive ? <ArrowDownLeft size={14} aria-hidden /> : <ArrowUpRight size={14} aria-hidden />}
-                {directionLabel}
-              </p>
-              <h2>{nomePessoa}</h2>
-              <span className={`debt-details__status debt-details__status--${status.tone}`}>{status.label}</span>
-            </div>
-          </div>
-          <Tooltip content="Fechar" position="left" delay={120}>
-            <IconButton
-              variant="ghost"
-              size="sm"
-              tooltip={false}
-              ariaLabel="Fechar"
-              icon={<X size={18} />}
-              onClick={onClose}
-            />
-          </Tooltip>
-        </header>
-
         <div className="debt-details__body">
           <section className="debt-details__summary">
             <article className="debt-details__stat">

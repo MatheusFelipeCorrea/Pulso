@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Layers, Pencil, Plus, Sparkles, Tag, Trash2, X } from 'lucide-react'
+import { Layers, Pencil, Plus, Sparkles, Tag, Trash2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
@@ -9,6 +9,7 @@ import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import * as tagService from '@/services/tagService.js'
 import { TagFormModal } from './TagFormModal.jsx'
+import { Caderno } from '@/components/illustrations/desenhos/Caderno.jsx'
 
 const TAG_COLOR = '#7C3AED'
 
@@ -85,21 +86,19 @@ export function TagManageModal({ open, onClose, onChanged }) {
 
   return (
     <>
-      <Modal isOpen={open} onClose={onClose} size="lg" className="category-modal category-modal--manage">
+      <Modal
+        isOpen={open}
+        onClose={onClose}
+        size="lg"
+        className="category-modal category-modal--manage"
+        capa={{
+          titulo: 'Tags',
+          texto: 'Organize transações com etiquetas personalizadas.',
+          cor: 'ciano',
+          desenho: <Caderno />,
+        }}
+      >
         <div className="category-manage">
-          <header className="category-manage__header">
-            <div className="category-manage__header-main">
-              <span className="category-manage__header-icon" aria-hidden>
-                <Tag size={20} />
-              </span>
-              <div>
-                <h2>Tags</h2>
-                <p>Organize transações com etiquetas personalizadas.</p>
-              </div>
-            </div>
-            <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-          </header>
-
           <div className="category-manage__body">
             {loading ? (
               <div className="category-manage__loading">

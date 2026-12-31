@@ -16,6 +16,7 @@ import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { categoriaToSelectOption } from '@/utils/filterOptions.js'
 import { listarCategorias } from '@/services/categoryService.js'
 import { splitEqual, getPagador, montarPayloadEdicaoDivisao } from '@/utils/expenseSplitUtils.js'
+import { Acerto } from '@/components/illustrations/desenhos/Acerto.jsx'
 
 const emptyForm = () => ({
   titulo: '',
@@ -183,13 +184,18 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="lg" className="expense-split-form-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="lg"
+      className="expense-split-form-modal"
+      capa={{
+        titulo: isEdit ? 'Editar divisão' : 'Rachar a conta',
+        cor: 'roxo',
+        desenho: <Acerto />,
+      }}
+    >
       <form className="expense-split-form" onSubmit={handleSubmit} noValidate>
-        <header className="expense-split-form__header">
-          <h2>{isEdit ? 'Editar Divisão de Despesa' : 'Nova Divisão de Despesa'}</h2>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="expense-split-form__body">
           <section className="expense-split-form__section">
             <h3>1. Dados da despesa</h3>
@@ -394,11 +400,11 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
         </div>
 
         <footer className="expense-split-form__footer">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={submitting}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" disabled={submitting}>
-            {submitting ? 'Salvando...' : isEdit ? 'Salvar Alterações' : 'Criar Divisão'}
+            {submitting ? 'Salvando...' : isEdit ? 'Salvar Alterações' : 'Criar divisão'}
           </Button>
         </footer>
       </form>

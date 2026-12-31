@@ -59,7 +59,7 @@ export function VtSaleHistory({ vendas = [], totais, loading, onRetry, onRegiste
           action={
             onRegister
               ? {
-                  label: 'Registrar Venda',
+                  label: 'Registrar venda',
                   onClick: onRegister,
                   leftIcon: <Plus size={16} />,
                 }

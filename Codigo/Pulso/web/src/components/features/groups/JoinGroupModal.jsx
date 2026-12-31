@@ -1,17 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle2,
-  Info,
-  Link2,
-  Loader2,
-  X,
-} from 'lucide-react'
+import { ArrowRight, CheckCircle2, Info, Link2, Loader2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { AvatarGroup } from '@/design-system/components/data-display/Avatar/AvatarGroup.jsx'
 import * as grupoService from '@/services/grupoService.js'
@@ -23,6 +14,7 @@ import {
 } from '@/utils/groupInvite.js'
 import { limparNomeGrupoMembro } from '@/utils/groupFormat.js'
 import { GroupThumbnail } from '@/components/features/groups/GroupThumbnail.jsx'
+import { Pessoas } from '@/components/illustrations/desenhos/Pessoas.jsx'
 
 /** idle | partial | searching | found | error | already_member */
 function resolveJoinState({ codigo, loading, preview, error, searched }) {
@@ -153,12 +145,17 @@ export function JoinGroupModal({ open, onClose, initialCodigo = '', onJoined }) 
   const showIdleHint = state === 'idle' && !codigo.trim()
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="md" className="group-join-modal">
-      <header className="group-join-modal__header">
-        <h2>Entrar em um Grupo</h2>
-        <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-      </header>
-
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="md"
+      className="group-join-modal"
+      capa={{
+        titulo: 'Entrar com código',
+        cor: 'indigo',
+        desenho: <Pessoas />,
+      }}
+    >
       <div className="group-join-modal__body">
         {showIdleHint ? (
           <div className="group-join-modal__idle" aria-hidden>
@@ -240,7 +237,7 @@ export function JoinGroupModal({ open, onClose, initialCodigo = '', onJoined }) 
         >
           {primaryLabel}
         </Button>
-        <Button type="button" variant="ghost" fullWidth className="group-join-modal__cancel" onClick={onClose} disabled={joining}>
+        <Button type="button" variant="outline" fullWidth className="group-join-modal__cancel" onClick={onClose} disabled={joining}>
           Cancelar
         </Button>
       </footer>

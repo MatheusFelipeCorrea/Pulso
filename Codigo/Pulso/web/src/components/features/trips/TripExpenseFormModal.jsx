@@ -1,22 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Calendar,
-  CircleDollarSign,
-  ClipboardList,
-  Eye,
-  FolderOpen,
-  Globe,
-  Info,
-  Trash2,
-  X,
-} from 'lucide-react'
+import { Calendar, CircleDollarSign, ClipboardList, Eye, FolderOpen, Globe, Info, Trash2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { CurrencyFlag } from '@/components/features/trips/CurrencyFlag.jsx'
 import { buildTripExpenseCategorySelectOptions } from '@/utils/tripExpenseCategorySelect.jsx'
@@ -28,6 +17,7 @@ import {
   resolveExpenseFormValue,
 } from '@/utils/tripDetailUtils.js'
 import { formatTripDestinationDisplay } from '@/utils/tripDestinationDisplay.js'
+import { Mala } from '@/components/illustrations/desenhos/Mala.jsx'
 
 const DESCRIPTION_MAX = 100
 
@@ -139,16 +129,19 @@ export function TripExpenseFormModal({
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="md" className="trip-expense-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="md"
+      className="trip-expense-modal"
+      capa={{
+        titulo: isEdit ? 'Editar gasto previsto' : 'Novo gasto previsto',
+        texto: 'Quanto você imagina gastar.',
+        cor: 'verde',
+        desenho: <Mala />,
+      }}
+    >
       <form className="trip-expense-form" onSubmit={handleSubmit} noValidate>
-        <header className="trip-expense-form__header">
-          <div>
-            <h2>{isEdit ? 'Editar Pretensão' : 'Nova Pretensão'}</h2>
-            <p>Estime um gasto para compor o planejamento da viagem.</p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="trip-expense-form__body">
           {viagem ? (
             <div className="trip-expense-form__context">
@@ -237,7 +230,7 @@ export function TripExpenseFormModal({
         </div>
 
         <footer className="trip-expense-form__footer">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <div className="trip-expense-form__footer-actions">

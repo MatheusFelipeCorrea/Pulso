@@ -1,18 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import { Copy, Crown, Link2, QrCode, RefreshCw, Share2, Upload, Users, X } from 'lucide-react'
+import { Copy, Crown, Link2, QrCode, RefreshCw, Share2, Upload, Users } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { PulsoBadgeByKind } from '@/components/badges/PulsoBadge.jsx'
 import { badgeKindFromPapelGrupo } from '@/components/badges/enumMappers.js'
 import { buildGrupoInviteLink, formatGrupoCodigoDisplay, formatGrupoInviteLinkDisplay } from '@/utils/groupInvite.js'
 import { formatGrupoMembroDisplayNome } from '@/utils/groupFormat.js'
-import { GroupThumbnail } from '@/components/features/groups/GroupThumbnail.jsx'
-import { getGrupoImagemExibicao } from '@/utils/groupImage.js'
 import { InstagramIcon, WhatsAppIcon } from '@/components/features/groups/GroupSocialIcons.jsx'
+import { Pessoas } from '@/components/illustrations/desenhos/Pessoas.jsx'
 
 export function InviteGroupModal({ open, grupo, onClose, onCopyCode, isAdmin, onRegenerateCode }) {
   const membros = grupo?.membros ?? grupo?.membrosPreview ?? []
@@ -90,32 +88,18 @@ export function InviteGroupModal({ open, grupo, onClose, onCopyCode, isAdmin, on
   if (!grupo) return null
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="md" className="group-invite-modal">
-      <header className="group-invite-modal__header">
-        <div className="group-invite-modal__title-row">
-          <h2>Convidar para o Grupo</h2>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </div>
-
-        <div className="group-invite-modal__group">
-          <GroupThumbnail
-            nome={grupo.nome}
-            src={getGrupoImagemExibicao(grupo)}
-            size="sm"
-            className="group-invite-modal__group-thumb"
-          />
-          <div className="group-invite-modal__group-copy">
-            <h3 className="group-invite-modal__group-name">
-              <Users size={14} aria-hidden />
-              <span>{grupo.nome}</span>
-            </h3>
-            <p>
-              {memberCount} {memberCount === 1 ? 'membro atualmente' : 'membros atualmente'}
-            </p>
-          </div>
-        </div>
-      </header>
-
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="md"
+      className="group-invite-modal"
+      capa={{
+        titulo: 'Convidar pro grupo',
+        texto: `${grupo.nome}, ${memberCount} ${memberCount === 1 ? 'membro' : 'membros'}`,
+        cor: 'indigo',
+        desenho: <Pessoas />,
+      }}
+    >
       <div className="group-invite-modal__body">
         <section className="group-invite-modal__block" aria-label="Código de convite">
           <span className="group-invite-modal__section-label">
@@ -242,7 +226,7 @@ export function InviteGroupModal({ open, grupo, onClose, onCopyCode, isAdmin, on
       </div>
 
       <footer className="group-invite-modal__footer">
-        <Button type="button" variant="ghost" fullWidth className="group-invite-modal__close" onClick={onClose}>
+        <Button type="button" variant="outline" fullWidth className="group-invite-modal__close" onClick={onClose}>
           Fechar
         </Button>
       </footer>

@@ -341,7 +341,7 @@ export default function DebtsPage() {
           </p>
         </div>
         <Button variant="primary" leftIcon={<Plus size={16} />} onClick={abrirNovo}>
-          Novo Empréstimo
+          Novo empréstimo
         </Button>
       </header>
 

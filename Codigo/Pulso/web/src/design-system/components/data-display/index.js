@@ -10,3 +10,4 @@ export { Tooltip } from './Tooltip/Tooltip.jsx'
 // export { Card } from './Card/Card.jsx'                // TODO: implementar
 // export { ProgressBar } from './ProgressBar/ProgressBar.jsx'     // TODO: implementar
 // export { ProgressCircle } from './ProgressCircle/ProgressCircle.jsx' // TODO: implementar
+export { Tile } from './Tile/Tile.jsx'

@@ -5,6 +5,7 @@ import { useToast } from '@/design-system/components'
 import * as perfilService from '@/services/perfilService.js'
 import { mensagemDeErro } from '@/utils/modoUso.js'
 import { ProfileModal } from './ProfileModal.jsx'
+import { Escudo } from '@/components/illustrations/desenhos/Escudo.jsx'
 
 /** Conectar ou desconectar o Google, sempre confirmando a senha quando a conta tem uma. */
 export function GoogleModal({ perfil, onClose, onDone }) {
@@ -39,6 +40,8 @@ export function GoogleModal({ perfil, onClose, onDone }) {
       onClose={onClose}
       onSubmit={confirmar}
       titulo={conectado ? 'Desconectar Google' : 'Conectar Google'}
+      cor="azul"
+      desenho={<Escudo />}
       subtitulo={
         conectado
           ? 'Você passa a entrar somente com email e senha.'
@@ -46,7 +49,7 @@ export function GoogleModal({ perfil, onClose, onDone }) {
       }
       rodape={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" variant={conectado ? 'danger' : 'primary'} loading={enviando} disabled={perfil.temSenha && !senha}>

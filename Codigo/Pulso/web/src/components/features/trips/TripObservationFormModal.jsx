@@ -1,15 +1,5 @@
 import { useEffect, useState } from 'react'
-import {
-  FileText,
-  Globe,
-  Info,
-  Link2,
-  ListChecks,
-  Pencil,
-  Plus,
-  Trash2,
-  X,
-} from 'lucide-react'
+import { FileText, Globe, Info, Link2, ListChecks, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
@@ -22,6 +12,7 @@ import { isHttpUrl } from '@/utils/safeExternalUrl.js'
 import { REQUIRED_FIELD_ERROR, isRequiredValueEmpty } from '@/utils/formValidation.js'
 import { formatTripDetailDate } from '@/utils/tripDetailUtils.js'
 import { formatTripDestinationDisplay } from '@/utils/tripDestinationDisplay.js'
+import { Caderno } from '@/components/illustrations/desenhos/Caderno.jsx'
 
 const CONTENT_MAX = 1000
 const TITLE_MAX = 120
@@ -151,13 +142,18 @@ export function TripObservationFormModal({
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="md" className="trip-observation-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="md"
+      className="trip-observation-modal"
+      capa={{
+        titulo: isEdit ? 'Editar observação' : 'Nova observação',
+        cor: 'ambar',
+        desenho: <Caderno />,
+      }}
+    >
       <form className="trip-observation-form" onSubmit={handleSubmit} noValidate>
-        <header className="trip-observation-form__header">
-          <h2>{isEdit ? 'Editar Observação' : 'Adicionar Observação'}</h2>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="trip-observation-form__body">
           {viagem ? (
             <div className="trip-observation-form__context">
@@ -301,7 +297,7 @@ export function TripObservationFormModal({
         >
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             className="trip-observation-form__footer-cancel"
             onClick={onClose}
           >

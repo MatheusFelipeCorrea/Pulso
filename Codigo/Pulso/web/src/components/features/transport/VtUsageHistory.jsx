@@ -55,7 +55,7 @@ export function VtUsageHistory({ usos = [], totais, loading, onRetry, onRegister
           action={
             onRegister
               ? {
-                  label: 'Registrar Uso',
+                  label: 'Registrar uso',
                   onClick: onRegister,
                   leftIcon: <Plus size={16} />,
                 }

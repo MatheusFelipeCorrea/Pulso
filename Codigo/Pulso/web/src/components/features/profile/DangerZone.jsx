@@ -8,6 +8,7 @@ import * as perfilService from '@/services/perfilService.js'
 import { mensagemDeErro } from '@/utils/modoUso.js'
 import { ProfileCard } from './ProfileCard.jsx'
 import { ProfileModal } from './ProfileModal.jsx'
+import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
 
 function DeleteAccountModal({ perfil, onClose }) {
   const [valor, setValor] = useState('')
@@ -35,10 +36,12 @@ function DeleteAccountModal({ perfil, onClose }) {
       onClose={onClose}
       onSubmit={excluir}
       titulo="Excluir minha conta"
+      cor="vermelho"
+      desenho={<Pulsinho humor="preocupado" tamanho={124} />}
       subtitulo="Esta ação é definitiva e não pode ser desfeita."
       rodape={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" variant="danger" loading={excluindo} disabled={!valido}>

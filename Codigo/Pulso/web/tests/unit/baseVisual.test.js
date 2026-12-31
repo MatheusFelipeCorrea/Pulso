@@ -96,9 +96,12 @@ describe('cor escrita à mão', () => {
     expect(achados).toEqual([])
   })
 
+  // desenho é arte: a cor faz parte dele e é igual nos dois temas
+  const DESENHOS = 'components/illustrations/'
+
   it('só diminui nas telas que ainda não foram redesenhadas', () => {
     const cresceram = arquivos(SRC)
-      .filter((a) => !a.startsWith('design-system/') && !IGNORAR.includes(a))
+      .filter((a) => !a.startsWith('design-system/') && !a.startsWith(DESENHOS) && !IGNORAR.includes(a))
       .map((a) => ({ a, agora: contar(a), teto: coresLegadas[a] ?? 0 }))
       .filter(({ agora, teto }) => agora > teto)
       .map(({ a, agora, teto }) => `${a}: ${agora} cores à mão (limite ${teto}). Use uma variável --ds-*`)

@@ -2,11 +2,10 @@ import { parseDateOnly, toDateOnly } from '@/utils/dateOnly.js'
 import { useEffect, useState } from 'react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { AlarmClock, Bell, Calendar, DollarSign, Eye, Hourglass, RefreshCw, Users, Wallet, X } from 'lucide-react'
+import { AlarmClock, Bell, Calendar, DollarSign, Eye, Hourglass, RefreshCw, Users, Wallet } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { Checkbox } from '@/design-system/components/forms/Checkbox/Checkbox.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
@@ -15,6 +14,7 @@ import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { formatPersonName } from '@/utils/personName.js'
 import * as calendarService from '@/services/calendarService.js'
+import { Sino } from '@/components/illustrations/desenhos/Sino.jsx'
 
 function GoogleCalendarAppIcon() {
   return (
@@ -154,13 +154,18 @@ export function ExpenseSplitReminderModal({
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="lg" className="expense-split-reminder-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="lg"
+      className="expense-split-reminder-modal"
+      capa={{
+        titulo: 'Lembrar de cobrar',
+        cor: 'ambar',
+        desenho: <Sino />,
+      }}
+    >
       <form className="expense-split-reminder" onSubmit={handleSubmit} noValidate>
-        <header className="expense-split-reminder__header">
-          <h2>Lembrar de Cobrar</h2>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="expense-split-reminder__body">
           <div className="expense-split-reminder__card">
             <span
@@ -313,11 +318,11 @@ export function ExpenseSplitReminderModal({
         </div>
 
         <footer className="expense-split-reminder__footer">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={submitting}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" disabled={submitting || !podeEnviar}>
-            {submitting ? 'Criando...' : 'Criar Lembrete'}
+            {submitting ? 'Criando...' : 'Criar lembrete'}
           </Button>
         </footer>
       </form>

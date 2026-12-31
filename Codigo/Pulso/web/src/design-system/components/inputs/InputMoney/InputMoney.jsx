@@ -6,7 +6,7 @@ import {
   inputLabelVariants,
   inputHelperVariants,
 } from '../shared/inputField.styles.jsx'
-import { formatMoneyMask, digitsToNumber } from '../../../utils/formatMoneyInput.js'
+import { formatMoneyMask, digitsToNumber, parseMoneyText } from '../../../utils/formatMoneyInput.js'
 
 /**
  * InputMoney — campo monetário com máscara BRL (#.##0,00)
@@ -53,16 +53,37 @@ export const InputMoney = forwardRef(
 
     const displayValue = value > 0 || isFocused ? formatMoneyMask(value, locale) : ''
 
-    const borderClass = hasError
-      ? 'border-[var(--ds-color-danger)]'
-      : isLarge
-        ? 'border-[var(--ds-color-input-focus)]'
-        : isFocused
-          ? 'border-[var(--ds-color-input-focus)]'
-          : 'border-[var(--ds-color-input-border)]'
-
     const handleChange = (e) => {
       onChange?.(digitsToNumber(e.target.value))
+    }
+
+    const handlePaste = (e) => {
+      const colado = parseMoneyText(e.clipboardData?.getData('text'))
+      e.preventDefault()
+      if (colado != null) onChange?.(colado)
+    }
+
+    const campo = {
+      ref,
+      id: inputId,
+      type: 'text',
+      inputMode: 'numeric',
+      value: displayValue,
+      onChange: handleChange,
+      onPaste: handlePaste,
+      disabled,
+      placeholder,
+      'aria-invalid': hasError || undefined,
+      'aria-describedby': hasError ? errorId : undefined,
+      onFocus: (e) => {
+        setIsFocused(true)
+        onFocus?.(e)
+      },
+      onBlur: (e) => {
+        setIsFocused(false)
+        onBlur?.(e)
+      },
+      ...rest,
     }
 
     const inputClass = cn(
@@ -81,60 +102,28 @@ export const InputMoney = forwardRef(
         )}
 
         {isLarge ? (
-          <div
-            className={cn(
-              'ds-input-container flex h-14 flex-col items-center justify-center gap-0.5',
-              'rounded-[var(--ds-radius-md)] border bg-[var(--ds-color-input-bg)] px-4',
-              'transition-colors duration-[var(--ds-duration-fast)]',
-              borderClass,
-              disabled && 'cursor-not-allowed bg-[var(--ds-color-input-disabled)] opacity-50'
-            )}
-          >
-            <span className="text-sm text-[var(--ds-color-text-secondary)]">{prefix}</span>
+          <div className={cn('ds-valor', hasError && 'ds-valor--erro', disabled && 'opacity-50')}>
+            <span className="ds-valor__moeda" aria-hidden="true">
+              {prefix}
+            </span>
             <input
-              ref={ref}
-              id={inputId}
-              type="text"
-              inputMode="numeric"
-              value={displayValue}
-              onChange={handleChange}
-              disabled={disabled}
-              placeholder={placeholder}
-              aria-invalid={hasError || undefined}
-              className={cn(inputClass, 'w-full text-center text-[length:var(--ds-font-size-34)] font-bold leading-tight')}
-              onFocus={(e) => { setIsFocused(true); onFocus?.(e) }}
-              onBlur={(e) => { setIsFocused(false); onBlur?.(e) }}
-              {...rest}
+              {...campo}
+              aria-label={label ? undefined : (rest['aria-label'] ?? 'Valor')}
+              className={cn('ds-valor__campo', displayValue.length > 10 && 'ds-valor__campo--longo')}
             />
           </div>
         ) : (
           <div
             className={cn(
-              'ds-input-container flex h-11 items-center',
-              'rounded-[var(--ds-radius-md)] border bg-[var(--ds-color-input-bg)]',
-              'transition-colors duration-[var(--ds-duration-fast)]',
-              borderClass,
-              disabled && 'cursor-not-allowed bg-[var(--ds-color-input-disabled)] opacity-50'
+              'ds-input-container',
+              hasError && 'ds-input-container--error',
+              disabled && 'ds-input-container--disabled'
             )}
           >
-            <span className="shrink-0 select-none border-r border-[var(--ds-color-border)] px-4 text-sm font-medium text-[var(--ds-color-text-secondary)]">
+            <span className="shrink-0 select-none font-semibold text-[var(--ds-color-text-secondary)]" aria-hidden="true">
               {prefix}
             </span>
-            <input
-              ref={ref}
-              id={inputId}
-              type="text"
-              inputMode="numeric"
-              value={displayValue}
-              onChange={handleChange}
-              disabled={disabled}
-              placeholder={placeholder}
-              aria-invalid={hasError || undefined}
-              className={cn(inputClass, 'min-w-0 flex-1 px-4 text-right text-sm')}
-              onFocus={(e) => { setIsFocused(true); onFocus?.(e) }}
-              onBlur={(e) => { setIsFocused(false); onBlur?.(e) }}
-              {...rest}
-            />
+            <input {...campo} className={cn(inputClass, 'min-w-0 flex-1 text-[length:var(--ds-font-size-16)] font-semibold')} />
           </div>
         )}
 

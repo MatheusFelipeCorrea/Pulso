@@ -1,17 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  Calendar,
-  CircleDollarSign,
-  Globe,
-  Info,
-  Link2,
-  Plus,
-  Target,
-  Trash2,
-  TrendingUp,
-  Users,
-  X,
-} from 'lucide-react'
+import { Calendar, CircleDollarSign, Globe, Info, Link2, Plus, Target, Trash2, TrendingUp, Users } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
@@ -19,13 +7,13 @@ import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { CurrencySearchPicker } from '@/components/features/trips/CurrencySearchPicker.jsx'
 import { DestinationSearchPicker } from '@/components/features/trips/DestinationSearchPicker.jsx'
 import { getGoalIcon } from '@/utils/goalIconRules.js'
 import * as moedaService from '@/services/moedaService.js'
 import * as viagemService from '@/services/viagemService.js'
+import { Mala } from '@/components/illustrations/desenhos/Mala.jsx'
 
 const emptyForm = () => ({
   destino: '',
@@ -287,33 +275,27 @@ export function TripFormModal({
   }
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="lg" className="trip-form-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="lg"
+      className="trip-form-modal"
+      capa={{
+        titulo: isGroupEdit
+        ? 'Editar viagem do grupo'
+        : groupMode
+          ? 'Vincular viagem ao grupo'
+          : isEdit
+            ? 'Editar viagem'
+            : 'Pra onde vamos?',
+        texto: groupMode && grupo
+        ? `${grupo.nome}, ${memberCount} ${memberCount === 1 ? 'membro' : 'membros'}`
+        : 'Planeje sua próxima viagem.',
+        cor: 'azul',
+        desenho: <Mala />,
+      }}
+    >
       <form className="trip-form" onSubmit={handleSubmit} noValidate>
-        <header className="trip-form__header">
-          <div>
-            <h2>
-              {isGroupEdit
-                ? 'Editar viagem do grupo'
-                : groupMode
-                  ? 'Vincular viagem ao grupo'
-                  : isEdit
-                    ? 'Editar Viagem'
-                    : 'Nova Viagem'}
-            </h2>
-            {groupMode && grupo ? (
-              <p className="trip-form__group-context">
-                <Users size={14} aria-hidden />
-                <span>
-                  {grupo.nome} • {memberCount} {memberCount === 1 ? 'membro' : 'membros'}
-                </span>
-              </p>
-            ) : (
-              <p>Planeje sua próxima aventura</p>
-            )}
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="trip-form__body">
           <div className="trip-form__field trip-form__field--destination">
             <DestinationSearchPicker
@@ -506,7 +488,7 @@ export function TripFormModal({
         </div>
 
         <footer className="trip-form__footer">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <div className="trip-form__footer-actions">
@@ -529,7 +511,7 @@ export function TripFormModal({
                   ? 'Vincular viagem'
                   : isEdit
                     ? 'Salvar alterações'
-                    : 'Criar Viagem'}
+                    : 'Criar viagem'}
             </Button>
           </div>
         </footer>

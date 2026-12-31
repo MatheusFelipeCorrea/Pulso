@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Calendar, CircleDollarSign, Clock, Eye, X } from 'lucide-react'
+import { AlertTriangle, Calendar, CircleDollarSign, Clock, Eye } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { calcProgressoMeta } from '@/utils/goalBalanceUtils.js'
 import { GoalIcon } from './goalIcons.jsx'
+import { Potes } from '@/components/illustrations/desenhos/Potes.jsx'
 
 export function GoalContributionModal({ open, onClose, onSubmit, submitting = false, meta = null }) {
   const [valor, setValor] = useState(0)
@@ -62,16 +62,19 @@ export function GoalContributionModal({ open, onClose, onSubmit, submitting = fa
   if (!meta) return null
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="md" className="goal-contribution-modal">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="md"
+      className="goal-contribution-modal"
+      capa={{
+        titulo: 'Guardar dinheiro',
+        texto: 'O valor entra na sua meta.',
+        cor: 'rosa',
+        desenho: <Potes />,
+      }}
+    >
       <form className="goal-contribution-form" onSubmit={handleSubmit} noValidate>
-        <header className="goal-contribution-form__header">
-          <div>
-            <h2>Novo Aporte</h2>
-            <p>Adicione um valor à sua meta.</p>
-          </div>
-          <IconButton variant="ghost" size="sm" ariaLabel="Fechar" icon={<X size={18} />} onClick={onClose} />
-        </header>
-
         <div className="goal-contribution-form__body">
           <div className="goal-contribution-form__meta-card">
             <div className="goal-contribution-form__meta">
@@ -156,11 +159,11 @@ export function GoalContributionModal({ open, onClose, onSubmit, submitting = fa
         </div>
 
         <footer className="goal-contribution-form__footer">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" loading={submitting} disabled={excedeLimite}>
-            Registrar Aporte
+            Registrar aporte
           </Button>
         </footer>
       </form>

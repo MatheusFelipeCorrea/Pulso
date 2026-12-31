@@ -236,7 +236,7 @@ export default function ExpenseSplitPage() {
         </div>
         <div className="expense-split-page__actions">
           <Button variant="primary" leftIcon={<Plus size={16} />} onClick={abrirNovo}>
-            Nova Divisão
+            Nova divisão
           </Button>
         </div>
       </header>

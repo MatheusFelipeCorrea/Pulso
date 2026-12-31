@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { Check, X } from 'lucide-react'
 import { cn } from '../../../utils/cn.js'
 import { formControlRowVariants, formLabelVariants, formDescriptionVariants } from '../shared/formControl.styles.jsx'
 import { toggleTrackVariants } from './Toggle.styles.jsx'
@@ -35,7 +36,9 @@ export const Toggle = ({
       className={cn(toggleTrackVariants(), className)}
       data-size={size}
     >
-      <span className="ds-toggle-thumb" aria-hidden="true" />
+      <span className="ds-toggle-thumb" aria-hidden="true">
+        {checked ? <Check strokeWidth={3} /> : <X strokeWidth={3} />}
+      </span>
     </button>
   )
 

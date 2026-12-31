@@ -1,19 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  AlignLeft,
-  ArrowLeftRight,
-  Calendar,
-  CalendarClock,
-  CircleDollarSign,
-  Heart,
-  RefreshCw,
-  Sparkles,
-  Tag,
-  Tags,
-  Trash2,
-  Wallet,
-  X,
-} from 'lucide-react'
+import { AlignLeft, ArrowLeftRight, Calendar, CalendarClock, CircleDollarSign, Heart, RefreshCw, Sparkles, Tag, Tags, Trash2, Wallet } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
@@ -23,13 +9,13 @@ import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
 import { TagsInput } from '@/design-system/components/selects/TagsInput/TagsInput.jsx'
 import { Checkbox } from '@/design-system/components/forms/Checkbox/Checkbox.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { validarRecursoCategoria, validarTransferencia } from '@/utils/transactionValidation.js'
 import { REQUIRED_FIELD_ERROR } from '@/utils/formValidation.js'
 import { buildRecurrenceRule } from '@/utils/transactionRecurrence.js'
 import { sugerirCategoria } from '@/services/transactionService.js'
 import { cn } from '@/design-system/utils/cn.js'
 import { tagSuggestions, categoriaToSelectOption, recursoSelectOptions, toSelectOptions } from '@/utils/filterOptions.js'
+import { CompraFeita } from '@/components/illustrations/desenhos/CompraFeita.jsx'
 
 const SUGESTAO_DEBOUNCE_MS = 400
 const SUGESTAO_DESCRICAO_MINIMA = 3
@@ -259,28 +245,18 @@ export function TransactionFormModal({
   const isReceita = form.tipo === 'RECEITA'
 
   return (
-    <Modal isOpen={open} onClose={onClose} size="xl">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      size="xl"
+      capa={{
+        titulo: mode === 'edit' ? 'Editar transação' : 'Nova transação',
+        texto: mode === 'edit' ? 'Edite os dados da movimentação' : 'Registre uma movimentação financeira',
+        cor: 'roxo',
+        desenho: <CompraFeita />,
+      }}
+    >
       <form className="tx-form" onSubmit={handleSubmit} noValidate>
-        <header className="tx-form__header">
-          <div>
-            <h2 className="tx-form__title">
-              {mode === 'edit' ? 'Editar Transação' : 'Nova Transação'}
-            </h2>
-            <p className="tx-form__subtitle">
-              {mode === 'edit'
-                ? 'Edite os dados da movimentação'
-                : 'Registre uma movimentação financeira'}
-            </p>
-          </div>
-          <IconButton
-            variant="ghost"
-            size="sm"
-            ariaLabel="Fechar"
-            icon={<X size={18} />}
-            onClick={onClose}
-          />
-        </header>
-
         <div className="tx-form__body">
           <div className="tx-form__toggle">
             <button
@@ -495,7 +471,7 @@ export function TransactionFormModal({
             <span />
           )}
           <div className="tx-form__footer-actions">
-            <Button type="button" variant="secondary" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={onClose}>
               Cancelar
             </Button>
             <Button type="submit" variant="primary" loading={submitting}>

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CheckCircle2, Plus, ShoppingCart, X } from 'lucide-react'
+import { CheckCircle2, Plus, ShoppingCart } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmModal.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
@@ -18,6 +17,7 @@ import { PurchaseRecentTable } from '@/components/features/purchase-planning/Pur
 import { PurchaseHistoryModal } from '@/components/features/purchase-planning/PurchaseHistoryModal.jsx'
 import { shouldShowImpactAlert } from '@/utils/purchasePlanningUtils.js'
 import * as purchasePlanningService from '@/services/purchasePlanningService.js'
+import { CompraFeita } from '@/components/illustrations/desenhos/CompraFeita.jsx'
 
 export default function PurchasePlanningPage() {
   const toast = useToast()
@@ -333,25 +333,13 @@ export default function PurchasePlanningPage() {
         }}
         size="sm"
         className="pp-form-modal"
+        capa={{
+          titulo: 'Registrar compra?',
+          cor: 'verde',
+          desenho: <CompraFeita />,
+        }}
       >
         <div className="pp-form">
-          <header className="pp-form__header">
-            <div>
-              <h2>Registrar compra?</h2>
-            </div>
-            <IconButton
-              variant="ghost"
-              size="sm"
-              ariaLabel="Fechar"
-              icon={<X size={18} />}
-              onClick={() => {
-                if (buyingId) return
-                setBuyOpen(false)
-                setBuyTarget(null)
-              }}
-            />
-          </header>
-
           <div className="pp-form__body">
             {buyTarget ? (
               <p className="pp-form__hint">
@@ -371,7 +359,7 @@ export default function PurchasePlanningPage() {
           <footer className="pp-form__footer">
             <Button
               type="button"
-              variant="secondary"
+              variant="outline"
               disabled={Boolean(buyingId)}
               onClick={() => {
                 setBuyOpen(false)
