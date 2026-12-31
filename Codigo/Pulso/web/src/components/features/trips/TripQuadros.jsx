@@ -164,7 +164,8 @@ export function TripMeta({ meta, onVincular }) {
 
 const DE_ONDE_VEM = { duffel: 'Preço de agora', amadeus: 'Preço de agora' }
 
-function temporada({ periodo, fator, tendencia } = {}) {
+function temporada(ajuste) {
+  const { periodo, fator, tendencia } = ajuste ?? {}
   if (!periodo || fator === 1 || !fator) return null
   return `${periodo}, uns ${Math.round(Math.abs(fator - 1) * 100)}% ${tendencia === 'baixa' ? 'mais barato' : 'mais caro'}`
 }

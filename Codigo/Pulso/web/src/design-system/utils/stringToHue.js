@@ -10,6 +10,7 @@ export function getInitials(name = '') {
   return name
     .trim()
     .split(/\s+/)
+    .map((w) => w.replace(/^[^\p{L}\p{N}]+/u, ''))
     .filter(Boolean)
     .map((w) => w[0])
     .slice(0, 2)

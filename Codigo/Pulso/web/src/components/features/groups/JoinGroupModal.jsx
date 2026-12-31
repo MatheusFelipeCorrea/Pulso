@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Info, Link2, Loader2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
@@ -13,7 +12,9 @@ import {
   normalizarCodigoGrupo,
 } from '@/utils/groupInvite.js'
 import { limparNomeGrupoMembro } from '@/utils/groupFormat.js'
-import { GroupThumbnail } from '@/components/features/groups/GroupThumbnail.jsx'
+import { Cartaz } from '@/components/tela/Cartaz.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
+import { aparenciaDoGrupo, quantasPessoas } from './aparencia.js'
 import { Pessoas } from '@/components/illustrations/desenhos/Pessoas.jsx'
 
 /** idle | partial | searching | found | error | already_member */
@@ -68,7 +69,7 @@ export function JoinGroupModal({ open, onClose, initialCodigo = '', onJoined }) 
       setSearched(true)
     } catch (err) {
       setPreview(null)
-      setError(err.response?.data?.message ?? 'Código inválido ou grupo não encontrado')
+      setError(err.response?.data?.message ?? 'Não achei nenhum grupo com esse código')
       setSearched(true)
     } finally {
       setLoading(false)
@@ -120,7 +121,7 @@ export function JoinGroupModal({ open, onClose, initialCodigo = '', onJoined }) 
       onClose?.()
       navigate(`/groups/${grupo.id}`)
     } catch (err) {
-      setError(err.response?.data?.message ?? 'Não foi possível entrar no grupo')
+      setError(err.response?.data?.message ?? 'Não consegui entrar no grupo')
       setSearched(true)
     } finally {
       setJoining(false)
@@ -128,118 +129,77 @@ export function JoinGroupModal({ open, onClose, initialCodigo = '', onJoined }) 
   }
 
   const primaryDisabled =
-    joining ||
-    loading ||
-    state === 'idle' ||
-    state === 'partial' ||
-    state === 'error' ||
-    state === 'searching'
+    joining || loading || state === 'idle' || state === 'partial' || state === 'error' || state === 'searching'
 
   const primaryLabel =
-    state === 'already_member'
-      ? 'Ir para o grupo'
-      : state === 'found'
-        ? 'Entrar neste grupo'
-        : 'Entrar'
-
-  const showIdleHint = state === 'idle' && !codigo.trim()
+    state === 'already_member' ? 'Ir para o grupo' : state === 'found' ? 'Entrar neste grupo' : 'Entrar'
 
   return (
     <Modal
       isOpen={open}
       onClose={onClose}
       size="md"
-      capa={{
-        titulo: 'Entrar com código',
-        cor: 'indigo',
-        desenho: <Pessoas />,
-      }}
+      capa={{ titulo: 'Entrar com código', texto: 'Quem te chamou tem o código.', cor: 'indigo', desenho: <Pessoas /> }}
     >
-      <div className="janela__corpo">
-        {showIdleHint ? (
-          <div className="group-join-modal__idle" aria-hidden>
-            <span className="group-join-modal__idle-icon">
-              <Link2 size={36} strokeWidth={1.5} />
-            </span>
-            <p>Cole o código de convite que recebeu</p>
-            <small>O código tem formato PULSO-XXXXXXXX</small>
-          </div>
-        ) : null}
-
+      <CorpoDaJanela
+        rodape={
+          <>
+            <Button type="button" variant="outline" onClick={onClose} disabled={joining}>
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              onClick={handleJoin}
+              loading={joining}
+              disabled={primaryDisabled && state !== 'already_member'}
+            >
+              {primaryLabel}
+            </Button>
+          </>
+        }
+      >
         <InputText
-          className="group-join-modal__input"
+          label="Código do grupo"
           value={codigo}
           onChange={handleChange}
           placeholder="PULSO-XXXXXXXX"
-          leftIcon={<Link2 size={16} />}
           error={state === 'error' ? error : undefined}
+          helperText={
+            state === 'partial'
+              ? 'Falta um pedaço do código.'
+              : state === 'searching'
+                ? 'Procurando o grupo.'
+                : undefined
+          }
           autoFocus
         />
-
-        {state === 'partial' ? (
-          <div className="group-join-modal__hint group-join-modal__hint--info" role="status">
-            <Info size={16} aria-hidden />
-            <span>Digite o código completo para buscar o grupo</span>
-          </div>
-        ) : null}
-
-        {state === 'searching' ? (
-          <div className="group-join-modal__searching" role="status">
-            <Loader2 size={28} className="group-join-modal__spinner animate-spin" aria-hidden />
-            <p>Buscando grupo...</p>
-          </div>
-        ) : null}
-
         {(state === 'found' || state === 'already_member') && preview ? (
           <>
-            <article className="group-join-modal__preview">
-              <GroupThumbnail nome={preview.nome} size="sm" className="group-join-modal__preview-thumb" />
-              <div className="group-join-modal__preview-copy">
-                <h3>{preview.nome}</h3>
-                <p>{preview.quantidadeMembros} membros</p>
+            <Cartaz as="div" claro cena={aparenciaDoGrupo(preview).cena} nome={preview.nome}>
+              <div className="grupo-gente">
                 <AvatarGroup
                   avatars={(preview.membrosPreview ?? []).map((m) => ({
+                    id: m.id,
                     name: limparNomeGrupoMembro(m.nome),
                     src: m.urlAvatar,
-                    id: m.id,
                   }))}
                   max={4}
                   size="sm"
                 />
-                {preview.criador ? (
-                  <p className="group-join-modal__preview-creator">
-                    Criado por: {limparNomeGrupoMembro(preview.criador.nome)}
-                  </p>
-                ) : null}
+                <span>{quantasPessoas(preview.quantidadeMembros)}</span>
               </div>
-            </article>
-
+              {preview.criador ? (
+                <p className="cartaz__dica">Criado por {limparNomeGrupoMembro(preview.criador.nome)}</p>
+              ) : null}
+            </Cartaz>
             {state === 'already_member' ? (
-              <div className="group-join-modal__hint group-join-modal__hint--success" role="status">
-                <CheckCircle2 size={16} aria-hidden />
-                <span>Você já faz parte deste grupo</span>
-              </div>
+              <p className="nota-solta" role="status">
+                Você já faz parte deste grupo
+              </p>
             ) : null}
           </>
         ) : null}
-      </div>
-
-      <footer className="janela__rodape">
-        <Button
-          type="button"
-          variant="primary"
-          fullWidth
-          onClick={handleJoin}
-          loading={joining}
-          disabled={primaryDisabled && state !== 'already_member'}
-          rightIcon={state === 'already_member' ? <ArrowRight size={16} /> : undefined}
-        >
-          {primaryLabel}
-        </Button>
-        <Button type="button" variant="outline" fullWidth className="group-join-modal__cancel" onClick={onClose} disabled={joining}>
-          Cancelar
-        </Button>
-      </footer>
+      </CorpoDaJanela>
     </Modal>
   )
 }

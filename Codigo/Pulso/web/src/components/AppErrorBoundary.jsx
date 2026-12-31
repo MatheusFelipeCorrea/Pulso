@@ -1,5 +1,6 @@
 import { Component } from 'react'
 
+/** Última rede: a tela quebrou. O detalhe técnico vai pro console, não pra pessoa. */
 export class AppErrorBoundary extends Component {
   constructor(props) {
     super(props)
@@ -15,45 +16,20 @@ export class AppErrorBoundary extends Component {
   }
 
   render() {
-    if (this.state.error) {
-      return (
-        <div
-          style={{
-            minHeight: '100vh',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '2rem',
-            fontFamily: 'Inter, system-ui, sans-serif',
-            background: '#fafafa',
-            color: '#18181b',
-          }}
-        >
-          <div style={{ maxWidth: 480, textAlign: 'center' }}>
-            <h1 style={{ fontSize: '21px', marginBottom: '0.75rem' }}>Algo deu errado</h1>
-            <p style={{ color: '#71717a', marginBottom: '1rem', fontSize: '14px' }}>
-              {this.state.error?.message || 'Erro ao carregar a página.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              style={{
-                background: '#7c3aed',
-                color: '#fff',
-                border: 'none',
-                borderRadius: 8,
-                padding: '10px 20px',
-                cursor: 'pointer',
-                fontWeight: 500,
-              }}
-            >
-              Recarregar
-            </button>
-          </div>
+    if (!this.state.error) return this.props.children
+    return (
+      <div className="tela-quebrou" role="alert">
+        <h1>Essa tela travou</h1>
+        <p>Seus dados tão guardados. Abre de novo que costuma resolver.</p>
+        <div>
+          <button type="button" className="btn-heroi btn-heroi--claro" onClick={() => window.location.reload()}>
+            Abrir de novo
+          </button>
+          <a className="btn-heroi" href="/dashboard">
+            Ir pro início
+          </a>
         </div>
-      )
-    }
-
-    return this.props.children
+      </div>
+    )
   }
 }

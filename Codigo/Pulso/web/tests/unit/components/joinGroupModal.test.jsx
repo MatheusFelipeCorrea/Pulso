@@ -48,7 +48,7 @@ describe('JoinGroupModal (PULSO-TASK-227 / PULSO-FEAT-045)', { timeout: 20000 },
 
     digitar('pulso-x7')
 
-    expect(screen.getByText('Digite o código completo para buscar o grupo')).toBeInTheDocument()
+    expect(screen.getByText('Falta um pedaço do código.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeDisabled()
     await new Promise((resolve) => setTimeout(resolve, 600))
     expect(grupoService.previewGrupoPorCodigo).not.toHaveBeenCalled()

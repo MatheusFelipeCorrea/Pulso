@@ -66,3 +66,36 @@ export function montarPayloadEdicaoDivisao(divisao, payload) {
   const { valorTotal, tipo, participantes, pagoPor, valorOrganizador, ...resto } = payload
   return resto
 }
+
+/** Nas divisões em aberto, quanto cada pessoa te deve e quanto você deve para cada uma, do maior para o menor. */
+export function quemDevePraQuem(divisoes = []) {
+  const vem = new Map()
+  const sai = new Map()
+  const somar = (mapa, nome, valor) => {
+    const chave = normalizarNome(nome)
+    const atual = mapa.get(chave) ?? { nome, valor: 0 }
+    mapa.set(chave, { ...atual, valor: roundMoney(atual.valor + Number(valor ?? 0)) })
+  }
+  for (const divisao of divisoes) {
+    const pagador = getPagador(divisao)
+    for (const p of getParticipantesVisiveis(divisao)) {
+      if (p.status === 'PAGO') continue
+      if (pagador?.ehOrganizador) somar(vem, p.nome, p.valor)
+      else if (p.ehOrganizador && pagador) somar(sai, pagador.nome, p.valor)
+    }
+  }
+  const lista = (mapa) => [...mapa.values()].filter((p) => p.valor > 0).sort((a, b) => b.valor - a.valor)
+  return { vem: lista(vem), sai: lista(sai) }
+}
+
+/** Nomes de quem já dividiu conta com a pessoa, para escolher sem digitar. */
+export function pessoasConhecidas(divisoes = []) {
+  const nomes = new Map()
+  divisoes
+    .flatMap((d) => d.participantes ?? [])
+    .filter((p) => !p.ehOrganizador)
+    .forEach((p) => nomes.set(normalizarNome(p.nome), nomes.get(normalizarNome(p.nome)) ?? p.nome))
+  return [...nomes.values()]
+}
+
+export const mesmoNome = (a, b) => normalizarNome(a) === normalizarNome(b)

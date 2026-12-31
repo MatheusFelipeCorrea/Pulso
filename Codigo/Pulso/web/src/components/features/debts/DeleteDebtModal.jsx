@@ -12,7 +12,7 @@ export function DeleteDebtModal({ open, onClose, onConfirm, divida, loading }) {
       onClose={onClose}
       onConfirm={onConfirm}
       title="Excluir empréstimo?"
-      message={`Tem certeza que deseja excluir a dívida com ${nomePessoa}? Esta ação não pode ser desfeita.`}
+      message={`A dívida com ${nomePessoa} e os pagamentos dela somem de vez.`}
       confirmLabel="Excluir"
       cancelLabel="Cancelar"
       tone="danger"

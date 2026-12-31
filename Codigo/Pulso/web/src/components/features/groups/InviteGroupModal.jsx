@@ -1,234 +1,131 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import { Copy, Crown, Link2, QrCode, RefreshCw, Share2, Upload, Users } from 'lucide-react'
-import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
+import { Copy, Link2, RefreshCw, Share2 } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
-import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
-import { PulsoBadgeByKind } from '@/components/badges/PulsoBadge.jsx'
-import { badgeKindFromPapelGrupo } from '@/components/badges/enumMappers.js'
-import { buildGrupoInviteLink, formatGrupoCodigoDisplay, formatGrupoInviteLinkDisplay } from '@/utils/groupInvite.js'
-import { formatGrupoMembroDisplayNome } from '@/utils/groupFormat.js'
-import { InstagramIcon, WhatsAppIcon } from '@/components/features/groups/GroupSocialIcons.jsx'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Pessoas } from '@/components/illustrations/desenhos/Pessoas.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
+import { buildGrupoInviteLink, formatGrupoCodigoDisplay } from '@/utils/groupInvite.js'
+import { quantasPessoas } from './aparencia.js'
+import { InstagramIcon, WhatsAppIcon } from './GroupSocialIcons.jsx'
 
+/** Código, QR e atalhos para chamar gente. `onCopyCode(texto, aviso)` copia e avisa. */
 export function InviteGroupModal({ open, grupo, onClose, onCopyCode, isAdmin, onRegenerateCode }) {
-  const membros = grupo?.membros ?? grupo?.membrosPreview ?? []
-  const inviteLink = grupo?.codigoConvite ? buildGrupoInviteLink(grupo.codigoConvite) : ''
-  const inviteLinkDisplay = formatGrupoInviteLinkDisplay(grupo?.codigoConvite || inviteLink)
-  const memberCount = grupo?.quantidadeMembros ?? membros.length
-  const [qrDataUrl, setQrDataUrl] = useState('')
+  const [qr, setQr] = useState({})
+  const [trocando, setTrocando] = useState(false)
+  const link = grupo?.codigoConvite ? buildGrupoInviteLink(grupo.codigoConvite) : ''
 
   useEffect(() => {
-    if (!inviteLink) return undefined
-
-    let cancelado = false
-    QRCode.toDataURL(inviteLink, { margin: 1, width: 176, color: { dark: '#1F1147' } })
-      .then((url) => {
-        if (!cancelado) setQrDataUrl(url)
-      })
-      .catch(() => {
-        if (!cancelado) setQrDataUrl('')
-      })
-
+    if (!open || !link) return undefined
+    let vale = true
+    QRCode.toDataURL(link, { margin: 1, width: 320 })
+      .then((url) => vale && setQr({ link, url }))
+      .catch(() => {})
     return () => {
-      cancelado = true
+      vale = false
     }
-  }, [inviteLink])
-
-  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- memoização manual mantida; o React Compiler apenas pula a otimização
-  const copyCode = useCallback(() => {
-    if (!grupo?.codigoConvite) return
-    onCopyCode?.(grupo.codigoConvite)
-  }, [grupo?.codigoConvite, onCopyCode])
-
-  const copyLink = useCallback(async () => {
-    if (!inviteLink) return
-    try {
-      await navigator.clipboard.writeText(inviteLink)
-      onCopyCode?.(inviteLink, 'Link copiado!')
-    } catch {
-      onCopyCode?.(inviteLink, 'Não foi possível copiar')
-    }
-  }, [inviteLink, onCopyCode])
-
-  const shareNative = useCallback(async () => {
-    if (!grupo || !navigator.share) {
-      copyLink()
-      return
-    }
-    try {
-      await navigator.share({
-        title: `Convite para ${grupo.nome}`,
-        text: `Entre no grupo ${grupo.nome} com o código ${grupo.codigoConvite}`,
-        url: inviteLink,
-      })
-    } catch {
-      // usuário cancelou
-    }
-  }, [grupo, inviteLink, copyLink])
-
-  const shareWhatsApp = () => {
-    const text = encodeURIComponent(
-      `Entre no grupo ${grupo?.nome} no Pulso! Código: ${grupo?.codigoConvite}\n${inviteLink}`
-    )
-    window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer')
-  }
-
-  const shareInstagram = async () => {
-    const text = `Entre no grupo ${grupo?.nome} no Pulso! Código: ${grupo?.codigoConvite}\n${inviteLink}`
-    try {
-      await navigator.clipboard.writeText(text)
-      onCopyCode?.(text, 'Texto copiado! Cole no Instagram')
-    } catch {
-      onCopyCode?.(inviteLink, 'Não foi possível copiar')
-    }
-  }
+  }, [open, link])
 
   if (!grupo) return null
+
+  const convite = `Entra no grupo ${grupo.nome} no Pulso! Código: ${grupo.codigoConvite}\n${link}`
+
+  const compartilhar = async () => {
+    try {
+      await navigator.share({ title: grupo.nome, text: `Entra no grupo ${grupo.nome} no Pulso`, url: link })
+    } catch {
+      // a pessoa desistiu de compartilhar
+    }
+  }
+
+  const trocar = async () => {
+    setTrocando(true)
+    try {
+      await onRegenerateCode?.()
+    } finally {
+      setTrocando(false)
+    }
+  }
 
   return (
     <Modal
       isOpen={open}
       onClose={onClose}
-      size="md"
+      size="lg"
       capa={{
-        titulo: 'Convidar pro grupo',
-        texto: `${grupo.nome}, ${memberCount} ${memberCount === 1 ? 'membro' : 'membros'}`,
+        titulo: 'Chamar gente',
+        texto: `${grupo.nome}, ${quantasPessoas(grupo.quantidadeMembros ?? grupo.membros?.length ?? 1)}`,
         cor: 'indigo',
         desenho: <Pessoas />,
       }}
     >
-      <div className="janela__corpo">
-        <section className="group-invite-modal__block" aria-label="Código de convite">
-          <span className="group-invite-modal__section-label">
-            <Link2 size={16} aria-hidden />
-            Código de convite
-          </span>
-
-          <div className="group-invite-modal__invite">
-            <div className="group-invite-modal__code-wrap">
-              <p className="group-invite-modal__code">{formatGrupoCodigoDisplay(grupo.codigoConvite)}</p>
-            </div>
-            <Button type="button" variant="secondary" size="sm" leftIcon={<Copy size={14} />} onClick={copyCode}>
-              Copiar código
-            </Button>
-            {isAdmin ? (
+      <CorpoDaJanela
+        rodape={
+          <Button type="button" variant="outline" onClick={onClose}>
+            Fechar
+          </Button>
+        }
+      >
+        <div className="com-previa">
+          <div className="convite">
+            {qr.link === link ? <img src={qr.url} alt="QR code pra entrar no grupo" /> : <span />}
+            <p>
+              Código do grupo
+              <strong>{formatGrupoCodigoDisplay(grupo.codigoConvite)}</strong>
+            </p>
+            {isAdmin && onRegenerateCode ? (
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                leftIcon={<RefreshCw size={14} />}
-                onClick={() => onRegenerateCode?.()}
+                leftIcon={<RefreshCw size={16} />}
+                loading={trocando}
+                onClick={trocar}
               >
-                Gerar novo código
+                Trocar o código
               </Button>
             ) : null}
-            <p className="group-invite-modal__invite-hint">Compartilhe este código com quem deseja convidar</p>
-
-            {inviteLink && qrDataUrl ? (
-              <div className="group-invite-modal__qr">
-                <img src={qrDataUrl} alt="QR code para entrar no grupo" width={132} height={132} />
-                <span className="group-invite-modal__qr-caption">
-                  <QrCode size={13} aria-hidden />
-                  Ou aponte a câmera para entrar direto
-                </span>
-              </div>
+          </div>
+          <div className="com-previa__campos convite__jeitos">
+            <p className="ds-dica">Quem tiver o código ou o link entra. Manda só pra quem você confia.</p>
+            <a
+              className="convite__jeito convite__jeito--whats"
+              href={`https://wa.me/?text=${encodeURIComponent(convite)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <WhatsAppIcon size={22} />
+              Mandar no WhatsApp
+            </a>
+            <button
+              type="button"
+              className="convite__jeito convite__jeito--insta"
+              onClick={() => onCopyCode?.(convite, 'Copiei o convite. Cola lá no Instagram')}
+            >
+              <InstagramIcon size={22} />
+              Copiar pro Instagram
+            </button>
+            <button type="button" className="convite__jeito" onClick={() => onCopyCode?.(link, 'Link copiado')}>
+              <Link2 size={22} aria-hidden="true" />
+              Copiar o link
+            </button>
+            <button
+              type="button"
+              className="convite__jeito convite__jeito--calmo"
+              onClick={() => onCopyCode?.(grupo.codigoConvite, 'Código copiado')}
+            >
+              <Copy size={22} aria-hidden="true" />
+              Copiar o código
+            </button>
+            {typeof navigator !== 'undefined' && navigator.share ? (
+              <button type="button" className="convite__jeito convite__jeito--calmo" onClick={compartilhar}>
+                <Share2 size={22} aria-hidden="true" />
+                Outro jeito
+              </button>
             ) : null}
           </div>
-        </section>
-
-        <section className="group-invite-modal__block" aria-label="Compartilhar convite">
-          <span className="group-invite-modal__section-label">
-            <Upload size={16} aria-hidden />
-            Compartilhar
-          </span>
-
-          <Button
-            type="button"
-            variant="ghost"
-            fullWidth
-            className="group-invite-modal__share-main"
-            leftIcon={<Share2 size={16} />}
-            onClick={shareNative}
-          >
-            Compartilhar via...
-          </Button>
-
-          <div className="group-invite-modal__divider" role="presentation">
-            <span>ou</span>
-          </div>
-
-          <div className="group-invite-modal__social">
-            <button type="button" className="group-invite-modal__social-btn" onClick={shareWhatsApp}>
-              <span className="group-invite-modal__social-icon group-invite-modal__social-icon--wa" aria-hidden>
-                <WhatsAppIcon size={22} />
-              </span>
-              <span className="group-invite-modal__social-label">WhatsApp</span>
-            </button>
-            <button type="button" className="group-invite-modal__social-btn" onClick={shareInstagram}>
-              <span className="group-invite-modal__social-icon group-invite-modal__social-icon--ig" aria-hidden>
-                <InstagramIcon size={22} />
-              </span>
-              <span className="group-invite-modal__social-label">Instagram</span>
-            </button>
-            <button type="button" className="group-invite-modal__social-btn" onClick={copyLink}>
-              <span className="group-invite-modal__social-icon group-invite-modal__social-icon--link" aria-hidden>
-                <Link2 size={18} />
-              </span>
-              <span className="group-invite-modal__social-label">Copiar link</span>
-            </button>
-          </div>
-
-          <div className="group-invite-modal__link-card">
-            <span className="group-invite-modal__link-label">Link do convite</span>
-            <div className="group-invite-modal__link-row">
-              <p className="group-invite-modal__link-url">{inviteLinkDisplay}</p>
-              <Tooltip content="Copiar link" position="left">
-                <button
-                  type="button"
-                  className="group-invite-modal__link-copy"
-                  onClick={copyLink}
-                  aria-label="Copiar link"
-                >
-                  <Copy size={16} aria-hidden />
-                </button>
-              </Tooltip>
-            </div>
-          </div>
-        </section>
-
-        <section className="group-invite-modal__members" aria-label="Membros atuais">
-          <h4>
-            <Users size={16} aria-hidden />
-            Membros atuais:
-          </h4>
-          <div className="group-invite-modal__members-list">
-            {membros.map((membro) => {
-              const kind = badgeKindFromPapelGrupo(membro.papel)
-              const isAdmin = membro.papel === 'ADMIN'
-              const displayNome = formatGrupoMembroDisplayNome(membro.nome, membro.souEu)
-
-              return (
-                <div key={membro.id} className="group-invite-modal__member">
-                  <div className="group-invite-modal__member-leading">
-                    {isAdmin ? <Crown size={13} className="group-invite-modal__member-crown" aria-hidden /> : null}
-                    <Avatar name={displayNome} src={membro.urlAvatar} size="sm" fallback="color" />
-                  </div>
-                  <span className="group-invite-modal__member-name">{displayNome}</span>
-                  {kind ? <PulsoBadgeByKind kind={kind} size="sm" /> : null}
-                </div>
-              )
-            })}
-          </div>
-        </section>
-      </div>
-
-      <footer className="janela__rodape">
-        <Button type="button" variant="outline" fullWidth className="group-invite-modal__close" onClick={onClose}>
-          Fechar
-        </Button>
-      </footer>
+        </div>
+      </CorpoDaJanela>
     </Modal>
   )
 }

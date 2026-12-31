@@ -3,8 +3,7 @@ import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmM
 export function UndoExpenseSplitPaymentModal({ open, onClose, onConfirm, participante, divisao, loading }) {
   if (!participante || !divisao) return null
 
-  const aviso =
-    divisao.status === 'QUITADA' ? ' A divisão volta a ficar em aberto.' : ''
+  const aviso = divisao.status === 'QUITADA' ? ' A divisão volta pra Em aberto.' : ''
 
   return (
     <ConfirmModal
@@ -12,7 +11,7 @@ export function UndoExpenseSplitPaymentModal({ open, onClose, onConfirm, partici
       onClose={onClose}
       onConfirm={onConfirm}
       title="Desfazer pagamento?"
-      message={`${participante.nome} voltará a constar como pendente em "${divisao.titulo}".${aviso}`}
+      message={`${participante.nome} volta a dever em "${divisao.titulo}".${aviso}`}
       confirmLabel="Desfazer pagamento"
       cancelLabel="Cancelar"
       tone="warning"

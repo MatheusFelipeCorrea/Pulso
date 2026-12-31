@@ -41,11 +41,11 @@ export function deleteReminderMessage(nome) {
 }
 
 export function deleteGroupMessage(nome) {
-  return `O grupo "${nome}" e todos os dados serão excluídos.`
+  return `O grupo "${nome}" some pra todo mundo, com as metas, a viagem e a conversa.`
 }
 
 export function leaveGroupMessage(nome) {
-  return `Você sairá do grupo "${nome}". Você pode entrar novamente depois.`
+  return `Você sai do grupo "${nome}". Com o código dá pra entrar de novo.`
 }
 
 export function deleteGenericMessage(nome) {

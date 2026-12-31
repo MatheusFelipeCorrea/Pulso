@@ -1,171 +1,71 @@
 import { format, parseISO } from 'date-fns'
-import { parseDateOnly } from '@/utils/dateOnly.js'
 import { ptBR } from 'date-fns/locale'
-import { Check, CheckCircle2, Clock, MessageSquare, Undo2, Users, Wallet } from 'lucide-react'
-import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
+import { Undo2 } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { getPagador } from '@/utils/expenseSplitUtils.js'
-import { cn } from '@/design-system/utils/cn.js'
 import { Acerto } from '@/components/illustrations/desenhos/Acerto.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
+import { quemPagou } from './ExpenseSplitCard.jsx'
 
-const TIPO_LABELS = {
-  IGUAL: 'Divisão igual',
-  PERSONALIZADA: 'Valores personalizados',
-}
+const dia = (iso) => format(parseISO(iso), "d 'de' MMMM", { locale: ptBR })
 
-function formatTimelineDate(iso) {
-  if (!iso) return '—'
-  return format(parseISO(iso), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
-}
-
-function formatShortDate(iso) {
-  if (!iso) return '—'
-  return format(parseISO(iso), 'dd/MM/yyyy', { locale: ptBR })
+const situacao = (p) => {
+  if (p.pagouAConta) return 'Pagou a conta toda'
+  if (p.status !== 'PAGO') return 'Falta pagar'
+  return p.dataPagamento ? `Pagou em ${dia(p.dataPagamento)}` : 'Pagou'
 }
 
 export function ExpenseSplitDetailsModal({ open, onClose, divisao, onDesfazerPagamento }) {
   if (!divisao) return null
-
-  const participantes = divisao.participantes ?? []
-  const pagador = getPagador(divisao)
-  const pagos = participantes.filter((p) => p.status === 'PAGO').length
-  const statusLabel = divisao.status === 'QUITADA' ? 'Quitada' : 'Em aberto'
-  const tipoLabel = TIPO_LABELS[divisao.tipo] ?? 'Divisão'
-
   return (
     <Modal
       isOpen={open}
       onClose={onClose}
-      size="lg"
-      className="pp-history-modal"
-      capa={{
-        titulo: divisao.titulo,
-        texto: `Histórico da divisão, ${tipoLabel.toLowerCase()}`,
-        cor: 'roxo',
-        desenho: <Acerto />,
-      }}
+      size="md"
+      capa={{ titulo: divisao.titulo, texto: quemPagou(divisao), cor: 'roxo', desenho: <Acerto /> }}
     >
-      <div className="pp-history">
-        <div className="pp-history__body">
-          <section className="pp-history__summary">
-            <article className="pp-history__stat">
-              <span className="pp-history__stat-label">Valor total</span>
-              <strong>{formatCurrency(divisao.valorTotal)}</strong>
-            </article>
-            <article className="pp-history__stat">
-              <span className="pp-history__stat-label">Participantes</span>
-              <strong>{participantes.length}</strong>
-            </article>
-            <article
-              className={cn(
-                'pp-history__stat',
-                divisao.status === 'QUITADA' && 'pp-history__stat--highlight'
-              )}
-            >
-              <span className="pp-history__stat-label">Status</span>
-              <strong>{statusLabel}</strong>
-            </article>
-          </section>
-
-          <section className="pp-history__info-item">
-            <Wallet size={15} aria-hidden />
-            <div>
-              <span>Data da despesa</span>
-              <strong>{format(parseDateOnly(divisao.data), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</strong>
-            </div>
-          </section>
-
-          {pagador ? (
-            <section className="pp-history__info-item">
-              <CheckCircle2 size={15} aria-hidden />
-              <div>
-                <span>Quem pagou a conta</span>
-                <strong>{pagador.nome}</strong>
-              </div>
-            </section>
-          ) : null}
-
-          {divisao.observacao ? (
-            <section className="pp-history__info-item">
-              <MessageSquare size={15} aria-hidden />
-              <div>
-                <span>Observação</span>
-                <p>{divisao.observacao}</p>
-              </div>
-            </section>
-          ) : null}
-
-          <section className="pp-history__timeline-section">
-            <h3>
-              <Users size={14} aria-hidden />
-              Participantes ({pagos}/{participantes.length} pagos)
-            </h3>
-
-            <ol className="pp-history__timeline">
-              {participantes.map((participante) => {
-                const pago = participante.status === 'PAGO'
-                const detalhes = [
-                  participante.ehOrganizador ? 'organizador' : null,
-                  participante.pagouAConta ? 'pagou a conta' : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')
-
-                return (
-                  <li key={participante.id} className="pp-history__timeline-item">
-                    <span
-                      className={cn(
-                        'pp-history__timeline-marker',
-                        pago ? 'pp-history__timeline-marker--success' : 'pp-history__timeline-marker--warning'
-                      )}
-                      aria-hidden
+      <CorpoDaJanela
+        rodape={
+          <Button variant="outline" onClick={onClose}>
+            Fechar
+          </Button>
+        }
+      >
+        <div className="recibo">
+          <p className="recibo__total">
+            {divisao.tipo === 'IGUAL' ? 'Dividido igual' : 'Cada um com um valor'}
+            <strong>{formatCurrency(divisao.valorTotal)}</strong>
+            {divisao.quitadaEm ? `Tudo acertado em ${dia(divisao.quitadaEm)}` : 'Ainda em aberto'}
+          </p>
+          <ul>
+            {(divisao.participantes ?? []).map((p) => (
+              <li key={p.id}>
+                <Avatar name={p.nome} size="sm" fallback="color" />
+                <span>
+                  {p.nome}
+                  <small>{situacao(p)}</small>
+                  {/* quem pagou a conta não volta a dever (PULSO-TASK-197) */}
+                  {onDesfazerPagamento && p.status === 'PAGO' && !p.pagouAConta ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      leftIcon={<Undo2 size={16} />}
+                      aria-label={`Desfazer pagamento de ${p.nome}`}
+                      onClick={() => onDesfazerPagamento(divisao, p)}
                     >
-                      {pago ? <Check size={14} /> : <Clock size={14} />}
-                    </span>
-                    <div className="pp-history__timeline-content">
-                      <p className="pp-history__timeline-text">
-                        {participante.nome}
-                        {detalhes ? (
-                          <span className="pp-history__timeline-role"> — {detalhes}</span>
-                        ) : null}
-                      </p>
-                      <p className="pp-history__timeline-note">
-                        {formatCurrency(participante.valor)} · {pago ? 'Pago' : 'Pendente'}
-                        {participante.dataPagamento
-                          ? ` em ${formatShortDate(participante.dataPagamento)}`
-                          : ''}
-                      </p>
-                      {/* PULSO-TASK-197 (PRD-04): quem pagou a conta não pode voltar a pendente. */}
-                      {onDesfazerPagamento && pago && !participante.pagouAConta ? (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          leftIcon={<Undo2 size={14} />}
-                          aria-label={`Desfazer pagamento de ${participante.nome}`}
-                          onClick={() => onDesfazerPagamento(divisao, participante)}
-                        >
-                          Desfazer pagamento
-                        </Button>
-                      ) : null}
-                    </div>
-                  </li>
-                )
-              })}
-            </ol>
-          </section>
-
-          {divisao.quitadaEm ? (
-            <section className="pp-history__info-item">
-              <CheckCircle2 size={15} aria-hidden />
-              <div>
-                <span>Quitada em</span>
-                <strong>{formatTimelineDate(divisao.quitadaEm)}</strong>
-              </div>
-            </section>
-          ) : null}
+                      Desfazer
+                    </Button>
+                  ) : null}
+                </span>
+                <strong>{formatCurrency(p.valor)}</strong>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
+        {divisao.observacao ? <p className="nota-solta">{divisao.observacao}</p> : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

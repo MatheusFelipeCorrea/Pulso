@@ -120,7 +120,7 @@ export function PurchaseItemCard({
           })}
         </ul>
       ) : null}
-      {item.observacoes ? <p className="desejo__nota">{item.observacoes}</p> : null}
+      {item.observacoes ? <p className="nota-solta">{item.observacoes}</p> : null}
       {link ? (
         <a className="link-tela" href={link} target="_blank" rel="noopener noreferrer">
           Ver produto <ExternalLink size={15} aria-hidden="true" />

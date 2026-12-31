@@ -8,8 +8,8 @@ export function UnlinkGroupTripModal({ open, onClose, onConfirm, viagem, loading
       isOpen={open}
       onClose={onClose}
       onConfirm={onConfirm}
-      title="Desvincular viagem?"
-      message={`A viagem para ${viagem.destino} será desvinculada do grupo e todas as pretensões de gasto dos membros serão apagadas. Essa ação não pode ser desfeita.`}
+      title="Tirar a viagem do grupo?"
+      message={`${viagem.destino} sai do grupo, e os gastos que cada um colocou são apagados. Não dá pra desfazer.`}
       confirmLabel="Desvincular"
       cancelLabel="Cancelar"
       tone="danger"

@@ -20,8 +20,7 @@ describe('ExpenseSplitCard', () => {
   it('mostra quem pagou, o progresso e o valor que falta', () => {
     render(<ExpenseSplitCard divisao={divisao} />)
 
-    expect(screen.getByText('Você')).toBeInTheDocument()
-    expect(screen.getByText(/pagou a conta/i)).toBeInTheDocument()
+    expect(screen.getByText('Você pagou, 19 de dezembro')).toBeInTheDocument()
     expect(screen.getByText('1 de 3 pagos')).toBeInTheDocument()
     expect(screen.getByText(/falta/i)).toHaveTextContent('120,00')
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '33')

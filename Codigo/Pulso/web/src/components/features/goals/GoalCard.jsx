@@ -87,9 +87,9 @@ export function GoalCard({ meta, onContribution, onEdit, onPause, onResume, onDe
             <Flag size={15} aria-hidden="true" />
             {formatGoalDeadlineLabel(meta)}
           </span>
-          <button type="button" className="btn-heroi btn-heroi--claro" onClick={() => onContribution?.(meta)}>
+          <button type="button" className="btn-heroi btn-heroi--claro" aria-label={`Guardar em ${meta.nome}`} onClick={() => onContribution?.(meta)}>
             <Plus size={18} aria-hidden="true" />
-            Guardar<span className="sr-only"> em {meta.nome}</span>
+            Guardar
           </button>
         </>
       }

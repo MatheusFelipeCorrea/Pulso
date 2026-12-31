@@ -1,6 +1,7 @@
 import { formatDateParam } from './dateRangeFilterUtils.js'
 
 export const DEBT_TABS = {
+  ABERTAS: 'ABERTAS',
   ME_DEVEM: 'ME_DEVEM',
   EU_DEVO: 'EU_DEVO',
   QUITADAS: 'QUITADAS',
@@ -43,13 +44,9 @@ export function filtrosDividaSaoPadrao(filtros) {
 export function buildApiFiltros(tabAtiva, filtrosAplicados) {
   const base = {
     ...filtrosAplicados,
-    dataInicio: filtrosAplicados.dataInicio
-      ? formatDateParam(filtrosAplicados.dataInicio)
-      : undefined,
+    dataInicio: filtrosAplicados.dataInicio ? formatDateParam(filtrosAplicados.dataInicio) : undefined,
     dataFim: filtrosAplicados.dataFim ? formatDateParam(filtrosAplicados.dataFim) : undefined,
-    prazoInicio: filtrosAplicados.prazoInicio
-      ? formatDateParam(filtrosAplicados.prazoInicio)
-      : undefined,
+    prazoInicio: filtrosAplicados.prazoInicio ? formatDateParam(filtrosAplicados.prazoInicio) : undefined,
     prazoFim: filtrosAplicados.prazoFim ? formatDateParam(filtrosAplicados.prazoFim) : undefined,
     status: filtrosAplicados.status || undefined,
   }
@@ -61,6 +58,6 @@ export function buildApiFiltros(tabAtiva, filtrosAplicados) {
   return {
     ...base,
     quitada: false,
-    direcao: tabAtiva,
+    ...(tabAtiva === DEBT_TABS.ABERTAS ? {} : { direcao: tabAtiva }),
   }
 }

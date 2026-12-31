@@ -9,9 +9,12 @@ import { repairWikiThumbUrl } from '@/utils/tripWikipediaImage.js'
 
 const LUGARES = ['br', 'mu', 'na']
 
-export const cenaDoDestino = (viagem) =>
-  escolherCena(viagem?.destinoMeta?.label ?? viagem?.destino, LUGARES) ??
-  escolherCena(viagem?.destinoMeta?.countryName ?? viagem?.destino, LUGARES)
+export const cenaDoDestino = (viagem) => {
+  const daCidade = escolherCena(viagem?.destinoMeta?.label ?? viagem?.destino, LUGARES)
+  const pais = viagem?.destinoMeta?.countryName ?? viagem?.destino
+  // cidade brasileira sem desenho não vira Brasília: fica a foto do lugar
+  return daCidade ?? (/^bra[sz]il$/i.test(pais ?? '') ? null : escolherCena(pais, LUGARES))
+}
 
 /** Paisagem desenhada quando existe uma do lugar; senão uma foto dele, e na falta o desenho de estrada. */
 export function usePaisagem(viagem) {

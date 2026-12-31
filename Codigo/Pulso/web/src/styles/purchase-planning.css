@@ -94,16 +94,6 @@
   color: var(--ds-color-text);
 }
 
-.desejo__nota {
-  margin: 0;
-  padding: 11px 15px;
-  border-radius: 15px;
-  background: var(--ds-color-hover);
-  font-size: var(--ds-font-size-14);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
 .desejo .cartaz__rodape > * {
   flex: 1 1 auto;
 }

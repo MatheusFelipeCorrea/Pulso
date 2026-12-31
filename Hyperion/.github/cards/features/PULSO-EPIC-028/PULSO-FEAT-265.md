@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-265"
 title: "Com outras pessoas no visual novo"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null
@@ -29,10 +29,10 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ## ✅ Critérios de aceite
 
-- [ ] Dividir despesas
-- [ ] Dívidas
-- [ ] Grupos e página do grupo
-- [ ] Nenhuma função que existe hoje deixa de funcionar
+- [x] Dividir despesas
+- [x] Dívidas
+- [x] Grupos e página do grupo
+- [x] Nenhuma função que existe hoje deixa de funcionar
 
 ## 🔗 Sub-issues
 
@@ -44,6 +44,7 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Dividir, Dívidas e Grupos no visual novo, com spec e testes
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

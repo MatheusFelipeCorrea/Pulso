@@ -1,151 +1,114 @@
 import { useEffect, useState } from 'react'
-import { ImageIcon, Link2, RotateCcw } from 'lucide-react'
-import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
-import { GroupImagePicker } from '@/components/features/groups/GroupImagePicker.jsx'
-import { getGrupoImagemExibicao, grupoUsaImagemDaViagem } from '@/utils/groupImage.js'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Fotos } from '@/components/illustrations/desenhos/Fotos.jsx'
+import { Cartaz } from '@/components/tela/Cartaz.jsx'
+import { EscolherFoto } from '@/components/tela/EscolherFoto.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
+import { useFotoPrevia } from '@/hooks/useFotoPrevia.js'
+import { isHttpUrl } from '@/utils/safeExternalUrl.js'
+import { aparenciaDoGrupo } from './aparencia.js'
 
 export function ChangeGroupImageModal({ open, onClose, grupo, onSubmit, loading }) {
-  const [url, setUrl] = useState('')
-  const [imagemFile, setImagemFile] = useState(null)
-  const [showUrl, setShowUrl] = useState(false)
+  const salva = grupo?.urlImagem ?? ''
+  // foto enviada pelo Pulso não é um link para a pessoa editar
+  const linkSalvo = salva.includes('/api/uploads/') ? '' : salva
+  const [link, setLink] = useState('')
+  const [arquivo, setArquivo] = useState(null)
+  const [semFoto, setSemFoto] = useState(false)
   const [error, setError] = useState('')
-
-  const imagemAtual = getGrupoImagemExibicao(grupo)
-  const usaViagem = grupoUsaImagemDaViagem(grupo)
+  const previa = useFotoPrevia(arquivo)
 
   useEffect(() => {
     if (!open) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    setUrl(grupo?.urlImagem ?? '')
-    setImagemFile(null)
-    setShowUrl(Boolean(grupo?.urlImagem && !grupo.urlImagem.includes('/api/uploads/')))
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- começa do que está salvo
+    setLink(linkSalvo)
+    setArquivo(null)
+    setSemFoto(false)
     setError('')
-  }, [open, grupo?.urlImagem])
+  }, [open, linkSalvo])
+
+  if (!grupo) return null
+
+  const novoLink = link.trim()
+  const atual = semFoto ? null : (previa ?? (novoLink || salva || null))
+  const { cena, foto } = aparenciaDoGrupo({ ...grupo, urlImagem: null })
+  const mudou = Boolean(arquivo) || semFoto || novoLink !== linkSalvo
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    setError('')
-
-    if (imagemFile) {
-      try {
-        await onSubmit?.({ file: imagemFile })
-      } catch (err) {
-        setError(err.response?.data?.message ?? 'Não foi possível enviar a imagem.')
-      }
+    if (!arquivo && !semFoto && novoLink && !isHttpUrl(novoLink)) {
+      setError('O link precisa começar com http:// ou https://.')
       return
     }
-
-    const trimmed = url.trim()
-    if (trimmed) {
-      try {
-        const parsed = new URL(trimmed)
-        if (!['http:', 'https:'].includes(parsed.protocol)) {
-          setError('Informe uma URL válida (http ou https).')
-          return
-        }
-      } catch {
-        setError('Informe uma URL válida.')
-        return
-      }
-    }
-
-    try {
-      await onSubmit?.({ urlImagem: trimmed || null })
-    } catch (err) {
-      setError(err.response?.data?.message ?? 'Não foi possível atualizar a imagem.')
-    }
-  }
-
-  const handleRestoreTripImage = async () => {
     setError('')
-    setImagemFile(null)
     try {
-      await onSubmit?.({ urlImagem: null })
+      await onSubmit?.(arquivo ? { file: arquivo } : { urlImagem: semFoto ? null : novoLink || null })
     } catch (err) {
-      setError(err.response?.data?.message ?? 'Não foi possível restaurar a imagem.')
+      setError(err.response?.data?.message ?? 'Não consegui trocar a foto.')
     }
   }
-
-  if (!grupo) return null
 
   return (
     <Modal
       isOpen={open}
       onClose={onClose}
-      size="md"
-      capa={{
-        titulo: 'Foto do grupo',
-        texto: usaViagem ? 'Usando a foto da viagem vinculada. Envie uma imagem para personalizar.' : 'Escolha uma foto da galeria ou cole um link.',
-        cor: 'ciano',
-        desenho: <Fotos />,
-      }}
+      size="lg"
+      capa={{ titulo: 'Foto do grupo', texto: 'Todo mundo do grupo vê.', cor: 'ciano', desenho: <Fotos /> }}
     >
-      <form className="group-image-modal__form" onSubmit={handleSubmit} noValidate>
-        <div className="janela__corpo">
-          <GroupImagePicker
-            nome={grupo.nome}
-            previewUrl={imagemAtual}
-            file={imagemFile}
-            onFileChange={setImagemFile}
-            helperText={
-              grupo.viagem
-                ? 'Sem foto personalizada, usamos automaticamente a capa do destino da viagem.'
-                : 'Vincule uma viagem depois para usar a foto do destino como capa.'
-            }
-          />
-
-          <button
-            type="button"
-            className="group-image-modal__toggle-url"
-            onClick={() => setShowUrl((prev) => !prev)}
-          >
-            <Link2 size={14} aria-hidden />
-            {showUrl ? 'Ocultar link da web' : 'Ou colar link de uma imagem'}
-          </button>
-
-          {showUrl ? (
-            <InputText
-              label="URL da imagem"
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-              placeholder="https://exemplo.com/foto.jpg"
-              leftIcon={<Link2 size={16} />}
-              disabled={Boolean(imagemFile)}
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
+          <>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={loading} disabled={!mudou}>
+              Salvar foto
+            </Button>
+          </>
+        }
+      >
+        <div className="com-previa">
+          <Cartaz as="div" claro cena={cena} foto={atual ?? foto} nome={grupo.nome} />
+          <div className="com-previa__campos">
+            <EscolherFoto
+              dica={
+                grupo.viagem
+                  ? 'Sem foto aparece a paisagem da viagem.'
+                  : 'Sem foto aparece uma paisagem que combina com o nome.'
+              }
+              temFoto={Boolean(atual)}
+              onEscolher={(file) => {
+                setArquivo(file)
+                setSemFoto(false)
+              }}
+              onTirar={() => {
+                setArquivo(null)
+                setLink('')
+                setSemFoto(true)
+              }}
             />
-          ) : null}
-
-          {grupo.viagem ? (
-            <button
-              type="button"
-              className="group-image-modal__restore"
-              onClick={handleRestoreTripImage}
-              disabled={loading || (!grupo.urlImagem && usaViagem)}
-            >
-              <RotateCcw size={14} aria-hidden />
-              Usar foto da viagem vinculada
-            </button>
-          ) : (
-            <p className="group-image-modal__hint">
-              <ImageIcon size={14} aria-hidden />
-              Vincule uma viagem ao grupo para usar automaticamente a foto do destino.
-            </p>
-          )}
-
-          {error ? <p className="group-image-modal__error">{error}</p> : null}
+            <InputText
+              label="Ou o link de uma foto"
+              value={link}
+              onChange={(e) => {
+                setLink(e.target.value)
+                setSemFoto(false)
+              }}
+              placeholder="https://"
+              type="url"
+              disabled={Boolean(arquivo)}
+            />
+          </div>
         </div>
-
-        <footer className="janela__rodape">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="primary" loading={loading}>
-            Salvar foto
-          </Button>
-        </footer>
-      </form>
+        {error ? (
+          <p className="pergunta__erro" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

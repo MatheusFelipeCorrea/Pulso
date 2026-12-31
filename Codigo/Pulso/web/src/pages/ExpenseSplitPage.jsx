@@ -1,20 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ChevronDown, Plus, Users } from 'lucide-react'
-import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { Pagination } from '@/design-system/components/navigation/Pagination/Pagination.jsx'
-import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
-import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
-import { ExpenseSplitSummaryCards } from '@/components/features/expense-split/ExpenseSplitSummaryCards.jsx'
-import { ExpenseSplitCard } from '@/components/features/expense-split/ExpenseSplitCard.jsx'
-import { ExpenseSplitHistoryRow } from '@/components/features/expense-split/ExpenseSplitHistoryRow.jsx'
-import { ExpenseSplitFormModal } from '@/components/features/expense-split/ExpenseSplitFormModal.jsx'
-import { ExpenseSplitDetailsModal } from '@/components/features/expense-split/ExpenseSplitDetailsModal.jsx'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronRight, Plus } from 'lucide-react'
+import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { DeleteExpenseSplitModal } from '@/components/features/expense-split/DeleteExpenseSplitModal.jsx'
+import { ExpenseSplitCard, quemPagou } from '@/components/features/expense-split/ExpenseSplitCard.jsx'
+import { ExpenseSplitDetailsModal } from '@/components/features/expense-split/ExpenseSplitDetailsModal.jsx'
+import { ExpenseSplitFormModal } from '@/components/features/expense-split/ExpenseSplitFormModal.jsx'
 import { ExpenseSplitReminderModal } from '@/components/features/expense-split/ExpenseSplitReminderModal.jsx'
+import { ExpenseSplitResumo } from '@/components/features/expense-split/ExpenseSplitResumo.jsx'
 import { UndoExpenseSplitPaymentModal } from '@/components/features/expense-split/UndoExpenseSplitPaymentModal.jsx'
+import { Pessoas } from '@/components/illustrations/desenhos/Pessoas.jsx'
+import { Linha } from '@/components/tela/Linha.jsx'
+import { Tela } from '@/components/tela/Tela.jsx'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
+import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import { Pagination } from '@/design-system/components/navigation/Pagination/Pagination.jsx'
+import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import * as expenseSplitService from '@/services/expenseSplitService.js'
-import { getParticipantesVisiveis } from '@/utils/expenseSplitUtils.js'
+import { getParticipantesVisiveis, pessoasConhecidas } from '@/utils/expenseSplitUtils.js'
 
 export default function ExpenseSplitPage() {
   const toast = useToast()
@@ -30,7 +37,9 @@ export default function ExpenseSplitPage() {
 
   const [historico, setHistorico] = useState({ divisoes: [], total: 0, paginas: 1, pagina: 1 })
   const [loadingHistorico, setLoadingHistorico] = useState(true)
-  const [historicoAberto, setHistoricoAberto] = useState(true)
+  const [aba, setAba] = useState('abertas')
+  const [falhou, setFalhou] = useState(false)
+  const [marcandoId, setMarcandoId] = useState(null)
   const [paginaHistorico, setPaginaHistorico] = useState(1)
 
   const [formOpen, setFormOpen] = useState(false)
@@ -69,26 +78,30 @@ export default function ExpenseSplitPage() {
     try {
       const data = await expenseSplitService.listarAtivas({ signal })
       setAtivas(data)
-    } catch (err) {
+      setFalhou(false)
+    } catch {
       if (signal?.aborted) return
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar divisões ativas')
+      setFalhou(true)
     } finally {
       if (!signal?.aborted) setLoadingAtivas(false)
     }
   }, [])
 
-  const carregarHistorico = useCallback(async (signal) => {
-    setLoadingHistorico(true)
-    try {
-      const data = await expenseSplitService.listarHistorico({ pagina: paginaHistorico }, { signal })
-      setHistorico(data)
-    } catch (err) {
-      if (signal?.aborted) return
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar histórico')
-    } finally {
-      if (!signal?.aborted) setLoadingHistorico(false)
-    }
-  }, [paginaHistorico])
+  const carregarHistorico = useCallback(
+    async (signal) => {
+      setLoadingHistorico(true)
+      try {
+        const data = await expenseSplitService.listarHistorico({ pagina: paginaHistorico }, { signal })
+        setHistorico(data)
+      } catch (err) {
+        if (signal?.aborted) return
+        toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar histórico')
+      } finally {
+        if (!signal?.aborted) setLoadingHistorico(false)
+      }
+    },
+    [paginaHistorico]
+  )
 
   const recarregarTudo = useCallback(async () => {
     await Promise.all([carregarResumo(), carregarAtivas(), carregarHistorico()])
@@ -130,10 +143,10 @@ export default function ExpenseSplitPage() {
     try {
       if (selected) {
         await expenseSplitService.atualizarDivisao(selected.id, payload)
-        toast.success('Divisão atualizada!')
+        toast.success('Divisão salva')
       } else {
         await expenseSplitService.criarDivisao(payload)
-        toast.success('Divisão criada!')
+        toast.success('Conta rachada')
       }
       setFormOpen(false)
       setSelected(null)
@@ -161,7 +174,7 @@ export default function ExpenseSplitPage() {
     setDeleting(true)
     try {
       await expenseSplitService.excluirDivisao(deleteTarget.id)
-      toast.success('Divisão excluída!')
+      toast.success('Divisão excluída')
       setDeleteOpen(false)
       setDeleteTarget(null)
       await recarregarTudo()
@@ -173,12 +186,16 @@ export default function ExpenseSplitPage() {
   }
 
   const handleMarcarPago = async (divisao, participante) => {
+    if (marcandoId) return
+    setMarcandoId(participante.id)
     try {
       await expenseSplitService.marcarParticipantePago(divisao.id, participante.id)
-      toast.success(`${participante.nome} marcado como pago!`)
+      toast.success(`Anotei que ${participante.nome === 'Você' ? 'você pagou' : `${participante.nome} pagou`}`)
       await recarregarTudo()
     } catch (err) {
-      toast.error(err.response?.data?.message ?? 'Erro ao marcar pagamento')
+      toast.error(err.response?.data?.message ?? 'Não consegui marcar o pagamento')
+    } finally {
+      setMarcandoId(null)
     }
   }
 
@@ -192,7 +209,7 @@ export default function ExpenseSplitPage() {
     setDesfazendo(true)
     try {
       const atualizada = await expenseSplitService.desmarcarParticipantePago(divisao.id, participante.id)
-      toast.success(`Pagamento de ${participante.nome} desfeito.`)
+      toast.success(`${participante.nome} voltou a dever`)
       setDesfazerTarget(null)
       if (atualizada?.id) setDetailsTarget(atualizada)
       await recarregarTudo()
@@ -213,7 +230,7 @@ export default function ExpenseSplitPage() {
     setCriandoLembrete(true)
     try {
       await expenseSplitService.criarLembreteCobranca(lembreteTarget.id, payload)
-      toast.success('Lembrete de cobrança criado no Calendário!')
+      toast.success('Lembrete no Calendário')
       setLembreteOpen(false)
       setLembreteTarget(null)
       await recarregarTudo()
@@ -225,94 +242,94 @@ export default function ExpenseSplitPage() {
     }
   }
 
+  const vendo = aba === 'acertadas' ? historico.divisoes : ativas
+  const conhecidos = useMemo(() => pessoasConhecidas([...ativas, ...historico.divisoes]), [ativas, historico.divisoes])
+
   return (
-    <div className="expense-split-page">
-      <header className="expense-split-page__header">
-        <div>
-          <h1 className="expense-split-page__title">Divisão de Despesas</h1>
-          <p className="expense-split-page__subtitle">
-            Organize e acompanhe as contas divididas com amigos e familiares.
-          </p>
-        </div>
-        <div className="expense-split-page__actions">
-          <Button variant="primary" leftIcon={<Plus size={16} />} onClick={abrirNovo}>
-            Nova divisão
-          </Button>
-        </div>
-      </header>
-
-      <ExpenseSplitSummaryCards resumo={resumo} loading={loadingResumo} />
-
-      <section className="expense-split-page__section">
-        <h2 className="expense-split-page__section-title">Divisões ativas</h2>
-
-        {loadingAtivas ? (
-          <SpinnerDots center label="Carregando divisões..." />
-        ) : ativas.length === 0 ? (
-          <EmptyState
-            size="compact"
-            bordered
-            icon={<Users size={28} strokeWidth={1.75} />}
-            title="Nenhuma divisão ativa. Racha alguma conta!"
-            description="Crie sua primeira divisão e acompanhe quem deve e quem já pagou."
-            action={{ label: 'Criar divisão', onClick: abrirNovo, leftIcon: <Plus size={14} /> }}
-          />
-        ) : (
-          <ul className="expense-split-page__grid">
-            {ativas.map((divisao) => (
-              <ExpenseSplitCard
-                key={divisao.id}
-                divisao={divisao}
-                onView={abrirDetalhes}
-                onEdit={abrirEditar}
-                onDelete={abrirExcluir}
-                onMarcarPago={handleMarcarPago}
-                onCriarLembrete={abrirLembrete}
-              />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {historico.total > 0 ? (
-        <section className="expense-split-page__section">
-          <button
-            type="button"
-            className="expense-split-history__toggle"
-            aria-expanded={historicoAberto}
-            onClick={() => setHistoricoAberto((prev) => !prev)}
-          >
-            <h2 className="expense-split-page__section-title">Histórico</h2>
-            <ChevronDown
-              size={18}
-              className={`expense-split-history__chevron${historicoAberto ? ' expense-split-history__chevron--open' : ''}`}
-              aria-hidden
+    <Tela
+      titulo="Dividir despesas"
+      acoes={
+        <Button leftIcon={<Plus size={18} />} onClick={abrirNovo}>
+          Rachar conta
+        </Button>
+      }
+    >
+      {falhou ? (
+        <ErrorState
+          title="Não consegui abrir suas divisões"
+          message="Elas tão guardadas, foi só a busca que falhou."
+          onRetry={recarregarTudo}
+          loading={loadingAtivas}
+        />
+      ) : !loadingAtivas && !loadingHistorico && !ativas.length && !historico.total ? (
+        <EmptyState
+          title="Racha a primeira conta"
+          description="Pizza, uber, presente. Diz quanto deu e quem tava junto que eu faço a conta."
+          desenho={<Pessoas />}
+          action={{ label: 'Rachar conta', onClick: abrirNovo, leftIcon: <Plus size={18} /> }}
+        />
+      ) : (
+        <>
+          <ExpenseSplitResumo resumo={resumo} ativas={ativas} loading={loadingResumo} />
+          {historico.total ? (
+            <Chips
+              aria-label="Quais divisões"
+              value={aba}
+              onChange={setAba}
+              options={[
+                { value: 'abertas', label: `Em aberto ${ativas.length}` },
+                { value: 'acertadas', label: `Acertadas ${historico.total}` },
+              ]}
             />
-          </button>
-
-          {historicoAberto ? (
-            <>
-              {loadingHistorico ? (
-                <SpinnerDots center label="Carregando histórico..." />
-              ) : (
-                <ul className="expense-split-history__list">
-                  {historico.divisoes.map((divisao) => (
-                    <ExpenseSplitHistoryRow key={divisao.id} divisao={divisao} onView={abrirDetalhes} />
-                  ))}
-                </ul>
-              )}
-
-              {historico.paginas > 1 ? (
-                <Pagination
-                  page={historico.pagina}
-                  totalPages={historico.paginas}
-                  onChange={setPaginaHistorico}
-                />
-              ) : null}
-            </>
           ) : null}
-        </section>
-      ) : null}
+          {(aba === 'acertadas' ? loadingHistorico : loadingAtivas) && !vendo.length ? (
+            <div className="cartazes">
+              <Skeleton variant="card" height={300} />
+              <Skeleton variant="card" height={300} />
+              <Skeleton variant="card" height={300} />
+            </div>
+          ) : aba === 'acertadas' ? (
+            <section className="ds-card quadro" aria-label="Acertadas" aria-busy={loadingHistorico || undefined}>
+              <ul>
+                {historico.divisoes.map((d) => (
+                  <li key={d.id}>
+                    <Linha
+                      onClick={() => abrirDetalhes(d)}
+                      icone={<Tile cor={d.cor ?? 'roxo'}>{resolveBadgeIcon(d.icone ?? 'Receipt', { size: 19 })}</Tile>}
+                      nome={d.titulo}
+                      apoio={quemPagou(d)}
+                      valor={formatCurrency(d.valorTotal)}
+                    >
+                      <ChevronRight size={18} aria-hidden="true" />
+                      <span className="sr-only">Ver detalhes</span>
+                    </Linha>
+                  </li>
+                ))}
+              </ul>
+              {historico.paginas > 1 ? (
+                <Pagination page={historico.pagina} totalPages={historico.paginas} onChange={setPaginaHistorico} />
+              ) : null}
+            </section>
+          ) : ativas.length ? (
+            <ul className="rachas">
+              {ativas.map((divisao) => (
+                <ExpenseSplitCard
+                  key={divisao.id}
+                  divisao={divisao}
+                  marcandoId={marcandoId}
+                  onView={abrirDetalhes}
+                  onEdit={abrirEditar}
+                  onDelete={abrirExcluir}
+                  onMarcarPago={handleMarcarPago}
+                  onCriarLembrete={abrirLembrete}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className="vazio-curto">Nada em aberto. Ninguém deve nada pra ninguém.</p>
+          )}
+        </>
+      )}
 
       <ExpenseSplitFormModal
         open={formOpen}
@@ -323,6 +340,7 @@ export default function ExpenseSplitPage() {
         onSubmit={handleSalvar}
         submitting={submitting}
         divisao={selected}
+        conhecidos={conhecidos}
       />
 
       <ExpenseSplitDetailsModal
@@ -365,11 +383,9 @@ export default function ExpenseSplitPage() {
         submitting={criandoLembrete}
         divisao={lembreteTarget}
         participantesPendentes={
-          lembreteTarget
-            ? getParticipantesVisiveis(lembreteTarget).filter((p) => p.status === 'PENDENTE')
-            : []
+          lembreteTarget ? getParticipantesVisiveis(lembreteTarget).filter((p) => p.status === 'PENDENTE' && !p.ehOrganizador) : []
         }
       />
-    </div>
+    </Tela>
   )
 }

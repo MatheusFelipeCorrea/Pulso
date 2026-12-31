@@ -1,40 +1,56 @@
-import { parseDateOnly, toDateOnly } from '@/utils/dateOnly.js'
 import { useEffect, useMemo, useState } from 'react'
-import { Calculator, Check, Info, Plus, User, Users, X } from 'lucide-react'
-import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { RadioIndicator } from '@/design-system/components/forms/Radio/RadioIndicator.jsx'
+import { Plus, X } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
-import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
+import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
+import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
-import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
-import { Badge } from '@/design-system/components/data-display/Badge/Badge.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { categoriaToSelectOption } from '@/utils/filterOptions.js'
-import { listarCategorias } from '@/services/categoryService.js'
-import { splitEqual, getPagador, montarPayloadEdicaoDivisao } from '@/utils/expenseSplitUtils.js'
 import { Acerto } from '@/components/illustrations/desenhos/Acerto.jsx'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
+import { listarCategorias } from '@/services/categoryService.js'
+import { parseDateOnly, toDateOnly } from '@/utils/dateOnly.js'
+import {
+  getPagador,
+  mesmoNome,
+  montarPayloadEdicaoDivisao,
+  splitEqual,
+  validarSomaPersonalizada,
+} from '@/utils/expenseSplitUtils.js'
+import { categoriaToSelectOption } from '@/utils/filterOptions.js'
 
-const emptyForm = () => ({
+const EU = '__organizador__'
+const NINGUEM = []
+
+const vazio = () => ({
   titulo: '',
   valorTotal: 0,
   data: new Date(),
   categoriaId: null,
-  pagoPorMim: true,
-  outroPagadorNome: '',
-  participantesOutros: [],
-  novoParticipanteNome: '',
+  pagador: EU,
+  outros: [],
   tipo: 'IGUAL',
-  valoresPersonalizados: {},
+  valores: {},
 })
 
-export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = false, divisao = null }) {
-  const [form, setForm] = useState(emptyForm)
+export function ExpenseSplitFormModal({
+  open,
+  onClose,
+  onSubmit,
+  submitting = false,
+  divisao = null,
+  conhecidos = NINGUEM,
+}) {
+  const [form, setForm] = useState(vazio)
+  const [novo, setNovo] = useState('')
   const [error, setError] = useState('')
   const [categorias, setCategorias] = useState([])
   const isEdit = Boolean(divisao)
+  const mudar = (campos) => setForm((f) => ({ ...f, ...campos }))
 
   useEffect(() => {
     if (!open) return
@@ -45,368 +61,272 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
 
   useEffect(() => {
     if (!open) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- copia a divisão para o formulário ao abrir
     setError('')
-
-    if (divisao) {
-      const pagador = getPagador(divisao)
-      const outros = (divisao.participantes ?? []).filter((p) => !p.ehOrganizador)
-      const organizador = (divisao.participantes ?? []).find((p) => p.ehOrganizador)
-      const pagoPorMim = Boolean(pagador?.ehOrganizador)
-
-      setForm({
-        titulo: divisao.titulo,
-        valorTotal: Number(divisao.valorTotal),
-        data: parseDateOnly(divisao.data),
-        categoriaId: null,
-        pagoPorMim,
-        outroPagadorNome: pagoPorMim ? '' : (pagador?.nome ?? ''),
-        participantesOutros: outros.map((p) => p.nome),
-        novoParticipanteNome: '',
-        tipo: divisao.tipo,
-        valoresPersonalizados: Object.fromEntries([
-          ...outros.map((p) => [p.nome, Number(p.valor)]),
-          ['__organizador__', Number(organizador?.valor ?? 0)],
-        ]),
-      })
-    } else {
-      setForm(emptyForm())
+    setNovo('')
+    if (!divisao) {
+      setForm(vazio())
+      return
     }
+    const pagador = getPagador(divisao)
+    const participantes = divisao.participantes ?? []
+    setForm({
+      titulo: divisao.titulo,
+      valorTotal: Number(divisao.valorTotal),
+      data: parseDateOnly(divisao.data),
+      categoriaId: null,
+      pagador: !pagador || pagador.ehOrganizador ? EU : pagador.nome,
+      outros: participantes.filter((p) => !p.ehOrganizador).map((p) => p.nome),
+      tipo: divisao.tipo,
+      valores: Object.fromEntries(participantes.map((p) => [p.ehOrganizador ? EU : p.nome, Number(p.valor)])),
+    })
   }, [open, divisao])
 
-  const categoriaOptions = useMemo(() => categorias.map(categoriaToSelectOption), [categorias])
+  const opcoesDeCategoria = useMemo(() => categorias.map(categoriaToSelectOption), [categorias])
+  // a divisão guarda só ícone e cor: na edição mostra a categoria equivalente
+  const categoriaSalva =
+    isEdit && divisao.icone ? categorias.find((c) => c.icone === divisao.icone && c.cor === divisao.cor)?.id : null
+  const categoriaId = form.categoriaId ?? categoriaSalva ?? null
 
-  // A divisão guarda só ícone/cor; na edição pré-seleciona a categoria equivalente.
-  const categoriaOriginalId = useMemo(() => {
-    if (!isEdit || !divisao?.icone) return null
-    return categorias.find((c) => c.icone === divisao.icone && c.cor === divisao.cor)?.id ?? null
-  }, [isEdit, divisao, categorias])
-  const categoriaIdAtual = form.categoriaId ?? categoriaOriginalId
+  // a API reparte os centavos nesta ordem: os outros primeiro, você por último
+  const pessoas = [...form.outros, EU]
+  const iguais = splitEqual(form.valorTotal, pessoas.length)
+  const partes = Object.fromEntries(
+    pessoas.map((p, i) => [p, form.tipo === 'IGUAL' ? (iguais[i] ?? 0) : Number(form.valores[p] ?? 0)])
+  )
+  const somado = pessoas.reduce((s, p) => s + partes[p], 0)
+  const sobra = Math.round((form.valorTotal - somado) * 100) / 100
+  const chamar = (p) => (p === EU ? 'Você' : p)
 
-  const todosOsNomes = useMemo(() => ['Você', ...form.participantesOutros], [form.participantesOutros])
-  const n = todosOsNomes.length
-
-  const partesIguais = useMemo(() => {
-    if (n === 0 || !form.valorTotal) return []
-    // Backend calcula [outros..., organizador] — mantém a mesma ordem no preview.
-    const partes = splitEqual(form.valorTotal, n)
-    return [...form.participantesOutros, 'Você'].map((nome, index) => [nome, partes[index]])
-  }, [form.participantesOutros, form.valorTotal, n])
-
-  const partesPreview =
-    form.tipo === 'IGUAL'
-      ? Object.fromEntries(partesIguais)
-      : {
-          Você: Number(form.valoresPersonalizados.__organizador__ ?? 0),
-          ...Object.fromEntries(
-            form.participantesOutros.map((nome) => [nome, Number(form.valoresPersonalizados[nome] ?? 0)])
-          ),
-        }
-
-  const handleAdicionarParticipante = () => {
-    const nome = form.novoParticipanteNome.trim()
+  const adicionar = (nomeCru) => {
+    const nome = nomeCru.trim().replace(/\s+/g, ' ')
     if (!nome) return
-    setForm((prev) => ({
-      ...prev,
-      participantesOutros: [...prev.participantesOutros, nome],
-      novoParticipanteNome: '',
-    }))
+    if (mesmoNome(nome, 'você') || form.outros.some((o) => mesmoNome(o, nome))) {
+      setError(`${nome} já tá na conta.`)
+      return
+    }
+    setError('')
+    setNovo('')
+    mudar({ outros: [...form.outros, nome] })
   }
 
-  const handleRemoverParticipante = (nome) => {
-    setForm((prev) => ({
-      ...prev,
-      participantesOutros: prev.participantesOutros.filter((item) => item !== nome),
-    }))
-  }
-
-  const handleAtualizarValorPersonalizado = (chave, valor) => {
-    setForm((prev) => ({
-      ...prev,
-      valoresPersonalizados: { ...prev.valoresPersonalizados, [chave]: valor },
-    }))
-  }
+  const tirar = (nome) =>
+    mudar({
+      outros: form.outros.filter((o) => o !== nome),
+      ...(form.pagador === nome ? { pagador: EU } : {}),
+    })
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    setError('')
+    // nome digitado e não adicionado entra na conta, em vez de sumir
+    if (novo.trim()) {
+      adicionar(novo)
+      return
+    }
+    const falta = !(form.valorTotal > 0)
+      ? 'Diz quanto deu a conta.'
+      : !form.titulo.trim()
+        ? 'Conta o que foi.'
+        : !form.outros.length
+          ? 'Põe pelo menos uma pessoa além de você.'
+          : form.tipo === 'PERSONALIZADA' && !validarSomaPersonalizada(form.valorTotal, Object.values(partes))
+            ? 'Os valores de cada um precisam somar o total.'
+            : null
+    setError(falta ?? '')
+    if (falta) return
 
-    if (!form.titulo.trim()) {
-      setError('Informe uma descrição.')
-      return
-    }
-    if (!form.valorTotal || form.valorTotal <= 0) {
-      setError('Informe um valor total maior que zero.')
-      return
-    }
-    if (form.participantesOutros.length === 0) {
-      setError('Adicione ao menos 1 participante além de você.')
-      return
-    }
-    if (!form.pagoPorMim && !form.outroPagadorNome.trim()) {
-      setError('Informe o nome de quem pagou.')
-      return
-    }
-
-    const categoria = categorias.find((c) => c.id === categoriaIdAtual)
-
-    const payloadCompleto = {
+    const categoria = categorias.find((c) => c.id === categoriaId)
+    const personalizada = form.tipo === 'PERSONALIZADA'
+    const completo = {
       titulo: form.titulo.trim(),
       valorTotal: form.valorTotal,
       tipo: form.tipo,
       data: toDateOnly(form.data),
       icone: categoria?.icone ?? null,
       cor: categoria?.cor ?? null,
-      participantes: form.participantesOutros.map((nome) => ({
-        nome,
-        ...(form.tipo === 'PERSONALIZADA' ? { valor: Number(form.valoresPersonalizados[nome] ?? 0) } : {}),
-      })),
-      pagoPor: form.pagoPorMim ? 'VOCE' : form.outroPagadorNome.trim(),
-      ...(form.tipo === 'PERSONALIZADA'
-        ? { valorOrganizador: Number(form.valoresPersonalizados.__organizador__ ?? 0) }
-        : {}),
+      participantes: form.outros.map((nome) => ({ nome, ...(personalizada ? { valor: partes[nome] } : {}) })),
+      pagoPor: form.pagador === EU ? 'VOCE' : form.pagador,
+      ...(personalizada ? { valorOrganizador: partes[EU] } : {}),
     }
-
-    // PULSO-TASK-194 (BUG-12): na edição, sem categoria escolhida mantém ícone/cor salvos
-    // e só reenvia participantes quando a divisão mudou de fato.
+    // sem categoria escolhida a edição mantém o ícone, e só reenvia as pessoas se algo mudou (PULSO-TASK-194)
     if (isEdit && !categoria) {
-      delete payloadCompleto.icone
-      delete payloadCompleto.cor
+      delete completo.icone
+      delete completo.cor
     }
-    const payload = isEdit ? montarPayloadEdicaoDivisao(divisao, payloadCompleto) : payloadCompleto
-
     try {
-      await onSubmit?.(payload)
+      await onSubmit?.(isEdit ? montarPayloadEdicaoDivisao(divisao, completo) : completo)
     } catch (err) {
-      setError(err.response?.data?.message ?? 'Não foi possível salvar a divisão.')
+      setError(err.response?.data?.message ?? 'Não consegui salvar a divisão.')
     }
   }
+
+  const sugestoes = conhecidos.filter((c) => !form.outros.some((o) => mesmoNome(o, c))).slice(0, 8)
 
   return (
     <Modal
       isOpen={open}
       onClose={onClose}
-      size="lg"
-      className="expense-split-form-modal"
+      size="xl"
       capa={{
         titulo: isEdit ? 'Editar divisão' : 'Rachar a conta',
+        texto: 'Diz quanto deu e quem tava junto.',
         cor: 'roxo',
         desenho: <Acerto />,
       }}
     >
-      <form className="janela" onSubmit={handleSubmit} noValidate>
-        <div className="janela__corpo">
-          <section className="expense-split-form__section">
-            <h3>1. Dados da despesa</h3>
-            <div className="expense-split-form__row">
-              <InputText
-                label="Descrição"
-                placeholder="Ex: Jantar no Outback"
-                value={form.titulo}
-                onChange={(e) => setForm((prev) => ({ ...prev, titulo: e.target.value }))}
-              />
-              <InputMoney
-                label="Valor total"
-                value={form.valorTotal}
-                onChange={(valor) => setForm((prev) => ({ ...prev, valorTotal: valor }))}
-              />
-            </div>
-            <div className="expense-split-form__row">
-              <DatePicker
-                label="Data"
-                value={form.data}
-                onChange={(valor) => setForm((prev) => ({ ...prev, data: valor }))}
-                maxDate={new Date()}
-              />
-              <Select
-                label="Categoria"
-                value={categoriaIdAtual}
-                onChange={(valor) => setForm((prev) => ({ ...prev, categoriaId: valor }))}
-                options={categoriaOptions}
-                placeholder="Selecione..."
-              />
-            </div>
-          </section>
-
-          <section className="expense-split-form__section">
-            <h3>2. Quem pagou a conta?</h3>
-            <div className="expense-split-form__payer" role="radiogroup" aria-label="Quem pagou a conta">
-              <div className="expense-split-form__payer-option">
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={form.pagoPorMim}
-                  className="expense-split-form__radio-row"
-                  onClick={() => setForm((prev) => ({ ...prev, pagoPorMim: true }))}
-                >
-                  {/* <span className={`expense-split-form__radio${form.pagoPorMim ? ' is-checked' : ''}`} aria-hidden /> */}
-                  <RadioIndicator checked={form.pagoPorMim} />
-                  <User size={16} className="expense-split-form__payer-icon" aria-hidden />
-                  Eu paguei
-                </button>
-              </div>
-              <div className="expense-split-form__payer-option">
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={!form.pagoPorMim}
-                  className="expense-split-form__radio-row"
-                  onClick={() => setForm((prev) => ({ ...prev, pagoPorMim: false }))}
-                >
-                  {/* <span className={`expense-split-form__radio${!form.pagoPorMim ? ' is-checked' : ''}`} aria-hidden /> */}
-                  <RadioIndicator checked={!form.pagoPorMim} />
-                  <User size={16} className="expense-split-form__payer-icon" aria-hidden />
-                  Outra pessoa
-                </button>
-                <InputText
-                  placeholder="Nome de quem pagou"
-                  value={form.outroPagadorNome}
-                  disabled={form.pagoPorMim}
-                  onChange={(e) => setForm((prev) => ({ ...prev, outroPagadorNome: e.target.value }))}
-                  className="expense-split-form__payer-input"
-                />
-              </div>
-            </div>
-          </section>
-
-          <section className="expense-split-form__section">
-            <div className="expense-split-form__section-heading">
-              <h3>3. Dividir entre</h3>
-              <span className="expense-split-form__count">
-                <Users size={14} aria-hidden /> {n} {n === 1 ? 'pessoa' : 'pessoas'}
-              </span>
-            </div>
-
-            <div className="expense-split-form__add-row">
-              <InputText
-                placeholder="Nome do participante"
-                value={form.novoParticipanteNome}
-                onChange={(e) => setForm((prev) => ({ ...prev, novoParticipanteNome: e.target.value }))}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault()
-                    handleAdicionarParticipante()
-                  }
-                }}
-              />
-              <Button
-                type="button"
-                variant="secondary"
-                leftIcon={<Plus size={14} />}
-                onClick={handleAdicionarParticipante}
-              >
-                Adicionar
-              </Button>
-            </div>
-
-            <ul className="expense-split-form__participants">
-              <li className="expense-split-form__participant-row">
-                <User size={16} aria-hidden />
-                <span className="expense-split-form__participant-name">Você</span>
-                <Badge variant="success" size="sm" leftIcon={<Check size={12} />}>
-                  Incluso
-                </Badge>
-                {form.tipo === 'PERSONALIZADA' ? (
-                  <InputMoney
-                    className="expense-split-form__participant-value"
-                    value={form.valoresPersonalizados.__organizador__ ?? 0}
-                    onChange={(valor) => handleAtualizarValorPersonalizado('__organizador__', valor)}
-                  />
-                ) : (
-                  <span className="expense-split-form__non-removable">Você não pode ser removido</span>
-                )}
-              </li>
-              {form.participantesOutros.map((nome) => (
-                <li key={nome} className="expense-split-form__participant-row">
-                  <User size={16} aria-hidden />
-                  <span className="expense-split-form__participant-name">{nome}</span>
-                  {form.tipo === 'PERSONALIZADA' ? (
-                    <InputMoney
-                      className="expense-split-form__participant-value"
-                      value={form.valoresPersonalizados[nome] ?? 0}
-                      onChange={(valor) => handleAtualizarValorPersonalizado(nome, valor)}
-                    />
-                  ) : null}
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    ariaLabel={`Remover ${nome}`}
-                    icon={<X size={16} />}
-                    onClick={() => handleRemoverParticipante(nome)}
-                  />
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
+          <>
+            <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={submitting}>
+              {isEdit ? 'Salvar alterações' : 'Rachar'}
+            </Button>
+          </>
+        }
+      >
+        <div className="com-previa">
+          <div className="recibo recibo--previa" aria-live="polite">
+            <p className="recibo__total">
+              {form.titulo.trim() || 'Sua conta'}
+              <strong>{formatCurrency(form.valorTotal)}</strong>
+              {form.tipo === 'IGUAL' && form.outros.length && form.valorTotal > 0
+                ? `Uns ${formatCurrency(partes[EU])} pra cada`
+                : `${chamar(form.pagador)} pagou`}
+            </p>
+            <ul>
+              {[EU, ...form.outros].map((p) => (
+                <li key={p}>
+                  <Avatar name={chamar(p)} size="sm" fallback="color" />
+                  <span>
+                    {chamar(p)}
+                    {p === form.pagador ? <small>Pagou a conta</small> : null}
+                  </span>
+                  <strong>{formatCurrency(partes[p])}</strong>
                 </li>
               ))}
             </ul>
-          </section>
+          </div>
 
-          <section className="expense-split-form__section">
-            <h3>4. Tipo de divisão</h3>
-            <Toggle
-              label={<strong>Divisão igualitária</strong>}
-              description="Todos pagam o mesmo valor"
-              checked={form.tipo === 'IGUAL'}
-              onChange={() => setForm((prev) => ({ ...prev, tipo: 'IGUAL' }))}
+          <div className="com-previa__campos">
+            <InputMoney
+              label="Quanto deu"
+              size="large"
+              value={form.valorTotal}
+              onChange={(valorTotal) => mudar({ valorTotal })}
             />
-            {form.tipo === 'IGUAL' && n > 0 && form.valorTotal > 0 ? (
-              <p className="expense-split-form__formula">
-                <Calculator size={16} aria-hidden />
-                {formatCurrency(form.valorTotal)} ÷ {n} = <strong>{formatCurrency(form.valorTotal / n)}</strong> por
-                pessoa
-              </p>
-            ) : null}
-
-            <div className="expense-split-form__divider">ou</div>
-
-            <Toggle
-              label={<strong>Divisão personalizada</strong>}
-              description="Defina valores diferentes para cada pessoa"
-              checked={form.tipo === 'PERSONALIZADA'}
-              onChange={() => setForm((prev) => ({ ...prev, tipo: 'PERSONALIZADA' }))}
+            <InputText
+              label="O que foi"
+              value={form.titulo}
+              onChange={(e) => mudar({ titulo: e.target.value })}
+              placeholder="Rodízio de sexta"
             />
-          </section>
-
-          <section className="expense-split-form__section">
-            <h3>5. Preview da divisão</h3>
-            <div className="expense-split-form__preview">
-              <div className="expense-split-form__preview-row expense-split-form__preview-row--total">
-                <span className="expense-split-form__preview-icon" aria-hidden>
-                  <Calculator size={18} />
-                </span>
-                <span>Total da despesa</span>
-                <strong>{formatCurrency(form.valorTotal)}</strong>
+            <Pergunta titulo="Quem tava junto?">
+              {form.outros.length ? (
+                <ul className="racha-gente">
+                  {form.outros.map((nome) => (
+                    <li key={nome}>
+                      <Avatar name={nome} size="sm" fallback="color" />
+                      {nome}
+                      <button type="button" aria-label={`Tirar ${nome}`} onClick={() => tirar(nome)}>
+                        <X size={16} aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <div className="lista-marcar__nova">
+                <InputText
+                  aria-label="Nome de quem tava junto"
+                  value={novo}
+                  onChange={(e) => setNovo(e.target.value)}
+                  placeholder="Escreve o nome"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      adicionar(novo)
+                    }
+                  }}
+                />
+                <Button type="button" variant="secondary" leftIcon={<Plus size={18} />} onClick={() => adicionar(novo)}>
+                  Pôr
+                </Button>
               </div>
-              <div className="expense-split-form__preview-row">
-                <User size={16} aria-hidden />
-                <span>Sua parte</span>
-                <strong className="expense-split-form__preview-value">{formatCurrency(partesPreview.Você ?? 0)}</strong>
-              </div>
-              {form.participantesOutros.map((nome) => (
-                <div key={nome} className="expense-split-form__preview-row">
-                  <User size={16} aria-hidden />
-                  <span>{nome} deve</span>
-                  <strong className="expense-split-form__preview-value">
-                    {formatCurrency(partesPreview[nome] ?? 0)}
-                  </strong>
+              {sugestoes.length ? (
+                <div className="ds-chips" role="group" aria-label="Quem já dividiu com você">
+                  {sugestoes.map((nome) => (
+                    <button key={nome} type="button" className="ds-chip" onClick={() => adicionar(nome)}>
+                      {nome}
+                    </button>
+                  ))}
                 </div>
-              ))}
-              <p className="expense-split-form__preview-note">
-                <Info size={14} aria-hidden /> Valores negativos indicam que a pessoa deve receber.
-              </p>
+              ) : null}
+            </Pergunta>
+            <Pergunta
+              titulo="Quem pagou?"
+              dica={form.outros.length ? null : 'Se foi outra pessoa, põe ela na conta primeiro.'}
+            >
+              <Chips
+                aria-label="Quem pagou"
+                value={form.pagador}
+                onChange={(pagador) => mudar({ pagador })}
+                options={[EU, ...form.outros].map((p) => ({ value: p, label: chamar(p) }))}
+              />
+            </Pergunta>
+            <Pergunta titulo="Como divide?">
+              <SegmentedControl
+                aria-label="Como divide"
+                value={form.tipo}
+                onChange={(tipo) =>
+                  mudar({ tipo, ...(tipo === 'PERSONALIZADA' && form.tipo === 'IGUAL' ? { valores: partes } : {}) })
+                }
+                options={[
+                  { value: 'IGUAL', label: 'Igual pra todos' },
+                  { value: 'PERSONALIZADA', label: 'Cada um com um valor' },
+                ]}
+              />
+              {form.tipo === 'PERSONALIZADA' ? (
+                <>
+                  <div className="racha-valores">
+                    {[EU, ...form.outros].map((p) => (
+                      <InputMoney
+                        key={p}
+                        label={chamar(p)}
+                        value={partes[p]}
+                        onChange={(valor) => mudar({ valores: { ...form.valores, [p]: valor } })}
+                      />
+                    ))}
+                  </div>
+                  <p className={sobra ? 'racha-sobra racha-sobra--falta' : 'racha-sobra'} aria-live="polite">
+                    {sobra > 0
+                      ? `Falta distribuir ${formatCurrency(sobra)}`
+                      : sobra < 0
+                        ? `Passou ${formatCurrency(-sobra)} do total`
+                        : 'Bateu certinho com o total'}
+                  </p>
+                </>
+              ) : null}
+            </Pergunta>
+            <div className="janela__dupla">
+              <DatePicker label="Quando" value={form.data} onChange={(data) => mudar({ data })} maxDate={new Date()} />
+              <Select
+                label="Categoria"
+                value={categoriaId}
+                onChange={(id) => mudar({ categoriaId: id })}
+                options={opcoesDeCategoria}
+                placeholder="Se quiser"
+              />
             </div>
-          </section>
-
-          {error ? <p className="expense-split-form__error">{error}</p> : null}
+          </div>
         </div>
-
-        <footer className="janela__rodape">
-          <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="primary" disabled={submitting}>
-            {submitting ? 'Salvando...' : isEdit ? 'Salvar Alterações' : 'Criar divisão'}
-          </Button>
-        </footer>
-      </form>
+        {error ? (
+          <p className="pergunta__erro" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

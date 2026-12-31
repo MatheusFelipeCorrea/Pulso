@@ -8,11 +8,9 @@ import { calcSaldoDivida } from './debtBalanceUtils.js'
 export function getDebtStatusBadge(divida) {
   if (divida.quitada) {
     const data =
-      divida.dataQuitacao != null
-        ? format(parseISO(divida.dataQuitacao), 'dd/MM/yyyy', { locale: ptBR })
-        : '—'
+      divida.dataQuitacao != null ? format(parseISO(divida.dataQuitacao), 'dd/MM/yyyy', { locale: ptBR }) : null
     return {
-      label: `Quitada em ${data}`,
+      label: data ? `Quitada em ${data}` : 'Quitada',
       variant: 'success',
       tone: 'green',
       icon: 'check',
@@ -25,14 +23,14 @@ export function getDebtStatusBadge(divida) {
   if (!divida.prazoDevolucao) {
     if (temPagamentoParcial) {
       return {
-        label: `Parcialmente pago · restam ${mascararValor(valorRestante.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))}`,
+        label: 'Sem prazo',
         variant: 'warning',
         tone: 'yellow',
         icon: 'hourglass',
       }
     }
     return {
-      label: 'Sem prazo definido',
+      label: 'Sem prazo',
       variant: 'neutral',
       tone: 'gray',
       icon: null,
@@ -50,7 +48,7 @@ export function getDebtStatusBadge(divida) {
 
   if (dias < 0) {
     const atraso = Math.abs(dias)
-    prazoLabel = `Vencida há ${atraso} ${atraso === 1 ? 'dia' : 'dias'}`
+    prazoLabel = `Atrasada há ${atraso} ${atraso === 1 ? 'dia' : 'dias'}`
     variant = 'error'
     tone = 'red'
     icon = 'dot'
@@ -69,14 +67,15 @@ export function getDebtStatusBadge(divida) {
 
   if (temPagamentoParcial) {
     return {
-      label: `${prazoLabel} · pago ${((valorPago / valorTotal) * 100).toFixed(0)}%`,
+      atrasada: dias < 0,
+      label: `${prazoLabel}, ${((valorPago / valorTotal) * 100).toFixed(0)}% pago`,
       variant,
       tone,
       icon,
     }
   }
 
-  return { label: prazoLabel, variant, tone, icon }
+  return { atrasada: dias < 0, label: prazoLabel, variant, tone, icon }
 }
 
 export function getDebtSummaryText(divida) {
@@ -86,7 +85,7 @@ export function getDebtSummaryText(divida) {
   )
 
   if (divida?.direcao === 'EU_DEVO') {
-    return { linha: `Você deve ${valor}`, sublinha: `para ${nome}` }
+    return { linha: `Você deve ${valor}`, sublinha: `pra ${nome}` }
   }
 
   return { linha: `${nome} te deve`, sublinha: valor }

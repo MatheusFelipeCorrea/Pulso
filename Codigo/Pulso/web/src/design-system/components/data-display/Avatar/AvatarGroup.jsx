@@ -36,6 +36,7 @@ export const AvatarGroup = ({
             src={item.src}
             name={item.name}
             size={size}
+            fallback="color"
             status={item.status}
           />
         </div>

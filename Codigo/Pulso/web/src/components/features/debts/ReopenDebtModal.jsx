@@ -11,9 +11,9 @@ export function ReopenDebtModal({ open, onClose, onConfirm, divida, loading }) {
       isOpen={open}
       onClose={onClose}
       onConfirm={onConfirm}
-      title="Desfazer quitação?"
-      message={`A dívida com ${nomePessoa} voltará para em aberto. Você poderá registrar novos pagamentos.`}
-      confirmLabel="Desfazer"
+      title="Reabrir dívida?"
+      message={`A dívida com ${nomePessoa} volta a ficar em aberto.`}
+      confirmLabel="Reabrir"
       cancelLabel="Cancelar"
       tone="warning"
       loading={loading}

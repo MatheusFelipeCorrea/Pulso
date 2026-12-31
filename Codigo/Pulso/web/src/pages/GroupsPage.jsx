@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Link2, Plus, Users } from 'lucide-react'
-import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
-import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
-import { GroupList } from '@/components/features/groups/GroupList.jsx'
-import { GroupsJoinBanner } from '@/components/features/groups/GroupsJoinBanner.jsx'
-import { CreateGroupModal } from '@/components/features/groups/CreateGroupModal.jsx'
-import { InviteGroupModal } from '@/components/features/groups/InviteGroupModal.jsx'
+import { useSearchParams } from 'react-router-dom'
+import { Plus, Ticket } from 'lucide-react'
 import { DeleteGroupModal } from '@/components/features/groups/DeleteGroupModal.jsx'
+import { GroupCard } from '@/components/features/groups/GroupCard.jsx'
+import { GroupFormModal } from '@/components/features/groups/GroupFormModal.jsx'
+import { InviteGroupModal } from '@/components/features/groups/InviteGroupModal.jsx'
 import { JoinGroupModal } from '@/components/features/groups/JoinGroupModal.jsx'
 import { LeaveGroupModal } from '@/components/features/groups/LeaveGroupModal.jsx'
+import { Pessoas } from '@/components/illustrations/desenhos/Pessoas.jsx'
+import { Tela } from '@/components/tela/Tela.jsx'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
+import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import * as grupoService from '@/services/grupoService.js'
 
 export default function GroupsPage() {
-  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const toast = useToast()
   const toastRef = useRef(toast)
@@ -24,7 +25,7 @@ export default function GroupsPage() {
 
   const [grupos, setGrupos] = useState([])
   const [loading, setLoading] = useState(true)
-  const [bannerCode, setBannerCode] = useState('')
+  const [falhou, setFalhou] = useState(false)
 
   const [createOpen, setCreateOpen] = useState(false)
   const [creating, setCreating] = useState(false)
@@ -48,10 +49,9 @@ export default function GroupsPage() {
     try {
       const data = await grupoService.listarGrupos({ signal })
       setGrupos(data ?? [])
-    } catch (err) {
-      if (!signal?.aborted) {
-        toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar grupos')
-      }
+      setFalhou(false)
+    } catch {
+      if (!signal?.aborted) setFalhou(true)
     } finally {
       if (!signal?.aborted) setLoading(false)
     }
@@ -73,30 +73,29 @@ export default function GroupsPage() {
     setSearchParams({}, { replace: true })
   }, [searchParams, setSearchParams])
 
-  const copyToClipboard = async (text, successMessage = 'Código copiado!') => {
+  const copyToClipboard = async (text, successMessage = 'Código copiado') => {
     try {
       await navigator.clipboard.writeText(text)
       toastRef.current.success(successMessage)
     } catch {
-      toastRef.current.error('Não foi possível copiar')
+      toastRef.current.error('Não consegui copiar')
     }
   }
 
   const handleCreate = async ({ nome, descricao, imagemFile }) => {
     setCreating(true)
     try {
-      let grupo = await grupoService.criarGrupo({ nome, descricao })
-      if (imagemFile) {
-        grupo = await grupoService.enviarImagemGrupo(grupo.id, imagemFile)
-      }
-      toastRef.current.success('Grupo criado com sucesso!')
+      const grupo = await grupoService.criarGrupo({ nome, descricao })
       setCreateOpen(false)
+      if (imagemFile) {
+        // o grupo já existe: a foto falhar não pode fazer a pessoa criar outro igual
+        await grupoService
+          .enviarImagemGrupo(grupo.id, imagemFile)
+          .catch(() => toastRef.current.error('O grupo tá criado, mas a foto não foi. Tenta de novo dentro dele.'))
+      }
+      toastRef.current.success('Grupo criado')
       await recarregar()
-      const detalhe = await grupoService.buscarGrupo(grupo.id)
-      setInviteGrupo(detalhe)
-      setInviteOpen(true)
-    } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao criar grupo')
+      await openInvite(grupo)
     } finally {
       setCreating(false)
     }
@@ -108,7 +107,7 @@ export default function GroupsPage() {
       setInviteGrupo(detalhe)
       setInviteOpen(true)
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar convite')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui abrir o convite')
     }
   }
 
@@ -132,12 +131,12 @@ export default function GroupsPage() {
     setLeaving(true)
     try {
       await grupoService.sairDoGrupo(leaveTarget.id)
-      toastRef.current.success('Você saiu do grupo.')
+      toastRef.current.success('Você saiu do grupo')
       setLeaveOpen(false)
       setLeaveTarget(null)
       await recarregar()
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao sair do grupo')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui sair do grupo')
     } finally {
       setLeaving(false)
     }
@@ -148,89 +147,62 @@ export default function GroupsPage() {
     setDeleting(true)
     try {
       await grupoService.excluirGrupo(deleteTarget.id)
-      toastRef.current.success('Grupo excluído!')
+      toastRef.current.success('Grupo excluído')
       setDeleteOpen(false)
       setDeleteTarget(null)
       await recarregar()
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao excluir grupo')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui excluir')
     } finally {
       setDeleting(false)
     }
   }
 
-  const handleBannerJoin = () => {
-    if (!bannerCode.trim()) {
-      openJoin()
-      return
-    }
-    openJoin(bannerCode)
-  }
-
-  const hasGrupos = grupos.length > 0
-  const showEmpty = !loading && !hasGrupos
-  const showJoinBanner = !loading && (showEmpty || hasGrupos)
+  const criar = () => setCreateOpen(true)
 
   return (
-    <div className="groups-page">
-      <header className="groups-page__header">
-        <div>
-          <h1 className="groups-page__title">Meus Grupos</h1>
-          <p className="groups-page__subtitle">
-            Gerencie e participe dos seus grupos financeiros.
-          </p>
-        </div>
-        <Button variant="primary" leftIcon={<Plus size={16} />} onClick={() => setCreateOpen(true)}>
-          Novo grupo
-        </Button>
-      </header>
-
-      <div className="groups-page__panel">
-        {loading ? (
-          <div className="groups-page__loading">
-            <SpinnerDots center label="Carregando grupos..." />
-          </div>
-        ) : showEmpty ? (
-          <EmptyState
-            className="groups-page__empty"
-            icon={<Users size={28} strokeWidth={1.5} />}
-            title="Você ainda não participa de nenhum grupo"
-            description="Crie um grupo ou entre com um código de convite para organizar finanças em conjunto."
-            action={{
-              label: 'Criar grupo',
-              onClick: () => setCreateOpen(true),
-              leftIcon: <Plus size={16} />,
-            }}
-            secondaryAction={{
-              label: 'Entrar com código',
-              onClick: () => openJoin(),
-              leftIcon: <Link2 size={16} />,
-            }}
-          />
-        ) : (
-          <>
-            <h2 className="groups-page__section-title">Meus grupos</h2>
-            <GroupList
-              grupos={grupos}
-              onOpen={(grupo) => navigate(`/groups/${grupo.id}`)}
-              onInvite={openInvite}
-              onCopyCode={(code) => copyToClipboard(code)}
-              onDelete={abrirExcluir}
-              onLeave={abrirSair}
-            />
-          </>
-        )}
-      </div>
-
-      {showJoinBanner ? (
-        <GroupsJoinBanner
-          code={bannerCode}
-          onCodeChange={setBannerCode}
-          onJoin={handleBannerJoin}
+    <Tela
+      titulo="Grupos"
+      acoes={
+        <>
+          <Button variant="outline" leftIcon={<Ticket size={18} />} onClick={() => openJoin()}>
+            Entrar com código
+          </Button>
+          <Button leftIcon={<Plus size={18} />} onClick={criar}>
+            Novo grupo
+          </Button>
+        </>
+      }
+    >
+      {falhou && !grupos.length ? (
+        <ErrorState
+          title="Não consegui abrir seus grupos"
+          message="Eles tão aí, foi só a busca que falhou."
+          onRetry={() => recarregar()}
         />
-      ) : null}
+      ) : loading && !grupos.length ? (
+        <div className="cartazes">
+          <Skeleton variant="card" height={320} />
+          <Skeleton variant="card" height={320} />
+          <Skeleton variant="card" height={320} />
+        </div>
+      ) : grupos.length ? (
+        <ul className="cartazes">
+          {grupos.map((grupo) => (
+            <GroupCard key={grupo.id} grupo={grupo} onInvite={openInvite} onDelete={abrirExcluir} onLeave={abrirSair} />
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          title="Junta a galera"
+          description="Viagem, presente, churrasco. Cada um põe a sua parte e todo mundo vê quanto falta. O que é só seu continua só seu."
+          desenho={<Pessoas />}
+          action={{ label: 'Criar grupo', onClick: criar, leftIcon: <Plus size={18} /> }}
+          secondaryAction={{ label: 'Entrar com código', onClick: () => openJoin(), leftIcon: <Ticket size={18} /> }}
+        />
+      )}
 
-      <CreateGroupModal
+      <GroupFormModal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onSubmit={handleCreate}
@@ -248,7 +220,7 @@ export default function GroupsPage() {
         open={inviteOpen}
         grupo={inviteGrupo}
         onClose={() => setInviteOpen(false)}
-        onCopyCode={(text, message) => copyToClipboard(text, message ?? 'Código copiado!')}
+        onCopyCode={(text, message) => copyToClipboard(text, message ?? 'Código copiado')}
       />
 
       <DeleteGroupModal
@@ -272,6 +244,6 @@ export default function GroupsPage() {
         onConfirm={confirmarSair}
         loading={leaving}
       />
-    </div>
+    </Tela>
   )
 }

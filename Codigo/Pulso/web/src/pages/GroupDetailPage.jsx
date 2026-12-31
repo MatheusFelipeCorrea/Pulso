@@ -1,36 +1,42 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
 import { ChangeGroupImageModal } from '@/components/features/groups/ChangeGroupImageModal.jsx'
 import { CreateGroupGoalsModal } from '@/components/features/groups/CreateGroupGoalsModal.jsx'
 import { DeleteGroupModal } from '@/components/features/groups/DeleteGroupModal.jsx'
-import { EditGroupModal } from '@/components/features/groups/EditGroupModal.jsx'
 import { GroupContributionModal } from '@/components/features/groups/GroupContributionModal.jsx'
+import { GroupFormModal } from '@/components/features/groups/GroupFormModal.jsx'
 import { InviteGroupModal } from '@/components/features/groups/InviteGroupModal.jsx'
 import { LeaveGroupModal } from '@/components/features/groups/LeaveGroupModal.jsx'
-import { ManageGroupMembersModal } from '@/components/features/groups/ManageGroupMembersModal.jsx'
 import { UnlinkGroupTripModal } from '@/components/features/groups/UnlinkGroupTripModal.jsx'
-import { TripFormModal } from '@/components/features/trips/TripFormModal.jsx'
-import { TripExpenseFormModal } from '@/components/features/trips/TripExpenseFormModal.jsx'
+import { GroupCapa } from '@/components/features/groups/detail/GroupCapa.jsx'
+import { GroupConversa } from '@/components/features/groups/detail/GroupConversa.jsx'
+import { GroupDinheiro } from '@/components/features/groups/detail/GroupDinheiro.jsx'
+import { GroupPessoas } from '@/components/features/groups/detail/GroupPessoas.jsx'
+import { GroupViagem } from '@/components/features/groups/detail/GroupViagem.jsx'
 import { DeleteTripExpenseModal } from '@/components/features/trips/DeleteTripExpenseModal.jsx'
-import { GroupDetailChatCard } from '@/components/features/groups/detail/GroupDetailChatCard.jsx'
-import { GroupDetailGoalCard } from '@/components/features/groups/detail/GroupDetailGoalCard.jsx'
-import { GroupDetailHeader } from '@/components/features/groups/detail/GroupDetailHeader.jsx'
-import { GroupDetailMembersCard } from '@/components/features/groups/detail/GroupDetailMembersCard.jsx'
-import { GroupDetailTripCard } from '@/components/features/groups/detail/GroupDetailTripCard.jsx'
+import { TripExpenseFormModal } from '@/components/features/trips/TripExpenseFormModal.jsx'
+import { TripFormModal } from '@/components/features/trips/TripFormModal.jsx'
+import { useGroupChatRoom, useSocketConnected, useSocketEvent } from '@/hooks/useRealtime.js'
 import * as grupoService from '@/services/grupoService.js'
 import * as moedaService from '@/services/moedaService.js'
-import * as viagemService from '@/services/viagemService.js'
 import { getSocket } from '@/services/socketClient.js'
-import { useGroupChatRoom, useSocketConnected, useSocketEvent } from '@/hooks/useRealtime.js'
+import * as viagemService from '@/services/viagemService.js'
 import { getGroupTripTotalInCurrency, mesclarMensagensChat } from '@/utils/groupDetailUtils.js'
 
 const TYPING_TTL_MS = 4000
+const ABAS = ['dinheiro', 'viagem', 'pessoas', 'conversa']
 
 export default function GroupDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const aba = ABAS.includes(params.get('parte')) ? params.get('parte') : 'dinheiro'
+  const [naoLidas, setNaoLidas] = useState(0)
+  const [falhou, setFalhou] = useState(false)
   const toast = useToast()
   const toastRef = useRef(toast)
   // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
@@ -59,7 +65,6 @@ export default function GroupDetailPage() {
   const [imageSubmitting, setImageSubmitting] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [editSubmitting, setEditSubmitting] = useState(false)
-  const [manageOpen, setManageOpen] = useState(false)
   const [manageLoadingId, setManageLoadingId] = useState(null)
   const [selectedMetaId, setSelectedMetaId] = useState(null)
   const [expenseOpen, setExpenseOpen] = useState(false)
@@ -76,20 +81,27 @@ export default function GroupDetailPage() {
   const [digitando, setDigitando] = useState([])
   const [tripRate, setTripRate] = useState({ moeda: null, bid: null })
 
-  const carregar = useCallback(async (signal) => {
-    setLoading(true)
-    try {
-      const data = await grupoService.buscarGrupo(id, { signal })
-      setGrupo(data)
-    } catch (err) {
-      if (!signal?.aborted) {
-        toastRef.current.error(err.response?.data?.message ?? 'Grupo não encontrado')
-        navigate('/groups', { replace: true })
+  const carregar = useCallback(
+    async (signal) => {
+      setLoading(true)
+      try {
+        const data = await grupoService.buscarGrupo(id, { signal })
+        setGrupo(data)
+        setFalhou(false)
+      } catch (err) {
+        if (!signal?.aborted) {
+          // só volta quando o grupo não é mais dela; internet caindo não tira a pessoa daqui
+          if ([403, 404].includes(err.response?.status)) {
+            toastRef.current.error('Não achei esse grupo')
+            navigate('/groups', { replace: true })
+          } else setFalhou(true)
+        }
+      } finally {
+        if (!signal?.aborted) setLoading(false)
       }
-    } finally {
-      if (!signal?.aborted) setLoading(false)
-    }
-  }, [id, navigate])
+    },
+    [id, navigate]
+  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -121,8 +133,7 @@ export default function GroupDetailPage() {
       ativo = false
     }
   }, [temViagemGrupo, moedaViagemGrupo])
-  const tripRateBid =
-    moedaViagemGrupo === 'BRL' ? 1 : tripRate.moeda === moedaViagemGrupo ? tripRate.bid : null
+  const tripRateBid = moedaViagemGrupo === 'BRL' ? 1 : tripRate.moeda === moedaViagemGrupo ? tripRate.bid : null
 
   const realtimeConectado = useSocketConnected()
 
@@ -135,15 +146,7 @@ export default function GroupDetailPage() {
     }
   }, [id])
 
-  // PULSO-TASK-181 (BUG-23): o ack do chat:join era ignorado; agora só sai do polling com a sala confirmada.
-  // useEffect(() => {
-  //   if (!id || !realtimeConectado) return undefined
-  //   const socket = getSocket()
-  //   socket.emit('chat:join', { grupoId: id })
-  //   return () => {
-  //     socket.emit('chat:leave', { grupoId: id })
-  //   }
-  // }, [id, realtimeConectado])
+  // PULSO-TASK-181 (BUG-23): só sai da busca de tempo em tempo com a sala confirmada.
   const salaRealtimeAtiva = useGroupChatRoom(id, realtimeConectado)
 
   useSocketEvent('group:updated', (payload) => {
@@ -153,6 +156,7 @@ export default function GroupDetailPage() {
   useSocketEvent('chat:message', (payload) => {
     if (payload?.grupoId !== id || !payload.mensagem) return
     setChatMensagens((prev) => mesclarMensagensChat(prev, [payload.mensagem]))
+    if (aba !== 'conversa') setNaoLidas((n) => n + 1)
     setDigitando((prev) => prev.filter((item) => item.usuarioId !== payload.mensagem.usuarioId))
   })
 
@@ -188,7 +192,8 @@ export default function GroupDetailPage() {
 
   const applyGrupo = (data) => {
     setGrupo(data)
-    setChatMensagens(data.mensagens ?? [])
+    // junta em vez de trocar: as mensagens antigas que a pessoa já abriu continuam ali
+    setChatMensagens((prev) => mesclarMensagensChat(prev, data.mensagens ?? []))
   }
 
   const handleModoDivisaoChange = async (modo) => {
@@ -200,7 +205,7 @@ export default function GroupDetailPage() {
       await grupoService.atualizarModoDivisaoGrupo(id, modo)
     } catch (err) {
       setGrupo((prev) => (prev ? { ...prev, modoDivisao: modoAnterior } : prev))
-      toastRef.current.error(err.response?.data?.message ?? 'Não foi possível salvar o modo de divisão')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui mudar a divisão')
     }
   }
 
@@ -233,22 +238,22 @@ export default function GroupDetailPage() {
     try {
       const nextPage = chatPagina + 1
       const data = await grupoService.listarMensagensGrupo(id, { pagina: nextPage, limite: 20 })
-      setChatMensagens((prev) => [...(data.mensagens ?? []), ...prev])
+      setChatMensagens((prev) => mesclarMensagensChat(prev, data.mensagens ?? []))
       setChatPagina(nextPage)
       setChatPaginas(data.paginas ?? chatPaginas)
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar mensagens')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui buscar as mensagens')
     } finally {
       setLoadingOlderChat(false)
     }
   }
 
-  const copyCode = async (text, message = 'Código copiado!') => {
+  const copyCode = async (text, message = 'Código copiado') => {
     try {
       await navigator.clipboard.writeText(text)
       toastRef.current.success(message)
     } catch {
-      toastRef.current.error('Não foi possível copiar')
+      toastRef.current.error('Não consegui copiar')
     }
   }
 
@@ -258,9 +263,9 @@ export default function GroupDetailPage() {
       const data = await grupoService.editarGrupo(id, payload)
       applyGrupo(data)
       setEditOpen(false)
-      toastRef.current.success('Grupo atualizado!')
+      toastRef.current.success('Grupo salvo')
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao atualizar grupo')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui salvar o grupo')
       throw err
     } finally {
       setEditSubmitting(false)
@@ -273,9 +278,9 @@ export default function GroupDetailPage() {
       await grupoService.removerMembroGrupo(id, usuarioId)
       const data = await grupoService.buscarGrupo(id)
       applyGrupo(data)
-      toastRef.current.success('Membro removido.')
+      toastRef.current.success('Tirei do grupo')
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao remover membro')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui tirar do grupo')
       throw err
     } finally {
       setManageLoadingId(null)
@@ -287,9 +292,9 @@ export default function GroupDetailPage() {
     try {
       const data = await grupoService.alterarPapelMembroGrupo(id, usuarioId, papel)
       applyGrupo(data)
-      toastRef.current.success(papel === 'ADMIN' ? 'Novo administrador definido.' : 'Papel atualizado.')
+      toastRef.current.success(papel === 'ADMIN' ? 'Agora também cuida do grupo' : 'Não cuida mais do grupo')
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao alterar papel')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui mudar o papel')
       throw err
     } finally {
       setManageLoadingId(null)
@@ -300,20 +305,17 @@ export default function GroupDetailPage() {
     try {
       const data = await grupoService.renovarCodigoConviteGrupo(id)
       applyGrupo(data)
-      toastRef.current.success('Novo código de convite gerado!')
+      toastRef.current.success('Código novo no ar. O antigo não vale mais')
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao renovar código')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui trocar o código')
     }
   }
 
   const metasAtivas =
-    grupo?.metasLista?.filter((m) => m.status === 'ATIVA') ??
-    (grupo?.meta?.status === 'ATIVA' ? [grupo.meta] : [])
+    grupo?.metasLista?.filter((m) => m.status === 'ATIVA') ?? (grupo?.meta?.status === 'ATIVA' ? [grupo.meta] : [])
 
   const openContribution = (metaId) => {
-    setSelectedMetaId(
-      metaId ?? metasAtivas[0]?.id ?? grupo?.meta?.primaryMetaId ?? grupo?.meta?.id ?? null
-    )
+    setSelectedMetaId(metaId ?? metasAtivas[0]?.id ?? grupo?.meta?.primaryMetaId ?? grupo?.meta?.id ?? null)
     setContributionOpen(true)
   }
 
@@ -331,7 +333,7 @@ export default function GroupDetailPage() {
         setViagensUsuario(viagensData ?? [])
       })
       .catch(() => {
-        if (!active) {
+        if (active) {
           setTripCatalog([])
           setViagensUsuario([])
         }
@@ -353,9 +355,9 @@ export default function GroupDetailPage() {
       })
       applyGrupo(data)
       setTripEditOpen(false)
-      toastRef.current.success('Viagem do grupo atualizada!')
+      toastRef.current.success('Viagem salva')
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao atualizar viagem')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui salvar a viagem')
       throw err
     } finally {
       setTripEditSubmitting(false)
@@ -369,9 +371,9 @@ export default function GroupDetailPage() {
       applyGrupo(data)
       setUnlinkTripOpen(false)
       setTripEditOpen(false)
-      toastRef.current.success('Viagem desvinculada do grupo.')
+      toastRef.current.success('Tirei a viagem do grupo')
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao desvincular viagem')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui tirar a viagem')
     } finally {
       setUnlinkingTrip(false)
     }
@@ -389,9 +391,9 @@ export default function GroupDetailPage() {
       })
       applyGrupo(data)
       setTripOpen(false)
-      toastRef.current.success('Viagem vinculada ao grupo!')
+      toastRef.current.success('Viagem no grupo')
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao vincular viagem')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui pôr a viagem')
       throw err
     } finally {
       setTripSubmitting(false)
@@ -406,11 +408,9 @@ export default function GroupDetailPage() {
         : await grupoService.editarGrupo(id, { urlImagem })
       applyGrupo(data)
       setImageOpen(false)
-      toastRef.current.success(
-        file || urlImagem ? 'Foto do grupo atualizada!' : 'Foto da viagem restaurada!'
-      )
+      toastRef.current.success(file || urlImagem ? 'Foto trocada' : 'Tirei a foto')
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao atualizar imagem')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui trocar a foto')
       throw err
     } finally {
       setImageSubmitting(false)
@@ -423,9 +423,9 @@ export default function GroupDetailPage() {
       const data = await grupoService.criarMetasGrupo(id, metas)
       applyGrupo(data)
       setGoalsOpen(false)
-      toastRef.current.success(metas.length === 1 ? 'Meta criada!' : 'Metas criadas!')
+      toastRef.current.success(metas.length === 1 ? 'Meta criada' : 'Metas criadas')
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao criar metas')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui criar a meta')
       throw err
     } finally {
       setGoalsSubmitting(false)
@@ -434,7 +434,7 @@ export default function GroupDetailPage() {
 
   const openNewExpense = () => {
     if (!grupo?.viagem) {
-      toastRef.current.info('Vincule uma viagem ao grupo antes de adicionar pretensões.')
+      toastRef.current.info('Põe uma viagem no grupo antes.')
       return
     }
     setExpenseTarget(null)
@@ -461,9 +461,9 @@ export default function GroupDetailPage() {
       applyGrupo(data)
       setExpenseOpen(false)
       setExpenseTarget(null)
-      toastRef.current.success(expenseTarget ? 'Pretensão atualizada!' : 'Pretensão adicionada!')
+      toastRef.current.success(expenseTarget ? 'Gasto salvo' : 'Gasto no plano')
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Não foi possível salvar a pretensão')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui salvar o gasto')
       throw err
     } finally {
       setExpenseSubmitting(false)
@@ -481,9 +481,9 @@ export default function GroupDetailPage() {
       setDeleteExpenseTarget(null)
       setExpenseOpen(false)
       setExpenseTarget(null)
-      toastRef.current.success('Pretensão removida!')
+      toastRef.current.success('Tirei do plano')
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao excluir pretensão')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui tirar do plano')
     } finally {
       setDeletingExpense(false)
     }
@@ -501,9 +501,9 @@ export default function GroupDetailPage() {
       })
       applyGrupo(data)
       setContributionOpen(false)
-      toastRef.current.success('Aporte registrado!')
+      toastRef.current.success('Dinheiro anotado')
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao registrar aporte')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui anotar')
       throw err
     } finally {
       setContributionSubmitting(false)
@@ -515,9 +515,8 @@ export default function GroupDetailPage() {
     try {
       const data = await grupoService.enviarMensagemGrupo(id, { conteudo })
       applyGrupo(data)
-      setChatMensagens(data.mensagens ?? [])
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao enviar mensagem')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui mandar')
       throw err
     } finally {
       setSendingMessage(false)
@@ -529,10 +528,10 @@ export default function GroupDetailPage() {
     setDeleting(true)
     try {
       await grupoService.excluirGrupo(grupo.id)
-      toastRef.current.success('Grupo excluído!')
+      toastRef.current.success('Grupo excluído')
       navigate('/groups', { replace: true })
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao excluir grupo')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui excluir')
     } finally {
       setDeleting(false)
     }
@@ -543,46 +542,84 @@ export default function GroupDetailPage() {
     setLeaving(true)
     try {
       await grupoService.sairDoGrupo(grupo.id)
-      toastRef.current.success('Você saiu do grupo.')
+      toastRef.current.success('Você saiu do grupo')
       navigate('/groups', { replace: true })
     } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao sair do grupo')
+      toastRef.current.error(err.response?.data?.message ?? 'Não consegui sair do grupo')
     } finally {
       setLeaving(false)
     }
   }
 
-  if (loading) {
+  const abrirAba = (nova) => {
+    if (nova === 'conversa') setNaoLidas(0)
+    setParams(nova === 'dinheiro' ? {} : { parte: nova }, { replace: true })
+  }
+
+  if (falhou && !grupo) {
     return (
-      <div className="group-detail-page group-detail-page--loading">
-        <SpinnerDots center label="Carregando grupo..." />
+      <div className="tela">
+        <ErrorState
+          title="Não consegui abrir o grupo"
+          message="Ele continua aí, foi só a busca que falhou."
+          onRetry={() => carregar()}
+        />
       </div>
     )
   }
 
-  if (!grupo) return null
+  if (!grupo) {
+    return loading ? (
+      <div className="tela" aria-busy="true">
+        <Skeleton variant="card" height={260} />
+        <Skeleton variant="card" height={360} />
+      </div>
+    ) : null
+  }
 
   const isAdmin = grupo.meuPapel === 'ADMIN'
 
   return (
-    <div className="group-detail-page">
-      <GroupDetailHeader
+    <div className="tela">
+      <GroupCapa
         grupo={grupo}
-        onCopyCode={copyCode}
-        onChangeImage={() => setImageOpen(true)}
-        onEdit={() => setEditOpen(true)}
         isAdmin={isAdmin}
+        onInvite={() => setInviteOpen(true)}
+        onEdit={() => setEditOpen(true)}
+        onChangeImage={() => setImageOpen(true)}
         onDelete={() => setDeleteOpen(true)}
         onLeave={() => setLeaveOpen(true)}
       />
 
-      <div className="group-detail-page__grid">
-        <GroupDetailMembersCard
-          grupo={grupo}
-          onInvite={() => setInviteOpen(true)}
-          onManage={() => setManageOpen(true)}
+      <Chips
+        inline
+        aria-label="Partes do grupo"
+        value={aba}
+        onChange={abrirAba}
+        options={[
+          { value: 'dinheiro', label: 'Dinheiro' },
+          { value: 'viagem', label: 'Viagem' },
+          { value: 'pessoas', label: `Pessoas ${grupo.membros?.length ?? ''}`.trim() },
+          {
+            value: 'conversa',
+            label: naoLidas ? `Conversa, ${naoLidas} ${naoLidas === 1 ? 'nova' : 'novas'}` : 'Conversa',
+          },
+        ]}
+      />
+
+      {aba === 'dinheiro' ? (
+        <GroupDinheiro
+          meta={grupo.meta}
+          metasLista={grupo.metasLista}
+          membros={grupo.membros}
+          onCreateGoal={() => setGoalsOpen(true)}
+          onContribute={openContribution}
+          canAddMeta={metasAtivas.length < 5}
+          isAdmin={isAdmin}
         />
-        <GroupDetailTripCard
+      ) : null}
+      {aba === 'viagem' ? (
+        <GroupViagem
           grupoId={grupo.id}
           viagem={grupo.viagem}
           membros={grupo.membros}
@@ -594,17 +631,21 @@ export default function GroupDetailPage() {
           onEditTrip={() => setTripEditOpen(true)}
           isAdmin={isAdmin}
         />
-        <GroupDetailGoalCard
-          meta={grupo.meta}
-          metasLista={grupo.metasLista}
-          membros={grupo.membros}
-          onCreateGoal={() => setGoalsOpen(true)}
-          onContribute={openContribution}
-          canAddMeta={metasAtivas.length < 5}
+      ) : null}
+      {aba === 'pessoas' ? (
+        <GroupPessoas
+          grupo={grupo}
           isAdmin={isAdmin}
+          onInvite={() => setInviteOpen(true)}
+          onRemoveMember={handleRemoveMember}
+          onChangeRole={handleChangeMemberRole}
+          loadingId={manageLoadingId}
         />
-        <GroupDetailChatCard
+      ) : null}
+      {aba === 'conversa' ? (
+        <GroupConversa
           mensagens={chatMensagens}
+          meuId={grupo.membros?.find((m) => m.souEu)?.id}
           digitando={digitando.map((item) => item.nome)}
           onTyping={handleTyping}
           onSend={handleSendMessage}
@@ -613,7 +654,7 @@ export default function GroupDetailPage() {
           onLoadOlder={carregarMensagensAntigas}
           loadingOlder={loadingOlderChat}
         />
-      </div>
+      ) : null}
 
       <InviteGroupModal
         open={inviteOpen}
@@ -665,12 +706,10 @@ export default function GroupDetailPage() {
         }}
         viagem={grupo.viagem}
         despesa={expenseTarget}
-        /* PULSO-TASK-234 (PRD-11): valor digitado na moeda da viagem do grupo; preview no total
-           local (antes: totalAtual={grupo.viagem?.totalGrupo ?? 0}). */
         valueCurrency={moedaViagemGrupo}
         rateBid={tripRateBid}
         totalAtual={getGroupTripTotalInCurrency(grupo.viagem)}
-        previewTotalLabel="Total do grupo com esta pretensão:"
+        previewTotalLabel="Total do grupo com isso"
         onSubmit={handleExpenseSubmit}
         onDelete={expenseTarget ? () => openDeleteExpense(expenseTarget) : undefined}
         submitting={expenseSubmitting}
@@ -707,21 +746,12 @@ export default function GroupDetailPage() {
         loading={contributionSubmitting}
       />
 
-      <EditGroupModal
+      <GroupFormModal
         open={editOpen}
         grupo={grupo}
         onClose={() => setEditOpen(false)}
         onSubmit={handleEditGroup}
         loading={editSubmitting}
-      />
-
-      <ManageGroupMembersModal
-        open={manageOpen}
-        grupo={grupo}
-        onClose={() => setManageOpen(false)}
-        onRemoveMember={handleRemoveMember}
-        onChangeRole={handleChangeMemberRole}
-        loadingId={manageLoadingId}
       />
 
       <ChangeGroupImageModal

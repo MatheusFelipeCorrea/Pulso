@@ -27,7 +27,7 @@ describe('debtStatusUtils', () => {
 
   it('retorna status sem prazo definido quando não há prazo', () => {
     expect(getDebtStatusBadge({ quitada: false })).toEqual({
-      label: 'Sem prazo definido',
+      label: 'Sem prazo',
       variant: 'neutral',
       tone: 'gray',
       icon: null,
@@ -36,7 +36,7 @@ describe('debtStatusUtils', () => {
 
   it('retorna status vencida, hoje e em 2 dias', () => {
     expect(getDebtStatusBadge({ quitada: false, prazoDevolucao: '2026-06-14' }).label).toBe(
-      'Vencida há 1 dia'
+      'Atrasada há 1 dia'
     )
     expect(getDebtStatusBadge({ quitada: false, prazoDevolucao: '2026-06-15' }).label).toBe(
       'Vence hoje'
@@ -48,6 +48,7 @@ describe('debtStatusUtils', () => {
 
   it('retorna status futuro em dias', () => {
     expect(getDebtStatusBadge({ quitada: false, prazoDevolucao: '2026-06-25' })).toEqual({
+      atrasada: false,
       label: 'Vence em 10 dias',
       variant: 'success',
       tone: 'green',
@@ -58,7 +59,7 @@ describe('debtStatusUtils', () => {
   it('gera texto-resumo por direção da dívida', () => {
     expect(getDebtSummaryText({ direcao: 'EU_DEVO', nomePessoa: 'Ana', valor: 120 })).toEqual({
       linha: 'Você deve R$ 120,00',
-      sublinha: 'para Ana',
+      sublinha: 'pra Ana',
     })
 
     expect(getDebtSummaryText({ direcao: 'ME_DEVEM', nomePessoa: 'Bruno', valor: 90 })).toEqual({

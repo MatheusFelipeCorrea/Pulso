@@ -9,7 +9,7 @@ export function DeleteExpenseSplitModal({ open, onClose, onConfirm, divisao, loa
       onClose={onClose}
       onConfirm={onConfirm}
       title="Excluir divisão?"
-      message={`Tem certeza que deseja excluir "${divisao.titulo}"? Esta ação não pode ser desfeita.`}
+      message={`"${divisao.titulo}" some de vez, com quem já pagou e quem não pagou.`}
       confirmLabel="Excluir"
       cancelLabel="Cancelar"
       tone="danger"

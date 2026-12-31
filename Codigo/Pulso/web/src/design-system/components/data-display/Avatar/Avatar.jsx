@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Camera } from 'lucide-react'
 import { cn } from '../../../utils/cn.js'
-import { getInitials, stringToHue } from '../../../utils/stringToHue.js'
+import { corCheia, corDoItem } from '@/components/tela/cores.js'
+import { getInitials } from '../../../utils/stringToHue.js'
 import { avatarVariants, avatarStatusVariants } from './Avatar.styles.jsx'
 import { Tooltip } from '../Tooltip/Tooltip.jsx'
 
@@ -25,7 +26,7 @@ export const Avatar = ({
   const showImage = src && !imgError
 
   const fallbackStyle =
-    fallback === 'color' && name ? { backgroundColor: `hsl(${stringToHue(name)}, 55%, 42%)` } : undefined
+    fallback === 'color' && name ? { backgroundColor: corCheia(corDoItem(name.trim().toLowerCase())) } : undefined
 
   return (
     <Tooltip content={name || null} bare>

@@ -1254,3 +1254,120 @@ a.linha:hover {
   font-weight: 600;
   letter-spacing: -0.02em;
 }
+
+/* ── Quem deve pra quem ────────────────────────────────────── */
+
+.fluxo {
+  display: grid;
+  grid-template-columns: auto minmax(140px, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.fluxo__lista h2 {
+  margin: 0 0 6px;
+  font-family: inherit;
+  font-size: var(--ds-font-size-14);
+  font-weight: 400;
+  color: var(--ds-color-on-hero-soft);
+}
+
+.fluxo__lista p {
+  margin: 0;
+  font-size: var(--ds-font-size-14);
+}
+
+.fluxo__lista li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--ds-font-size-14);
+  line-height: 1.3;
+}
+
+.fluxo__lista strong {
+  display: block;
+  font-size: var(--ds-font-size-15);
+  white-space: nowrap;
+}
+
+.fluxo__meio {
+  display: grid;
+  grid-template-columns: 1fr 62px 1fr;
+  align-items: center;
+}
+
+.fluxo__meio svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--ds-entrou);
+}
+
+.fluxo__meio svg[data-lado='sai'] {
+  fill: var(--ds-saiu);
+  transform: scaleX(-1);
+}
+
+.fluxo__meio b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 60px;
+  margin: 0 -6px;
+  border-radius: 21px;
+  background: var(--ds-color-on-solid);
+  font-size: var(--ds-font-size-15);
+  color: var(--ds-color-hero);
+}
+
+.nota-solta {
+  margin: 0;
+  padding: 11px 15px;
+  border-radius: 15px;
+  background: var(--ds-color-hover);
+  font-size: var(--ds-font-size-14);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .fluxo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .fluxo__meio {
+    display: none;
+  }
+}
+
+.tela-quebrou {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--ds-color-hero);
+  text-align: center;
+  color: var(--ds-color-on-hero);
+}
+
+.tela-quebrou h1 {
+  margin: 0;
+  font-size: var(--ds-font-size-34);
+}
+
+.tela-quebrou p {
+  margin: 0 0 12px;
+}
+
+.tela-quebrou div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}

@@ -1,185 +1,135 @@
-import { TruncatedText } from '@/design-system/components/data-display/TruncatedText/TruncatedText.jsx'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { Banknote, Check, Circle, Eye, Hourglass, Pencil, RotateCcw, Trash2 } from 'lucide-react'
-import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
-import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
+import { ChevronRight, Pencil, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { calcSaldoDivida } from '@/utils/debtBalanceUtils.js'
 import { getDebtStatusBadge } from '@/utils/debtStatusUtils.js'
 import { formatPersonName } from '@/utils/personName.js'
-import { calcSaldoDivida } from '@/utils/debtBalanceUtils.js'
 
-function formatDate(iso) {
-  if (!iso) return '—'
-  return format(parseISO(iso), 'dd/MM/yyyy', { locale: ptBR })
-}
+const dia = (iso) => (iso ? format(parseISO(iso), "d 'de' MMMM 'de' yyyy", { locale: ptBR }) : null)
 
-function DebtStatusIcon({ icon }) {
-  if (icon === 'check') {
-    return <Check size={15} className="debts-card__status-icon" aria-hidden />
-  }
-  if (icon === 'hourglass') {
-    return <Hourglass size={15} className="debts-card__status-icon" aria-hidden />
-  }
-  if (icon === 'dot') {
-    return <Circle size={9} fill="currentColor" className="debts-card__status-dot" aria-hidden />
-  }
-  return null
-}
-
-function DebtTooltip({ content, position = 'bottom', children }) {
+/** Dívida quitada: uma linha só, com o jeito de desfazer quando dá. */
+function Quitada({ divida, nome, recebe, onView, onReopen }) {
+  const { valorPago, valorTotal } = calcSaldoDivida(divida)
+  // paga por completo com pagamentos anotados não reabre: o caminho é tirar um pagamento
+  const podeReabrir = !(valorPago >= valorTotal && (divida.pagamentos?.length ?? divida.quantidadePagamentos ?? 0) > 0)
   return (
-    <Tooltip
-      content={content}
-      position={position}
-      delay={120}
-      // className={`debts-tooltip debts-tooltip--${position}`}
-    >
-      {children}
-    </Tooltip>
+    <li className="ds-card divida-quitada">
+      <Avatar name={nome} fallback="color" />
+      <span>
+        <b>{nome}</b>
+        <small>
+          {recebe ? 'Te pagou' : 'Você pagou'} {formatCurrency(valorTotal)}
+          {divida.dataQuitacao ? `, ${dia(divida.dataQuitacao)}` : ''}
+        </small>
+      </span>
+      {podeReabrir ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          leftIcon={<RotateCcw size={17} />}
+          aria-label={`Reabrir dívida de ${nome}`}
+          onClick={() => onReopen?.(divida)}
+        >
+          Reabrir
+        </Button>
+      ) : null}
+      <Tooltip content="Ver histórico" bare>
+        <IconButton
+          variant="ghost"
+          size="sm"
+          ariaLabel={`Ver detalhes de ${nome}`}
+          icon={<ChevronRight size={18} />}
+          onClick={() => onView?.(divida)}
+        />
+      </Tooltip>
+    </li>
   )
 }
 
 export function DebtCard({ divida, onView, onEdit, onSettle, onDelete, onPayment, onReopen }) {
+  const nome = formatPersonName(divida.nomePessoa)
+  const recebe = divida.direcao === 'ME_DEVEM'
+  if (divida.quitada) return <Quitada {...{ divida, nome, recebe, onView, onReopen }} />
+
+  const { valorTotal, valorPago, valorRestante } = calcSaldoDivida(divida)
+  const parte = valorTotal > 0 ? (valorPago / valorTotal) * 100 : 0
   const status = getDebtStatusBadge(divida)
-  const nomePessoa = formatPersonName(divida.nomePessoa)
-  const isReceive = divida.direcao === 'ME_DEVEM'
-  const saldo = calcSaldoDivida(divida)
-  const qtdPagamentos = divida.quantidadePagamentos ?? divida.pagamentos?.length ?? 0
-  const temPagamentos = qtdPagamentos > 0
-  const podeReabrir = divida.quitada && !(saldo.valorPago >= saldo.valorTotal && temPagamentos)
-
-  const tone = divida.quitada ? 'settled' : isReceive ? 'receive' : 'pay'
-  const valorExibido = temPagamentos && !divida.quitada ? saldo.valorRestante : Number(divida.valor)
-
-  const showStatus = divida.quitada || Boolean(divida.prazoDevolucao) || (temPagamentos && !divida.quitada)
-
-  const prazoLabel = divida.prazoDevolucao ? formatDate(divida.prazoDevolucao) : 'Sem prazo'
 
   return (
-    <li className={`debts-card${divida.quitada ? ' debts-card--settled' : ''}`}>
-      <div className={`debts-card__content${showStatus ? '' : ' debts-card__content--no-status'}`}>
-        <div className="debts-card__person">
-          <Avatar name={nomePessoa} size="md" fallback="color" className="debts-card__avatar" />
-          <div className="debts-card__person-info">
-            <strong>{nomePessoa}</strong>
-            {divida.observacao ? <TruncatedText as="p" className="debts-card__note" text={divida.observacao} /> : null}
-          </div>
-        </div>
-
-        <div className="debts-card__field debts-card__field--value">
-          <span className="debts-card__label">Valor</span>
-          <span className={`debts-card__value debts-card__value--${tone}`}>{formatCurrency(valorExibido)}</span>
-          {temPagamentos && !divida.quitada ? (
-            <span className="debts-card__balance-meta">
-              {formatCurrency(saldo.valorPago)} de {formatCurrency(saldo.valorTotal)}
-            </span>
-          ) : null}
-        </div>
-
-        <div className="debts-card__field debts-card__field--loan">
-          <span className="debts-card__label">Empréstimo em</span>
-          <span className="debts-card__date">{formatDate(divida.dataEmprestimo)}</span>
-        </div>
-
-        <div className="debts-card__field debts-card__field--deadline">
-          <span className="debts-card__label">Prazo de devolução</span>
-          <span className="debts-card__deadline">{prazoLabel}</span>
-        </div>
-
-        {showStatus ? (
-          <div className={`debts-card__status debts-card__status--${status.tone}`}>
-            <DebtStatusIcon icon={status.icon} />
-            <span>{status.label}</span>
-          </div>
-        ) : null}
+    <li className="divida" data-lado={recebe ? 'recebe' : 'paga'}>
+      <header>
+        <Avatar name={nome} fallback="primary" className="divida__foto" />
+        <span>
+          <b>{nome}</b>
+          {recebe ? 'te deve' : 'você deve'}
+        </span>
+        <span className="divida__acoes">
+          <Tooltip content="Editar" bare>
+            <IconButton
+              variant="ghost"
+              size="sm"
+              ariaLabel={`Editar empréstimo de ${nome}`}
+              icon={<Pencil size={17} />}
+              onClick={() => onEdit?.(divida)}
+            />
+          </Tooltip>
+          <Tooltip content="Excluir" bare>
+            <IconButton
+              variant="ghost"
+              size="sm"
+              ariaLabel={`Excluir empréstimo de ${nome}`}
+              icon={<Trash2 size={17} />}
+              onClick={() => onDelete?.(divida)}
+            />
+          </Tooltip>
+        </span>
+      </header>
+      <div>
+        <span className={`divida__prazo${status.atrasada ? ' divida__prazo--atrasada' : ''}`}>{status.label}</span>
+        <p>
+          Falta
+          <strong>{formatCurrency(valorRestante)}</strong>
+          {divida.observacao || `Desde ${dia(divida.dataEmprestimo)}`}
+        </p>
       </div>
-
-      <footer className={`debts-card__footer${temPagamentos ? '' : ' debts-card__footer--compact'}`}>
-        {temPagamentos ? (
-          <button type="button" className="debts-card__history-link" onClick={() => onView?.(divida)}>
-            {qtdPagamentos} pagamento{qtdPagamentos === 1 ? '' : 's'} · ver histórico
-          </button>
-        ) : null}
-
-        <div className="debts-card__footer-actions">
-          {!divida.quitada ? (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="debts-card__settle-btn"
-              leftIcon={<Check size={14} />}
-              onClick={() => onSettle?.(divida)}
-            >
-              Marcar como paga
-            </Button>
-          ) : podeReabrir ? (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="debts-card__reopen-btn"
-              leftIcon={<RotateCcw size={14} />}
-              onClick={() => onReopen?.(divida)}
-            >
-              Desfazer quitação
-            </Button>
-          ) : null}
-
-          <div className="debts-card__toolbar" role="group" aria-label={`Ações de ${nomePessoa}`}>
-            <DebtTooltip content="Ver detalhes e histórico">
-              <IconButton
-                variant="ghost"
-                size="sm"
-                tooltip={false}
-                className="debts-card__toolbar-btn debts-card__view"
-                ariaLabel={`Ver detalhes de ${nomePessoa}`}
-                icon={<Eye size={15} />}
-                onClick={() => onView?.(divida)}
-              />
-            </DebtTooltip>
-            {!divida.quitada ? (
-              <>
-                <DebtTooltip content="Registrar pagamento">
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    tooltip={false}
-                    className="debts-card__toolbar-btn debts-card__pay-btn"
-                    ariaLabel={`Registrar pagamento de ${nomePessoa}`}
-                    icon={<Banknote size={15} />}
-                    onClick={() => onPayment?.(divida)}
-                  />
-                </DebtTooltip>
-                <DebtTooltip content="Editar empréstimo">
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    tooltip={false}
-                    className="debts-card__toolbar-btn debts-card__edit"
-                    ariaLabel={`Editar empréstimo de ${nomePessoa}`}
-                    icon={<Pencil size={14} />}
-                    onClick={() => onEdit?.(divida)}
-                  />
-                </DebtTooltip>
-                <DebtTooltip content="Excluir empréstimo">
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    tooltip={false}
-                    className="debts-card__toolbar-btn debts-card__delete"
-                    ariaLabel={`Excluir empréstimo de ${nomePessoa}`}
-                    icon={<Trash2 size={14} />}
-                    onClick={() => onDelete?.(divida)}
-                  />
-                </DebtTooltip>
-              </>
-            ) : null}
-          </div>
+      {valorPago > 0 ? (
+        <div className="divida__pago">
+          <span aria-hidden="true">
+            <i style={{ width: `${parte}%` }} />
+          </span>
+          {formatCurrency(valorPago)} de {formatCurrency(valorTotal)} já {recebe ? 'voltaram' : 'pagos'}
         </div>
+      ) : null}
+      <footer>
+        <button
+          type="button"
+          className="btn-heroi btn-heroi--claro"
+          aria-label={`Registrar pagamento de ${nome}`}
+          onClick={() => onPayment?.(divida)}
+        >
+          {recebe ? 'Recebi' : 'Paguei'}
+        </button>
+        <button
+          type="button"
+          className="btn-heroi"
+          aria-label={`Quitar dívida de ${nome}`}
+          onClick={() => onSettle?.(divida)}
+        >
+          Quitar
+        </button>
+        <button
+          type="button"
+          className="btn-heroi"
+          aria-label={`Ver detalhes de ${nome}`}
+          onClick={() => onView?.(divida)}
+        >
+          Histórico
+        </button>
       </footer>
     </li>
   )

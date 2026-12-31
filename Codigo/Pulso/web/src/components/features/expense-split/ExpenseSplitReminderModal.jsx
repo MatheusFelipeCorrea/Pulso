@@ -1,81 +1,28 @@
-import { parseDateOnly, toDateOnly } from '@/utils/dateOnly.js'
 import { useEffect, useState } from 'react'
-import { format } from 'date-fns'
+import { addDays, format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { AlarmClock, Bell, Calendar, DollarSign, Eye, Hourglass, RefreshCw, Users, Wallet } from 'lucide-react'
-import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { Checkbox } from '@/design-system/components/forms/Checkbox/Checkbox.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
-import { Select } from '@/design-system/components/selects/Select/Select.jsx'
+import { InputNumber } from '@/design-system/components/inputs/InputNumber/InputNumber.jsx'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
-import { formatPersonName } from '@/utils/personName.js'
-import * as calendarService from '@/services/calendarService.js'
 import { Sino } from '@/components/illustrations/desenhos/Sino.jsx'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
+import * as calendarService from '@/services/calendarService.js'
+import { toDateOnly } from '@/utils/dateOnly.js'
+import { formatPersonName } from '@/utils/personName.js'
 
-function GoogleCalendarAppIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden>
-      <path d="M6 14a4 4 0 0 1 4-4h4v8H6z" fill="#EA4335" />
-      <path d="M42 14a4 4 0 0 0-4-4h-4v8h8z" fill="#EA4335" />
-      <rect x="6" y="10" width="36" height="32" fill="#fff" />
-      <rect x="6" y="10" width="36" height="10" fill="#1A73E8" />
-      <path d="M6 38v-4l4 4z" fill="#188038" />
-      <path d="M42 38v-4l-4 4z" fill="#F9AB00" />
-      <text
-        x="24"
-        y="34"
-        textAnchor="middle"
-        fontSize="16"
-        fill="#1A73E8"
-        fontWeight="700"
-        fontFamily="Arial, sans-serif"
-      >
-        31
-      </text>
-    </svg>
-  )
-}
-
-const QUANDO_OPTIONS = [
-  { value: 'HOJE', label: 'Hoje', dias: 0 },
-  { value: 'AMANHA', label: 'Amanhã', dias: 1 },
-  { value: 'EM_2_DIAS', label: 'Em 2 dias', dias: 2 },
-  { value: 'EM_3_DIAS', label: 'Em 3 dias', dias: 3 },
-  { value: 'UMA_SEMANA', label: 'Em 1 semana', dias: 7 },
-  { value: 'PERSONALIZADO', label: 'Data personalizada', dias: null },
+const QUANDO = [
+  { value: 0, label: 'Hoje' },
+  { value: 1, label: 'Amanhã' },
+  { value: 3, label: 'Em 3 dias' },
+  { value: 7, label: 'Em uma semana' },
 ]
 
-const formatarListaNomes = (nomes) => {
-  if (nomes.length === 1) return nomes[0]
-  if (nomes.length === 2) return `${nomes[0]} e ${nomes[1]}`
-  return `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}`
-}
-
-const addDays = (date, dias) => {
-  const result = new Date(date)
-  result.setDate(result.getDate() + dias)
-  return result
-}
-
-const diasEntreHojeE = (data) => {
-  const hoje = new Date()
-  hoje.setHours(0, 0, 0, 0)
-  const alvo = new Date(data)
-  alvo.setHours(0, 0, 0, 0)
-  return Math.round((alvo.getTime() - hoje.getTime()) / 86400000)
-}
-
-const formatDate = (date) => format(date, 'dd/MM/yyyy', { locale: ptBR })
-
-const diasAteTexto = (dias) => {
-  if (dias === 0) return 'hoje'
-  if (dias === 1) return 'amanhã'
-  if (dias < 0) return `${Math.abs(dias)} dia(s) atrás`
-  return `em ${dias} dias`
-}
+const juntar = new Intl.ListFormat('pt-BR')
+const NINGUEM = []
 
 export function ExpenseSplitReminderModal({
   open,
@@ -83,248 +30,123 @@ export function ExpenseSplitReminderModal({
   onSubmit,
   submitting = false,
   divisao,
-  participantesPendentes = [],
+  participantesPendentes = NINGUEM,
 }) {
-  const [selecionados, setSelecionados] = useState(() => new Set())
-  const [quandoPreset, setQuandoPreset] = useState('EM_2_DIAS')
-  const [dataLembrete, setDataLembrete] = useState(() => addDays(new Date(), 2))
+  const [quem, setQuem] = useState([])
+  const [data, setData] = useState(() => addDays(new Date(), 1))
   const [repetir, setRepetir] = useState(false)
-  const [repetirCadaDias, setRepetirCadaDias] = useState(3)
-  const [sincronizarGoogle, setSincronizarGoogle] = useState(false)
-  const [googleConnected, setGoogleConnected] = useState(false)
+  const [cada, setCada] = useState(3)
+  const [noGoogle, setNoGoogle] = useState(false)
+  const [googleLigado, setGoogleLigado] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     if (!open) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    setSelecionados(new Set(participantesPendentes.map((p) => p.id)))
-    setQuandoPreset('EM_2_DIAS')
-    setDataLembrete(addDays(new Date(), 2))
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- começa limpo a cada divisão
+    setQuem(participantesPendentes.map((p) => p.id))
+    setData(addDays(new Date(), 1))
     setRepetir(false)
-    setRepetirCadaDias(3)
-    setSincronizarGoogle(false)
+    setCada(3)
+    setNoGoogle(false)
+    setError('')
     calendarService
       .obterStatusGoogle()
-      .then((status) => setGoogleConnected(Boolean(status?.conectado)))
-      .catch(() => setGoogleConnected(false))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      .then((status) => setGoogleLigado(Boolean(status?.conectado)))
+      .catch(() => setGoogleLigado(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao abrir
   }, [open])
 
   if (!divisao) return null
 
-  const toggleSelecionado = (id) => {
-    setSelecionados((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
-
-  const handleQuandoChange = (value) => {
-    setQuandoPreset(value)
-    const opt = QUANDO_OPTIONS.find((o) => o.value === value)
-    if (opt?.dias != null) setDataLembrete(addDays(new Date(), opt.dias))
-  }
-
-  const handleDataChange = (value) => {
-    setDataLembrete(value)
-    setQuandoPreset('PERSONALIZADO')
-  }
-
-  const participantesSelecionados = participantesPendentes.filter((p) => selecionados.has(p.id))
-  const valorSelecionado = participantesSelecionados.reduce((acc, p) => acc + Number(p.valor), 0)
-  const nomesTexto = participantesSelecionados.length
-    ? formatarListaNomes(participantesSelecionados.map((p) => formatPersonName(p.nome)))
-    : ''
-  const tituloLembrete = nomesTexto ? `Cobrar ${nomesTexto}` : 'Cobrar'
-  const diasAte = diasEntreHojeE(dataLembrete)
-  const podeEnviar = participantesSelecionados.length > 0
+  const escolhidos = participantesPendentes.filter((p) => quem.includes(p.id))
+  const total = escolhidos.reduce((s, p) => s + Number(p.valor), 0)
+  const pronto = QUANDO.find((q) => toDateOnly(addDays(new Date(), q.value)) === toDateOnly(data))?.value
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (!podeEnviar) return
-
-    await onSubmit?.({
-      participanteIds: participantesSelecionados.map((p) => p.id),
-      dataVencimento: toDateOnly(dataLembrete),
-      repetirCadaDias: repetir ? Number(repetirCadaDias) : null,
-      sincronizarGoogle: googleConnected && sincronizarGoogle,
-    })
+    if (!escolhidos.length) return
+    setError('')
+    try {
+      await onSubmit?.({
+        participanteIds: escolhidos.map((p) => p.id),
+        dataVencimento: toDateOnly(data),
+        repetirCadaDias: repetir ? Number(cada) : null,
+        sincronizarGoogle: googleLigado && noGoogle,
+      })
+    } catch (err) {
+      setError(err.response?.data?.message ?? 'Não consegui criar o lembrete.')
+    }
   }
 
   return (
     <Modal
       isOpen={open}
       onClose={onClose}
-      size="lg"
-      className="expense-split-reminder-modal"
-      capa={{
-        titulo: 'Lembrar de cobrar',
-        cor: 'ambar',
-        desenho: <Sino />,
-      }}
+      size="md"
+      capa={{ titulo: 'Lembrar de cobrar', texto: divisao.titulo, cor: 'ambar', desenho: <Sino /> }}
     >
-      <form className="janela" onSubmit={handleSubmit} noValidate>
-        <div className="janela__corpo">
-          <div className="expense-split-reminder__card">
-            <span
-              className="expense-split-reminder__card-icon"
-              style={{
-                color: divisao.cor ?? undefined,
-                background: divisao.cor ? `color-mix(in srgb, ${divisao.cor} 14%, transparent)` : undefined,
-              }}
-              aria-hidden
-            >
-              {resolveBadgeIcon(divisao.icone ?? 'Receipt', { size: 20 })}
-            </span>
-            <div>
-              <strong>
-                {divisao.titulo} — {formatCurrency(divisao.valorTotal)}
-              </strong>
-              <p className="expense-split-reminder__card-date">
-                <Calendar size={13} aria-hidden /> {formatDate(parseDateOnly(divisao.data))}
-              </p>
-            </div>
-          </div>
-
-          <section className="expense-split-reminder__section">
-            <h3>
-              <Users size={16} aria-hidden /> Pendentes{' '}
-              <span className="expense-split-reminder__hint">(selecione quem você quer lembrar)</span>
-            </h3>
-            <ul className="expense-split-reminder__participants">
-              {participantesPendentes.map((participante) => (
-                <li key={participante.id} className="expense-split-reminder__participant-row">
-                  <Checkbox
-                    checked={selecionados.has(participante.id)}
-                    onChange={() => toggleSelecionado(participante.id)}
-                  />
-                  <Hourglass size={14} className="expense-split-reminder__pending-icon" aria-hidden />
-                  <span className="expense-split-reminder__participant-name">
-                    {formatPersonName(participante.nome)}
-                  </span>
-                  <span className="expense-split-reminder__participant-value">
-                    deve {formatCurrency(participante.valor)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <div className="expense-split-reminder__total">
-            <Wallet size={16} aria-hidden />
-            <span>Total pendente selecionado:</span>
-            <strong>{formatCurrency(valorSelecionado)}</strong>
-          </div>
-
-          <section className="expense-split-reminder__section">
-            <h3>
-              <AlarmClock size={16} aria-hidden /> Configurar lembrete
-            </h3>
-
-            <span className="ds-rotulo">Quando lembrar?</span>
-            <div className="expense-split-reminder__row">
-              <Select
-                value={quandoPreset}
-                onChange={handleQuandoChange}
-                options={QUANDO_OPTIONS.map(({ value, label }) => ({ value, label }))}
-              />
-              <DatePicker value={dataLembrete} onChange={handleDataChange} />
-            </div>
-
-            <div className="expense-split-reminder__toggle-block">
-              <Toggle
-                label={
-                  <span className="expense-split-reminder__toggle-label">
-                    <Bell size={15} aria-hidden /> Repetir?
-                  </span>
-                }
-                description="Se ativado, você será lembrado novamente."
-                checked={repetir}
-                onChange={setRepetir}
-              />
-              {repetir ? (
-                <p className="expense-split-reminder__repeat-config">
-                  Repetir a cada{' '}
-                  <input
-                    type="number"
-                    min={1}
-                    value={repetirCadaDias}
-                    onChange={(e) => setRepetirCadaDias(e.target.value)}
-                    className="ds-input-inline expense-split-reminder__repeat-input"
-                    aria-label="Intervalo em dias"
-                  />{' '}
-                  dias até marcar como pago
-                </p>
-              ) : null}
-            </div>
-
-            <div className="expense-split-reminder__toggle-block">
-              <Toggle
-                label={
-                  <span className="expense-split-reminder__google-label">
-                    <GoogleCalendarAppIcon /> Adicionar ao Google Calendar
-                  </span>
-                }
-                description={
-                  googleConnected
-                    ? 'O lembrete será criado como um evento.'
-                    : 'Conecte o Google Agenda no Calendário para sincronizar.'
-                }
-                checked={googleConnected && sincronizarGoogle}
-                disabled={!googleConnected}
-                onChange={setSincronizarGoogle}
-              />
-              {googleConnected && sincronizarGoogle ? (
-                <p className="expense-split-reminder__google-preview">
-                  Evento que será criado:{' '}
-                  <strong>
-                    {tituloLembrete} — {divisao.titulo} ({formatCurrency(valorSelecionado)})
-                  </strong>
-                </p>
-              ) : null}
-            </div>
-          </section>
-
-          <section className="expense-split-reminder__section">
-            <h3>
-              <Eye size={16} aria-hidden /> Preview do lembrete
-            </h3>
-            <div className="expense-split-reminder__preview">
-              <p>
-                <Bell size={14} className="expense-split-reminder__preview-icon--yellow" aria-hidden />
-                Lembrete: <strong className="expense-split-reminder__preview-yellow">{tituloLembrete}</strong>
-              </p>
-              <p>
-                <DollarSign size={14} className="expense-split-reminder__preview-icon--green" aria-hidden />
-                Valor:{' '}
-                <strong className="expense-split-reminder__preview-green">{formatCurrency(valorSelecionado)}</strong>
-              </p>
-              <p>
-                <Calendar size={14} className="expense-split-reminder__preview-icon--blue" aria-hidden />
-                Quando: <strong className="expense-split-reminder__preview-blue">{formatDate(dataLembrete)}</strong> (
-                {diasAteTexto(diasAte)})
-              </p>
-              {repetir ? (
-                <p>
-                  <RefreshCw size={14} className="expense-split-reminder__preview-icon--yellow" aria-hidden />
-                  Repetir: a cada{' '}
-                  <strong className="expense-split-reminder__preview-yellow">{repetirCadaDias} dias</strong>
-                </p>
-              ) : null}
-            </div>
-          </section>
-        </div>
-
-        <footer className="janela__rodape">
-          <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="primary" disabled={submitting || !podeEnviar}>
-            {submitting ? 'Criando...' : 'Criar lembrete'}
-          </Button>
-        </footer>
-      </form>
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
+          <>
+            <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={submitting} disabled={!escolhidos.length}>
+              Me lembrar
+            </Button>
+          </>
+        }
+      >
+        <Pergunta titulo="Cobrar quem?">
+          <Chips
+            multiple
+            aria-label="Cobrar quem"
+            value={quem}
+            onChange={setQuem}
+            options={participantesPendentes.map((p) => ({
+              value: p.id,
+              label: `${formatPersonName(p.nome)}, ${formatCurrency(p.valor)}`,
+            }))}
+          />
+        </Pergunta>
+        <Pergunta titulo="Quando?">
+          <Chips
+            aria-label="Quando"
+            value={pronto}
+            onChange={(d) => setData(addDays(new Date(), d))}
+            options={QUANDO}
+          />
+          <DatePicker aria-label="Outro dia" value={data} onChange={setData} minDate={new Date()} />
+        </Pergunta>
+        <Toggle checked={repetir} onChange={setRepetir} label="Repetir" description="Até a pessoa pagar." />
+        {repetir ? (
+          <InputNumber label="De quantos em quantos dias" value={cada} onChange={setCada} min={1} max={60} />
+        ) : null}
+        <Toggle
+          checked={googleLigado && noGoogle}
+          disabled={!googleLigado}
+          onChange={setNoGoogle}
+          label="Pôr no Google Agenda"
+          description={googleLigado ? 'Vira um evento no dia.' : 'Liga o Google Agenda no Calendário primeiro.'}
+        />
+        <p className="gasto-total" aria-live="polite">
+          {escolhidos.length ? (
+            <>
+              {format(data, "EEEE, d 'de' MMMM", { locale: ptBR })} eu te lembro de cobrar{' '}
+              {juntar.format(escolhidos.map((p) => formatPersonName(p.nome)))}
+              <strong>{formatCurrency(total)}</strong>
+            </>
+          ) : (
+            'Escolhe pelo menos uma pessoa.'
+          )}
+        </p>
+        {error ? (
+          <p className="pergunta__erro" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

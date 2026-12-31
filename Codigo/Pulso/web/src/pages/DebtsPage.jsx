@@ -1,28 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { Pagination } from '@/design-system/components/navigation/Pagination/Pagination.jsx'
-import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmModal.jsx'
-import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
-import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { DebtSummaryCards } from '@/components/features/debts/DebtSummaryCards.jsx'
-import { DebtTabs } from '@/components/features/debts/DebtTabs.jsx'
+import { DebtCard } from '@/components/features/debts/DebtCard.jsx'
+import { DebtDetailsModal } from '@/components/features/debts/DebtDetailsModal.jsx'
 import { DebtFilters } from '@/components/features/debts/DebtFilters.jsx'
-import { DebtList } from '@/components/features/debts/DebtList.jsx'
 import { DebtFormModal } from '@/components/features/debts/DebtFormModal.jsx'
 import { DebtPaymentModal } from '@/components/features/debts/DebtPaymentModal.jsx'
-import { SettleDebtModal } from '@/components/features/debts/SettleDebtModal.jsx'
+import { DebtResumo } from '@/components/features/debts/DebtResumo.jsx'
 import { DeleteDebtModal } from '@/components/features/debts/DeleteDebtModal.jsx'
 import { ReopenDebtModal } from '@/components/features/debts/ReopenDebtModal.jsx'
-import { DebtDetailsModal } from '@/components/features/debts/DebtDetailsModal.jsx'
+import { SettleDebtModal } from '@/components/features/debts/SettleDebtModal.jsx'
+import { MaoDinheiro } from '@/components/illustrations/desenhos/MaoDinheiro.jsx'
+import { Tela } from '@/components/tela/Tela.jsx'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
+import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import { Pagination } from '@/design-system/components/navigation/Pagination/Pagination.jsx'
+import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmModal.jsx'
+import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { useAtraso } from '@/hooks/useAtraso.js'
 import * as debtService from '@/services/debtService.js'
-import {
-  buildApiFiltros,
-  DEBT_TABS,
-  DEFAULT_DEBT_FILTROS,
-  filtrosDividaIguais,
-} from '@/utils/debtFilters.js'
 import { isDividaQuitada } from '@/utils/debtBalanceUtils.js'
+import { buildApiFiltros, DEBT_TABS, DEFAULT_DEBT_FILTROS, filtrosDividaSaoPadrao } from '@/utils/debtFilters.js'
+import { formatPersonName } from '@/utils/personName.js'
 
 export default function DebtsPage() {
   const toast = useToast()
@@ -31,10 +33,11 @@ export default function DebtsPage() {
   toastRef.current = toast
   const listaRequestRef = useRef(0)
 
-  const [tabAtiva, setTabAtiva] = useState(DEBT_TABS.ME_DEVEM)
+  const [tabAtiva, setTab] = useState(DEBT_TABS.ABERTAS)
   const [filtros, setFiltros] = useState(() => DEFAULT_DEBT_FILTROS())
-  const [filtrosAplicados, setFiltrosAplicados] = useState(() => DEFAULT_DEBT_FILTROS())
-  const [loadingFilter, setLoadingFilter] = useState(false)
+  const busca = useAtraso(filtros.busca)
+  const [abertas, setAbertas] = useState([])
+  const [falhou, setFalhou] = useState(false)
 
   const [resumo, setResumo] = useState(null)
   const [lista, setLista] = useState({ dividas: [], total: 0, paginas: 1, pagina: 1 })
@@ -68,15 +71,8 @@ export default function DebtsPage() {
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [detailsTarget, setDetailsTarget] = useState(null)
 
-  const filtrosPendentes = useMemo(
-    () => !filtrosDividaIguais(filtros, filtrosAplicados),
-    [filtros, filtrosAplicados]
-  )
-
-  const apiFiltros = useMemo(
-    () => buildApiFiltros(tabAtiva, filtrosAplicados),
-    [tabAtiva, filtrosAplicados]
-  )
+  const chave = JSON.stringify(buildApiFiltros(tabAtiva, { ...filtros, busca }))
+  const apiFiltros = useMemo(() => JSON.parse(chave), [chave])
 
   const dividasVisiveis = useMemo(() => {
     const dividas = lista.dividas ?? []
@@ -86,52 +82,25 @@ export default function DebtsPage() {
     }
 
     return dividas.filter(
-      (divida) => !isDividaQuitada(divida) && divida.direcao === tabAtiva
+      (divida) => !isDividaQuitada(divida) && (tabAtiva === DEBT_TABS.ABERTAS || divida.direcao === tabAtiva)
     )
   }, [lista.dividas, tabAtiva])
 
-  const carregarResumo = useCallback(async (signal) => {
-    setLoadingResumo(true)
-    try {
-      const data = await debtService.obterResumo({ signal })
-      setResumo(data)
-    } catch (err) {
-      if (signal?.aborted) return
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar resumo')
-    } finally {
-      if (!signal?.aborted) setLoadingResumo(false)
-    }
+  // os prazos do topo mostram todas as abertas, mesmo com a lista filtrada
+  const buscarResumo = useCallback(async (signal) => {
+    const [novo, todas] = await Promise.all([
+      debtService.obterResumo({ signal }),
+      debtService.buscarDividas({ quitada: false, limite: 50 }, { signal }),
+    ])
+    if (signal?.aborted) return
+    setResumo(novo)
+    setAbertas(todas.dividas)
   }, [])
-
-  const carregarLista = useCallback(
-    async (signal) => {
-      const requestId = ++listaRequestRef.current
-      setLoadingLista(true)
-      try {
-        const data = await debtService.buscarDividas(apiFiltros, { signal })
-        if (signal?.aborted || requestId !== listaRequestRef.current) return
-        setLista(data)
-      } catch (err) {
-        if (signal?.aborted || requestId !== listaRequestRef.current) return
-        toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar dívidas')
-      } finally {
-        if (!signal?.aborted && requestId === listaRequestRef.current) {
-          setLoadingLista(false)
-          setLoadingFilter(false)
-        }
-      }
-    },
-    [apiFiltros]
-  )
 
   const recarregarTudo = useCallback(async () => {
     const requestId = ++listaRequestRef.current
-    const [resumoData, listaData] = await Promise.all([
-      debtService.obterResumo(),
-      debtService.buscarDividas(apiFiltros),
-    ])
+    const [listaData] = await Promise.all([debtService.buscarDividas(apiFiltros), buscarResumo()])
     if (requestId !== listaRequestRef.current) return
-    setResumo(resumoData)
     setLista(listaData)
     setDetailsTarget((current) => {
       if (!current) return null
@@ -139,46 +108,47 @@ export default function DebtsPage() {
       if (!atualizada) setDetailsOpen(false)
       return atualizada ?? null
     })
+  }, [apiFiltros, buscarResumo])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca os totais ao abrir
+    buscarResumo(controller.signal)
+      .catch((err) => {
+        if (!controller.signal.aborted)
+          toastRef.current.error(err.response?.data?.message ?? 'Não consegui somar suas dívidas')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingResumo(false)
+      })
+    return () => controller.abort()
+  }, [buscarResumo])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const requestId = ++listaRequestRef.current
+    const atual = () => !controller.signal.aborted && requestId === listaRequestRef.current
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca a lista do filtro escolhido
+    setLoadingLista(true)
+    debtService
+      .buscarDividas(apiFiltros, { signal: controller.signal })
+      .then((data) => {
+        if (!atual()) return
+        setLista(data)
+        setFalhou(false)
+      })
+      .catch(() => {
+        if (atual()) setFalhou(true)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingLista(false)
+      })
+    return () => controller.abort()
   }, [apiFiltros])
 
-  useEffect(() => {
-    const controller = new AbortController()
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    carregarResumo(controller.signal)
-    return () => controller.abort()
-  }, [carregarResumo])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    carregarLista(controller.signal)
-    return () => controller.abort()
-  }, [carregarLista])
-
-  const handleTabChange = (tab) => {
-    listaRequestRef.current += 1
-    setLoadingLista(true)
-    setLista({ dividas: [], total: 0, paginas: 1, pagina: 1 })
-    setTabAtiva(tab)
+  const setTabAtiva = (tab) => {
+    setTab(tab)
     setFiltros((prev) => ({ ...prev, pagina: 1, status: tab === DEBT_TABS.QUITADAS ? '' : prev.status }))
-    setFiltrosAplicados((prev) => ({
-      ...prev,
-      pagina: 1,
-      status: tab === DEBT_TABS.QUITADAS ? '' : prev.status,
-    }))
-  }
-
-  const handleFiltrar = () => {
-    setLoadingFilter(true)
-    setFiltrosAplicados({ ...filtros, pagina: 1 })
-    setFiltros((prev) => ({ ...prev, pagina: 1 }))
-  }
-
-  const handleLimpar = () => {
-    setLoadingFilter(true)
-    const limpos = DEFAULT_DEBT_FILTROS()
-    setFiltros(limpos)
-    setFiltrosAplicados(limpos)
   }
 
   const abrirNovo = () => {
@@ -196,10 +166,10 @@ export default function DebtsPage() {
     try {
       if (selected) {
         await debtService.atualizarDivida(selected.id, payload)
-        toast.success('Empréstimo atualizado!')
+        toast.success('Empréstimo salvo')
       } else {
         await debtService.criarDivida(payload)
-        toast.success('Empréstimo registrado!')
+        toast.success('Anotado')
       }
       setFormOpen(false)
       setSelected(null)
@@ -223,11 +193,7 @@ export default function DebtsPage() {
     try {
       const result = await debtService.registrarPagamento(paymentTarget.id, payload)
       const quitou = result.divida?.quitada
-      toast.success(
-        quitou
-          ? 'Pagamento registrado e dívida quitada (saldo zerou).'
-          : 'Pagamento parcial registrado!'
-      )
+      toast.success(quitou ? 'Anotado, e a dívida tá quitada' : 'Pagamento anotado')
       setPaymentOpen(false)
       setPaymentTarget(null)
       await recarregarTudo()
@@ -249,7 +215,7 @@ export default function DebtsPage() {
     setSettling(true)
     try {
       await debtService.quitarDivida(settleTarget.id)
-      toast.success('Pagamento registrado e dívida quitada!')
+      toast.success('Dívida quitada')
       setSettleOpen(false)
       setSettleTarget(null)
       await recarregarTudo()
@@ -270,7 +236,7 @@ export default function DebtsPage() {
     setReopening(true)
     try {
       await debtService.reabrirDivida(reopenTarget.id)
-      toast.success('Dívida reaberta!')
+      toast.success('Dívida reaberta')
       setReopenOpen(false)
       setReopenTarget(null)
       await recarregarTudo()
@@ -291,7 +257,7 @@ export default function DebtsPage() {
     setDeleting(true)
     try {
       await debtService.excluirDivida(deleteTarget.id)
-      toast.success('Dívida excluída!')
+      toast.success('Dívida excluída')
       setDeleteOpen(false)
       setDeleteTarget(null)
       await recarregarTudo()
@@ -316,11 +282,8 @@ export default function DebtsPage() {
     if (!deletePaymentTarget) return
     setDeletingPayment(true)
     try {
-      await debtService.excluirPagamento(
-        deletePaymentTarget.divida.id,
-        deletePaymentTarget.pagamento.id
-      )
-      toast.success('Pagamento removido!')
+      await debtService.excluirPagamento(deletePaymentTarget.divida.id, deletePaymentTarget.pagamento.id)
+      toast.success('Tirei o pagamento')
       setDeletePaymentOpen(false)
       setDeletePaymentTarget(null)
       await recarregarTudo()
@@ -331,67 +294,93 @@ export default function DebtsPage() {
     }
   }
 
+  const { meDevem = 0, euDevo = 0, quitadas = 0 } = resumo?.contadores ?? {}
+  const nunca = resumo && !meDevem && !euDevo && !quitadas
+  const conhecidos = [...new Set(abertas.map((d) => formatPersonName(d.nomePessoa)))]
+
   return (
-    <div className="debts-page">
-      <header className="debts-page__header">
-        <div>
-          <h1 className="debts-page__title">Dívidas</h1>
-          <p className="debts-page__subtitle">
-            Acompanhe quem te deve e o que você deve
-          </p>
-        </div>
-        <Button variant="primary" leftIcon={<Plus size={16} />} onClick={abrirNovo}>
+    <Tela
+      titulo="Dívidas"
+      acoes={
+        <Button leftIcon={<Plus size={18} />} onClick={abrirNovo}>
           Novo empréstimo
         </Button>
-      </header>
-
-      <DebtSummaryCards
-        resumo={resumo}
-        loading={loadingResumo}
-        onSelectTab={handleTabChange}
-      />
-
-      <DebtTabs
-        tabAtiva={tabAtiva}
-        onChangeTab={handleTabChange}
-        contadores={resumo?.contadores}
-      />
-
-      <DebtFilters
-        filtros={filtros}
-        filtrosAplicados={filtrosAplicados}
-        filtrosPendentes={filtrosPendentes}
-        loading={loadingFilter}
-        tabAtiva={tabAtiva}
-        onChange={setFiltros}
-        onFiltrar={handleFiltrar}
-        onLimpar={handleLimpar}
-      />
-
-      <DebtList
-        dividas={dividasVisiveis}
-        loading={loadingLista || loadingFilter}
-        tabAtiva={tabAtiva}
-        onNew={abrirNovo}
-        onEdit={abrirEditar}
-        onSettle={abrirQuitar}
-        onDelete={abrirExcluir}
-        onPayment={abrirPagamento}
-        onReopen={abrirReabrir}
-        onView={abrirDetalhes}
-      />
-
-      {lista.paginas > 1 ? (
-        <Pagination
-          className="debts-page__pagination"
-          page={lista.pagina}
-          totalPages={lista.paginas}
-          onChange={(pagina) => {
-            setFiltros((prev) => ({ ...prev, pagina }))
-            setFiltrosAplicados((prev) => ({ ...prev, pagina }))
-          }}
+      }
+    >
+      {nunca ? (
+        <EmptyState
+          title="Emprestou ou pegou emprestado?"
+          description="Anota aqui quem deve, quanto e pra quando. Eu te lembro."
+          desenho={<MaoDinheiro />}
+          action={{ label: 'Anotar empréstimo', onClick: abrirNovo, leftIcon: <Plus size={18} /> }}
         />
-      ) : null}
+      ) : (
+        <>
+          <DebtResumo resumo={resumo} abertas={abertas} loading={loadingResumo} />
+          <div className="dividas-filtros">
+            <Chips
+              inline
+              aria-label="Quais dívidas"
+              value={tabAtiva}
+              onChange={setTabAtiva}
+              options={[
+                { value: DEBT_TABS.ABERTAS, label: `Em aberto ${meDevem + euDevo}` },
+                { value: DEBT_TABS.ME_DEVEM, label: `Te devem ${meDevem}` },
+                { value: DEBT_TABS.EU_DEVO, label: `Você deve ${euDevo}` },
+                { value: DEBT_TABS.QUITADAS, label: `Quitadas ${quitadas}` },
+              ]}
+            />
+            <DebtFilters filtros={filtros} tabAtiva={tabAtiva} onChange={setFiltros} />
+          </div>
+          {falhou ? (
+            <ErrorState
+              title="Não consegui abrir as dívidas"
+              message="Elas tão guardadas, foi só a busca que falhou."
+              onRetry={() =>
+                recarregarTudo().then(
+                  () => setFalhou(false),
+                  () => {}
+                )
+              }
+            />
+          ) : loadingLista && !dividasVisiveis.length ? (
+            <div className="cartazes">
+              <Skeleton variant="card" height={270} />
+              <Skeleton variant="card" height={270} />
+              <Skeleton variant="card" height={270} />
+            </div>
+          ) : dividasVisiveis.length ? (
+            <ul
+              className={tabAtiva === DEBT_TABS.QUITADAS ? 'dividas-quitadas' : 'cartazes'}
+              aria-busy={loadingLista || undefined}
+            >
+              {dividasVisiveis.map((divida) => (
+                <DebtCard
+                  key={divida.id}
+                  divida={divida}
+                  onView={abrirDetalhes}
+                  onEdit={abrirEditar}
+                  onSettle={abrirQuitar}
+                  onDelete={abrirExcluir}
+                  onPayment={abrirPagamento}
+                  onReopen={abrirReabrir}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className="vazio-curto">
+              {filtrosDividaSaoPadrao(filtros) ? 'Nada por aqui.' : 'Nenhuma dívida com esses filtros.'}
+            </p>
+          )}
+          {lista.paginas > 1 ? (
+            <Pagination
+              page={lista.pagina}
+              totalPages={lista.paginas}
+              onChange={(pagina) => setFiltros((prev) => ({ ...prev, pagina }))}
+            />
+          ) : null}
+        </>
+      )}
 
       <DebtFormModal
         open={formOpen}
@@ -402,6 +391,7 @@ export default function DebtsPage() {
         onSubmit={handleSalvar}
         submitting={submitting}
         divida={selected}
+        conhecidos={conhecidos}
       />
 
       <DebtPaymentModal
@@ -466,17 +456,17 @@ export default function DebtsPage() {
           setDeletePaymentTarget(null)
         }}
         onConfirm={confirmarExcluirPagamento}
-        title="Remover pagamento?"
+        title="Tirar pagamento?"
         message={
           deletePaymentTarget
-            ? `Remover pagamento de ${formatCurrency(deletePaymentTarget.pagamento.valor)}?`
+            ? `Os ${formatCurrency(deletePaymentTarget.pagamento.valor)} voltam a faltar na dívida.`
             : ''
         }
-        confirmLabel="Remover"
+        confirmLabel="Tirar"
         cancelLabel="Cancelar"
         tone="danger"
         loading={deletingPayment}
       />
-    </div>
+    </Tela>
   )
 }

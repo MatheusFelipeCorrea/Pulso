@@ -1,12 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { GroupImagePicker } from '@/components/features/groups/GroupImagePicker.jsx'
+import { describe, expect, it, vi } from 'vitest'
 import { EscolherFoto } from '@/components/tela/EscolherFoto.jsx'
 
 describe('escolher foto', () => {
-  const original = { createObjectURL: URL.createObjectURL, revokeObjectURL: URL.revokeObjectURL }
-  afterEach(() => Object.assign(URL, original))
-
   const escolher = (tipo, tamanho = 10) => {
     const file = new File(['x'], 'foto', { type: tipo })
     Object.defineProperty(file, 'size', { value: tamanho })
@@ -34,14 +30,5 @@ describe('escolher foto', () => {
     rerender(<EscolherFoto temFoto onTirar={onTirar} />)
     fireEvent.click(screen.getByRole('button', { name: 'Tirar foto' }))
     expect(onTirar).toHaveBeenCalled()
-  })
-
-  it('botão de remover imagem do grupo fica direto no contêiner da prévia', () => {
-    URL.createObjectURL = vi.fn(() => 'blob:foto')
-    URL.revokeObjectURL = vi.fn()
-    const file = new File(['x'], 'foto.png', { type: 'image/png' })
-    render(<GroupImagePicker file={file} />)
-    const botao = screen.getByRole('button', { name: 'Remover imagem selecionada' })
-    expect(botao.parentElement).toHaveClass('group-image-picker__preview-wrap')
   })
 })

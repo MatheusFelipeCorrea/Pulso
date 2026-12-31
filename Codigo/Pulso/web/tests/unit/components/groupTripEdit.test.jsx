@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { TripFormModal } from '@/components/features/trips/TripFormModal.jsx'
-import { GroupDetailTripCard } from '@/components/features/groups/detail/GroupDetailTripCard.jsx'
+import { GroupViagem } from '@/components/features/groups/detail/GroupViagem.jsx'
 import { UnlinkGroupTripModal } from '@/components/features/groups/UnlinkGroupTripModal.jsx'
 
 vi.mock('@/services/viagemService.js', () => ({
@@ -27,11 +27,11 @@ const grupo = { id: 'g1', nome: 'Amigos', membros: [{ id: 'usr-1' }] }
 describe('Editar e desvincular viagem do grupo (PULSO-TASK-182)', () => {
   it('admin vê "Editar viagem" no card; membro comum não', () => {
     const { rerender } = render(
-      <GroupDetailTripCard viagem={viagem} membros={[]} onEditTrip={vi.fn()} isAdmin />
+      <GroupViagem viagem={viagem} membros={[]} onEditTrip={vi.fn()} isAdmin />
     )
     expect(screen.getByRole('button', { name: /editar viagem/i })).toBeInTheDocument()
 
-    rerender(<GroupDetailTripCard viagem={viagem} membros={[]} onEditTrip={vi.fn()} isAdmin={false} />)
+    rerender(<GroupViagem viagem={viagem} membros={[]} onEditTrip={vi.fn()} isAdmin={false} />)
     expect(screen.queryByRole('button', { name: /editar viagem/i })).not.toBeInTheDocument()
   })
 
@@ -83,7 +83,7 @@ describe('Editar e desvincular viagem do grupo (PULSO-TASK-182)', () => {
     const onConfirm = vi.fn()
     render(<UnlinkGroupTripModal open viagem={viagem} onClose={vi.fn()} onConfirm={onConfirm} />)
 
-    expect(screen.getByText(/pretensões de gasto dos membros serão apagadas/i)).toBeInTheDocument()
+    expect(screen.getByText(/os gastos que cada um colocou são apagados/i)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /^desvincular$/i }))
     expect(onConfirm).toHaveBeenCalled()
   })

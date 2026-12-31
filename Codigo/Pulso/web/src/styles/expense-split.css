@@ -1,985 +1,233 @@
-.expense-split-page {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px;
+/* Dividir despesas */
+
+.racha-resumo {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) minmax(0, 1.9fr);
+  gap: 24px 36px;
+  align-items: center;
 }
 
-.expense-split-page__header {
+.rachas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.racha {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 24px;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.expense-split-page__title {
-  margin: 0 0 6px;
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-font-size-26);
-  font-weight: 700;
-  color: var(--ds-color-text);
+.racha__topo {
+  display: flex;
+  align-items: center;
+  gap: 13px;
 }
 
-.expense-split-page__subtitle {
+.racha__topo > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.racha h3 {
   margin: 0;
+  font-size: var(--ds-font-size-18);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.racha p {
+  margin: 2px 0 0;
   font-size: var(--ds-font-size-14);
   color: var(--ds-color-text-secondary);
 }
 
-.expense-split-page__section {
-  margin-top: 28px;
-}
-
-.expense-split-page__section-title {
-  margin: 0 0 14px;
-  font-size: var(--ds-font-size-16);
-  font-weight: 700;
-  color: var(--ds-color-text);
-}
-
-.expense-split-page__grid {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  padding: 0 0 8px;
-  margin: 0;
-  list-style: none;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-}
-
-.expense-split-page__grid > .expense-split-card {
-  flex: 0 0 calc((100% - 32px) / 3);
-  min-width: 280px;
-  scroll-snap-align: start;
-}
-
-/* ── Resumo ────────────────────────────────────────────────── */
-
-.expense-split-summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.expense-split-summary--loading {
-  min-height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-modal-bg);
-  box-shadow: var(--ds-shadow-md);
-}
-
-.expense-split-summary__card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 20px 22px;
-  border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-modal-bg);
-  box-shadow: var(--ds-shadow-md);
-}
-
-.expense-split-summary__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-}
-
-.expense-split-summary__card--receive .expense-split-summary__icon {
-  color: var(--ds-color-success);
-  background: color-mix(in srgb, var(--ds-color-success) 14%, transparent);
-}
-
-.expense-split-summary__card--pay .expense-split-summary__icon {
-  color: var(--ds-color-danger);
-  background: color-mix(in srgb, var(--ds-color-danger) 14%, transparent);
-}
-
-.expense-split-summary__card--saldo .expense-split-summary__icon {
-  color: var(--ds-color-primary);
-  background: color-mix(in srgb, var(--ds-color-primary) 14%, transparent);
-}
-
-.expense-split-summary__content {
-  min-width: 0;
-}
-
-.expense-split-summary__title {
-  margin: 0;
-  font-size: var(--ds-font-size-13);
-  font-weight: 600;
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-summary__value {
-  margin: 2px 0 0;
+.racha__topo > strong {
   font-family: var(--ds-font-display);
   font-size: var(--ds-font-size-21);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.racha__partes {
+  display: flex;
+  gap: 4px;
+}
+
+.racha__partes i {
+  flex: 1;
+  height: 9px;
+  border-radius: 9px;
+  background: var(--ds-color-track);
+}
+
+.racha__partes i[data-pago] {
+  background: var(--ds-mod-verde-solid);
+}
+
+.racha__quanto p {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.racha__quanto b {
   color: var(--ds-color-text);
 }
 
-.expense-split-summary__caption {
-  margin: 2px 0 0;
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-/* ── Card de divisão ativa ─────────────────────────────────── */
-
-.expense-split-card {
+.racha__gente {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px;
-  border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-modal-bg);
-  transition: border-color var(--ds-transition-fast), box-shadow var(--ds-transition-fast);
-  box-shadow: var(--ds-shadow-md);
+  gap: 10px;
 }
 
-.expense-split-card:hover {
-  border-color: color-mix(in srgb, var(--ds-color-primary) 35%, var(--ds-color-border));
-  box-shadow: 0 8px 24px -16px color-mix(in srgb, var(--ds-color-primary) 60%, transparent);
-}
-
-.expense-split-card__header {
+.racha__gente li,
+.recibo li {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.expense-split-card__icon {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  gap: 12px;
+  min-height: 44px;
+  font-size: var(--ds-font-size-15);
+  font-weight: 600;
 }
 
-.expense-split-card__heading {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.racha__gente li > span:nth-child(2),
+.recibo li > span:nth-child(2) {
   flex: 1;
   min-width: 0;
-}
-
-.expense-split-card__title {
-  display: -webkit-box;
-  margin: 0;
-  font-size: var(--ds-font-size-15);
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--ds-color-text);
-  overflow: hidden;
   overflow-wrap: anywhere;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
 }
 
-.expense-split-card__date {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-card__total {
-  flex-shrink: 0;
-  font-size: var(--ds-font-size-16);
-  font-weight: 700;
-  color: var(--ds-color-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.expense-split-card__payer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--ds-color-primary) 8%, transparent);
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-card__payer strong {
-  color: var(--ds-color-primary);
-  font-weight: 600;
-}
-
-.expense-split-card__progress {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.expense-split-card__progress-labels {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-card__progress-pending {
-  font-weight: 600;
-  color: var(--ds-color-warning);
-}
-
-.expense-split-card__progress-done {
-  font-weight: 600;
-  color: var(--ds-color-success);
-}
-
-.expense-split-card__progress-track {
-  position: relative;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ds-color-border) 70%, transparent);
-}
-
-.expense-split-card__progress-fill {
+.racha__gente small,
+.recibo small {
   display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--ds-color-primary), var(--ds-color-success));
-  transition: width var(--ds-transition-fast);
-}
-
-.expense-split-card__participants {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.expense-split-card__participant {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 6px 8px 10px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--ds-color-border) 22%, transparent);
-  transition: background var(--ds-transition-fast);
-}
-
-.expense-split-card__participant:hover {
-  background: color-mix(in srgb, var(--ds-color-border) 40%, transparent);
-}
-
-.expense-split-card__participant--pago {
-  opacity: 0.85;
-}
-
-.expense-split-card__participant-info {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  line-height: 1.25;
-}
-
-.expense-split-card__participant-name {
-  font-size: var(--ds-font-size-13);
-  font-weight: 600;
-  color: var(--ds-color-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.expense-split-card__participant-value {
-  font-size: var(--ds-font-size-13);
-  font-weight: 500;
-  color: var(--ds-color-text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.expense-split-card__participant-actions {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin-right: -4px;
-}
-
-.expense-split-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--ds-color-border);
-}
-
-.expense-split-card__details-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px solid color-mix(in srgb, var(--ds-color-primary) 35%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--ds-color-primary) 8%, transparent);
-  color: var(--ds-color-primary);
-  font-size: var(--ds-font-size-13);
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--ds-transition-fast), border-color var(--ds-transition-fast);
-}
-
-.expense-split-card__details-btn:hover {
-  background: color-mix(in srgb, var(--ds-color-primary) 16%, transparent);
-  border-color: var(--ds-color-primary);
-}
-
-.expense-split-card__toolbar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.expense-split-card__action {
-  --action-color: var(--ds-color-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--ds-color-text-secondary);
-  cursor: pointer;
-  transition: color var(--ds-transition-fast), background var(--ds-transition-fast), border-color var(--ds-transition-fast);
-}
-
-.expense-split-card__action--remind {
-  --action-color: var(--ds-color-warning);
-}
-
-.expense-split-card__action--delete {
-  --action-color: var(--ds-color-danger);
-}
-
-.expense-split-card__action:hover {
-  color: var(--action-color);
-  background: color-mix(in srgb, var(--action-color) 12%, transparent);
-  border-color: color-mix(in srgb, var(--action-color) 30%, transparent);
-}
-
-.expense-split-card__details-btn:focus-visible,
-.expense-split-card__action:focus-visible {
-  outline: 2px solid var(--ds-color-primary);
-  outline-offset: 2px;
-}
-
-@media (max-width: 640px) {
-  .expense-split-card__details-btn {
-    flex: 1;
-    justify-content: center;
-  }
-}
-
-/* ── Histórico ─────────────────────────────────────────────── */
-
-.expense-split-history__toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-}
-
-.expense-split-history__toggle .expense-split-page__section-title {
-  margin: 0;
-}
-
-.expense-split-history__chevron {
-  transition: transform var(--ds-transition-fast);
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-history__chevron--open {
-  transform: rotate(180deg);
-}
-
-.expense-split-history__list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-}
-
-.expense-split-history__row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 12px;
-  background: var(--ds-color-modal-bg);
-}
-
-.expense-split-history__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-}
-
-.expense-split-history__info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.expense-split-history__info strong {
   font-size: var(--ds-font-size-14);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.expense-split-history__meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-history__payer {
-  font-size: var(--ds-font-size-13);
-  font-weight: 600;
-  color: var(--ds-color-primary);
-}
-
-/* ── Modais ────────────────────────────────────────────────── */
-
-.expense-split-form-modal {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 2rem);
-  overflow: hidden;
-  padding: 0;
-}
-
-.expense-split-form__row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  min-width: 0;
-}
-
-.expense-split-form__row > * {
-  min-width: 0;
-}
-
-.expense-split-form__section h3 {
-  margin: 0 0 12px;
-  font-size: var(--ds-font-size-13);
-  font-weight: 700;
-  color: var(--ds-color-primary);
-}
-
-.expense-split-form__section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.expense-split-form__count {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-/* Quem pagou a conta */
-
-.expense-split-form__payer {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.expense-split-form__payer-option {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.expense-split-form__radio-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: var(--ds-font-size-14);
-  color: var(--ds-color-text);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.expense-split-form__radio {
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 2px solid var(--ds-color-border);
-}
-
-.expense-split-form__radio.is-checked {
-  border-color: var(--ds-color-primary);
-  border-width: 5px;
-}
-
-.expense-split-form__payer-icon {
-  color: var(--ds-color-success);
-}
-
-.expense-split-form__payer-input {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Dividir entre */
-
-.expense-split-form__add-row {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.expense-split-form__add-row .ds-input-wrapper {
-  flex: 1;
-  min-width: 0;
-}
-
-.expense-split-form__participants {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.expense-split-form__participant-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 10px;
-}
-
-.expense-split-form__participant-name {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--ds-font-size-14);
-  font-weight: 500;
-}
-
-.expense-split-form__non-removable {
-  flex-shrink: 0;
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-form__participant-value {
-  flex-shrink: 0;
-  width: 130px;
-}
-
-/* Tipo de divisão */
-
-.expense-split-form__formula {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 10px 0 0;
-  padding: 12px 14px;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 10px;
-  font-size: var(--ds-font-size-14);
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-form__formula strong {
-  color: var(--ds-color-success);
-}
-
-.expense-split-form__divider {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 14px 0;
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-form__divider::before,
-.expense-split-form__divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--ds-color-border);
-}
-
-/* Preview */
-
-.expense-split-form__preview {
-  border: 1px solid var(--ds-color-border);
-  border-radius: 12px;
-  padding: 14px 16px;
-}
-
-.expense-split-form__preview-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-}
-
-.expense-split-form__preview-row + .expense-split-form__preview-row {
-  border-top: 1px solid var(--ds-color-border);
-}
-
-.expense-split-form__preview-row span {
-  flex: 1;
-}
-
-.expense-split-form__preview-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  color: var(--ds-color-primary);
-  background: color-mix(in srgb, var(--ds-color-primary) 14%, transparent);
-}
-
-.expense-split-form__preview-value {
-  color: var(--ds-color-success);
-}
-
-.expense-split-form__preview-note {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 10px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--ds-color-border);
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-form__error {
-  margin: 0;
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-danger);
-}
-
-/* ── Modal "Lembrar de Cobrar" ─────────────────────────────── */
-
-.expense-split-reminder-modal {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 2rem);
-  overflow: hidden;
-  padding: 0;
-}
-
-.expense-split-reminder__card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 12px;
-}
-
-.expense-split-reminder__card-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-}
-
-.expense-split-reminder__card-date {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 4px 0 0;
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-reminder__section h3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 12px;
-  font-size: var(--ds-font-size-15);
-  font-weight: 700;
-  color: var(--ds-color-text);
-}
-
-.expense-split-reminder__section h3 svg {
-  flex-shrink: 0;
-  color: var(--ds-color-primary);
-}
-
-.expense-split-reminder__total svg {
-  color: var(--ds-color-primary);
-}
-
-.expense-split-reminder__toggle-label svg {
-  color: var(--ds-color-primary);
-}
-
-.expense-split-reminder__hint {
   font-weight: 400;
-  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
-.expense-split-reminder__participants {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.expense-split-reminder__participant-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 10px;
-}
-
-.expense-split-reminder__pending-icon {
-  color: var(--ds-color-warning);
-  flex-shrink: 0;
-}
-
-.expense-split-reminder__participant-name {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--ds-font-size-14);
-  font-weight: 500;
-}
-
-.expense-split-reminder__participant-value {
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-reminder__total {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 10px;
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-reminder__total strong {
-  margin-left: auto;
-  font-size: var(--ds-font-size-18);
-  color: var(--ds-color-primary);
-}
-
-.expense-split-reminder__row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  min-width: 0;
-}
-
-.expense-split-reminder__row > * {
-  min-width: 0;
-}
-
-.expense-split-reminder__toggle-block {
-  margin-top: 14px;
-}
-
-.expense-split-reminder__repeat-config {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 10px 0 0;
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-/* Visual vem de .ds-input-inline.
-.expense-split-reminder__repeat-input {
-  width: 56px;
-  padding: 6px 8px;
-  text-align: center;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 8px;
-  background: var(--ds-color-input-bg);
-  color: var(--ds-color-text);
-}
-*/
-
-.expense-split-reminder__google-label,
-.expense-split-reminder__toggle-label {
+.racha__pago {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
+  font-size: var(--ds-font-size-14);
+  color: var(--ds-color-success);
+}
+
+.racha__pe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -10px -8px;
+}
+
+.racha__pe > span {
+  display: flex;
+}
+
+/* recibo */
+.recibo {
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--ds-color-hover);
+}
+
+.recibo__total {
+  margin: 0 0 16px;
+  padding-bottom: 16px;
+  border-bottom: 2px dashed var(--ds-color-border);
+  font-size: var(--ds-font-size-14);
+  overflow-wrap: anywhere;
+}
+
+.recibo__total strong {
+  display: block;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-34);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.recibo ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recibo--previa {
+  position: sticky;
+  top: 0;
+  background: var(--ds-mod-roxo-solid);
+  color: var(--ds-color-on-solid);
+}
+
+.recibo--previa .recibo__total {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.recibo--previa small {
+  color: inherit;
+}
+
+.racha-gente {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.racha-gente li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 5px 5px 7px;
+  border-radius: 17px;
+  background: var(--ds-color-hover);
+  font-size: var(--ds-font-size-15);
   font-weight: 600;
 }
 
-.expense-split-reminder__google-preview {
-  margin: 10px 0 0;
-  padding: 10px 12px;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 8px;
-  font-size: var(--ds-font-size-13);
-  color: var(--ds-color-text-secondary);
-}
-
-.expense-split-reminder__google-preview strong {
-  color: var(--ds-color-info);
-}
-
-.expense-split-reminder__preview {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
-  border: 1px dashed var(--ds-color-primary);
+.racha-gente button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   border-radius: 12px;
 }
 
-.expense-split-reminder__preview p {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.racha-gente button:hover {
+  background: var(--ds-color-track);
+}
+
+.racha-valores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
+  gap: 14px;
+}
+
+.racha-sobra {
   margin: 0;
-  padding-bottom: 8px;
-  font-size: var(--ds-font-size-14);
-}
-
-.expense-split-reminder__preview p + p {
-  padding-top: 8px;
-  border-top: 1px solid var(--ds-color-border);
-}
-
-.expense-split-reminder__preview p:last-child {
-  padding-bottom: 0;
-}
-
-.expense-split-reminder__preview-icon--yellow {
-  color: var(--ds-color-warning);
-}
-
-.expense-split-reminder__preview-icon--green {
+  font-size: var(--ds-font-size-15);
+  font-weight: 600;
   color: var(--ds-color-success);
 }
 
-.expense-split-reminder__preview-icon--blue {
-  color: var(--ds-color-info);
-}
-
-.expense-split-reminder__preview-yellow {
+.racha-sobra--falta {
   color: var(--ds-color-warning);
 }
 
-.expense-split-reminder__preview-green {
-  color: var(--ds-color-success);
-}
-
-.expense-split-reminder__preview-blue {
-  color: var(--ds-color-info);
-}
-
-@media (max-width: 900px) {
-  .expense-split-summary {
-    grid-template-columns: 1fr;
-  }
-
-  .expense-split-form__row {
-    grid-template-columns: 1fr;
-  }
-
-  .expense-split-reminder__row {
-    grid-template-columns: 1fr;
+@media (max-width: 1000px) {
+  .racha-resumo {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 640px) {
-  .expense-split-page {
-    padding: 16px;
-  }
-
-  .expense-split-page__header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .expense-split-page__actions {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .expense-split-page__actions > * {
-    width: 100%;
-  }
-
-  .expense-split-card__footer {
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-
-  .expense-split-card__footer > * {
-    width: 100%;
+@media (max-width: 760px) {
+  .recibo--previa {
+    position: static;
   }
 }

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { GroupDetailTripCard } from '@/components/features/groups/detail/GroupDetailTripCard.jsx'
+import { GroupViagem } from '@/components/features/groups/detail/GroupViagem.jsx'
 
 vi.mock('@/services/viagemService.js', () => ({
   listarDestinosViagem: vi.fn().mockResolvedValue({ destinos: [], total: 0 }),
@@ -63,7 +63,7 @@ const viagemBase = (overrides = {}) => ({
 
 describe('Viagem do grupo na moeda local (PULSO-TASK-234)', () => {
   it('mostra pretensões e total na moeda da viagem com a conversão em R$', () => {
-    render(<GroupDetailTripCard viagem={viagemBase()} membros={membros} />)
+    render(<GroupViagem viagem={viagemBase()} membros={membros} />)
 
     expect(screen.getAllByText(/US\$\s?100,00/)).toHaveLength(2)
     expect(screen.getAllByText(/≈ R\$\s?500,00/)).toHaveLength(2)
@@ -88,7 +88,7 @@ describe('Viagem do grupo na moeda local (PULSO-TASK-234)', () => {
       ],
     })
 
-    render(<GroupDetailTripCard viagem={viagem} membros={membros.slice(0, 1)} />)
+    render(<GroupViagem viagem={viagem} membros={membros.slice(0, 1)} />)
 
     expect(screen.getAllByText(/R\$\s?500,00/).length).toBeGreaterThan(0)
     expect(screen.queryByText(/≈/)).not.toBeInTheDocument()
@@ -122,7 +122,7 @@ describe('Viagem do grupo na moeda local (PULSO-TASK-234)', () => {
       ],
     })
 
-    render(<GroupDetailTripCard viagem={viagem} membros={membros} />)
+    render(<GroupViagem viagem={viagem} membros={membros} />)
 
     expect(screen.getByText(/US\$\s?100,00/)).toBeInTheDocument()
     expect(screen.getAllByText('Cotação indisponível').length).toBeGreaterThanOrEqual(2)
