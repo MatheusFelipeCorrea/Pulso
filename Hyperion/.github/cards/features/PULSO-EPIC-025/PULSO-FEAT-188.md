@@ -26,3 +26,14 @@ categories:
 - [ ] Trajetos e integração (RF-440)
 - [ ] Ajuste de saldo (RF-442)
 - [ ] Gasto do próprio bolso (RF-451)
+
+## 🎨 Protótipo
+
+- Vale Transporte: `telas/ValeTransporte.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-464 — API: Saldo, previsão e trajetos
+- PULSO-TASK-465 — Tela: Saldo, previsão e trajetos

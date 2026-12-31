@@ -29,3 +29,17 @@ categories:
 - [ ] Espera contra impulso (RF-681)
 - [ ] Dinheiro extra (RF-684)
 - [ ] Desisti (RF-685)
+
+## 🎨 Protótipo
+
+- Planejar compra: `telas/Compras.dc.html`
+- Dinheiro extra: `telas/CpExt.dc.html`
+- Um desejo por dentro: `telas/CpDet.dc.html`
+- Um desejo por dentro (celular): `telas/CelCpD.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-554 — API: Fila e decisão
+- PULSO-TASK-555 — Tela: Fila e decisão

@@ -26,3 +26,19 @@ categories:
 - [ ] Marcar "é da casa" no próprio lançamento, inclusive no cartão — RF-281
 - [ ] Contestar lançamento antes do acerto — RF-291
 - [ ] Histórico de alterações — RF-292
+
+## 🎨 Protótipo
+
+- Gastos: `telas/CaGastos.dc.html`
+- Novo gasto da casa: `telas/CaGasto.dc.html`
+- Um gasto por dentro: `telas/CaDet.dc.html`
+- Gasto contestado: `telas/CaCont.dc.html`
+- Gastos (celular): `telas/CelCa1.dc.html`
+- Novo gasto (celular): `telas/CelCaGasto.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-377 — API: Lançamentos da casa e privacidade
+- PULSO-TASK-378 — Tela: Lançamentos da casa e privacidade

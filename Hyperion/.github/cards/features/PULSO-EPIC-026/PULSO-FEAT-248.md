@@ -25,3 +25,14 @@ categories:
 - [ ] Onda 3: orçamento, cartão, metas, dívidas, calendário e importação
 - [ ] Onda 4: divisão, grupos e casal
 - [ ] Onda 5: veículos, planejamento de compra, relatórios, assistente, gamificação e perfil
+- [ ] As telas do aplicativo seguem as versões de celular do protótipo
+
+## 🎨 Protótipo
+
+- Pulso no celular: `telas/Celular.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-576 — Aplicativo: Aplicativo completo como o site

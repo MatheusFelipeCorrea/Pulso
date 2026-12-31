@@ -31,3 +31,15 @@ categories:
 - [ ] Tema do celular (RF-729)
 - [ ] Versão nova e versão incompatível (RF-732)
 - [ ] Registro de erros sem dados financeiros (RF-733)
+
+## 🎨 Protótipo
+
+- Pulso no celular: `telas/Celular.dc.html`
+- Entrar (celular): `telas/CelEntrar.dc.html`
+- Menu aberto (celular): `telas/CelMenu.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-570 — Aplicativo: Base do aplicativo

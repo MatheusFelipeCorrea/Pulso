@@ -25,3 +25,16 @@ categories:
 - [ ] Perguntas sobre qualquer período, categoria ou estabelecimento (RF-395)
 - [ ] Respostas por regras respeitam o período (RF-396)
 - [ ] A IA continua recebendo só dados do próprio usuário
+
+## 🎨 Protótipo
+
+- Pergunta de um período: `telas/AsPer.dc.html`
+- Sem inteligência artificial: `telas/AsSem.dc.html`
+- Assistente, um período (celular): `telas/CelAsPer.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-442 — API: Respostas com os dados certos
+- PULSO-TASK-443 — Tela: Respostas com os dados certos

@@ -26,3 +26,16 @@ categories:
 - [ ] Pix copia e cola (RF-595)
 - [ ] Perdoar valor (RF-601)
 - [ ] Vencimento e atraso (RF-603)
+
+## 🎨 Protótipo
+
+- Cobrar com Pix: `telas/DvC.dc.html`
+- Perdoar: `telas/DvP.dc.html`
+- Recebi, ou deixar pra lá: `telas/DvR.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-524 — API: Cobrança
+- PULSO-TASK-525 — Tela: Cobrança

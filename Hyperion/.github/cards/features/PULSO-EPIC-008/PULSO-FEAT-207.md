@@ -29,3 +29,18 @@ categories:
 - [ ] Tesoureiro (RF-541)
 - [ ] Confirmar recebimento (RF-542)
 - [ ] Simular desistência (RF-543)
+- [ ] Dados pessoais nunca aparecem para o grupo
+
+## 🎨 Protótipo
+
+- Dinheiro, com o que espera você: `telas/GpDin.dc.html`
+- Meta, e onde o dinheiro fica: `telas/GpMt.dc.html`
+- Como dividem: `telas/GpPw.dc.html`
+- Dinheiro (celular): `telas/CelGpD.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-500 — API: Dinheiro do grupo
+- PULSO-TASK-501 — Tela: Dinheiro do grupo

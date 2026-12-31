@@ -26,3 +26,17 @@ categories:
 - [ ] Recorrência que começa no futuro não entra no total acumulado (RF-330)
 - [ ] Agendar conta ou receita e confirmar com "paguei" ou "recebi" (RF-331)
 - [ ] Lançamentos futuros já gravados são convertidos para pendentes
+- [ ] Lembrete com valor e conta agendada são a mesma coisa no sistema
+
+## 🎨 Protótipo
+
+- Transações: `telas/Transacoes.dc.html`
+- Decidir um lançamento: `telas/JanelaT.dc.html`
+- Com conta atrasada: `telas/TrAtras.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-407 — API: Contas agendadas e saldo correto
+- PULSO-TASK-408 — Tela: Contas agendadas e saldo correto

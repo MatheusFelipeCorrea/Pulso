@@ -28,3 +28,21 @@ categories:
 - [ ] Fechamento (RF-536)
 - [ ] Pesos (RF-539)
 - [ ] Participar de parte (RF-540)
+
+## 🎨 Protótipo
+
+- Viagem, planejando: `telas/GpVia.dc.html`
+- Viagem, no dia 3: `telas/GpV1.dc.html`
+- Viagem, o acerto: `telas/GpV2.dc.html`
+- Anotar gasto: `telas/GpGi.dc.html`
+- Puxar uma viagem: `telas/GpVk.dc.html`
+- Viagem (celular): `telas/CelGpV.dc.html`
+- O acerto (celular): `telas/CelGpA.dc.html`
+- Anotar gasto (celular): `telas/CelGpG.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-502 — API: Viagem antes, durante e depois
+- PULSO-TASK-503 — Tela: Viagem antes, durante e depois

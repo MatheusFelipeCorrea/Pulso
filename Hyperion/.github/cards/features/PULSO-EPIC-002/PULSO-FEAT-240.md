@@ -29,3 +29,15 @@ categories:
 - [ ] Sugerir recorrentes (RF-710)
 - [ ] Período faltando (RF-715)
 - [ ] Ignorar sempre (RF-716)
+
+## 🎨 Protótipo
+
+- Importar extrato: `telas/Extrato.dc.html`
+- Confere antes de entrar: `telas/ImCon.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-566 — API: Importar com menos trabalho
+- PULSO-TASK-567 — Tela: Importar com menos trabalho

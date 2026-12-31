@@ -1,6 +1,6 @@
 ---
 card_id: "PULSO-FEAT-205"
-title: "Correções de metas, aportes e pretensões"
+title: "Ajustes de metas, aportes e pretensões"
 status: "Backlog"
 type: "Feature"
 priority: "Highest"
@@ -16,7 +16,7 @@ categories:
   - "Regra de Negócio"
 ---
 
-# [FEATURE] Correções de metas, aportes e pretensões
+# [FEATURE] Ajustes de metas, aportes e pretensões
 
 > **Contexto:** Épico PULSO-EPIC-008 · revisão de dez/2026 · RF-520 a RF-522, RF-527 e RF-528
 
@@ -27,3 +27,18 @@ categories:
 - [ ] Pretensões de quem sai (RF-522)
 - [ ] Datas no passado (RF-527)
 - [ ] Apagar mensagem (RF-528)
+
+## 🎨 Protótipo
+
+- Meta, e onde o dinheiro fica: `telas/GpMt.dc.html`
+- Corrigir o que você colocou: `telas/GpAd.dc.html`
+- O valor de outra pessoa: `telas/GpAdO.dc.html`
+- Excluir meta com dinheiro: `telas/GpXm.dc.html`
+- Pessoas: `telas/GpPs.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-496 — API: Ajustes de metas, aportes e pretensões
+- PULSO-TASK-497 — Tela: Ajustes de metas, aportes e pretensões

@@ -26,3 +26,14 @@ categories:
 - [ ] Uma vez por pessoa a cada atualização, acumulando as não vistas (RF-817)
 - [ ] Reabrir nas configurações (RF-818)
 - [ ] Texto das novidades publicado junto da versão
+
+## 🎨 Protótipo
+
+- O que mudou, pra quem já usa: `telas/EnComN.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-588 — API: O que mudou
+- PULSO-TASK-589 — Tela: O que mudou

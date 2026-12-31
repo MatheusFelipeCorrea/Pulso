@@ -30,3 +30,15 @@ categories:
 - [ ] Ocasião (RF-579)
 - [ ] Categorias essenciais (RF-580)
 - [ ] Reembolso (RF-581)
+
+## 🎨 Protótipo
+
+- Começar pelo 50/30/20: `telas/Or50.dc.html`
+- Ajustar limites: `telas/Limites.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-516 — API: Orçamento fase 2
+- PULSO-TASK-517 — Tela: Orçamento fase 2

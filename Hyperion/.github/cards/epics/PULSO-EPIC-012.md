@@ -55,6 +55,26 @@ categories:
 | Cron | `debtAlertJob` + `debtCleanupJob` |
 | Transações | Sem vínculo automático (RN-079) |
 
+## 🎨 Protótipo
+
+- Dívidas: `telas/Dividas.dc.html`
+- Dívida em partes: `telas/DdDet.dc.html`
+- Emprestar, com aviso: `telas/DdNov.dc.html`
+- Apagar uma quitada: `telas/DdApa.dc.html`
+- Combinou outra data: `telas/DdDat.dc.html`
+- Pagou de outro jeito: `telas/DdOut.dc.html`
+- Emprestei o cartão: `telas/DdCar.dc.html`
+- Cobrar com Pix: `telas/DvC.dc.html`
+- Dívidas, banco: `telas/DdBan.dc.html`
+- Nova dívida de banco: `telas/DdBn.dc.html`
+- Coisas emprestadas: `telas/DdCoi.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- O histórico da pessoa é privado e nunca vai em mensagem de cobrança
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-064
@@ -68,6 +88,7 @@ categories:
 - PULSO-FEAT-229
 - PULSO-FEAT-230
 - PULSO-FEAT-231
+- PULSO-FEAT-274
 
 ## 📋 Resumo
 
@@ -76,4 +97,5 @@ categories:
 - Hierarquia Epic → 6 Features → 12 Tasks definida
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - Revisão dez/2026: PULSO-FEAT-227 a 231

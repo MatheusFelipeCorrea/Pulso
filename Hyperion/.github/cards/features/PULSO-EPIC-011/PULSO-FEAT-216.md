@@ -1,6 +1,6 @@
 ---
 card_id: "PULSO-FEAT-216"
-title: "Correções da divisão"
+title: "Ajustes da divisão"
 status: "Backlog"
 type: "Feature"
 priority: "High"
@@ -16,7 +16,7 @@ categories:
   - "Regra de Negócio"
 ---
 
-# [FEATURE] Correções da divisão
+# [FEATURE] Ajustes da divisão
 
 > **Contexto:** Épico PULSO-EPIC-011 · revisão de dez/2026 · RF-583 a RF-587 e RF-589
 
@@ -29,3 +29,16 @@ categories:
 - [ ] Guardar categoria (RF-587)
 - [ ] Observação no formulário (RF-589)
 - [ ] Remover o texto sobre valores negativos da prévia
+
+## 🎨 Protótipo
+
+- Dividir em partes: `telas/DvM.dc.html`
+- Rachar rápido: `telas/DvN.dc.html`
+- Pessoas e turmas: `telas/DvG.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-518 — API: Ajustes da divisão
+- PULSO-TASK-519 — Tela: Ajustes da divisão

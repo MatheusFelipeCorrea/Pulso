@@ -26,3 +26,17 @@ categories:
 - [ ] Alerta de câmbio (RF-384)
 - [ ] Copiar viagem (RF-385)
 - [ ] Lembretes de passaporte, visto e check-in (RF-390)
+
+## 🎨 Protótipo
+
+- Aviso de câmbio: `telas/VgAlvo.dc.html`
+- Lembrete que vai pro Calendário: `telas/VgLembra.dc.html`
+- Copiar viagem: `telas/VgCopia.dc.html`
+- Viagens e moedas: `telas/Viagens.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-435 — API: Apoio e lembretes
+- PULSO-TASK-436 — Tela: Apoio e lembretes

@@ -1,6 +1,6 @@
 ---
 card_id: "PULSO-FEAT-211"
-title: "Correções do orçamento"
+title: "Ajustes do orçamento"
 status: "Backlog"
 type: "Feature"
 priority: "High"
@@ -16,7 +16,7 @@ categories:
   - "Regra de Negócio"
 ---
 
-# [FEATURE] Correções do orçamento
+# [FEATURE] Ajustes do orçamento
 
 > **Contexto:** Épico PULSO-EPIC-009 · revisão de dez/2026 · RF-555 a RF-559
 
@@ -27,3 +27,14 @@ categories:
 - [ ] Total gasto completo (RF-557)
 - [ ] Benefícios na renda (RF-558)
 - [ ] Alertar de novo (RF-559)
+
+## 🎨 Protótipo
+
+- Orçamento: `telas/Orcamento.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-508 — API: Ajustes do orçamento
+- PULSO-TASK-509 — Tela: Ajustes do orçamento

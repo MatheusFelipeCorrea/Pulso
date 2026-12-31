@@ -26,3 +26,17 @@ categories:
 - [ ] Criar orçamento, meta e recorrência (RF-400)
 - [ ] Simular cortes (RF-401)
 - [ ] Perguntas sugeridas (RF-402)
+
+## 🎨 Protótipo
+
+- Mudar e apagar: `telas/AsCor.dc.html`
+- Criar meta e o que se repete: `telas/AsCria.dc.html`
+- E se eu cortar?: `telas/AsCorte.dc.html`
+- Assistente, mudar e apagar (celular): `telas/CelAsCor.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-444 — API: Agir pelo chat
+- PULSO-TASK-445 — Tela: Agir pelo chat

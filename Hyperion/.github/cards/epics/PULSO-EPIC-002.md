@@ -74,6 +74,29 @@ categories:
 | Importação | `POST /importacoes/analisar` + `POST /importacoes/confirmar` |
 | Notificações | `NotificationPanel` no header (MainLayout) — tipos linkam para `/dashboard` |
 
+## 🎨 Protótipo
+
+- Dashboard: `telas/Carteira.dc.html`
+- A nota aberta: `telas/DbNota.dc.html`
+- Gasto sem categoria: `telas/DbSemcat.dc.html`
+- Os primeiros passos: `telas/PrimeiraVez.dc.html`
+- A nota de saúde: `telas/NotaSaude.dc.html`
+- Complete seu Pulso, as contas: `telas/DbNovo.dc.html`
+- Os 4 passos prontos: `telas/DbTopo.dc.html`
+- Confere antes de entrar: `telas/ImCon.dc.html`
+- Antes de ler o PDF: `telas/ImIa.dc.html`
+- Resumo e desfazer: `telas/ImFim.dc.html`
+- Importações feitas: `telas/ImFei.dc.html`
+- Transações: `telas/Transacoes.dc.html`
+- Importar extrato: `telas/Extrato.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- O Início ganhou "Arrumar o Início" (esconder e ordenar) e o resumo do dia
+- A nota de saúde usa pesos: sobra 25, contas em dia 25, limites 20, reserva 20 e metas 10
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-006
@@ -93,6 +116,7 @@ categories:
 - PULSO-FEAT-239
 - PULSO-FEAT-240
 - PULSO-FEAT-241
+- PULSO-FEAT-268
 
 ## 📋 Resumo
 
@@ -101,7 +125,8 @@ categories:
 - Importação de extratos (RF-155–158, RF-160) e lançamento rápido (RF-139)
 
 ### ⏳ Pendente
-- Correções: FEAT-153
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
+- Ajustes: FEAT-153
 - Total acumulado: FEAT-154
 - Novas visões: FEAT-155 e FEAT-156
 - Depois: FEAT-157 (fase 2) e FEAT-158 (depende dos novos módulos)

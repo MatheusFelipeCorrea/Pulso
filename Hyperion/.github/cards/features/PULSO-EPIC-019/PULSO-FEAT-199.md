@@ -25,3 +25,18 @@ categories:
 - [ ] Escolher e trocar o desafio (RF-482)
 - [ ] Ligar e desligar por parte (RF-483)
 - [ ] Economia gerada pelos desafios (RF-484)
+
+## 🎨 Protótipo
+
+- Escolher o desafio: `telas/GmJd.dc.html`
+- Ligar e desligar fica só aqui: `telas/GmJa.dc.html`
+- Ranking começa desligado: `telas/GmDes0.dc.html`
+- Desafios (celular): `telas/CelGmDes.dc.html`
+- Escolher o desafio (celular): `telas/CelGmJd.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-486 — API: Do jeito de cada um
+- PULSO-TASK-487 — Tela: Do jeito de cada um

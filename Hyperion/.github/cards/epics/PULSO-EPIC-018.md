@@ -71,6 +71,23 @@ O usuário escolhe um período e enxerga, numa única tela:
 - Só dados do usuário autenticado
 - Nada pode quebrar nas telas existentes; o que falhar é comentado, não apagado
 
+## 🎨 Protótipo
+
+- Relatórios: `telas/Relatorios.dc.html`
+- Escolher período: `telas/Periodo.dc.html`
+- Só Alimentação e Lazer, no VR e no cartão: `telas/RlFil.dc.html`
+- As datas que você quiser: `telas/RlLivre.dc.html`
+- Clicou no gráfico, viu os gastos: `telas/RlLista.dc.html`
+- Imposto de Renda: `telas/RlIr.dc.html`
+- Exportar: `telas/RlExp.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- Relatórios em tela única, sem abas
+- Sem relatório por tag
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-100

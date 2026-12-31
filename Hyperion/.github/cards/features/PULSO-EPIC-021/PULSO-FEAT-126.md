@@ -21,7 +21,7 @@ categories:
 
 # [FEATURE] Zona de perigo: excluir conta e dados
 
-> **Contexto:** Épico PULSO-EPIC-021. RF-077. Hoje o banco apaga em cascata tudo que é do usuário, inclusive os grupos que ele criou, mesmo com outras pessoas dentro.
+> **Contexto:** Épico PULSO-EPIC-021. RF-077. Grupos com outras pessoas são passados adiante antes da exclusão.
 
 ## 📝 Descrição
 
@@ -33,6 +33,13 @@ Como usuário, eu quero excluir minha conta e meus dados, sem prejudicar quem di
 - Grupo com outros membros passa para o membro mais antigo antes da exclusão
 - Imagens, sessões e tokens do Google são removidos
 - A exclusão é definitiva e a tela avisa isso
+
+## 🎨 Protótipo
+
+- A janela da conta: `telas/Conta.dc.html`
+- Confirmar exclusão: `telas/Excluir.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
 
 ## 🔗 Sub-issues
 

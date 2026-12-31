@@ -54,6 +54,31 @@ categories:
 | Design System | `Button`, `PulsoBrand`, `useTheme`, tokens Vital Purple |
 | App downloads | Arquivos em `public/downloads/` (.apk, .ipa) |
 
+## 🎨 Protótipo
+
+- Home: `telas/Home.dc.html`
+- O formulário de contato: `telas/Contato.dc.html`
+- Mensagem enviada: `telas/HmCtOk.dc.html`
+- Não deu pra mandar: `telas/HmCtEr.dc.html`
+- 3 por hora: `telas/HmCtLi.dc.html`
+- Prévia no Google e no WhatsApp: `telas/Previa.dc.html`
+- Termos: `telas/Termos.dc.html`
+- Cadastro com o perfil já marcado: `telas/HmPf.dc.html`
+- Demonstração, sem criar conta: `telas/HmDm.dc.html`
+- Acordando o sistema: `telas/HmSi.dc.html`
+- Voltou: `telas/HmSi2.dc.html`
+- Fora do ar: `telas/HmSi3.dc.html`
+- Sem internet: `telas/HmSi4.dc.html`
+- Convite da casa: `telas/HmCv.dc.html`
+- Convite do grupo: `telas/HmCv2.dc.html`
+- Convite vencido: `telas/HmCv3.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- O download do aplicativo volta para a homepage; no computador o Pulso é só o site
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-036
@@ -72,4 +97,5 @@ categories:
 - Hierarquia Epic → 4 Features → 8 Tasks definida
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - Revisão dez/2026: PULSO-FEAT-201 a 204

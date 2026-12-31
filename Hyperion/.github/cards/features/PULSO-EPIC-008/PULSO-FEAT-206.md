@@ -22,6 +22,20 @@ categories:
 
 ## ✅ Critérios de aceite
 
-- [ ] Removido não volta com o mesmo código (RF-523)
+- [x] Código de convite novo quando alguém é removido (RF-523)
 - [ ] Aprovar entrada (RF-524)
 - [ ] Escolher avisos (RF-537)
+
+## 🎨 Protótipo
+
+- Entrar com código: `telas/GpEn.dc.html`
+- Convidar: `telas/GpCv.dc.html`
+- Avisos do grupo: `telas/GpAv.dc.html`
+- Pessoas: `telas/GpPs.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-498 — API: Entrada segura e avisos
+- PULSO-TASK-499 — Tela: Entrada segura e avisos

@@ -22,7 +22,21 @@ categories:
 
 ## ✅ Critérios de aceite
 
-- [ ] Aviso de streak em risco, hoje prometido e não enviado (RF-476)
+- [ ] Aviso de streak em risco (RF-476)
 - [ ] "Hoje não gastei nada" (RF-477)
 - [ ] Protetor de streak (RF-478)
 - [ ] Modo pausa (RF-485)
+
+## 🎨 Protótipo
+
+- E ontem, gastou?: `telas/GmOntem.dc.html`
+- Sequência em pausa: `telas/GmPausa.dc.html`
+- Usei um protetor: `telas/GmProt.dc.html`
+- Pausar: `telas/GmJp.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-482 — API: Streak que não desanima
+- PULSO-TASK-483 — Tela: Streak que não desanima

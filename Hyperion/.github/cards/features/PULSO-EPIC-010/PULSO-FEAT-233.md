@@ -26,3 +26,17 @@ categories:
 - [ ] Desfazer compra (RF-675)
 - [ ] Parcelas no cartão (RF-682)
 - [ ] Arrependimento e devolução (RF-688)
+
+## 🎨 Protótipo
+
+- Comprei usando a meta: `telas/CpMeta.dc.html`
+- Comprei no cartão: `telas/CpCom.dc.html`
+- Depois de comprar: `telas/CpTem.dc.html`
+- Comprei (celular): `telas/CelCpC.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-552 — API: Comprar de verdade
+- PULSO-TASK-553 — Tela: Comprar de verdade

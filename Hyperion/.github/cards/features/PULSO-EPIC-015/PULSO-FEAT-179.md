@@ -27,3 +27,16 @@ categories:
 - [ ] Abre em qualquer tela com contexto (RF-403)
 - [ ] Preferências visíveis e apagáveis (RF-404)
 - [ ] Explica termos (RF-405)
+
+## 🎨 Protótipo
+
+- O que eu lembro: `telas/AsLem.dc.html`
+- Guardar um recado e valor estranho: `telas/AsMem.dc.html`
+- A conversa do Pulsinho: `telas/Papo.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-446 — API: Assistente presente e personalizado
+- PULSO-TASK-447 — Tela: Assistente presente e personalizado

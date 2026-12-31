@@ -69,6 +69,34 @@ categories:
 | Google APIs | `@googleapis/calendar`, `@googleapis/oauth2` |
 | Segurança | `googleTokenCrypto` AES-256-GCM em repouso |
 
+## 🎨 Protótipo
+
+- Calendário: `telas/Calendario.dc.html`
+- Calendário, com conta atrasada: `telas/ClTudo.dc.html`
+- Só essa ou as próximas: `telas/ClEsc.dc.html`
+- Nova conta ou lembrete: `telas/ClNova.dc.html`
+- Abrir uma conta: `telas/ClOpc.dc.html`
+- Os avisos: `telas/ClCfg.dc.html`
+- Abrir uma atrasada: `telas/ClAtr.dc.html`
+- Emails das contas: `telas/EmailsLemb.dc.html`
+- Paguei atrasado, multa e juros: `telas/ClMul.dc.html`
+- Débito automático, você confirma: `telas/ClDeb.dc.html`
+- Achei uma parecida: `telas/ClPar.dc.html`
+- Apagou no Google: `telas/ClGoo.dc.html`
+- Contas fixas: `telas/CaFixas.dc.html`
+- Anotar um gasto no dia: `telas/ClLa.dc.html`
+- Feriado e dia sem gastar: `telas/ClFr.dc.html`
+- Conta que não apareceu: `telas/ClHb.dc.html`
+- O ano inteiro: `telas/ClAno.dc.html`
+- E se eu mudar algo?: `telas/ClSe.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- Lembrete com valor é conta agendada
+- Nenhuma conta sai da lista sozinha
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-030
@@ -95,5 +123,6 @@ categories:
 - Hierarquia Epic → 6 Features → 12 Tasks definida
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - Implementar módulo completo backend + frontend + jobs
 - Paginação no job de alertas — evolução futura (escala)

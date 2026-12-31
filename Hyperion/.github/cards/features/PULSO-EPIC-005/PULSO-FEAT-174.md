@@ -26,3 +26,16 @@ categories:
 - [ ] Moeda comprada e preço médio (RF-392)
 - [ ] Comparar destinos (RF-393)
 - [ ] Parcelas da viagem (RF-394)
+
+## 🎨 Protótipo
+
+- Comprei moeda: `telas/VgMoeda.dc.html`
+- Viagens e moedas: `telas/Viagens.dc.html`
+- Já fui, o resumo final: `telas/VgFim.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-437 — API: Recursos da fase 2
+- PULSO-TASK-438 — Tela: Recursos da fase 2

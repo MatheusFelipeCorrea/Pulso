@@ -26,3 +26,16 @@ categories:
 - [ ] Cartão emprestado (RF-654)
 - [ ] Data prometida (RF-655)
 - [ ] Aviso antes de emprestar de novo (RF-659)
+
+## 🎨 Protótipo
+
+- Emprestei o cartão: `telas/DdCar.dc.html`
+- Emprestar, com aviso: `telas/DdNov.dc.html`
+- Cobrar com Pix: `telas/DvC.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-546 — API: Cobrança e cartão emprestado
+- PULSO-TASK-547 — Tela: Cobrança e cartão emprestado

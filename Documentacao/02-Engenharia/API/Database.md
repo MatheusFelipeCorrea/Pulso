@@ -77,8 +77,10 @@ Dados principais da conta do usuário. Tabela: `usuarios`
 | `verificado` | Boolean | ✅ | Email já confirmado? |
 | `tokenVerificacaoEmail` | VarChar(64) | ❌ | Token de confirmação de email |
 | `tokenVerificacaoExpira` | DateTime | ❌ | Expiração do token de verificação |
-| `tokenResetSenha` | VarChar(64) | ❌ | Token de recuperação de senha |
+| `tokenResetSenha` | VarChar(64) | ❌ | Token de recuperação de senha (só o hash) |
 | `tokenResetExpira` | DateTime | ❌ | Expiração do token de reset |
+| `termosAceitosEm` | DateTime | ❌ | Quando aceitou os termos |
+| `termosVersao` | VarChar(20) | ❌ | Versão aceita; diferente da atual, o sistema pergunta de novo |
 | `criadoEm` | DateTime | ✅ | Data de cadastro |
 | `atualizadoEm` | DateTime | ✅ | Última atualização |
 

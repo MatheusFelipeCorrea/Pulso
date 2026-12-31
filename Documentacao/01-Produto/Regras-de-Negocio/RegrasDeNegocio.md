@@ -105,7 +105,7 @@ Documento que define todas as regras de negócio do sistema **Pulso**, organizad
 | RN-047 | Valor deve ser positivo e maior que zero |
 | RN-048 | Recurso é obrigatório (Dinheiro, VA, VR ou VT) |
 | RN-049 | Validação cruzada: categoria + recurso devem ser compatíveis (ex: não pode usar VT pra alimentação) |
-| RN-050 | Transações recorrentes geram automaticamente via cron no dia programado |
+| RN-050 | Transações recorrentes aparecem no dia programado como pendentes, para o usuário confirmar (revisto em 30/12/2026) |
 | RN-051 | O usuário pode cancelar a recorrência a qualquer momento |
 | RN-052 | Ao excluir uma transação recorrente, perguntar: "Excluir só esta ou todas as futuras?" |
 | RN-053 | Cada transação registrada conta o dia no streak de gamificação (1 por dia, não importa quantas; ver RN-101) |
@@ -239,7 +239,7 @@ Documento que define todas as regras de negócio do sistema **Pulso**, organizad
 
 | Regra | Descrição |
 |---|---|
-| RN-111 | Código de convite é gerado automaticamente no formato "PULSO-XXXX" (4 chars alfanuméricos) |
+| RN-111 | Código de convite é gerado automaticamente no formato "PULSO-XXXXXXXX" (8 caracteres) e muda quando alguém é removido do grupo |
 | RN-112 | Criador do grupo é automaticamente ADMIN |
 | RN-113 | Deve existir pelo menos 1 admin no grupo (admin não pode sair se for o único) |
 | RN-114 | Admin pode: remover membros, excluir grupo, gerenciar viagem/meta do grupo |
@@ -290,8 +290,8 @@ Documento que define todas as regras de negócio do sistema **Pulso**, organizad
 | RN-136 | Ao alterar senha: todos os refresh tokens são invalidados (logout global) |
 | RN-137 | Conta só é ativada após confirmação do email |
 | RN-138 | Login com Google: cria conta automaticamente se email não existe |
-| RN-139 | Login com Google: vincula à conta existente se email já cadastrado |
-| RN-140 | Rotas sensíveis de autenticação: rate-limit de **5 requisições por minuto por IP** (`authSensitiveRateLimit`). *Regra anterior de bloqueio por conta (5 falhas / 15 min) foi removida em 2026-06 — decisão consciente do time.* |
+| RN-139 | Login com Google confirma a conta de mesmo email ainda não verificada; conta verificada que tem senha conecta o Google pelo perfil |
+| RN-140 | Rotas sensíveis de autenticação: **5 requisições por minuto por IP**. No login, também **10 tentativas sem sucesso em 15 minutos por conta** |
 | RN-141 | Token de recuperação de senha expira em 1 hora |
 | RN-142 | Exclusão de conta: remove TODOS os dados permanentemente (cascade) |
 | RN-143 | Exclusão de conta requer confirmação digitando "EXCLUIR" |
@@ -357,10 +357,17 @@ Documento que define todas as regras de negócio do sistema **Pulso**, organizad
 | RN-159 | Todos os valores monetários são armazenados com 2 casas decimais |
 | RN-160 | Moeda padrão do sistema: BRL (Real Brasileiro) |
 | RN-161 | Datas são armazenadas em UTC e exibidas no fuso do usuário |
-| RN-162 | O sistema gera receitas fixas automaticamente no dia configurado de cada mês |
+| RN-162 | As receitas fixas aparecem no dia configurado de cada mês para o usuário confirmar o valor recebido (revisto em 30/12/2026) |
 | RN-163 | Se o dia configurado não existe no mês (ex: dia 31 em fevereiro): gera no último dia do mês |
 | RN-164 | Ao trocar de modo (ex: Estagiário → CLT): funcionalidades mudam mas dados NÃO são excluídos |
 | RN-165 | Categorias padrão são criadas no registro da conta (Alimentação, Transporte, Lazer, Educação, Moradia, Saúde, Compras, Outros) |
 | RN-166 | Categorias padrão não podem ser excluídas, apenas ocultas |
 | RN-167 | Categorias personalizadas podem ser criadas, editadas e excluídas |
 | RN-168 | Ao excluir categoria personalizada com transações vinculadas: mover transações para "Outros" |
+| RN-188 | Nada é lançado, pago ou descontado sem confirmação do usuário, inclusive débito automático e assinaturas |
+| RN-189 | O que o usuário apaga fica 30 dias na lixeira, fora de todos os totais, e pode voltar com os vínculos de antes |
+| RN-190 | Simulações (E se?, combo, comparar investimentos) nunca gravam nada nas finanças |
+| RN-191 | Aporte em meta, poupança ou investimento é transferência: não conta como gasto, e a retirada não conta como receita |
+| RN-192 | Renda extra e Investimentos nascem desligados e são ligados em Configurações |
+| RN-193 | O Pulso não indica onde investir; estimativas de imposto, férias, 13º e rescisão são identificadas como estimativa |
+| RN-194 | Cotações e taxas vêm só de APIs gratuitas, consultadas pelo servidor, com cache e data da última leitura |

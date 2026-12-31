@@ -11,12 +11,12 @@ And um `TokenRenovacao` é gravado com expiração de 7 dias
 And o web faz `setUser`, mostra o toast "Bem-vindo de volta, {nome}!" e navega para `/dashboard`
 - **Evidência:** `Codigo/Pulso/api/tests/unit/authService.test.js` › "loginUser" › "autentica usuário verificado e emite tokens"; `Codigo/Pulso/api/tests/unit/controllers/authController.test.js` › "login seta cookies e retorna usuário"
 
-### Scenario 2: Lembrar-me e login por nome
+### Scenario 2: Lembrar-me
 Given um usuário verificado
-When faz login informando o nome de usuário (sem "@") e `lembrarMe: true`
-Then o usuário é encontrado por nome (case-insensitive)
+When faz login com `lembrarMe: true`
+Then a sessão é criada
 And o refresh token expira em 30 dias
-- **Evidência:** `Codigo/Pulso/api/tests/unit/tokenUtils.test.js` › "getRefreshTokenExpiry usa 30 dias com lembrarMe" (⚠️ Lacuna: login por nome sem teste)
+- **Evidência:** `Codigo/Pulso/api/tests/unit/tokenUtils.test.js` › "getRefreshTokenExpiry usa 30 dias com lembrarMe"
 
 ### Scenario 3: Credenciais inválidas
 Given um identificador inexistente, conta sem senha (Google) ou senha errada

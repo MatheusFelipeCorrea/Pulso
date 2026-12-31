@@ -34,6 +34,32 @@ categories:
 
 **Propostas a confirmar:** no "O que mudou", não aparecer para conta nova nem sobre o onboarding, e juntar as atualizações não vistas (RF-817).
 
+## 🎨 Protótipo
+
+- Primeiro acesso: `telas/Comecar.dc.html`
+- Entrevista, o que entra: `telas/EnCom1.dc.html`
+- Entrevista, esse é o seu mês: `telas/EnCom2.dc.html`
+- Configurações: `telas/Configuracoes.dc.html`
+- Importar extrato: `telas/Extrato.dc.html`
+- O primeiro dia: `telas/EnCom3.dc.html`
+- Complete seu Pulso, as contas: `telas/DbNovo.dc.html`
+- Os 4 passos prontos: `telas/DbTopo.dc.html`
+- Ligar e desligar módulos: `telas/CaModulos.dc.html`
+- Google, o aceite dos termos: `telas/EnGoogle.dc.html`
+- Termos: `telas/Termos.dc.html`
+- O que mudou, pra quem já usa: `telas/EnComN.dc.html`
+- Sem internet, erro e vazio: `telas/Estados.dc.html`
+- Carregando: `telas/Carregando.dc.html`
+- Os primeiros passos: `telas/PrimeiraVez.dc.html`
+- Pulso, dê play aqui: `telas/Pulso.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- Quem já usa não perde configurações
+- O extrato e o saldo digitado nunca somam duas vezes
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-250
@@ -50,5 +76,6 @@ categories:
 - Configuração de receitas, modo de uso e tema já existem nas configurações
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - Primeiro FEAT-251 (dia útil, renda em partes e vale dividido), depois 250 e 252
 - FEAT-254 antes de abrir o app para outras pessoas

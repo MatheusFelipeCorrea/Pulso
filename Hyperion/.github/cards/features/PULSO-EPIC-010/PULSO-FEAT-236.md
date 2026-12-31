@@ -28,3 +28,15 @@ categories:
 - [ ] Conjuntos (RF-692)
 - [ ] Valeu a pena (RF-693)
 - [ ] Horas de trabalho (RF-694)
+
+## 🎨 Protótipo
+
+- Planejar compra: `telas/Compras.dc.html`
+- Depois de comprar: `telas/CpTem.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-558 — API: Planejamento de compra fase 2
+- PULSO-TASK-559 — Tela: Planejamento de compra fase 2

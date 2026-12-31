@@ -55,6 +55,18 @@ categories:
 | Config. financeira | `obterRendaMensalPlanejada` (`userFinanceUtils`) |
 | Imagens | `purchaseItemImageService` + storage local |
 
+## 🎨 Protótipo
+
+- Planejar compra: `telas/Compras.dc.html`
+- Um desejo por dentro: `telas/CpDet.dc.html`
+- Comprei usando a meta: `telas/CpMeta.dc.html`
+- Comprei no cartão: `telas/CpCom.dc.html`
+- Depois de comprar: `telas/CpTem.dc.html`
+- Dinheiro extra: `telas/CpExt.dc.html`
+- Desenhos pra compra: `telas/DsCompra.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-052
@@ -76,4 +88,5 @@ categories:
 - Hierarquia Epic → 6 Features → 12 Tasks definida
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - Revisão dez/2026: PULSO-FEAT-232 a 236

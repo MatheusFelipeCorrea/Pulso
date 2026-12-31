@@ -30,3 +30,16 @@ categories:
 - [ ] Datas importantes (RF-641)
 - [ ] PDF (RF-642)
 - [ ] Dias sem gastar (RF-643)
+
+## 🎨 Protótipo
+
+- E se eu mudar algo?: `telas/ClSe.dc.html`
+- O ano inteiro: `telas/ClAno.dc.html`
+- E se eu mudar algo? (celular): `telas/CelClSe.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-538 — API: Calendário fase 2
+- PULSO-TASK-539 — Tela: Calendário fase 2

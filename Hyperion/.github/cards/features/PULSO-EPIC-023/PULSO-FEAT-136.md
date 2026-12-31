@@ -28,3 +28,17 @@ categories:
 - [ ] Permitir informar valor de compra, IPVA e seguro de um veículo que o usuário já possui — RF-253
 - [ ] Permitir marcar o veículo em um gasto de Transações ou do cartão, sem lançar duas vezes — RF-256
 - [ ] Os dados de veículos devem entrar no download dos dados e na exclusão da conta — RF-257
+
+## 🎨 Protótipo
+
+- Quanto custa de verdade: `telas/VeCustos.dc.html`
+- Abasteci: `telas/VeGasto.dc.html`
+- Valores escondidos: `telas/VeOculto.dc.html`
+- Custos (celular): `telas/CelVeDet.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-361 — API: Custos e custo real por mês
+- PULSO-TASK-362 — Tela: Custos e custo real por mês

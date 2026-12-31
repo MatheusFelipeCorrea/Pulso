@@ -92,6 +92,21 @@ Valem sobre os objetivos e as features abaixo quando houver conflito:
 
 - **Chatbot** (RF-049–053, RN-121–124/129–130) — épico separado: **PULSO-EPIC-015**
 
+## 🎨 Protótipo
+
+- Insights: `telas/Insights.dc.html`
+- Por que esse numero: `telas/PorQue.dc.html`
+- Insights, com alguns escondidos: `telas/AsEsc.dc.html`
+- A retrospectiva: `telas/Retro.dc.html`
+- Seu 2026, Abertura: `telas/AsR0.dc.html`
+- Seu 2026, Pra compartilhar: `telas/AsR8.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- Os números são sempre somados pelo sistema; a IA só explica
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-070
@@ -106,6 +121,7 @@ Valem sobre os objetivos e as features abaixo quando houver conflito:
 - PULSO-FEAT-118
 - PULSO-FEAT-175
 - PULSO-FEAT-176
+- PULSO-FEAT-277
 
 ## 📋 Resumo
 
@@ -118,4 +134,5 @@ Valem sobre os objetivos e as features abaixo quando houver conflito:
 - Ampliado em 24/12/2026 com mais 3 features e 5 tasks (RF-223–227, RN-185–187)
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - Entrega da Sprint-10 concluída; o card de acompanhamento das fases que faltam é o PULSO-EPIC-017

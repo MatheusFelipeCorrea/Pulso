@@ -23,3 +23,15 @@ categories:
 ## ✅ Critérios de aceite
 
 - [ ] Compartilhar um lembrete com a casa (RF-431)
+
+## 🎨 Protótipo
+
+- Contas fixas: `telas/CaFixas.dc.html`
+- Nova conta ou lembrete: `telas/ClNova.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-458 — API: Lembrete compartilhado
+- PULSO-TASK-459 — Tela: Lembrete compartilhado

@@ -31,3 +31,15 @@ categories:
 - [ ] Mudanças dali em diante (RF-794)
 - [ ] Transporte e VT (RF-795)
 - [ ] Remover o dia 5 e o perfil CLT automáticos
+
+## 🎨 Protótipo
+
+- Entrevista, o que entra: `telas/EnCom1.dc.html`
+- Configurações: `telas/Configuracoes.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-580 — API: Renda, vales e datas
+- PULSO-TASK-581 — Tela: Renda, vales e datas

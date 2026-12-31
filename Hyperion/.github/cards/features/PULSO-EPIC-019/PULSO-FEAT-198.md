@@ -26,3 +26,17 @@ categories:
 - [ ] Missões semanais (RF-479)
 - [ ] XP por hábitos (RF-480)
 - [ ] Extrato de XP (RF-481)
+
+## 🎨 Protótipo
+
+- Gamificação: `telas/Gamificacao.dc.html`
+- Extrato de XP: `telas/GmJx.dc.html`
+- Gamificação (celular): `telas/CelGmHoje.dc.html`
+- Extrato de XP (celular): `telas/CelGmJx.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-484 — API: Missões e XP por hábitos
+- PULSO-TASK-485 — Tela: Missões e XP por hábitos

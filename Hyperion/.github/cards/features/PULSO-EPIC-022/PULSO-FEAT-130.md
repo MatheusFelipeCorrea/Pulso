@@ -31,3 +31,20 @@ Como usuário, eu quero acompanhar, conferir e pagar cada fatura.
 - [ ] Pagamento parcial leva o restante adiante, com juros digitados
 - [ ] Conferir marcando compras e comparando com o total do banco
 - [ ] Antecipar parcelas (segunda fase)
+
+## 🎨 Protótipo
+
+- Fatura: `telas/CtFatura.dc.html`
+- Pagar só uma parte: `telas/CtPagar.dc.html`
+- Conferir com o banco: `telas/CtConferir.dc.html`
+- Fatura atrasada: `telas/CtAtrasada.dc.html`
+- Fatura vazia: `telas/CtFvazia.dc.html`
+- Fatura (celular): `telas/CelCtFatura.dc.html`
+- Pagar fatura (celular): `telas/CelCtPagar.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-349 — API: Faturas: fechamento, pagamento e conferência
+- PULSO-TASK-350 — Tela: Faturas: fechamento, pagamento e conferência

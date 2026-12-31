@@ -29,6 +29,14 @@ Como usuário, eu quero controlar avisos, privacidade e valores na tela, em um m
 
 - Interruptor para o uso de IA (decisão do PO)
 
+## 🎨 Protótipo
+
+- Configurações: `telas/Configuracoes.dc.html`
+- Notificações: `telas/Notificacoes.dc.html`
+- Notificações (celular): `telas/CelNotificacoes.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
 ## 🔗 Sub-issues
 
 - PULSO-TASK-302 — Preferências de notificação por categoria

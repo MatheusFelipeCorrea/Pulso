@@ -26,3 +26,14 @@ categories:
 - [ ] Perguntas frequentes (RF-501)
 - [ ] Como funciona (RF-502)
 - [ ] Segurança (RF-503)
+
+## 🎨 Protótipo
+
+- Home: `telas/Home.dc.html`
+- Home (celular): `telas/CelHome.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-492 — Tela: Conteúdo atualizado

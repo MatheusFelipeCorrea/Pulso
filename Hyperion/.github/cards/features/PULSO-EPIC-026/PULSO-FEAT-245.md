@@ -33,3 +33,13 @@ categories:
 - [ ] Ignorar o que não é transação (RF-747)
 - [ ] Pix de divisão ou dívida (RF-748)
 - [ ] Saldo do vale (RF-749)
+
+## 🎨 Protótipo
+
+- Pulso no celular: `telas/Celular.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-573 — Aplicativo: Leitura de notificações de bancos e vales

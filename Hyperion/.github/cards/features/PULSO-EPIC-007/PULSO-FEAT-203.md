@@ -27,3 +27,15 @@ categories:
 - [ ] Carregamento rápido (RF-507)
 - [ ] Google na página (RF-508)
 - [ ] Comparativo (RF-509)
+
+## 🎨 Protótipo
+
+- Cadastro com o perfil já marcado: `telas/HmPf.dc.html`
+- Home: `telas/Home.dc.html`
+- Cadastro com perfil (celular): `telas/CelHmPf.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-493 — Tela: Conversão e experiência

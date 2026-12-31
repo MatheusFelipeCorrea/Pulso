@@ -28,3 +28,19 @@ categories:
 - [ ] Simular compra (RF-567)
 - [ ] Contas fixas reservadas (RF-568)
 - [ ] Aviso no lançamento (RF-571)
+
+## 🎨 Protótipo
+
+- Dia 12, com aviso de ritmo: `telas/OrMeio.dc.html`
+- Posso comprar isso?: `telas/OrPc.dc.html`
+- Quanto resta, na hora de lançar: `telas/OrTr.dc.html`
+- Avisos do orçamento: `telas/OrAv.dc.html`
+- Aviso de ritmo (celular): `telas/CelOrM.dc.html`
+- Posso comprar? (celular): `telas/CelOrP.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-512 — API: Antes de gastar
+- PULSO-TASK-513 — Tela: Antes de gastar

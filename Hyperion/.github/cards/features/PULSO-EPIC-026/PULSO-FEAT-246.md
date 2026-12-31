@@ -30,3 +30,14 @@ categories:
 - [ ] Push de eventos e preferências (RF-183, RF-184)
 - [ ] Vencimentos sem internet (RF-777)
 - [ ] Ocultar valores e silêncio (RF-778)
+
+## 🎨 Protótipo
+
+- Pulso no celular: `telas/Celular.dc.html`
+- Notificações (celular): `telas/CelNotificacoes.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-574 — Aplicativo: Pendentes e avisos

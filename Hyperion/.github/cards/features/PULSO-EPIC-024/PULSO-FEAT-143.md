@@ -28,3 +28,24 @@ categories:
 - [ ] Tipos casal, família e república — RF-288
 - [ ] Pessoa sem conta, vinculada depois — RF-289
 - [ ] Download e exclusão de dados, preservando o histórico dos demais — RF-293
+- [ ] Não existe um modo de casal separado para escolher o que a outra pessoa vê: a privacidade vale lançamento por lançamento
+
+## 🎨 Protótipo
+
+- Novo espaço, o tipo: `telas/CaCriar.dc.html`
+- Novo espaço, o jeito de organizar: `telas/CaCriar2.dc.html`
+- Novo espaço, as pessoas: `telas/CaCriar3.dc.html`
+- Chamar alguém: `telas/CaChamar.dc.html`
+- Sair da casa: `telas/CaSair.dc.html`
+- Nenhum espaço: `telas/CaVazio.dc.html`
+- Só você na casa: `telas/CaSo.dc.html`
+- Quem não administra: `telas/CaMembro.dc.html`
+- Pessoas: `telas/CaGente.dc.html`
+- Novo espaço (celular): `telas/CelCaCriar.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-375 — API: Espaço: criação, membros e saída
+- PULSO-TASK-376 — Tela: Espaço: criação, membros e saída

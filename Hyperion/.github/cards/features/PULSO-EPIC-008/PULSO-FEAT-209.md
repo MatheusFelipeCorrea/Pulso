@@ -25,3 +25,18 @@ categories:
 - [ ] Tipos de grupo (RF-530)
 - [ ] Histórico de atividades (RF-533)
 - [ ] Arquivar (RF-534)
+
+## 🎨 Protótipo
+
+- Grupos: `telas/Grupos.dc.html`
+- Tudo o que rolou: `telas/GpHs.dc.html`
+- Grupo arquivado: `telas/GpArq.dc.html`
+- Sair do grupo: `telas/GpSr.dc.html`
+- Sair do grupo (celular): `telas/CelGpS.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-504 — API: Organização do grupo
+- PULSO-TASK-505 — Tela: Organização do grupo

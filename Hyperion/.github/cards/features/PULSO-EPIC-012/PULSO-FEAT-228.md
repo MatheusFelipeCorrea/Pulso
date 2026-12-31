@@ -24,3 +24,15 @@ categories:
 
 - [ ] Mexer no saldo, com opção de só registrar (RF-645)
 - [ ] Histórico permanente (RF-648)
+
+## 🎨 Protótipo
+
+- Emprestar, com aviso: `telas/DdNov.dc.html`
+- Apagar uma quitada: `telas/DdApa.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-542 — API: Dívidas no saldo e histórico
+- PULSO-TASK-543 — Tela: Dívidas no saldo e histórico

@@ -1,6 +1,6 @@
 ---
 card_id: "PULSO-FEAT-153"
-title: "Correções do painel"
+title: "Ajustes do painel"
 status: "Backlog"
 type: "Feature"
 priority: "High"
@@ -16,7 +16,7 @@ categories:
   - "UX / UI"
 ---
 
-# [FEATURE] Correções do painel
+# [FEATURE] Ajustes do painel
 
 > **Contexto:** Épico PULSO-EPIC-002 · revisão de dez/2026 · RF-314 a RF-317
 
@@ -27,3 +27,16 @@ categories:
 - [ ] Contagem de metas e saúde financeira usam todas as metas ativas (RF-316)
 - [ ] Despesas sem categoria aparecem como "Sem categoria" no gráfico (RF-317)
 - [ ] Percentuais sempre no formato brasileiro (66,7%)
+
+## 🎨 Protótipo
+
+- A nota aberta: `telas/DbNota.dc.html`
+- Gasto sem categoria: `telas/DbSemcat.dc.html`
+- Os primeiros passos: `telas/PrimeiraVez.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-395 — API: Ajustes do painel
+- PULSO-TASK-396 — Tela: Ajustes do painel

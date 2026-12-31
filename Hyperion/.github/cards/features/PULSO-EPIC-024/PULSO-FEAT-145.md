@@ -26,3 +26,16 @@ categories:
 - [ ] Divisão padrão por categoria — RF-282
 - [ ] Mudança de divisão vale só para a frente — RF-290
 - [ ] Despesa só entre alguns membros — RF-295
+
+## 🎨 Protótipo
+
+- Ajustes: `telas/CaAjuste.dc.html`
+- O seu exemplo, num casal: `telas/CaCasal.dc.html`
+- O acerto do seu exemplo: `telas/CaCasalA.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-379 — API: Divisão e rateio
+- PULSO-TASK-380 — Tela: Divisão e rateio

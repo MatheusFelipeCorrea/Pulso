@@ -59,6 +59,36 @@ categories:
 | Divisão de Despesas | RF-115–120 standalone — integração RF-095 pendente |
 | tripFlightPriceService | `GET /grupos/:id/viagem/media-passagem` |
 
+## 🎨 Protótipo
+
+- Grupos: `telas/Grupos.dc.html`
+- Meta, e onde o dinheiro fica: `telas/GpMt.dc.html`
+- Corrigir o que você colocou: `telas/GpAd.dc.html`
+- O valor de outra pessoa: `telas/GpAdO.dc.html`
+- Excluir meta com dinheiro: `telas/GpXm.dc.html`
+- Pessoas: `telas/GpPs.dc.html`
+- Entrar com código: `telas/GpEn.dc.html`
+- Convidar: `telas/GpCv.dc.html`
+- Avisos do grupo: `telas/GpAv.dc.html`
+- Dinheiro, com o que espera você: `telas/GpDin.dc.html`
+- Como dividem: `telas/GpPw.dc.html`
+- Viagem, planejando: `telas/GpVia.dc.html`
+- Viagem, no dia 3: `telas/GpV1.dc.html`
+- Viagem, o acerto: `telas/GpV2.dc.html`
+- Anotar gasto: `telas/GpGi.dc.html`
+- Puxar uma viagem: `telas/GpVk.dc.html`
+- Tudo o que rolou: `telas/GpHs.dc.html`
+- Grupo arquivado: `telas/GpArq.dc.html`
+- Sair do grupo: `telas/GpSr.dc.html`
+- Resumo pra mandar: `telas/GpRz.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- Dados pessoais nunca aparecem para o grupo
+- Código de convite com 8 caracteres
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-040
@@ -73,6 +103,7 @@ categories:
 - PULSO-FEAT-208
 - PULSO-FEAT-209
 - PULSO-FEAT-210
+- PULSO-FEAT-272
 
 ## 📋 Resumo
 
@@ -81,5 +112,6 @@ categories:
 - Hierarquia Epic → 6 Features → 12 Tasks definida
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - Revisão dez/2026: PULSO-FEAT-205 a 210
 - Integração toggle RF-095 ↔ `/expense-split` — evolução futura

@@ -32,3 +32,19 @@ Como usuário, eu quero cadastrar meus cartões e ver o limite disponível.
 - [ ] Identificar o cartão adicional ou quem fez a compra (segunda fase)
 - [ ] Mudar fechamento, vencimento ou limite não altera faturas passadas
 - [ ] Cartões entram no download dos dados e na exclusão da conta
+
+## 🎨 Protótipo
+
+- Cartões: `telas/Cartoes.dc.html`
+- Novo cartão: `telas/CtNovo.dc.html`
+- Nenhum cartão: `telas/CtVazio.dc.html`
+- Limite quase cheio: `telas/CtCheio.dc.html`
+- Limite estourado: `telas/CtEstourado.dc.html`
+- Cartões (celular): `telas/CelCartoes.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-345 — API: Cartões: cadastro e limite
+- PULSO-TASK-346 — Tela: Cartões: cadastro e limite

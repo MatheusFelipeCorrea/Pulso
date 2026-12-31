@@ -29,3 +29,20 @@ categories:
 - [ ] Registrar a oficina de cada serviço, com a avaliação do usuário — RF-266
 - [ ] Avisar o vencimento da CNH e o prazo de desconto de multas (segunda fase) — RF-272
 - [ ] Cartão de emergência com seguradora, guincho, apólice e franquia — RF-280
+
+## 🎨 Protótipo
+
+- Manutenção e documentos: `telas/VeManut.dc.html`
+- Fiz uma manutenção: `telas/VeFiz.dc.html`
+- Manutenção atrasada: `telas/VeAtras.dc.html`
+- Cartão de emergência: `telas/VeSos.dc.html`
+- Colocar telefone: `telas/VeSos2.dc.html`
+- Manutenção (celular): `telas/CelVeManut.dc.html`
+- Emergência (celular): `telas/CelVeSos.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-365 — API: Manutenção, documentos e garantias
+- PULSO-TASK-366 — Tela: Manutenção, documentos e garantias

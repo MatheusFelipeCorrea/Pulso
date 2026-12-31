@@ -34,6 +34,14 @@ Como usuário, eu quero ver e editar meus dados e minha foto, para o Pulso me re
 - Card "Seu progresso" (streak, elo e conquistas), oculto com a gamificação desligada
 - Nome e foto novos aparecem no menu e no topo sem recarregar
 
+## 🎨 Protótipo
+
+- Perfil: `telas/Perfil.dc.html`
+- Escolher foto: `telas/Foto.dc.html`
+- Perfil (celular): `telas/CelPerfil.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
 ## 🔗 Sub-issues
 
 - PULSO-TASK-287 — API de perfil (ler e editar)

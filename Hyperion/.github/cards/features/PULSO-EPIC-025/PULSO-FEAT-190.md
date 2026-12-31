@@ -25,3 +25,14 @@ categories:
 - [ ] Compradores salvos (RF-444)
 - [ ] VT x bolso (RF-445)
 - [ ] Resumo do ano (RF-452)
+
+## 🎨 Protótipo
+
+- Vale Transporte: `telas/ValeTransporte.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-468 — API: Recursos da fase 2
+- PULSO-TASK-469 — Tela: Recursos da fase 2

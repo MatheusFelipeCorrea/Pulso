@@ -25,3 +25,15 @@ categories:
 - [ ] Anotação sem apagar o original (RF-711)
 - [ ] Origem (RF-712)
 - [ ] Horário e destinatário (RF-713)
+
+## 🎨 Protótipo
+
+- Confere antes de entrar: `telas/ImCon.dc.html`
+- Transações: `telas/Transacoes.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-564 — API: Detalhe de cada lançamento
+- PULSO-TASK-565 — Tela: Detalhe de cada lançamento

@@ -30,3 +30,13 @@ categories:
 - [ ] Sessão vencida e troca de usuário (RF-769)
 - [ ] Suspeita de lançamento repetido (RF-770)
 - [ ] Aviso antes de sair (RF-771)
+
+## 🎨 Protótipo
+
+- Pulso no celular: `telas/Celular.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-571 — Aplicativo: Offline e sincronização

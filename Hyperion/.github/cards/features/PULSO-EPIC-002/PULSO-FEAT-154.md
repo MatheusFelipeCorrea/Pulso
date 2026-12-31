@@ -25,3 +25,14 @@ categories:
 - [ ] "Disponível no mês" continua como está
 - [ ] "Total acumulado" aparece junto, somando as sobras dos meses anteriores
 - [ ] A tela deixa clara a diferença entre os dois valores
+
+## 🎨 Protótipo
+
+- Dashboard: `telas/Carteira.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-397 — API: Saldo do mês e total acumulado
+- PULSO-TASK-398 — Tela: Saldo do mês e total acumulado

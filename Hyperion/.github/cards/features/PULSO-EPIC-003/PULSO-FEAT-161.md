@@ -26,3 +26,15 @@ categories:
 - [ ] Desfazer exclusão (RF-336)
 - [ ] Salvar e adicionar outra, lembrando o último recurso (RF-340)
 - [ ] Aviso de possível duplicado (RF-345)
+
+## 🎨 Protótipo
+
+- Nova transação: `telas/Janela.dc.html`
+- Parece repetido: `telas/TrDup.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-411 — API: Lançar mais rápido e sem erro
+- PULSO-TASK-412 — Tela: Lançar mais rápido e sem erro

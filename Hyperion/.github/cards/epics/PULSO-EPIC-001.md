@@ -31,7 +31,7 @@ categories:
 ## 🎯 Objetivos
 
 - Cadastro com bcrypt (12 rounds), token de verificação (24h) e seed de categorias padrão
-- Login por email e senha (hoje o código também aceita o nome; ver FEAT-151) + checkbox "Lembrar-me" (refresh 30 dias)
+- Login por email e senha + checkbox "Lembrar-me" (refresh 30 dias)
 - Google OAuth via Passport + troca de sessão `POST /auth/oauth/exchange`
 - Recuperação de senha (token 1h) com invalidação de todos os refresh tokens
 - Sessão JWT: access 15min + refresh rotativo 7d (single-use, revoga sessão em replay)
@@ -65,6 +65,28 @@ categories:
 | Cron | `unverifiedAccountCleanupJob` via `cronController.daily` |
 | Rotas protegidas | `authMiddleware` em `/auth/me` e demais módulos da API |
 
+## 🎨 Protótipo
+
+- Entrar: `telas/Entrar.dc.html`
+- Digitou o nome de usuário: `telas/EnNome.dc.html`
+- Google, o aceite dos termos: `telas/EnGoogle.dc.html`
+- Link enviado: `telas/EnLink.dc.html`
+- Link do email venceu: `telas/EnVenc1.dc.html`
+- Link da senha venceu: `telas/EnVenc2.dc.html`
+- Confirma o email: `telas/EnConfirma.dc.html`
+- Senha nova: `telas/EnNova.dc.html`
+- Segurança: `telas/SgCfg.dc.html`
+- Ligar, conectar o app: `telas/SgDu1.dc.html`
+- Ligar, conferir o código: `telas/SgDu2.dc.html`
+- Os códigos reserva: `telas/SgDu3.dc.html`
+- O código das duas etapas: `telas/EnCodigo.dc.html`
+- Muitas tentativas: `telas/EnLimite.dc.html`
+- Clicou em Não fui eu: `telas/EnNaofui.dc.html`
+- Emails de segurança: `telas/Emails.dc.html`
+- Emails da conta: `telas/EmailsConta.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-001
@@ -72,7 +94,7 @@ categories:
 - PULSO-FEAT-003
 - PULSO-FEAT-004
 - PULSO-FEAT-005
-- PULSO-FEAT-151 — Correções de segurança e de acesso
+- PULSO-FEAT-151 — Segurança da conta e do acesso
 - PULSO-FEAT-152 — Avisos e proteções extras da conta
 
 ## 📋 Resumo
@@ -82,6 +104,7 @@ categories:
 - Sessões ativas, alterar senha e conectar o Google no perfil (PULSO-EPIC-021)
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - PULSO-FEAT-151 e 152
 
 ### ✅ Decidido com o PO

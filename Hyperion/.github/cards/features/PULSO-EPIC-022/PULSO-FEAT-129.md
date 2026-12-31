@@ -32,3 +32,16 @@ Como usuário, eu quero registrar compras à vista e parceladas e corrigir quand
 - [ ] Mover uma compra para outra fatura
 - [ ] Compra em moeda estrangeira (segunda fase)
 - [ ] Filtrar e buscar por cartão em Transações e Relatórios, inclusive na exportação
+
+## 🎨 Protótipo
+
+- Nova compra parcelada e dividida: `telas/CtCompra.dc.html`
+- Nova compra (celular): `telas/CelCtCompra.dc.html`
+- Decidir um lançamento: `telas/JanelaT.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-347 — API: Compras e parcelas
+- PULSO-TASK-348 — Tela: Compras e parcelas

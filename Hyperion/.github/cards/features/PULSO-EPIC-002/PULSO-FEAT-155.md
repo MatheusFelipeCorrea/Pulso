@@ -26,3 +26,14 @@ categories:
 - [ ] Vencimentos dos próximos 7 dias com "marcar como pago" (RF-320)
 - [ ] Previsão de saldo no fim do mês (RF-321)
 - [ ] Comparação do ritmo de gastos com o mês anterior na mesma data (RF-322)
+
+## 🎨 Protótipo
+
+- Dashboard: `telas/Carteira.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-399 — API: Olhando para a frente
+- PULSO-TASK-400 — Tela: Olhando para a frente

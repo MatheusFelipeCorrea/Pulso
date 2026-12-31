@@ -19,7 +19,7 @@ categories:
 
 # [FEATURE] Conta Google: conectar e desconectar
 
-> **Contexto:** Épico PULSO-EPIC-021. Hoje quem se cadastrou com email e senha não consegue entrar com o Google: o sistema responde "vincule sua conta depois", e essa opção não existe.
+> **Contexto:** Épico PULSO-EPIC-021. Quem se cadastrou com email e senha conecta o Google pelo perfil.
 
 ## 📝 Descrição
 
@@ -31,6 +31,13 @@ Como usuário, eu quero conectar ou desconectar minha conta Google, para entrar 
 - Desconectar só com uma senha definida, para ninguém ficar sem acesso
 - Conta criada pelo Google pode definir uma senha
 - Um Google já ligado a outra conta é recusado
+
+## 🎨 Protótipo
+
+- Só com o Google: `telas/SgSoG.dc.html`
+- A janela da conta: `telas/Conta.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
 
 ## 🔗 Sub-issues
 

@@ -30,3 +30,16 @@ categories:
 - [ ] Moeda estrangeira (RF-613)
 - [ ] Usuários Pulso (RF-614)
 - [ ] Arredondar (RF-615)
+
+## 🎨 Protótipo
+
+- Por item, com serviço: `telas/DvI.dc.html`
+- Dividir em partes: `telas/DvM.dc.html`
+- Por item (celular): `telas/CelDvI.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-528 — API: Divisão fase 2
+- PULSO-TASK-529 — Tela: Divisão fase 2

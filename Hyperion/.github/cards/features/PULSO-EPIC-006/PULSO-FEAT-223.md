@@ -25,3 +25,15 @@ categories:
 - [ ] Recebimento em dia útil (RF-619)
 - [ ] Confirmar o recebimento (RF-620)
 - [ ] Feriados nacionais (RF-627)
+
+## 🎨 Protótipo
+
+- Feriado e dia sem gastar: `telas/ClFr.dc.html`
+- Abrir uma conta: `telas/ClOpc.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-532 — API: Recebimentos e dias úteis
+- PULSO-TASK-533 — Tela: Recebimentos e dias úteis

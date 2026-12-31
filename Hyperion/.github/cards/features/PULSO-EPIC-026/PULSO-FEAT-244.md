@@ -27,3 +27,14 @@ categories:
 - [ ] Tela bloqueada (RF-774)
 - [ ] Apps recentes (RF-775)
 - [ ] Desconectar pelo site (RF-776)
+
+## 🎨 Protótipo
+
+- Destravar com a digital (celular): `telas/CelBio.dc.html`
+- Código das duas etapas (celular): `telas/CelCod.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-572 — Aplicativo: Segurança no celular

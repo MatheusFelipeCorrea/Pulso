@@ -27,3 +27,17 @@ categories:
 - [ ] Turmas salvas (RF-600)
 - [ ] Resumo do evento (RF-604)
 - [ ] Rachar rápido (RF-607)
+
+## 🎨 Protótipo
+
+- Rachar rápido: `telas/DvN.dc.html`
+- Dividir em partes: `telas/DvM.dc.html`
+- Pessoas e turmas: `telas/DvG.dc.html`
+- Rachar rápido (celular): `telas/CelDvN.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-526 — API: Formas de dividir
+- PULSO-TASK-527 — Tela: Formas de dividir

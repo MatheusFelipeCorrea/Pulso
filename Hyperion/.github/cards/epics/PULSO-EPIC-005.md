@@ -69,6 +69,32 @@ categories:
 | Duffel / Amadeus | Preços reais de passagem (opcional, env) |
 | Wikipedia/Commons | Capa do destino (`tripDestinationImageService`) |
 
+## 🎨 Protótipo
+
+- Viagens e moedas: `telas/Viagens.dc.html`
+- Voos com preço de agora: `telas/VgVoos.dc.html`
+- Procurando o preço: `telas/VgBusca.dc.html`
+- Os sites não responderam: `telas/VgLimite.dc.html`
+- Quem vende: `telas/VgVende.dc.html`
+- Planejando, com pago e guardado: `telas/VgResumo.dc.html`
+- Desenhos pra viagem: `telas/DsViagem.dc.html`
+- Viajando, quanto dá pra gastar hoje: `telas/VgLa.dc.html`
+- Gasto na moeda de lá: `telas/VgGasto.dc.html`
+- Gastos, com passagem paga pela meta: `telas/VgPago.dc.html`
+- Comprei, como pagou: `telas/VgPaga.dc.html`
+- Passagem comprada, e ônibus e trem: `telas/VgOnibus.dc.html`
+- Aviso de câmbio: `telas/VgAlvo.dc.html`
+- Lembrete que vai pro Calendário: `telas/VgLembra.dc.html`
+- Copiar viagem: `telas/VgCopia.dc.html`
+- Comprei moeda: `telas/VgMoeda.dc.html`
+- Já fui, o resumo final: `telas/VgFim.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- Preços de passagem por várias fontes em rodízio, com cache; sem cruzeiro nem ônibus com horário
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-023
@@ -83,6 +109,7 @@ categories:
 - PULSO-FEAT-172
 - PULSO-FEAT-173
 - PULSO-FEAT-174
+- PULSO-FEAT-278
 
 ## 📋 Resumo
 
@@ -90,6 +117,7 @@ categories:
 - Cotações, conversor, histórico, favoritas, viagens, pretensões, observações e vínculo com meta
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - FEAT-170 e FEAT-171 primeiro, depois FEAT-172 e FEAT-173
 - FEAT-174 na fase 2
 - RF-198–200: estudo de APIs gratuitas

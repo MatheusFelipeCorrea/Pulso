@@ -30,3 +30,17 @@ categories:
 - [ ] Empréstimo de objeto (RF-665)
 - [ ] Quanto consigo emprestar (RF-666)
 - [ ] Histórico da pessoa (RF-667)
+
+## 🎨 Protótipo
+
+- Dívidas, banco: `telas/DdBan.dc.html`
+- Nova dívida de banco: `telas/DdBn.dc.html`
+- Coisas emprestadas: `telas/DdCoi.dc.html`
+- Banco (celular): `telas/CelDdB.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-548 — API: Dívidas fase 2
+- PULSO-TASK-549 — Tela: Dívidas fase 2

@@ -32,3 +32,15 @@ categories:
 - [ ] Modelos (RF-551)
 - [ ] Moeda estrangeira (RF-552)
 - [ ] Álbum (RF-553)
+
+## 🎨 Protótipo
+
+- Resumo pra mandar: `telas/GpRz.dc.html`
+- Viagem, planejando: `telas/GpVia.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-506 — API: Grupos fase 2
+- PULSO-TASK-507 — Tela: Grupos fase 2

@@ -148,7 +148,7 @@ Implementação: `api/src/services/grupoService.js` → `atualizarModoDivisao`; 
 
 | Regra | Status |
 |-------|--------|
-| RN-111 Código PULSO-XXXX | ✅ |
+| RN-111 Código PULSO-XXXXXXXX | ✅ |
 | RN-112 Criador = ADMIN | ✅ |
 | RN-113 Único admin — restrições ao sair | ✅ |
 | RN-114 Admin remove membros | ✅ |

@@ -27,3 +27,16 @@ categories:
 - [ ] Venda do antigo (RF-683)
 - [ ] Custos posteriores (RF-686)
 - [ ] Nota e garantia (RF-687)
+
+## 🎨 Protótipo
+
+- Um desejo por dentro: `telas/CpDet.dc.html`
+- Depois de comprar: `telas/CpTem.dc.html`
+- Desenhos pra compra: `telas/DsCompra.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-556 — API: Custos e pós-compra
+- PULSO-TASK-557 — Tela: Custos e pós-compra

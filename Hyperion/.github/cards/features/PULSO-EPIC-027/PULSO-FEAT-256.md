@@ -25,3 +25,17 @@ categories:
 - [ ] Telas vazias (RF-814)
 - [ ] Ajuda (RF-815)
 - [ ] Busca geral (RF-819)
+
+## 🎨 Protótipo
+
+- Sem internet, erro e vazio: `telas/Estados.dc.html`
+- Carregando: `telas/Carregando.dc.html`
+- Os primeiros passos: `telas/PrimeiraVez.dc.html`
+- Pulso, dê play aqui: `telas/Pulso.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-590 — API: Ajuda, telas vazias e busca
+- PULSO-TASK-591 — Tela: Ajuda, telas vazias e busca

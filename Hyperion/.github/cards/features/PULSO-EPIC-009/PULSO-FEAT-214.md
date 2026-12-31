@@ -28,3 +28,18 @@ categories:
 - [ ] Fechamento (RF-569)
 - [ ] Histórico por categoria (RF-572)
 - [ ] Ignorar gasto pontual (RF-573)
+
+## 🎨 Protótipo
+
+- Ajustar limites: `telas/Limites.dc.html`
+- Teto do mês: `telas/OrTe.dc.html`
+- Mover limite, só nesse mês: `telas/OrMv.dc.html`
+- Fechar dezembro e arrumar janeiro: `telas/OrFe.dc.html`
+- Mover limite (celular): `telas/CelOrV.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-514 — API: Planejar melhor
+- PULSO-TASK-515 — Tela: Planejar melhor

@@ -24,3 +24,15 @@ categories:
 
 - [ ] Lançamento por voz (RF-406)
 - [ ] Jeito do assistente (RF-407)
+
+## 🎨 Protótipo
+
+- Falando: `telas/AsVoz.dc.html`
+- Conferindo o que falou: `telas/AsVoz2.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-448 — API: Voz e personalidade
+- PULSO-TASK-449 — Tela: Voz e personalidade

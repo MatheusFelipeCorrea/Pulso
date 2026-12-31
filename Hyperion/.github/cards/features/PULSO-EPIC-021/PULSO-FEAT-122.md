@@ -34,6 +34,14 @@ Como usuário, eu quero trocar minha senha e ver onde minha conta está aberta, 
 - Ao trocar, as outras sessões caem
 - Lista de sessões com a atual destacada; encerrar uma ou todas as outras
 
+## 🎨 Protótipo
+
+- Segurança: `telas/SgCfg.dc.html`
+- A janela da conta: `telas/Conta.dc.html`
+- Definir senha: `telas/SgDef.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
 ## 🔗 Sub-issues
 
 - PULSO-TASK-290 — API de troca de senha

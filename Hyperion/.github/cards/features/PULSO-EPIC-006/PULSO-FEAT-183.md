@@ -28,3 +28,17 @@ categories:
 - [ ] Email (RF-423)
 - [ ] Vários avisos (RF-425)
 - [ ] Avisos do dia juntos (RF-426)
+- [ ] Nenhuma conta atrasada sai da lista sozinha
+
+## 🎨 Protótipo
+
+- Os avisos: `telas/ClCfg.dc.html`
+- Abrir uma atrasada: `telas/ClAtr.dc.html`
+- Emails das contas: `telas/EmailsLemb.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-454 — API: Avisos sob controle
+- PULSO-TASK-455 — Tela: Avisos sob controle

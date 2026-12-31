@@ -27,3 +27,15 @@ categories:
 - [ ] Melhor dia para pagar (RF-630)
 - [ ] Alerta opcional (RF-631)
 - [ ] Contas que não apareceram (RF-634)
+
+## 🎨 Protótipo
+
+- Calendário, com conta atrasada: `telas/ClTudo.dc.html`
+- Conta que não apareceu: `telas/ClHb.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-534 — API: Saldo previsto
+- PULSO-TASK-535 — Tela: Saldo previsto

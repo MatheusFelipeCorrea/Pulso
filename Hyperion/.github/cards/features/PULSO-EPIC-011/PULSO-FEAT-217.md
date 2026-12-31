@@ -26,3 +26,16 @@ categories:
 - [ ] Histórico permanente (RF-588)
 - [ ] Dividir lançamento existente (RF-596)
 - [ ] Perguntar ao excluir (RF-606)
+
+## 🎨 Protótipo
+
+- Dividir despesas: `telas/Divisao.dc.html`
+- Recebi, ou deixar pra lá: `telas/DvR.dc.html`
+- Decidir um lançamento: `telas/JanelaT.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-520 — API: Divisão ligada às finanças
+- PULSO-TASK-521 — Tela: Divisão ligada às finanças

@@ -25,3 +25,14 @@ categories:
 - [ ] Esconder e reordenar blocos (RF-326)
 - [ ] Evolução da saúde financeira e do saldo (RF-327)
 - [ ] Destaques do mês (RF-328)
+
+## 🎨 Protótipo
+
+- Dashboard: `telas/Carteira.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-403 — API: Personalização e evolução
+- PULSO-TASK-404 — Tela: Personalização e evolução

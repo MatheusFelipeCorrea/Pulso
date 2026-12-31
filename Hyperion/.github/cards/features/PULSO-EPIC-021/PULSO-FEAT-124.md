@@ -30,6 +30,13 @@ Como usuário, eu quero informar como trabalho e o que recebo, para ver só o qu
 - Receitas fixas editadas em Configurações
 - Menu, dashboard e calendário se adaptam ao modo sem apagar dados
 
+## 🎨 Protótipo
+
+- Entrevista, o que entra: `telas/EnCom1.dc.html`
+- Perfil: `telas/Perfil.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
 ## 🔗 Sub-issues
 
 - PULSO-TASK-295 — API de receitas fixas

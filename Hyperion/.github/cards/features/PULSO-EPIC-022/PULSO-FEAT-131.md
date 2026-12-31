@@ -33,3 +33,15 @@ Como usuário, eu quero saber o que já está comprometido e ser avisado a tempo
 - [ ] Melhor dia de compra
 - [ ] Renda do mês comprometida com faturas, inclusive nos insights
 - [ ] Qual cartão dá mais prazo hoje (segunda fase)
+
+## 🎨 Protótipo
+
+- Planejamento: `telas/CtPlano.dc.html`
+- Planejamento (celular): `telas/CelCtPlano.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-351 — API: Planejamento: próximas faturas, meta e alertas
+- PULSO-TASK-352 — Tela: Planejamento: próximas faturas, meta e alertas

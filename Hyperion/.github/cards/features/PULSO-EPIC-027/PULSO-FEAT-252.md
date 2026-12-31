@@ -28,3 +28,15 @@ categories:
 - [ ] Extrato antigo (RF-806)
 - [ ] Renda já lançada (RF-807)
 - [ ] Primeiro mês parcial (RF-808)
+
+## 🎨 Protótipo
+
+- Importar extrato: `telas/Extrato.dc.html`
+- O primeiro dia: `telas/EnCom3.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-582 — API: Saldos e extrato no primeiro acesso
+- PULSO-TASK-583 — Tela: Saldos e extrato no primeiro acesso

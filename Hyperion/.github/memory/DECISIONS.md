@@ -18,6 +18,11 @@ Quick decisions that do not warrant a full ADR. For architecture, use `.github/d
 | D-012 | 2026-12-22 | App mobile em **React Native** (Android + iOS), distribuído por **APK direto na homepage** (sem lojas) por ora | Login Google nativo por ID token com clientes OAuth Android/iOS dev/prod; APK assinado com o keystore de upload (SHA-1 já registrado no cliente Android Prod). iOS não permite sideload livre: depende de conta Apple Developer/TestFlight (decidir depois) |
 | D-013 | 2026-12-22 | Migrations automáticas por ambiente via prisma migrate deploy no start do Render (main→Neon production, dev→Neon dev) + job de CI que aplica todas as migrations em Postgres efêmero | Elimina execução manual na Neon; migration quebrada é barrada no PR |
 | D-014 | 2026-12-22 | Specs BDD versionadas e aninhadas por épico (`plans/specs/PULSO-EPIC-NNN/PULSO-FEAT-NNN-slug/`) | Fase 6: specs retroativas de todas as features entregues viram a fonte da verdade do comportamento. Ajustes locais no kit: `Hyperion/.gitignore` deixa de ignorar `plans/specs/` e o `process-guard` procura specs também um nível abaixo (pasta do card pai). Reaplicar após `hyperion:upgrade` |
+| D-015 | 2026-12-30 | O protótipo do redesign é a referência final do Pulso, mesmo que precise mudar back e front | Aprovado tela por tela pelo PO em 30/12/2026; fica em `Documentacao/05-Prototipos/Redesign` |
+| D-016 | 2026-12-30 | Nada é lançado sem confirmação do usuário | O usuário precisa lembrar e anotar que pagou; vale para recorrência, débito automático e assinatura |
+| D-017 | 2026-12-30 | As tags saem do produto | Categoria já resolve; menos campo para preencher |
+| D-018 | 2026-12-30 | Investimentos e preços só com APIs gratuitas (Banco Central, Tesouro Transparente e brapi) | Custo zero; a licença da brapi no plano gratuito precisa ser confirmada antes de publicar |
+| D-019 | 2026-12-30 | Redesign primeiro nas telas que existem (PULSO-EPIC-028), depois as funções novas de cada módulo | O usuário vê tudo novo sem esperar o back |
 
 ## Migration 2026-08-26
 

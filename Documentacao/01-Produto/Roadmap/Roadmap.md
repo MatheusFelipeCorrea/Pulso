@@ -1,10 +1,22 @@
-﻿# 🗺️ Pulso — Roadmap de Implementação
+# 🗺️ Pulso — Roadmap de Implementação
 
 Guia de ordem de desenvolvimento do sistema Pulso, do zero até o deploy.
 
 A numeração das Fases 0–10 abaixo é o roadmap original do produto. O plano de execução de **dez/2026** usa outra numeração (Fases 1–6) e está acompanhado no card [PULSO-EPIC-017](../../../Hyperion/.github/cards/epics/PULSO-EPIC-017.md).
 
 ---
+
+## 🎨 Redesign e módulos novos (30/12/2026)
+
+O protótipo aprovado está em [05-Prototipos/Redesign](../../05-Prototipos/Redesign/README.md). Ordem sugerida para codar:
+
+1. **Base do redesign** — PULSO-EPIC-028, da base visual aos componentes e ao menu
+2. **Telas atuais no visual novo** — PULSO-EPIC-028, começando por Início e Transações
+3. **Ajustes de cada módulo** — as features "Ajustes" dos épicos 002 a 012, junto com a tela correspondente
+4. **Contas a confirmar e previsão** — PULSO-FEAT-159, 182 e 224, base de quase tudo que vem depois
+5. **Módulos sem back** — Cartões (022), Trabalho (029), Mercado (030), Fechar o mês, E se? e Lixeira (031), Veículos (023) e Casa (024)
+6. **Renda extra (032) e Investimentos (033)**
+7. **Fase 2 dos módulos e aplicativo (026)**
 
 ## ✅ Status do plano de dez/2026 (28/12/2026)
 

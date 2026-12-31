@@ -29,3 +29,15 @@ categories:
 - [ ] Fechamento e melhor dia de compra (RF-632)
 - [ ] Visão do ano (RF-633)
 - [ ] Ocultar valores (RF-635)
+
+## 🎨 Protótipo
+
+- Calendário, com conta atrasada: `telas/ClTudo.dc.html`
+- O ano inteiro: `telas/ClAno.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-536 — API: Tudo no calendário
+- PULSO-TASK-537 — Tela: Tudo no calendário

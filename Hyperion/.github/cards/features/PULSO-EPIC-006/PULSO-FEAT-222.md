@@ -1,6 +1,6 @@
 ---
 card_id: "PULSO-FEAT-222"
-title: "Correções do calendário"
+title: "Ajustes do calendário"
 status: "Backlog"
 type: "Feature"
 priority: "High"
@@ -16,7 +16,7 @@ categories:
   - "Regra de Negócio"
 ---
 
-# [FEATURE] Correções do calendário
+# [FEATURE] Ajustes do calendário
 
 > **Contexto:** Épico PULSO-EPIC-006 · Calendário · revisão de dez/2026 · RF-616 a RF-618, RF-621 e RF-622
 
@@ -27,3 +27,16 @@ categories:
 - [ ] Transferência identificada (RF-618)
 - [ ] Comparar o mesmo período (RF-621)
 - [ ] Lançar a partir do dia (RF-622)
+
+## 🎨 Protótipo
+
+- Calendário, com conta atrasada: `telas/ClTudo.dc.html`
+- Anotar um gasto no dia: `telas/ClLa.dc.html`
+- Calendário (celular): `telas/CelClTudo.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-530 — API: Ajustes do calendário
+- PULSO-TASK-531 — Tela: Ajustes do calendário

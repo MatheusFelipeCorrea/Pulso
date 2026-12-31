@@ -31,3 +31,19 @@ categories:
 - [ ] Mudança de valor (RF-428)
 - [ ] Modelos (RF-429)
 - [ ] Lista (RF-430)
+
+## 🎨 Protótipo
+
+- Só essa ou as próximas: `telas/ClEsc.dc.html`
+- Paguei atrasado, multa e juros: `telas/ClMul.dc.html`
+- Débito automático, você confirma: `telas/ClDeb.dc.html`
+- Achei uma parecida: `telas/ClPar.dc.html`
+- Apagou no Google: `telas/ClGoo.dc.html`
+- Paguei atrasado (celular): `telas/CelClPaga.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-456 — API: Organizar e pagar
+- PULSO-TASK-457 — Tela: Organizar e pagar

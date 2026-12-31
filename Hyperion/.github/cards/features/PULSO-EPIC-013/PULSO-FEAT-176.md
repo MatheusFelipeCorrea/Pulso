@@ -25,3 +25,13 @@ categories:
 - [ ] Notificação de segunda-feira deixa de ser enviada
 - [ ] Job, serviço, tipo de notificação, preferência e testes removidos
 - [ ] Documentação e cards atualizados
+
+## 🎨 Protótipo
+
+- Insights: `telas/Insights.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-441 — API: Remover o resumo semanal

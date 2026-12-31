@@ -25,3 +25,16 @@ categories:
 - [ ] Ajustar saldo informando o valor real (RF-344)
 - [ ] Parcelar sem cartão (RF-346)
 - [ ] Reembolso e estorno abatem o gasto (RF-347)
+
+## 🎨 Protótipo
+
+- Ajustar saldo: `telas/TrAjuste.dc.html`
+- Me devolveram: `telas/TrDev.dc.html`
+- Decidir um lançamento: `telas/JanelaT.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-415 — API: Ajuste de saldo, parcelas e reembolso
+- PULSO-TASK-416 — Tela: Ajuste de saldo, parcelas e reembolso

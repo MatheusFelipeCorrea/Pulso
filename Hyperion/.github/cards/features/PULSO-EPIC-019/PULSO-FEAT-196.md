@@ -26,3 +26,16 @@ categories:
 - [ ] Quiz exige respostas (RF-472)
 - [ ] Conquistas por quantidade só com lançamentos de mais de 24h (RF-474)
 - [ ] Sincronização fora do ranking semanal (RF-475)
+
+## 🎨 Protótipo
+
+- Pulou demais no quiz: `telas/GmQp.dc.html`
+- Hoje em branco: `telas/GmBranco.dc.html`
+- Desafios e ranking ligado: `telas/GmDes.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-480 — API: Desafios e XP justos
+- PULSO-TASK-481 — Tela: Desafios e XP justos

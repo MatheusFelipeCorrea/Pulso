@@ -85,6 +85,26 @@ categories:
 - Nenhum segredo no repositório; chaves só no `.env` e no Render
 - A resposta da IA é exibida como texto puro (sem HTML)
 
+## 🎨 Protótipo
+
+- Assistente: `telas/Assistente.dc.html`
+- Pergunta de um período: `telas/AsPer.dc.html`
+- Sem inteligência artificial: `telas/AsSem.dc.html`
+- Mudar e apagar: `telas/AsCor.dc.html`
+- Criar meta e o que se repete: `telas/AsCria.dc.html`
+- E se eu cortar?: `telas/AsCorte.dc.html`
+- O que eu lembro: `telas/AsLem.dc.html`
+- Guardar um recado e valor estranho: `telas/AsMem.dc.html`
+- A conversa do Pulsinho: `telas/Papo.dc.html`
+- Falando: `telas/AsVoz.dc.html`
+- Conferindo o que falou: `telas/AsVoz2.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- A IA entende a pergunta, o sistema faz a conta, a pessoa confirma
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-108
@@ -109,4 +129,5 @@ categories:
 - Ampliado em 24/12/2026 com conversas estilo ChatGPT (30 dias) e mais 3 features, 6 tasks (RF-217–222, RN-183–185)
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - Nada neste épico. Entrega da Sprint-10 concluída; o card de acompanhamento das fases que faltam é o PULSO-EPIC-017

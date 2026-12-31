@@ -30,6 +30,14 @@ Como usuário, eu quero ajustar o Pulso do meu jeito em um lugar só.
 - O interruptor da gamificação usa `PATCH /api/gamification/preferencias` e mantém a confirmação ao desligar
 - Perfil e Configurações voltam aos menus
 
+## 🎨 Protótipo
+
+- Configurações: `telas/Configuracoes.dc.html`
+- Ligar e desligar módulos: `telas/CaModulos.dc.html`
+- Configurações (celular): `telas/CelConfiguracoes.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
 ## 🔗 Sub-issues
 
 - PULSO-TASK-298 — Tela /settings

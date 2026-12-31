@@ -24,3 +24,14 @@ categories:
 
 - [ ] Comparar até o mesmo dia do período anterior, na tela e nas exportações (RF-453)
 - [ ] Ignorar pendentes e agendados (RF-454)
+
+## 🎨 Protótipo
+
+- Relatórios: `telas/Relatorios.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-470 — API: Números justos
+- PULSO-TASK-471 — Tela: Números justos

@@ -30,3 +30,21 @@ categories:
 - [ ] Permitir informar cotações de seguro e revisão de um veículo antes da compra e usá-las no comparativo (segunda fase) — RF-276
 - [ ] Registrar a venda e ver o custo total, da compra à venda — RF-277
 - [ ] Custos de transferência, emplacamento e vistoria na simulação — RF-278
+
+## 🎨 Protótipo
+
+- Comparar: `telas/VeComp.dc.html`
+- Simular troca: `telas/VeTroca.dc.html`
+- Vale a pena ter carro?: `telas/VeVale.dc.html`
+- A moto, com financiamento: `telas/VeMoto.dc.html`
+- Vendi: `telas/VeVender.dc.html`
+- Comparar (celular): `telas/CelVeComp.dc.html`
+- Simular troca (celular): `telas/CelVeTroca.dc.html`
+- Vale a pena? (celular): `telas/CelVeVale.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-369 — API: Comparar, trocar e financiar
+- PULSO-TASK-370 — Tela: Comparar, trocar e financiar

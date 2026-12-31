@@ -73,6 +73,33 @@ categories:
 | Importação | `categorySuggestionUtils` compartilhado com import |
 | Cron | `recurringTransactions.js` — 00:05 diário |
 
+## 🎨 Protótipo
+
+- Transações: `telas/Transacoes.dc.html`
+- Decidir um lançamento: `telas/JanelaT.dc.html`
+- Com conta atrasada: `telas/TrAtras.dc.html`
+- O que se repete: `telas/Repete.dc.html`
+- Agendar e repetir: `telas/TrRepetir.dc.html`
+- O que se repete: `telas/TrRepete.dc.html`
+- Valor que muda: `telas/TrQuanto.dc.html`
+- Só essa ou as próximas: `telas/TrSerie.dc.html`
+- Lançou o salário à mão: `telas/TrSal.dc.html`
+- Nova transação: `telas/Janela.dc.html`
+- Parece repetido: `telas/TrDup.dc.html`
+- Várias de uma vez: `telas/TrLote.dc.html`
+- Categorias: `telas/Categorias.dc.html`
+- Ajustar saldo: `telas/TrAjuste.dc.html`
+- Me devolveram: `telas/TrDev.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- As tags saem do Pulso
+- Não haverá foto de comprovante
+- Lembrete com valor e conta agendada viram uma coisa só
+- Nada é lançado sozinho, nem débito automático
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-012
@@ -94,5 +121,6 @@ categories:
 - Receitas, despesas, transferências, categorias, tags, recorrência, filtros, busca e sugestão de categoria
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - FEAT-159 e FEAT-160 primeiro, depois FEAT-161 a 163
 - FEAT-164 na fase 2

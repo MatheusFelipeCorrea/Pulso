@@ -57,6 +57,23 @@ categories:
 | Notificações | Tipos `ALERTA_ORCAMENTO` e `ORCAMENTO_ESTOURADO`; link `/budget` |
 | Config. financeira | `rendaMensalPlanejada` (Módulo 10) — aviso RN-059 só dispara se renda > 0 |
 
+## 🎨 Protótipo
+
+- Orçamento: `telas/Orcamento.dc.html`
+- Dia 1, dezembro fechou: `telas/OrVira.dc.html`
+- Fechar dezembro e arrumar janeiro: `telas/OrFe.dc.html`
+- Deixar janeiro pronto antes: `telas/OrFe0.dc.html`
+- Dia 12, com aviso de ritmo: `telas/OrMeio.dc.html`
+- Posso comprar isso?: `telas/OrPc.dc.html`
+- Quanto resta, na hora de lançar: `telas/OrTr.dc.html`
+- Avisos do orçamento: `telas/OrAv.dc.html`
+- Ajustar limites: `telas/Limites.dc.html`
+- Teto do mês: `telas/OrTe.dc.html`
+- Mover limite, só nesse mês: `telas/OrMv.dc.html`
+- Começar pelo 50/30/20: `telas/Or50.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-046
@@ -70,6 +87,7 @@ categories:
 - PULSO-FEAT-213
 - PULSO-FEAT-214
 - PULSO-FEAT-215
+- PULSO-FEAT-270
 
 ## 📋 Resumo
 
@@ -78,5 +96,6 @@ categories:
 - Hierarquia Epic → 6 Features → 12 Tasks definida
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - Revisão dez/2026: PULSO-FEAT-211 a 215
 - Configuração de renda mensal (Módulo 10 / RNF-NOVO-N2) — evolução futura

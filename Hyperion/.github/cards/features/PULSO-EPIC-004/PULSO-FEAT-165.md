@@ -29,3 +29,19 @@ categories:
 - [ ] Retirada com motivo, sem apagar histórico (RF-355)
 - [ ] Transferência entre metas (RF-365)
 - [ ] Registrar a despesa a partir do guardado ao realizar o objetivo (RF-366)
+- [ ] A Poupança fica separada das metas, porque não é uma meta
+
+## 🎨 Protótipo
+
+- Guardar dinheiro: `telas/Guardar.dc.html`
+- Tirar, com motivo: `telas/MtTirar.dc.html`
+- Usar o dinheiro: `telas/MtUsar.dc.html`
+- Excluir com dinheiro dentro: `telas/MtExcl.dc.html`
+- Meta pronta pra usar: `telas/MtPronta.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-419 — API: Dinheiro guardado e uso do valor
+- PULSO-TASK-420 — Tela: Dinheiro guardado e uso do valor

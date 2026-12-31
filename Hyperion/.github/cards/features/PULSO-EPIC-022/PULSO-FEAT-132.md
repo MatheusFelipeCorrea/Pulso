@@ -30,3 +30,15 @@ Como usuário, eu quero marcar quem me deve em uma compra feita no meu cartão.
 - [ ] Cada parcela gera a cobrança correspondente em Dívidas
 - [ ] Cancelar ou estornar a compra ajusta as cobranças em aberto
 - [ ] A parte dos outros não conta como gasto meu
+
+## 🎨 Protótipo
+
+- Nova compra parcelada e dividida: `telas/CtCompra.dc.html`
+- Emprestei o cartão: `telas/DdCar.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-353 — API: Compra dividida com outras pessoas
+- PULSO-TASK-354 — Tela: Compra dividida com outras pessoas

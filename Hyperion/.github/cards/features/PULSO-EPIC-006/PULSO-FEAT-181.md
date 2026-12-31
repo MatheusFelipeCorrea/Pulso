@@ -1,6 +1,6 @@
 ---
 card_id: "PULSO-FEAT-181"
-title: "Correções de repetição e avisos"
+title: "Ajustes de repetição e avisos"
 status: "Backlog"
 type: "Feature"
 priority: "High"
@@ -16,7 +16,7 @@ categories:
   - "Regra de Negócio"
 ---
 
-# [FEATURE] Correções de repetição e avisos
+# [FEATURE] Ajustes de repetição e avisos
 
 > **Contexto:** Épico PULSO-EPIC-006 · revisão de dez/2026 · RF-412 a RF-415
 
@@ -26,3 +26,15 @@ categories:
 - [ ] Repetições aparecem nos meses futuros (RF-413)
 - [ ] Dias 29 a 31 usam o último dia do mês (RF-414)
 - [ ] Aviso não se perde se o dia exato passar (RF-415)
+
+## 🎨 Protótipo
+
+- Calendário, com conta atrasada: `telas/ClTudo.dc.html`
+- Só essa ou as próximas: `telas/ClEsc.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-450 — API: Ajustes de repetição e avisos
+- PULSO-TASK-451 — Tela: Ajustes de repetição e avisos

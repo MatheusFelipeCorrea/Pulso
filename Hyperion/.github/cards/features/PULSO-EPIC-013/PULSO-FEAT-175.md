@@ -26,3 +26,19 @@ categories:
 - [ ] Útil ou não útil, com dispensa (RF-409)
 - [ ] Aviso na hora, respeitando as preferências de notificação (RF-410)
 - [ ] Retrospectiva do ano, fase 2 (RF-411)
+
+## 🎨 Protótipo
+
+- Por que esse numero: `telas/PorQue.dc.html`
+- Insights, com alguns escondidos: `telas/AsEsc.dc.html`
+- Por quê? (celular): `telas/CelAsPq.dc.html`
+- A retrospectiva: `telas/Retro.dc.html`
+- Seu 2026, Abertura: `telas/AsR0.dc.html`
+- Seu 2026, Pra compartilhar: `telas/AsR8.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-439 — API: Insights que explicam e avisam
+- PULSO-TASK-440 — Tela: Insights que explicam e avisam

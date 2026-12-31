@@ -28,3 +28,17 @@ categories:
 - [ ] Somar ao empréstimo (RF-656)
 - [ ] Abater sem dinheiro (RF-657)
 - [ ] Juntar dívidas (RF-658)
+
+## 🎨 Protótipo
+
+- Dívida em partes: `telas/DdDet.dc.html`
+- Combinou outra data: `telas/DdDat.dc.html`
+- Pagou de outro jeito: `telas/DdOut.dc.html`
+- Dívida em partes (celular): `telas/CelDdD.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-544 — API: Acordos
+- PULSO-TASK-545 — Tela: Acordos

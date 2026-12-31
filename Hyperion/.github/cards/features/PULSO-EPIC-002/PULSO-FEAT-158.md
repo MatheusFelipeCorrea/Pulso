@@ -26,3 +26,14 @@ categories:
 - [ ] Acerto pendente da casa (RF-329)
 - [ ] Custo do mês e próxima manutenção do veículo (RF-268)
 - [ ] Cada bloco aparece só para quem usa o módulo
+
+## 🎨 Protótipo
+
+- Dashboard: `telas/Carteira.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-405 — API: Blocos dos novos módulos
+- PULSO-TASK-406 — Tela: Blocos dos novos módulos

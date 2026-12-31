@@ -25,3 +25,16 @@ categories:
 - [ ] Marcos de 25%, 50% e 75% (RF-362)
 - [ ] Anotação de onde o dinheiro está (RF-363)
 - [ ] Modelos de meta (RF-364)
+
+## 🎨 Protótipo
+
+- Nova meta: `telas/NovaMeta.dc.html`
+- Metade do caminho: `telas/MtMarco.dc.html`
+- Desenhos pra meta: `telas/DsMeta.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-425 — API: Criar e acompanhar
+- PULSO-TASK-426 — Tela: Criar e acompanhar

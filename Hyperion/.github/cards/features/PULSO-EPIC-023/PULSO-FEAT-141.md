@@ -26,3 +26,16 @@ categories:
 - [ ] Assistente deve registrar abastecimentos em linguagem natural (ex.: "abasteci 150 com 28 litros, 45.300 km") — RF-267
 - [ ] Exibir custo do mês e próxima manutenção no dashboard e nos insights, alertando quando o consumo piorar — RF-268
 - [ ] Permitir dividir o custo de uma carona ou viagem com o grupo (segunda fase) — RF-271
+
+## 🎨 Protótipo
+
+- Dashboard: `telas/Carteira.dc.html`
+- Insights: `telas/Insights.dc.html`
+- Viagens e moedas: `telas/Viagens.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-371 — API: Integrações: viagens, dashboard, insights e assistente
+- PULSO-TASK-372 — Tela: Integrações: viagens, dashboard, insights e assistente

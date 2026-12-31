@@ -26,3 +26,17 @@ categories:
 - [ ] Histórico e desfazer (RF-701)
 - [ ] Transferências e fatura (RF-705)
 - [ ] Conferir o saldo (RF-714)
+- [ ] Nada é gravado sem a confirmação do usuário
+
+## 🎨 Protótipo
+
+- Confere antes de entrar: `telas/ImCon.dc.html`
+- Resumo e desfazer: `telas/ImFim.dc.html`
+- Importações feitas: `telas/ImFei.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-562 — API: Confiança na importação
+- PULSO-TASK-563 — Tela: Confiança na importação

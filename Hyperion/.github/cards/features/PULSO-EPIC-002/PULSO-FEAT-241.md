@@ -27,3 +27,15 @@ categories:
 - [ ] Compartilhar para o Pulso (RF-719)
 - [ ] Guardar o arquivo (RF-720)
 - [ ] Resumo pós-importação (RF-721)
+
+## 🎨 Protótipo
+
+- Importar extrato: `telas/Extrato.dc.html`
+- Resumo e desfazer: `telas/ImFim.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-568 — API: Importação fase 2
+- PULSO-TASK-569 — Tela: Importação fase 2

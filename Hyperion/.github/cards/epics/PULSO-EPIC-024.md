@@ -46,6 +46,44 @@ categories:
 
 Compra no cartão marcada como da casa depende do PULSO-EPIC-022. O veículo compartilhado está no PULSO-EPIC-023 (RF-275).
 
+## 🎨 Protótipo
+
+- Casa: `telas/Casa.dc.html`
+- Novo espaço, o tipo: `telas/CaCriar.dc.html`
+- Novo espaço, o jeito de organizar: `telas/CaCriar2.dc.html`
+- Novo espaço, as pessoas: `telas/CaCriar3.dc.html`
+- Chamar alguém: `telas/CaChamar.dc.html`
+- Sair da casa: `telas/CaSair.dc.html`
+- Nenhum espaço: `telas/CaVazio.dc.html`
+- Só você na casa: `telas/CaSo.dc.html`
+- Quem não administra: `telas/CaMembro.dc.html`
+- Pessoas: `telas/CaGente.dc.html`
+- Gastos: `telas/CaGastos.dc.html`
+- Novo gasto da casa: `telas/CaGasto.dc.html`
+- Um gasto por dentro: `telas/CaDet.dc.html`
+- Gasto contestado: `telas/CaCont.dc.html`
+- Ajustes: `telas/CaAjuste.dc.html`
+- O seu exemplo, num casal: `telas/CaCasal.dc.html`
+- O acerto do seu exemplo: `telas/CaCasalA.dc.html`
+- Contas fixas: `telas/CaFixas.dc.html`
+- Acerto: `telas/CaAcerto.dc.html`
+- Fechar o mês: `telas/CaFechar.dc.html`
+- Pagar o acerto: `telas/CaPix.dc.html`
+- Acerto pendente: `telas/CaFechado.dc.html`
+- Tudo pago: `telas/CaQuite.dc.html`
+- Repasse a quem paga: `telas/CaRepasse.dc.html`
+- Resumo: `telas/CaResumo.dc.html`
+- Caixinha e metas: `telas/CaCaixa.dc.html`
+- Colocar na caixinha: `telas/CaPoe.dc.html`
+- Família com caixinha: `telas/CaMae.dc.html`
+- Dependente e mesada: `telas/CaMaeG.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- Não há modo de escolher o que a outra pessoa vê: a privacidade é por lançamento
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-143 — Espaço: criação, membros e saída
@@ -56,3 +94,4 @@ Compra no cartão marcada como da casa depende do PULSO-EPIC-022. O veículo com
 - PULSO-FEAT-148 — Orçamento, metas, caixinha e resumo
 - PULSO-FEAT-149 — Avisos do espaço
 - PULSO-FEAT-150 — Dependentes, mesada, assistente e lista de compras
+- PULSO-FEAT-271 — Rotina da casa, aluguel e consumo

@@ -79,6 +79,22 @@ A recomendação abaixo é a que os cards assumem.
 
 121 (perfil) → 122 (segurança) → 123 (Google) → 124 (modo e receitas) → 125 (configurações e menus) → 126 (excluir conta)
 
+## 🎨 Protótipo
+
+- Perfil: `telas/Perfil.dc.html`
+- Configurações: `telas/Configuracoes.dc.html`
+- Escolher foto: `telas/Foto.dc.html`
+- Segurança: `telas/SgCfg.dc.html`
+- A janela da conta: `telas/Conta.dc.html`
+- Definir senha: `telas/SgDef.dc.html`
+- Só com o Google: `telas/SgSoG.dc.html`
+- Entrevista, o que entra: `telas/EnCom1.dc.html`
+- Ligar e desligar módulos: `telas/CaModulos.dc.html`
+- Confirmar exclusão: `telas/Excluir.dc.html`
+- Notificações: `telas/Notificacoes.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-121 — Meu Perfil: identidade, dados pessoais e foto
@@ -95,4 +111,5 @@ A recomendação abaixo é a que os cards assumem.
 - Tema claro/escuro (RF-076) e liga/desliga da gamificação (RF-078)
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - Todo o restante

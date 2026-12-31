@@ -26,3 +26,16 @@ categories:
 - [ ] Resumo para o Imposto de Renda (RF-463)
 - [ ] Filtros salvos (RF-464)
 - [ ] Partes do PDF (RF-470)
+
+## 🎨 Protótipo
+
+- Imposto de Renda: `telas/RlIr.dc.html`
+- Exportar: `telas/RlExp.dc.html`
+- Imposto de Renda (celular): `telas/CelRlIr.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-478 — API: Recursos da fase 2
+- PULSO-TASK-479 — Tela: Recursos da fase 2

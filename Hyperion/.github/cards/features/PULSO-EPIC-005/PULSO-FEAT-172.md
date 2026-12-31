@@ -27,3 +27,19 @@ categories:
 - [ ] IOF e taxas ajustáveis (RF-380)
 - [ ] Pago e a pagar (RF-388)
 - [ ] Quanto pode gastar por dia (RF-389)
+
+## 🎨 Protótipo
+
+- Viajando, quanto dá pra gastar hoje: `telas/VgLa.dc.html`
+- Gasto na moeda de lá: `telas/VgGasto.dc.html`
+- Gastos, com passagem paga pela meta: `telas/VgPago.dc.html`
+- Comprei, como pagou: `telas/VgPaga.dc.html`
+- Passagem comprada, e ônibus e trem: `telas/VgOnibus.dc.html`
+- Gastos (celular): `telas/CelVgGastos.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-433 — API: Durante a viagem
+- PULSO-TASK-434 — Tela: Durante a viagem

@@ -8,7 +8,7 @@
 Como usuário cadastrado, quero entrar com email (ou nome) e senha e manter minha sessão entre visitas sem expor tokens no navegador, para usar o Pulso com segurança.
 
 ## Critérios de Aceite (alto nível)
-- [x] Login com email ou nome de usuário + senha; exige `verificado=true` (`403` caso contrário).
+- [x] Login com email + senha; exige `verificado=true` (`403` caso contrário).
 - [x] Access JWT de 15 min e refresh de 7 dias (30 dias com "Lembrar-me"), entregues em cookies httpOnly `pulso_access` / `pulso_refresh`; o corpo traz só `{ user }`.
 - [x] `POST /api/auth/refresh` rotaciona o refresh (single-use) e responde `{ ok: true }`.
 - [x] Reapresentar refresh já revogado revoga toda a sessão do usuário e retorna `401`.

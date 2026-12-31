@@ -66,6 +66,30 @@ categories:
 | Planejamento de Compra | `ItemPlanejamentoCompra.metaId` vinculável (RF-137) |
 | Grupos | Metas compartilhadas em epic separado (`MetaGrupo`) |
 
+## 🎨 Protótipo
+
+- Metas: `telas/Metas.dc.html`
+- Guardar dinheiro: `telas/Guardar.dc.html`
+- Tirar, com motivo: `telas/MtTirar.dc.html`
+- Usar o dinheiro: `telas/MtUsar.dc.html`
+- Excluir com dinheiro dentro: `telas/MtExcl.dc.html`
+- Meta pronta pra usar: `telas/MtPronta.dc.html`
+- Nova meta: `telas/NovaMeta.dc.html`
+- Meta completa: `telas/MetaCompleta.dc.html`
+- Dar um jeito na atrasada: `telas/MtJeito.dc.html`
+- Distribuir nas metas: `telas/MtDistr.dc.html`
+- Virou o mês, sobrou: `telas/MtVirada.dc.html`
+- Distribuir nas metas: `telas/Distribui.dc.html`
+- Metade do caminho: `telas/MtMarco.dc.html`
+- Desenhos pra meta: `telas/DsMeta.dc.html`
+- Rendeu: `telas/MtRende.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- A Poupança fica separada das metas
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-018
@@ -85,5 +109,6 @@ categories:
 - Metas, aportes, progresso, sugestão mensal, pausa, conclusão e reserva de emergência
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - FEAT-165 e FEAT-166 primeiro, depois FEAT-167 e FEAT-168
 - FEAT-169 na fase 2

@@ -50,6 +50,42 @@ categories:
 
 Depende do PULSO-EPIC-022 para marcar o veículo em compras no cartão, e do módulo de casal/família para o veículo compartilhado.
 
+## 🎨 Protótipo
+
+- Veículos: `telas/Veiculos.dc.html`
+- Novo veículo: `telas/VeNovo.dc.html`
+- Novo veículo, os custos: `telas/VeNovo2.dc.html`
+- Buscar veículo: `telas/VeBusca.dc.html`
+- Buscar veículo, ano, km e preço: `telas/VeBusca2.dc.html`
+- Quanto vale na FIPE: `telas/VeValor.dc.html`
+- Nenhum veículo: `telas/VeVazio.dc.html`
+- FIPE fora do ar: `telas/VeFora.dc.html`
+- Cadastro com a FIPE fora: `telas/VeForaN.dc.html`
+- Veículo vendido: `telas/VeVend.dc.html`
+- Quanto custa de verdade: `telas/VeCustos.dc.html`
+- Abasteci: `telas/VeGasto.dc.html`
+- Valores escondidos: `telas/VeOculto.dc.html`
+- Abastecimentos: `telas/VeUso.dc.html`
+- Atualizar quilometragem: `telas/VeKm.dc.html`
+- Sem histórico ainda: `telas/VeSemh.dc.html`
+- Manutenção e documentos: `telas/VeManut.dc.html`
+- Fiz uma manutenção: `telas/VeFiz.dc.html`
+- Manutenção atrasada: `telas/VeAtras.dc.html`
+- Cartão de emergência: `telas/VeSos.dc.html`
+- Colocar telefone: `telas/VeSos2.dc.html`
+- Ficha e comprar de novo: `telas/VeFicha.dc.html`
+- Comprar de novo: `telas/VeCompra.dc.html`
+- Comparar: `telas/VeComp.dc.html`
+- Simular troca: `telas/VeTroca.dc.html`
+- Vale a pena ter carro?: `telas/VeVale.dc.html`
+- A moto, com financiamento: `telas/VeMoto.dc.html`
+- Vendi: `telas/VeVender.dc.html`
+- Dashboard: `telas/Carteira.dc.html`
+- Insights: `telas/Insights.dc.html`
+- Viagens e moedas: `telas/Viagens.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-135 — Veículos: cadastro e valor FIPE
@@ -60,3 +96,4 @@ Depende do PULSO-EPIC-022 para marcar o veículo em compras no cartão, e do mó
 - PULSO-FEAT-140 — Comparar, trocar e financiar
 - PULSO-FEAT-141 — Integrações: viagens, dashboard, insights e assistente
 - PULSO-FEAT-142 — Dossiê de venda, trabalho e veículo compartilhado
+- PULSO-FEAT-276 — Quanto custa ir até lá

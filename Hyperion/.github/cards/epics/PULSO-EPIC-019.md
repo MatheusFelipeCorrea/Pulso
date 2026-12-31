@@ -98,6 +98,31 @@ Marcos de streak dão XP pela conquista correspondente (sem bônus duplicado).
 - XP idempotente: o mesmo evento nunca conta duas vezes
 - Nada pode quebrar nas telas existentes; o que falhar é comentado, não apagado
 
+## 🎨 Protótipo
+
+- Gamificação: `telas/Gamificacao.dc.html`
+- Pulou demais no quiz: `telas/GmQp.dc.html`
+- Hoje em branco: `telas/GmBranco.dc.html`
+- Desafios e ranking ligado: `telas/GmDes.dc.html`
+- E ontem, gastou?: `telas/GmOntem.dc.html`
+- Sequência em pausa: `telas/GmPausa.dc.html`
+- Usei um protetor: `telas/GmProt.dc.html`
+- Pausar: `telas/GmJp.dc.html`
+- Extrato de XP: `telas/GmJx.dc.html`
+- Escolher o desafio: `telas/GmJd.dc.html`
+- Ligar e desligar fica só aqui: `telas/GmJa.dc.html`
+- Ranking começa desligado: `telas/GmDes0.dc.html`
+- Coleção, molduras e trilha: `telas/GmCol.dc.html`
+- Desafiar alguém: `telas/GmJn.dc.html`
+- Treinar as que errou: `telas/GmQt.dc.html`
+- A retrospectiva: `telas/Retro.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- Ligar e desligar fica só em Configurações; ranking começa desligado
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-103
@@ -120,4 +145,5 @@ Marcos de streak dão XP pela conquista correspondente (sem bônus duplicado).
 - Fica para a Fase 4: perguntas do quiz geradas por IA (provedor registrado e desligado)
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - Revisão dez/2026: PULSO-FEAT-196 a 200

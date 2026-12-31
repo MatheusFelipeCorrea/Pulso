@@ -25,3 +25,16 @@ categories:
 - [ ] Termos e aceite (RF-811)
 - [ ] Consentimento da leitura (RF-812)
 - [ ] Alertas de falha (RF-813)
+
+## 🎨 Protótipo
+
+- Google, o aceite dos termos: `telas/EnGoogle.dc.html`
+- Termos: `telas/Termos.dc.html`
+- Termos (celular): `telas/CelTermos.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-586 — API: Termos, consentimento e saúde do sistema
+- PULSO-TASK-587 — Tela: Termos, consentimento e saúde do sistema

@@ -26,7 +26,18 @@ Como usuário, eu quero ver o que se repete no cartão e quanto ele me custa.
 
 ## ✅ Critérios de aceite
 
-- [ ] Assinatura lançada sozinha todo mês (primeira fase)
+- [ ] Assinatura aparece todo mês para confirmar, nada é lançado sozinho (primeira fase)
 - [ ] Total de assinaturas por mês e por ano
 - [ ] Anuidade, juros e IOF separados, com o custo anual
 - [ ] Cashback e pontos anotados à mão
+
+## 🎨 Protótipo
+
+- Cartões: `telas/Cartoes.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-355 — API: Assinaturas e custo do cartão
+- PULSO-TASK-356 — Tela: Assinaturas e custo do cartão

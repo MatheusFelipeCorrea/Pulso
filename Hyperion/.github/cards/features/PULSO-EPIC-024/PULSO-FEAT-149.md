@@ -23,3 +23,14 @@ categories:
 ## ✅ Critérios de aceite
 
 - [ ] Avisos do espaço, desligáveis um a um — RF-298
+
+## 🎨 Protótipo
+
+- Ajustes: `telas/CaAjuste.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-387 — API: Avisos do espaço
+- PULSO-TASK-388 — Tela: Avisos do espaço

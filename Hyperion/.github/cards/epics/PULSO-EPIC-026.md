@@ -31,6 +31,16 @@ categories:
 
 **Propostas a confirmar:** janela de 2 minutos para juntar avisos; dois avisos do mesmo app contam como duas compras; itens ignorados aparecem no histórico só com motivo e hora, sem conteúdo.
 
+## 🎨 Protótipo
+
+- Pulso no celular: `telas/Celular.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+**Decisões do protótipo (30/12/2026)**
+
+- Sem lojas de aplicativos; telas iguais às versões de celular do protótipo
+
 ## 🔗 Sub-issues
 
 - PULSO-FEAT-242
@@ -48,6 +58,7 @@ categories:
 - A API já aceita token no cabeçalho
 
 ### ⏳ Pendente
+- Codar o que o protótipo aprovado em 30/12/2026 trouxe (features em Backlog)
 - Ondas: dia a dia, notificações, controle, juntos, o resto
 - Primeiro FEAT-242 a 244, depois 245 e 246
 - Coletar textos reais de notificação

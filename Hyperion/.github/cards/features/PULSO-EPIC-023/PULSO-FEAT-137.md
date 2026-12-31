@@ -27,3 +27,18 @@ categories:
 - [ ] Registrar o tipo de combustível (flex, gasolina, álcool, diesel, GNV, elétrico ou híbrido) — RF-259
 - [ ] Indicar se compensa álcool ou gasolina pelo consumo do veículo (segunda fase) — RF-270
 - [ ] Lembrete para atualizar a quilometragem — RF-279
+
+## 🎨 Protótipo
+
+- Abastecimentos: `telas/VeUso.dc.html`
+- Atualizar quilometragem: `telas/VeKm.dc.html`
+- Sem histórico ainda: `telas/VeSemh.dc.html`
+- Abastecimentos (celular): `telas/CelVeUso.dc.html`
+- Abasteci (celular): `telas/CelVeGasto.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-363 — API: Abastecimento, consumo e quilometragem
+- PULSO-TASK-364 — Tela: Abastecimento, consumo e quilometragem

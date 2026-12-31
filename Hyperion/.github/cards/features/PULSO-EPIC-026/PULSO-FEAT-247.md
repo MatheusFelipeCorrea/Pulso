@@ -28,3 +28,15 @@ categories:
 - [ ] Atalho rápido do Android (RF-727)
 - [ ] Atualização sem novo APK (RF-731)
 - [ ] Compartilhar comprovante (RF-754)
+- [ ] Sem lojas: Android por APK na homepage; o iOS depende de decidir a forma de distribuir
+- [ ] No computador o Pulso é só o site, sem programa para instalar
+
+## 🎨 Protótipo
+
+- Home (celular): `telas/CelHome.dc.html`
+
+Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo é a referência final do visual e do comportamento.
+
+## 🔗 Sub-issues
+
+- PULSO-TASK-575 — Aplicativo: Praticidade e distribuição
