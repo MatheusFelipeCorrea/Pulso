@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-EPIC-028"
 title: "Redesign do front"
-status: "Backlog"
+status: "Done"
 type: "Epic"
 priority: "Highest"
 sprint: null
@@ -77,6 +77,7 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- As 11 features codadas, testadas e revisadas em 31/12/2026
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

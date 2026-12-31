@@ -10,8 +10,8 @@ A numeração das Fases 0–10 abaixo é o roadmap original do produto. O plano 
 
 O protótipo aprovado está em [05-Prototipos/Redesign](../../05-Prototipos/Redesign/README.md). Ordem sugerida para codar:
 
-1. **Base do redesign** — PULSO-EPIC-028, da base visual aos componentes e ao menu
-2. **Telas atuais no visual novo** — PULSO-EPIC-028, começando por Início e Transações
+1. **Base do redesign** — PULSO-EPIC-028, da base visual aos componentes e ao menu (pronto)
+2. **Telas atuais no visual novo** — PULSO-EPIC-028, começando por Início e Transações (pronto)
 3. **Ajustes de cada módulo** — as features "Ajustes" dos épicos 002 a 012, junto com a tela correspondente
 4. **Contas a confirmar e previsão** — PULSO-FEAT-159, 182 e 224, base de quase tudo que vem depois
 5. **Módulos sem back** — Cartões (022), Trabalho (029), Mercado (030), Fechar o mês, E se? e Lixeira (031), Veículos (023) e Casa (024)
