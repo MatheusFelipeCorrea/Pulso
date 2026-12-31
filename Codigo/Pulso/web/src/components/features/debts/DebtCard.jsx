@@ -106,29 +106,17 @@ export function DebtCard({ divida, onView, onEdit, onSettle, onDelete, onPayment
         </div>
       ) : null}
       <footer>
-        <button
-          type="button"
-          className="btn-heroi btn-heroi--claro"
-          aria-label={`Registrar pagamento de ${nome}`}
-          onClick={() => onPayment?.(divida)}
-        >
+        <button type="button" className="btn-heroi btn-heroi--claro" onClick={() => onPayment?.(divida)}>
           {recebe ? 'Recebi' : 'Paguei'}
+          <span className="sr-only"> {recebe ? `de ${nome}` : `pra ${nome}`}</span>
         </button>
-        <button
-          type="button"
-          className="btn-heroi"
-          aria-label={`Quitar dívida de ${nome}`}
-          onClick={() => onSettle?.(divida)}
-        >
+        <button type="button" className="btn-heroi" onClick={() => onSettle?.(divida)}>
           Quitar
+          <span className="sr-only"> tudo com {nome}</span>
         </button>
-        <button
-          type="button"
-          className="btn-heroi"
-          aria-label={`Ver detalhes de ${nome}`}
-          onClick={() => onView?.(divida)}
-        >
+        <button type="button" className="btn-heroi" onClick={() => onView?.(divida)}>
           Histórico
+          <span className="sr-only"> com {nome}</span>
         </button>
       </footer>
     </li>

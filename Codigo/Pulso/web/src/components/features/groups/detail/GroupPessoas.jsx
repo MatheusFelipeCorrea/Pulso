@@ -40,7 +40,7 @@ export function GroupPessoas({ grupo, isAdmin, onInvite, onRemoveMember, onChang
                     variant="secondary"
                     size="sm"
                     loading={loadingId === m.id}
-                    aria-label={admin ? `Tirar ${nome} de admin` : `Tornar ${nome} admin`}
+                    aria-label={admin ? `Tirar de admin: ${nome}` : `Virar admin: ${nome}`}
                     onClick={() => tentar(onChangeRole(m.id, admin ? 'MEMBRO' : 'ADMIN'))}
                   >
                     {admin ? 'Tirar de admin' : 'Virar admin'}

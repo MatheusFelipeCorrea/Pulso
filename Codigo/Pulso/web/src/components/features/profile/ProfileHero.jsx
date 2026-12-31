@@ -33,11 +33,7 @@ function Placar() {
     },
   ]
   return (
-    <Link
-      to="/achievements"
-      className="perfil-placar"
-      aria-label={`Ver conquistas. ${itens.map((i) => `${i.valor} ${i.nome}`).join(', ')}`}
-    >
+    <Link to="/achievements" className="perfil-placar">
       {itens.map(({ Icone, valor, nome }) => (
         <span key={nome}>
           <Icone size={20} aria-hidden="true" />
@@ -45,6 +41,7 @@ function Placar() {
           {nome}
         </span>
       ))}
+      <b className="sr-only">Ver conquistas</b>
     </Link>
   )
 }

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-267"
 title: "Qualidade e limpeza do front"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null
@@ -28,11 +28,11 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ## ✅ Critérios de aceite
 
-- [ ] Acessibilidade conferida por teste
-- [ ] Fotos de cada tela no CI
-- [ ] Velocidade
-- [ ] Tirar o visual antigo
-- [ ] Nenhuma função que existe hoje deixa de funcionar
+- [x] Acessibilidade conferida por teste
+- [x] Fotos de cada tela no CI
+- [x] Velocidade
+- [x] Tirar o visual antigo
+- [x] Nenhuma função que existe hoje deixa de funcionar
 
 ## 🔗 Sub-issues
 
@@ -45,6 +45,7 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Acessibilidade, fotos, velocidade e limpeza conferidas no CI
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

@@ -14,11 +14,6 @@ export function limparNomeGrupoMembro(nome) {
     .replace(/\s{2,}/g, ' ')
 }
 
-export function formatGrupoMembroDisplayNome(nome, souEu = false) {
-  const base = limparNomeGrupoMembro(nome) || String(nome ?? '').trim()
-  return souEu ? `${base} (você)` : base
-}
-
 export function formatGroupActivity(iso) {
   if (!iso) return 'Sem atividade recente'
   const date = typeof iso === 'string' ? parseISO(iso) : iso

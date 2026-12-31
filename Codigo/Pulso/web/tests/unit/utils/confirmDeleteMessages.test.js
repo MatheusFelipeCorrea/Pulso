@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  deleteAccountMessage,
-  deleteGenericMessage,
   deleteGoalMessage,
   deleteGroupMessage,
   deleteRecurringTransactionMessage,
@@ -22,7 +20,6 @@ describe('confirmDeleteMessages', () => {
     expect(deleteReminderMessage('Pagar fatura')).toContain('excluído permanentemente')
     expect(deleteGroupMessage('Time A')).toContain('some pra todo mundo')
     expect(leaveGroupMessage('Time A')).toContain('sai do grupo')
-    expect(deleteGenericMessage('Item')).toContain('não pode ser desfeita')
   })
 
   it('avisa na mãe recorrente que "só esta" pode encerrar a série (BUG-06)', () => {
@@ -33,7 +30,4 @@ describe('confirmDeleteMessages', () => {
     expect(deleteRecurringTransactionMessage('Assinatura')).toContain('O histórico anterior será mantido')
   })
 
-  it('retorna mensagem de exclusão de conta', () => {
-    expect(deleteAccountMessage()).toContain('TODOS os seus dados')
-  })
 })

@@ -9,7 +9,6 @@ import {
   rotuloFiltro,
   serieAtravessaAnos,
   somarMeses,
-  tomVariacao,
 } from '@/utils/reportUtils.js'
 
 // PULSO-TASK-248: utilitários da tela de relatórios (PULSO-FEAT-101).
@@ -67,23 +66,6 @@ describe('reportUtils', () => {
 
     it('ano inteiro', () => {
       expect(rotuloFiltro({ periodo: 'ano', mes: '2026-12', ano: '2025' })).toBe('2025')
-    })
-  })
-
-  describe('tomVariacao', () => {
-    it('receita ou saldo subindo é positivo', () => {
-      expect(tomVariacao(10)).toBe('positivo')
-      expect(tomVariacao(-10)).toBe('negativo')
-    })
-
-    it('despesa subindo é negativa (tom inverso)', () => {
-      expect(tomVariacao(10, { inverso: true })).toBe('negativo')
-      expect(tomVariacao(-10, { inverso: true })).toBe('positivo')
-    })
-
-    it('sem variação ou sem base é neutro', () => {
-      expect(tomVariacao(0)).toBe('neutro')
-      expect(tomVariacao(null)).toBe('neutro')
     })
   })
 

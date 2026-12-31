@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { cn } from '../../../utils/cn.js'
 import {
   getProgressFillPercent,
@@ -31,8 +32,11 @@ export const ProgressBar = ({
   helperText,
   layout = 'default',
   className,
-  id,
+  id: idDeFora,
+  'aria-label': ariaLabel,
 }) => {
+  const gerado = useId()
+  const id = idDeFora ?? gerado
   const percent = getProgressPercent(value, max)
   const fillPercent = getProgressFillPercent(value, max)
   const resolvedVariant = resolveProgressVariant({ value, max, variant, colorMode })
@@ -47,12 +51,10 @@ export const ProgressBar = ({
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={value}
+        aria-label={label ? undefined : (ariaLabel ?? 'Progresso')}
         aria-labelledby={label ? `${id}-label` : undefined}
       >
-        <div
-          className={progressBarFillVariants({ variant: resolvedVariant })}
-          style={{ width: `${fillPercent}%` }}
-        />
+        <div className={progressBarFillVariants({ variant: resolvedVariant })} style={{ width: `${fillPercent}%` }} />
       </div>
       {showLabel && layout !== 'xp' && (
         <span className="shrink-0 text-sm font-semibold tabular-nums text-[var(--ds-color-text)]">
@@ -68,10 +70,7 @@ export const ProgressBar = ({
         {(label || (showLabel && layout === 'labeled')) && (
           <div className="mb-2 flex items-baseline justify-between gap-2">
             {label && (
-              <span
-                id={id ? `${id}-label` : undefined}
-                className="text-sm text-[var(--ds-color-text-secondary)]"
-              >
+              <span id={id ? `${id}-label` : undefined} className="text-sm text-[var(--ds-color-text-secondary)]">
                 {label}
               </span>
             )}
@@ -86,9 +85,7 @@ export const ProgressBar = ({
         {(helperText || healthLabel) && (
           <div className="mt-1.5 flex justify-between gap-2 text-xs text-[var(--ds-color-text-secondary)]">
             {healthLabel && (
-              <span className={cn('font-medium', `ds-progress-label--${resolvedVariant}`)}>
-                {healthLabel}
-              </span>
+              <span className={cn('font-medium', `ds-progress-label--${resolvedVariant}`)}>{healthLabel}</span>
             )}
             {helperText && <span className="ml-auto">{helperText}</span>}
           </div>
@@ -102,9 +99,5 @@ export const ProgressBar = ({
     )
   }
 
-  return (
-    <div className={cn('ds-progress-root w-full', className)}>
-      {barRow}
-    </div>
-  )
+  return <div className={cn('ds-progress-root w-full', className)}>{barRow}</div>
 }

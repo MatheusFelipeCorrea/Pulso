@@ -1,8 +1,5 @@
 import { cva } from 'class-variance-authority'
 
-/** Layout only — cores/estados em base.css (.ds-radio-circle) */
-export const radioCircleVariants = cva('ds-radio-circle')
-
 export const radioDotVariants = cva('ds-radio-dot')
 
 export const radioCardVariants = cva(

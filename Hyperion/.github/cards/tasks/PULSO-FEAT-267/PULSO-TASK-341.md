@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-341"
 title: "Acessibilidade conferida por teste"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null
@@ -33,8 +33,8 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Zero falha séria ou crítica
-- [ ] O teste roda no CI
+- [x] Zero falha séria ou crítica
+- [x] O teste roda no CI
 
 ## 🔗 Depende de
 
@@ -44,6 +44,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- axe em todas as rotas, nos dois temas e larguras, sem falha séria; cinco percursos só com teclado; roda no CI
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

@@ -40,12 +40,6 @@ export async function listarConquistas(options = {}) {
   return data
 }
 
-/** Desafios mensais já encerrados e o atual. */
-export async function listarDesafios({ limite = 12 } = {}, options = {}) {
-  const { data } = await api.get('/gamification/desafios', { ...axiosConfig(options), params: { limite } })
-  return data
-}
-
 export async function obterPreferencias(options = {}) {
   const { data } = await api.get('/gamification/preferencias', axiosConfig(options))
   return data

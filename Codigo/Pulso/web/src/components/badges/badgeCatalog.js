@@ -72,26 +72,3 @@ export function registerBadgeKind(kind, definition) {
 export function getBadgeDefinition(kind) {
   return runtimeCatalog[kind] ?? null
 }
-
-/** Normaliza payload da API / formulário de criação de badge */
-export function normalizeBadgeDefinition(input) {
-  if (!input) return null
-  if (typeof input === 'string') return getBadgeDefinition(input)
-
-  const kind = input.kind ?? input.id ?? input.codigo
-  const fromCatalog = kind ? runtimeCatalog[kind] : null
-
-  if (fromCatalog) {
-    return { ...fromCatalog, ...input, kind }
-  }
-
-  return {
-    label: input.label ?? input.nome ?? '',
-    icon: input.icon ?? input.icone ?? 'Tag',
-    variant: input.variant ?? 'default',
-    shape: input.shape ?? 'pill',
-    appearance: input.appearance,
-    color: input.color ?? input.cor,
-    kind,
-  }
-}

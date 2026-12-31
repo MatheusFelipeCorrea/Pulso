@@ -4,7 +4,6 @@ import {
   codigoGrupoCompleto,
   formatarCodigoGrupoInput,
   formatGrupoCodigoDisplay,
-  formatGrupoInviteLinkDisplay,
   normalizarCodigoGrupo,
 } from '@/utils/groupInvite.js'
 
@@ -27,10 +26,4 @@ describe('groupInvite', () => {
     expect(formatGrupoCodigoDisplay('pulso-x7k2m9qa')).toBe('PULSO-X7K2M9QA')
   })
 
-  it('formata link de convite para exibição', () => {
-    expect(formatGrupoInviteLinkDisplay('PULSO-AB12CD34')).toMatch(/\/groups\/join\/PULSO-AB12CD34$/)
-    expect(formatGrupoInviteLinkDisplay('https://pulsoapp.com/groups?convite=PULSO-AB12CD34')).toBe(
-      'pulsoapp.com/groups/join/PULSO-AB12CD34'
-    )
-  })
 })

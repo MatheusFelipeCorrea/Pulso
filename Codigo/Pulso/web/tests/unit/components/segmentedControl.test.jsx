@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
-import { TruncatedText } from '@/design-system/components/data-display/TruncatedText/TruncatedText.jsx'
 
 const OPCOES = [
   { value: 'semana', label: 'Semana' },
@@ -75,14 +74,5 @@ describe('SegmentedControl', () => {
     const grupo = screen.getByRole('radiogroup', { name: 'Saldo' })
     expect(screen.getByRole('radio', { name: 'A' }).parentElement).toBe(grupo)
     expect(screen.getByRole('radio', { name: 'B' }).parentElement).toHaveClass('ds-segmented__tooltip')
-  })
-})
-
-describe('TruncatedText', () => {
-  it('renderiza o texto no elemento pedido sem title nativo', () => {
-    render(<TruncatedText as="p" className="x" text="Mercado Central" />)
-    const el = screen.getByText('Mercado Central')
-    expect(el.tagName).toBe('P')
-    expect(el).not.toHaveAttribute('title')
   })
 })

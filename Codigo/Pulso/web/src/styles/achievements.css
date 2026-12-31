@@ -721,3 +721,19 @@
 .ach-promo[data-reduzido='true'] .ach-promo__texto > * {
   opacity: 1;
 }
+
+@media (max-width: 767px) {
+  .ach-promo {
+    overflow: hidden;
+  }
+
+  .ach-promo__palco {
+    width: min(320px, 86vw);
+    height: min(320px, 86vw);
+  }
+
+  .ach-promo__raios {
+    width: min(520px, 140vw);
+    height: min(520px, 140vw);
+  }
+}

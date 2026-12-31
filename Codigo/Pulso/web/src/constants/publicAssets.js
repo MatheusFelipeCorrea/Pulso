@@ -4,9 +4,9 @@
  */
 export const publicAssets = {
   brand: {
-    logoLight: '/brand/LogoMClaro.png',
-    logoDark: '/brand/LogoMEscuro.png',
-    icon: '/brand/PulsoIcon.png',
+    logoLight: '/brand/LogoMClaro.webp',
+    logoDark: '/brand/LogoMEscuro.webp',
+    icon: '/brand/PulsoIcon.webp',
     favicon: '/brand/PulsoIcon.ico',
   },
 }

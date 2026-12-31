@@ -93,7 +93,7 @@ export function PurchaseItemCard({
           <span>
             Juntando em <b>{meta.nome}</b>
           </span>
-          <ProgressBar value={Number(meta.valorAtual)} max={Number(meta.valorAlvo)} size="md" />
+          <ProgressBar value={Number(meta.valorAtual)} max={Number(meta.valorAlvo)} size="md" aria-label={`Guardado na meta ${meta.nome}`} />
           <span>
             {formatCurrency(Number(meta.valorAtual))} de {formatCurrency(Number(meta.valorAlvo))}
           </span>

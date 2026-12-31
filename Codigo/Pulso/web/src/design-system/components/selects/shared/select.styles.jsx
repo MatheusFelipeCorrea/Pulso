@@ -39,9 +39,6 @@ export const selectTriggerButtonVariants = cva('ds-select-trigger', {
   defaultVariants: { multiline: false },
 })
 
-/** @deprecated use selectTriggerContainerVariants */
-export const selectTriggerVariants = selectTriggerContainerVariants
-
 export const selectDropdownVariants = cva('ds-select-dropdown')
 
 export const selectOptionVariants = cva('ds-select-option', {

@@ -78,10 +78,13 @@ export function ExpenseSplitCard({ divisao, onView, onEdit, onDelete, onMarcarPa
                   variant="secondary"
                   size="sm"
                   loading={marcandoId === p.id}
-                  aria-label={`Marcar ${p.nome} como pago`}
                   onClick={() => onMarcarPago?.(divisao, p)}
                 >
                   {euPaguei ? 'Recebi' : p.ehOrganizador ? 'Paguei' : 'Pagou'}
+                  <span className="sr-only">
+                    {' '}
+                    {euPaguei ? `de ${p.nome}` : p.ehOrganizador ? 'minha parte' : `, ${p.nome}`}
+                  </span>
                 </Button>
               )}
             </li>

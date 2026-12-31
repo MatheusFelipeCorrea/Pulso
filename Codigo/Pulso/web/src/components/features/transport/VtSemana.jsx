@@ -53,13 +53,11 @@ export function VtSemana({ usos, onUsar }) {
                   </span>
                 </span>
               ) : (
-                <button
-                  type="button"
-                  className="vt-semana__dia"
-                  aria-label={`${fala}. Anotar uso`}
-                  onClick={() => onUsar(data)}
-                >
-                  {conteudo}
+                <button type="button" className="vt-semana__dia" onClick={() => onUsar(data)}>
+                  <span className="sr-only">{fala}. Anotar uso</span>
+                  <span aria-hidden="true" className="vt-semana__dentro">
+                    {conteudo}
+                  </span>
                 </button>
               )}
             </li>

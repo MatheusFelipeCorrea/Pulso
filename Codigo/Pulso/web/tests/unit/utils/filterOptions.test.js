@@ -20,7 +20,6 @@ import {
   CATEGORIA_FILTRO_NOME_PREFIX,
   categoriaFilterOptions,
   categoriaToSelectOption,
-  recursoFilterOptions,
   recursoSelectOptions,
   recursoToSelectOption,
   tagSuggestions,
@@ -68,15 +67,6 @@ describe('utils/filterOptions', () => {
   })
 
   it('preserva opção TODOS sem ícone em filtros de recurso', () => {
-    expect(
-      recursoFilterOptions([
-        { value: 'TODOS', label: 'Todos' },
-        { value: 'VR', label: 'Vale' },
-      ])
-    ).toEqual([
-      { value: 'TODOS', label: 'Todos' },
-      { value: 'VR', label: 'Vale', icon: 'icon:Wallet:16', iconColor: '#00AA00' },
-    ])
     expect(recursoSelectOptions([{ value: 'XYZ', label: 'Outro' }])).toEqual([
       { value: 'XYZ', label: 'Outro' },
     ])

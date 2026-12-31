@@ -4,47 +4,48 @@ import { ToastProvider } from './design-system/components/feedback/Toast/ToastCo
 import { AuthBootstrap } from './components/routing/AuthBootstrap'
 import { ProtectedRoute, GuestRoute } from './components/routing/ProtectedRoute'
 import { CarregandoTela } from './components/routing/CarregandoTela.jsx'
-import { telaSobDemanda } from './utils/telaSobDemanda.js'
+import { useTituloDaPagina } from './hooks/useTituloDaPagina.js'
+import {
+  MainLayout,
+  DesignSystemDemo,
+  Register,
+  RegisterEmailSent,
+  AuthCallback,
+  VerifyEmail,
+  Login,
+  ForgotPassword,
+  ForgotPasswordEmailSent,
+  ResetPassword,
+  ResetPasswordSuccess,
+  TermsOfUse,
+  PrivacyPolicy,
+  NotFound,
+  DashboardPage,
+  AchievementsPage,
+  TransactionsPage,
+  TransportVoucherPage,
+  BudgetPage,
+  CalendarPage,
+  DebtsPage,
+  GoalsPage,
+  TripsPage,
+  TripDetailPage,
+  GroupsPage,
+  GroupDetailPage,
+  NotificationsPage,
+  GroupJoinRedirect,
+  PurchasePlanningPage,
+  ExpenseSplitPage,
+  ReportsPage,
+  InsightsPage,
+  ChatbotPage,
+  Profile,
+  SettingsPage,
+} from './telas.js'
 import LandingPage from './pages/LandingPage'
 
-// Cada tela é um pacote à parte: quem abre a homepage não baixa a área logada
-const MainLayout = telaSobDemanda(() => import('./components/layouts/MainLayout/MainLayout.jsx'))
-const DesignSystemDemo = telaSobDemanda(() => import('./pages/DesignSystemDemo'))
-const Register = telaSobDemanda(() => import('./pages/Register'))
-const RegisterEmailSent = telaSobDemanda(() => import('./pages/RegisterEmailSent'))
-const AuthCallback = telaSobDemanda(() => import('./pages/AuthCallback'))
-const VerifyEmail = telaSobDemanda(() => import('./pages/VerifyEmail'))
-const Login = telaSobDemanda(() => import('./pages/Login'))
-const ForgotPassword = telaSobDemanda(() => import('./pages/ForgotPassword'))
-const ForgotPasswordEmailSent = telaSobDemanda(() => import('./pages/ForgotPasswordEmailSent'))
-const ResetPassword = telaSobDemanda(() => import('./pages/ResetPassword'))
-const ResetPasswordSuccess = telaSobDemanda(() => import('./pages/ResetPasswordSuccess'))
-const TermsOfUse = telaSobDemanda(() => import('./pages/TermsOfUse'))
-const PrivacyPolicy = telaSobDemanda(() => import('./pages/PrivacyPolicy'))
-const NotFound = telaSobDemanda(() => import('./pages/NotFound'))
-const DashboardPage = telaSobDemanda(() => import('./pages/DashboardPage'))
-const AchievementsPage = telaSobDemanda(() => import('./pages/AchievementsPage'))
-const TransactionsPage = telaSobDemanda(() => import('./pages/TransactionsPage'))
-const TransportVoucherPage = telaSobDemanda(() => import('./pages/TransportVoucherPage'))
-const BudgetPage = telaSobDemanda(() => import('./pages/BudgetPage'))
-const CalendarPage = telaSobDemanda(() => import('./pages/CalendarPage'))
-const DebtsPage = telaSobDemanda(() => import('./pages/DebtsPage'))
-const GoalsPage = telaSobDemanda(() => import('./pages/GoalsPage'))
-const TripsPage = telaSobDemanda(() => import('./pages/TripsPage'))
-const TripDetailPage = telaSobDemanda(() => import('./pages/TripDetailPage'))
-const GroupsPage = telaSobDemanda(() => import('./pages/GroupsPage'))
-const GroupDetailPage = telaSobDemanda(() => import('./pages/GroupDetailPage'))
-const NotificationsPage = telaSobDemanda(() => import('./pages/NotificationsPage'))
-const GroupJoinRedirect = telaSobDemanda(() => import('./pages/GroupJoinRedirect'))
-const PurchasePlanningPage = telaSobDemanda(() => import('./pages/PurchasePlanningPage'))
-const ExpenseSplitPage = telaSobDemanda(() => import('./pages/ExpenseSplitPage'))
-const ReportsPage = telaSobDemanda(() => import('./pages/ReportsPage'))
-const InsightsPage = telaSobDemanda(() => import('./pages/InsightsPage'))
-const ChatbotPage = telaSobDemanda(() => import('./pages/ChatbotPage'))
-const Profile = telaSobDemanda(() => import('./pages/Profile'))
-const SettingsPage = telaSobDemanda(() => import('./pages/SettingsPage'))
-
 function App() {
+  useTituloDaPagina()
   return (
     <ToastProvider>
       <AuthBootstrap>
@@ -79,7 +80,7 @@ function App() {
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/termos" element={<TermsOfUse />} />
             <Route path="/privacidade" element={<PrivacyPolicy />} />
-            <Route path="/design-system" element={<DesignSystemDemo />} />
+            {DesignSystemDemo ? <Route path="/design-system" element={<DesignSystemDemo />} /> : null}
 
             {/* Área logada */}
             <Route element={<ProtectedRoute />}>

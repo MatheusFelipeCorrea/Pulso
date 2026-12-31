@@ -47,11 +47,3 @@ export function deleteGroupMessage(nome) {
 export function leaveGroupMessage(nome) {
   return `Você sai do grupo "${nome}". Com o código dá pra entrar de novo.`
 }
-
-export function deleteGenericMessage(nome) {
-  return `"${nome}" será excluído permanentemente. Esta ação não pode ser desfeita.`
-}
-
-export function deleteAccountMessage() {
-  return 'Sua conta e TODOS os seus dados serão excluídos permanentemente. Esta ação não pode ser desfeita.'
-}

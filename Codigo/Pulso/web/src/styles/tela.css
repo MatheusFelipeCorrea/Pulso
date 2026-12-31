@@ -1387,3 +1387,11 @@ section:has(> .titulo-parte) {
 .tela__acoes .voltar {
   justify-content: center;
 }
+
+/* link solto dentro do fundo cheio não some na cor dele */
+.heroi p a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

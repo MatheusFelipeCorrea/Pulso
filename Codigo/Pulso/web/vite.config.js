@@ -30,6 +30,19 @@ export default defineConfig(({ mode }) => ({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Sem isto cada ícone e cada função de data vira um arquivo: dezenas de pedidos para abrir uma tela
+        codeSplitting: {
+          groups: [
+            { name: 'icones', test: /node_modules[\\/]lucide-react/ },
+            { name: 'datas', test: /node_modules[\\/]date-fns/ },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.js'],

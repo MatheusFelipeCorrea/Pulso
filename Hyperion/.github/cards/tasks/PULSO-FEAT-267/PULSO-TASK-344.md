@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-344"
 title: "Tirar o visual antigo"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null
@@ -34,8 +34,8 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] O build e os testes passam
-- [ ] Nenhum import sem uso
+- [x] O build e os testes passam
+- [x] Nenhum import sem uso
 
 ## 🔗 Depende de
 
@@ -45,6 +45,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Componentes, estilos e testes sem uso apagados; /design-system só na máquina de quem desenvolve
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

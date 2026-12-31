@@ -1,4 +1,4 @@
-import { MESES_LONGOS, RECURSO_RELATORIO, REPORT_PERIODOS, formatMesEixo, somarMeses } from '@/utils/reportUtils.js'
+import { RECURSO_RELATORIO, REPORT_PERIODOS, formatMesEixo, somarMeses } from '@/utils/reportUtils.js'
 
 export const SEM_MOVIMENTO = 'Sem movimentações neste período'
 
@@ -30,11 +30,6 @@ export function formatDataBR(data) {
 /** "Dez/2026" a partir de "2026-12". */
 export function formatMesLongo(mes) {
   return `${formatMesEixo(mes)}/${mes.slice(0, 4)}`
-}
-
-export function nomeMesCompleto(mes) {
-  const [a, m] = mes.split('-').map(Number)
-  return `${MESES_LONGOS[m - 1]} de ${a}`
 }
 
 export function rotuloRecurso(recurso, recursoDestino) {

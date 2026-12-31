@@ -1,6 +1,5 @@
 import { TRIP_COUNTRY_ENTRIES } from './tripCountryImages.js'
 import { TRIP_BRAZIL_CITY_ENTRIES } from './tripBrazilCityCatalog.js'
-import { CURRENCY_COUNTRY_CODE, getCountryFlagUrl } from './tripFlagImages.js'
 import {
   buildCommonsSearchQueries,
   buildGeoWikiTitles,
@@ -74,30 +73,6 @@ function findBestKeywordEntry(entries, destino) {
   return bestEntry
 }
 
-function findCountryMatch(normalizedDestino) {
-  return findBestKeywordEntry(TRIP_COUNTRY_ENTRIES, normalizedDestino)
-}
-
-function getIsoFromCountryEntry(entry) {
-  if (!entry) return null
-  const iso = entry.keywords.find((keyword) => /^[a-z]{2}$/i.test(String(keyword).trim()))
-  return iso ? iso.toUpperCase() : null
-}
-
-export function resolveCountryCode(destino, destinoMeta, moeda) {
-  if (destinoMeta?.countryCode) {
-    return String(destinoMeta.countryCode).toUpperCase()
-  }
-
-  for (const part of parseDestinationParts(destino)) {
-    const iso = getIsoFromCountryEntry(findCountryMatch(normalizeDestinationText(part)))
-    if (iso) return iso
-  }
-
-  const fromCurrency = CURRENCY_COUNTRY_CODE[String(moeda ?? '').toUpperCase()]
-  return fromCurrency ?? null
-}
-
 function findBrazilCityEntry(destino, destinoMeta) {
   const candidates = [destinoMeta?.label, destino].filter(Boolean)
   for (const text of candidates) {
@@ -154,22 +129,10 @@ export function collectPlaceWikipediaTitles(destino, destinoMeta) {
   return [...new Set(titles.filter(Boolean))]
 }
 
-export function collectWikipediaTitles(destino, destinoMeta) {
-  return collectPlaceWikipediaTitles(destino, destinoMeta)
-}
-
-export function getTripCurrencyImage(moeda) {
-  return getCountryFlagUrl(CURRENCY_COUNTRY_CODE[String(moeda ?? '').toUpperCase()])
-}
-
 /** Imagem salva na API; null enquanto o card resolve assincronamente. */
 export function getTripDestinationImage(destino, moeda, destinoMeta) {
   const url = destinoMeta?.coverImageUrl
   return url ? repairWikiThumbUrl(url) : null
-}
-
-export function getTripDestinationImageFallback() {
-  return TRIP_FALLBACK_IMAGE
 }
 
 /**

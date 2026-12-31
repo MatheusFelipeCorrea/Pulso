@@ -3,12 +3,6 @@ import { ptBR } from 'date-fns/locale'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { calcValorMensalSugerido, calcValorSemanalSugerido } from './goalBalanceUtils.js'
 
-export function getGoalProgressVariant(status) {
-  if (status === 'CONCLUIDA') return 'success'
-  if (status === 'PAUSADA') return 'warning'
-  return 'primary'
-}
-
 export function formatGoalDeadline(prazo) {
   if (!prazo) return 'Sem prazo'
   return format(parseISO(prazo), 'dd/MM/yyyy', { locale: ptBR })

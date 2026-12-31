@@ -71,13 +71,15 @@ export function CalendarMonthGrid({ monthDate, selectedDate, dias = {}, onSelect
               tabIndex={escolhido || !selectedDate ? 0 : -1}
               aria-pressed={escolhido}
               aria-current={eHoje ? 'date' : undefined}
-              aria-label={[`${eHoje ? 'Hoje, ' : ''}${format(dia, "d 'de' MMMM", { locale: ptBR })}`, falar(marca)]
-                .filter(Boolean)
-                .join(': ')}
               className={cn('cal-dia', escolhido && 'cal-dia--escolhido', eHoje && 'cal-dia--hoje')}
               onClick={() => onSelectDay?.(dia)}
             >
-              <span className="cal-dia__topo">
+              <span className="sr-only">
+                {[`${eHoje ? 'Hoje, ' : ''}${format(dia, "d 'de' MMMM", { locale: ptBR })}`, falar(marca)]
+                  .filter(Boolean)
+                  .join(': ')}
+              </span>
+              <span className="cal-dia__topo" aria-hidden="true">
                 <b>{format(dia, 'd')}</b>
                 {resultado ? (
                   <small className={resultado > 0 ? 'cal-dia__entrou' : undefined}>
@@ -86,7 +88,7 @@ export function CalendarMonthGrid({ monthDate, selectedDate, dias = {}, onSelect
                   </small>
                 ) : null}
               </span>
-              <span className="cal-dia__marcas">
+              <span className="cal-dia__marcas" aria-hidden="true">
                 {MARCAS.filter((m) => marca[m.campo]).map(({ campo, cor, Icone }) => (
                   <Tile key={campo} cor={cor} tamanho={24}>
                     <Icone size={14} />

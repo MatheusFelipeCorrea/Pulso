@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
   getReminderMarkLabel,
-  getReminderMarkShortLabel,
   getReminderSaveFeedback,
   reminderHasPayment,
 } from '@/utils/reminderUtils.js'
@@ -20,7 +19,6 @@ describe('utils/reminderUtils', () => {
     expect(getReminderMarkLabel({ valor: 100 })).toBe('Marcar como pago')
     expect(getReminderMarkLabel({ valor: 100 }, { short: true })).toBe('Marcar pago')
     expect(getReminderMarkLabel({ valor: null })).toBe('Marcar como feito')
-    expect(getReminderMarkShortLabel({ valor: null })).toBe('Marcar feito')
   })
 
   describe('getReminderSaveFeedback (BUG-11)', () => {

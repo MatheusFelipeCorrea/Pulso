@@ -12,10 +12,6 @@ export function getReminderMarkLabel(item, { short = false } = {}) {
   return short ? 'Marcar feito' : 'Marcar como feito'
 }
 
-export function getReminderMarkShortLabel(item) {
-  return getReminderMarkLabel(item, { short: true })
-}
-
 /**
  * Toast após salvar um lembrete. Usa o `sincronizado` devolvido pela API
  * (o sync com o Google pode falhar sem erro HTTP).

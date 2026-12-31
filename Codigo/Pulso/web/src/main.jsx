@@ -4,6 +4,7 @@ import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router-dom'
 import { store } from './store'
 import App from './App'
+import { adiantarTela } from './telas.js'
 import { AppErrorBoundary } from './components/AppErrorBoundary.jsx'
 import { ThemeProvider } from './components/ThemeProvider.jsx'
 // Letras servidas pelo próprio site
@@ -16,6 +17,8 @@ import './design-system/styles/components.css'
 import './design-system/styles/animations.css'
 import './styles/globals.css'
 import './styles/publico.css'
+
+adiantarTela()
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>

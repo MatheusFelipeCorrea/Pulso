@@ -36,4 +36,9 @@ export const abrirTela = async (importar, recarregar = () => window.location.rel
   }
 }
 
-export const telaSobDemanda = (importar) => lazy(() => abrirTela(importar))
+/** `adiantar` começa a baixar antes de a tela aparecer; falha ali não importa, porque a abertura tenta de novo. */
+export const telaSobDemanda = (importar) =>
+  Object.assign(
+    lazy(() => abrirTela(importar)),
+    { adiantar: () => importar().catch(() => {}) }
+  )

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   agruparPorCategoria,
   contadoresPorCategoria,
-  desbloqueadasRecentes,
   filtrarConquistas,
   formatarData,
   formatarDataHora,
@@ -26,7 +25,6 @@ describe('achievementsView', () => {
   })
 
   it('recentes: mais novas primeiro; próximas: maior progresso primeiro', () => {
-    expect(desbloqueadasRecentes(CATALOGO).map((c) => c.codigo)).toEqual(['META_2', 'PRIMEIRA_TRANSACAO'])
     expect(proximasConquistas(CATALOGO).map((c) => c.codigo)).toEqual(['SEQUENCIA_7', 'META_1'])
   })
 

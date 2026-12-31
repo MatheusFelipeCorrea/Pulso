@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-342"
 title: "Fotos de cada tela no CI"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null
@@ -31,7 +31,7 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Mudança visual sem querer barra o PR
+- [x] Mudança visual sem querer barra o PR
 
 ## 🔗 Depende de
 
@@ -41,6 +41,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- 164 fotos de referência com dados e relógio fixos; diferença barra o PR
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

@@ -17,18 +17,6 @@ export const COMPROMETIMENTO_NIVEL = {
   ARRISCADO: 'arriscado',
 }
 
-export const COMPROMETIMENTO_COLORS = {
-  [COMPROMETIMENTO_NIVEL.SAUDAVEL]: '#22C55E',
-  [COMPROMETIMENTO_NIVEL.ATENCAO]: '#F59E0B',
-  [COMPROMETIMENTO_NIVEL.ARRISCADO]: '#EF4444',
-}
-
-export const COMPROMETIMENTO_LABELS = {
-  [COMPROMETIMENTO_NIVEL.SAUDAVEL]: 'Saudável',
-  [COMPROMETIMENTO_NIVEL.ATENCAO]: 'Atenção',
-  [COMPROMETIMENTO_NIVEL.ARRISCADO]: 'Arriscado',
-}
-
 export const CATEGORIA_LABELS = {
   ELETRONICOS: 'Eletrônicos',
   CASA_ELETRODOMESTICOS: 'Casa & Eletrodomésticos',
@@ -47,15 +35,6 @@ export const CATEGORIA_OPTIONS = [
   { value: 'OUTROS', label: CATEGORIA_LABELS.OUTROS },
 ]
 
-export const CATEGORIA_SEGMENTS = [
-  { key: 'ELETRONICOS', color: '#3B82F6', label: CATEGORIA_LABELS.ELETRONICOS },
-  { key: 'CASA_ELETRODOMESTICOS', color: '#7C3AED', label: CATEGORIA_LABELS.CASA_ELETRODOMESTICOS },
-  { key: 'VESTUARIO', color: '#EC4899', label: CATEGORIA_LABELS.VESTUARIO },
-  { key: 'VEICULO', color: '#06B6D4', label: CATEGORIA_LABELS.VEICULO },
-  { key: 'ACESSORIOS', color: '#F59E0B', label: CATEGORIA_LABELS.ACESSORIOS },
-  { key: 'OUTROS', color: '#94A3B8', label: CATEGORIA_LABELS.OUTROS },
-]
-
 const CATEGORIA_ICON_MAP = {
   ELETRONICOS: { icon: 'Smartphone', color: '#3B82F6' },
   CASA_ELETRODOMESTICOS: { icon: 'Home', color: '#7C3AED' },
@@ -67,13 +46,6 @@ const CATEGORIA_ICON_MAP = {
 
 export function getCategoryIconConfig(categoria) {
   return CATEGORIA_ICON_MAP[categoria] ?? CATEGORIA_ICON_MAP.OUTROS
-}
-
-export function formatMesesParaComprar(meses) {
-  if (meses === 0) return 'Meta atingida'
-  if (meses == null) return 'Sem sobra mensal'
-  if (meses === 1) return '1 mês'
-  return `${meses} meses`
 }
 
 export function formatComprometimentoPercentual(percentual) {

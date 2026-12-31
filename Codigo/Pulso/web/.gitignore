@@ -36,3 +36,6 @@ dist-ssr
 
 # Coverage de testes
 coverage/
+# Testes no navegador
+playwright-report/
+test-results/

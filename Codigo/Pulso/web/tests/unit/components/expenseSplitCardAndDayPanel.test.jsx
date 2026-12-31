@@ -30,10 +30,10 @@ describe('ExpenseSplitCard', () => {
     const onMarcarPago = vi.fn()
     render(<ExpenseSplitCard divisao={divisao} onMarcarPago={onMarcarPago} />)
 
-    fireEvent.click(screen.getByRole('button', { name: /marcar ana como pago/i }))
+    fireEvent.click(screen.getByRole('button', { name: /ana$/i }))
 
     expect(onMarcarPago).toHaveBeenCalledWith(divisao, divisao.participantes[0])
-    expect(screen.queryByRole('button', { name: /marcar bruno como pago/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /bruno$/i })).not.toBeInTheDocument()
   })
 
   it('indica quando todos já acertaram', () => {

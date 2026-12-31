@@ -119,7 +119,3 @@ export function resolveBadgeIcon(iconName, { size = 'md' } = {}) {
   const dim = typeof size === 'number' ? size : (ICON_SIZES[size] ?? 14)
   return <Icon size={dim} aria-hidden />
 }
-
-export function listRegisteredBadgeIcons() {
-  return Object.keys(ICON_REGISTRY)
-}

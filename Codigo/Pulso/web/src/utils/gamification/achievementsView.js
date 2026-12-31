@@ -7,10 +7,7 @@ export const percentual = (progresso) => {
   return Math.max(0, Math.min(100, (Number(progresso.atual) / Number(progresso.alvo)) * 100))
 }
 
-const porDataDesc = (a, b) => String(b.desbloqueadaEm).localeCompare(String(a.desbloqueadaEm))
 const porProgressoDesc = (a, b) => percentual(b.progresso) - percentual(a.progresso) || a.ordem - b.ordem
-
-export const desbloqueadasRecentes = (catalogo = []) => catalogo.filter((c) => c.desbloqueada).sort(porDataDesc)
 
 /** As bloqueadas mais perto de sair, com maior progresso primeiro. */
 export const proximasConquistas = (catalogo = []) => catalogo.filter((c) => !c.desbloqueada).sort(porProgressoDesc)

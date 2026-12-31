@@ -37,8 +37,15 @@ Abre em `http://localhost:5173`. A API deve estar em `http://localhost:3333/api`
 - **Planejamento de Compra** (`/purchase-planning`) — lista de desejos e prazo estimado
 - **Notificações** — sino no layout (orçamento, lembretes, dívidas, grupos, metas)
 - Termos de uso e política de privacidade
-- Demo do design system em `/design-system`
+- Catálogo dos componentes em `/design-system`, só com `npm run dev`
 
-## Em desenvolvimento (placeholder)
+## Testes no navegador
 
-Pós-login o destino padrão é **`/transactions`** (`DEFAULT_AUTHENTICATED_ROUTE`). Placeholders no menu: `/dashboard`, `/reports`, `/insights`, `/chatbot`, `/achievements`, `/profile`, `/settings`.
+```bash
+npm run test:e2e   # acessibilidade, teclado, fotos e velocidade, com dados fixos e sem API
+npm run fotos      # refaz as fotos de referência depois de uma mudança visual proposital
+```
+
+O CI usa a imagem `mcr.microsoft.com/playwright` na mesma versão do `package.json`. Ao subir a versão do
+Playwright, troque nos dois lugares e refaça as fotos. As fotos são feitas em Linux: no Windows, rode dentro
+dessa imagem com o Docker, porque a letra é desenhada diferente.

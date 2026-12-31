@@ -1,18 +1,8 @@
 import { mascararValor } from '@/design-system/utils/valoresOcultos.js'
-import { format, parseISO } from 'date-fns'
+import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { TRIP_EXPENSE_CATEGORY_MAP } from '@/utils/tripExpenseCategories.js'
-
-export function formatTripDetailDate(iso) {
-  if (!iso) return ''
-  try {
-    const formatted = format(parseISO(iso), 'LLL/yyyy', { locale: ptBR })
-    return formatted.charAt(0).toUpperCase() + formatted.slice(1).replace('.', '')
-  } catch {
-    return ''
-  }
-}
 
 export function formatTripRateUpdatedAt(iso) {
   if (!iso) return null

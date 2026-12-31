@@ -421,7 +421,7 @@ button.btn-success,
 
 /* DANGER */
 .btn-danger {
-  background-color: color-mix(in srgb, var(--ds-color-danger) 13%, var(--ds-color-card-bg));
+  background-color: color-mix(in srgb, var(--ds-color-danger) 10%, var(--ds-color-card-bg));
   color: var(--ds-color-danger);
 }
 
@@ -549,7 +549,7 @@ button.iconbtn-success,
 }
 
 .iconbtn-danger {
-  background-color: color-mix(in srgb, var(--ds-color-danger) 13%, var(--ds-color-card-bg));
+  background-color: color-mix(in srgb, var(--ds-color-danger) 10%, var(--ds-color-card-bg));
   color: var(--ds-color-danger);
 }
 

@@ -55,7 +55,7 @@ describe('Calendário, mês', () => {
       />
     )
     const dia = screen.getByRole('button', { name: /10 de dezembro/ })
-    expect(dia.getAttribute('aria-label')).toMatch(/entrou R\$\s*50,00, saiu R\$\s*20,00, 1 lembrete/)
+    expect(dia.textContent).toMatch(/entrou R\$\s*50,00, saiu R\$\s*20,00, 1 lembrete/)
     expect(dia).toHaveAttribute('aria-pressed', 'true')
   })
 

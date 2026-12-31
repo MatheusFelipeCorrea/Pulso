@@ -37,7 +37,3 @@ export function calcMesesAtePrazo(prazo) {
   if (!prazo) return null
   return Math.max(1, differenceInMonths(startOfDay(new Date(prazo)), startOfDay(new Date())))
 }
-
-export function podeReceberAporte(meta) {
-  return meta?.status === 'ATIVA'
-}

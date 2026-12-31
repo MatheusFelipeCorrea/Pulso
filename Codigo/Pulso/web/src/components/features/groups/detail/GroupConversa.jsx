@@ -60,38 +60,40 @@ export function GroupConversa({
   return (
     <section className="ds-card conversa" aria-label="Conversa do grupo">
       {mensagens.length ? (
-        <ul ref={lista} className="conversa__lista" tabIndex={0} role="log" aria-label="Mensagens">
-          {hasOlder ? (
-            <li className="conversa__antes">
-              <Button
-                variant="ghost"
-                size="sm"
-                loading={loadingOlder}
-                onClick={() => {
-                  alturaAntes.current = lista.current?.scrollHeight ?? 0
-                  onLoadOlder?.()
-                }}
-              >
-                Ver mensagens antigas
-              </Button>
-            </li>
-          ) : null}
-          {mensagens.map((m, i) => {
-            const minha = Boolean(meuId) && m.usuarioId === meuId
-            const nome = nomeNoGrupo({ nome: m.nome, souEu: minha })
-            const seguida = mensagens[i - 1]?.usuarioId === m.usuarioId && Boolean(m.usuarioId)
-            return (
-              <li key={m.id} className={cn(minha && 'conversa__minha', seguida && 'conversa__seguida')}>
-                {minha || seguida ? null : <Avatar name={nome} src={m.urlAvatar} size="sm" fallback="color" />}
-                <div>
-                  <span className={minha || seguida ? 'sr-only' : 'conversa__nome'}>{nome}</span>
-                  <p>{m.conteudo}</p>
-                  <time dateTime={m.criadoEm}>{formatGroupChatTimestamp(m.criadoEm)}</time>
-                </div>
+        <div ref={lista} className="conversa__rola" tabIndex={0} role="log" aria-label="Mensagens">
+          <ul className="conversa__lista">
+            {hasOlder ? (
+              <li className="conversa__antes">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  loading={loadingOlder}
+                  onClick={() => {
+                    alturaAntes.current = lista.current?.scrollHeight ?? 0
+                    onLoadOlder?.()
+                  }}
+                >
+                  Ver mensagens antigas
+                </Button>
               </li>
-            )
-          })}
-        </ul>
+            ) : null}
+            {mensagens.map((m, i) => {
+              const minha = Boolean(meuId) && m.usuarioId === meuId
+              const nome = nomeNoGrupo({ nome: m.nome, souEu: minha })
+              const seguida = mensagens[i - 1]?.usuarioId === m.usuarioId && Boolean(m.usuarioId)
+              return (
+                <li key={m.id} className={cn(minha && 'conversa__minha', seguida && 'conversa__seguida')}>
+                  {minha || seguida ? null : <Avatar name={nome} src={m.urlAvatar} size="sm" fallback="color" />}
+                  <div>
+                    <span className={minha || seguida ? 'sr-only' : 'conversa__nome'}>{nome}</span>
+                    <p>{m.conteudo}</p>
+                    <time dateTime={m.criadoEm}>{formatGroupChatTimestamp(m.criadoEm)}</time>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       ) : (
         <div className="conversa__vazia">
           <Pulsinho humor="feliz" tamanho={110} />

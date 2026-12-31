@@ -66,14 +66,13 @@ export function CurrencySearchPicker({
       {label ? <span className="ds-rotulo">{label}</span> : null}
 
       <div ref={ref} className="relative">
-        <SelectTrigger
-          open={isOpen}
-          onClick={toggle}
-          aria-label={[label, selectedOption?.label].filter(Boolean).join(', ') || undefined}
-        >
+        <SelectTrigger open={isOpen} onClick={toggle}>
+          {label ? <span className="sr-only">{label}, </span> : null}
           {selectedOption ? (
             <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
-              <span className="ds-select-option__icon">{selectedOption.icon}</span>
+              <span className="ds-select-option__icon" aria-hidden="true">
+                {selectedOption.icon}
+              </span>
               <span className="truncate">{selectedOption.label}</span>
             </span>
           ) : (

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-343"
 title: "Velocidade"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null
@@ -33,8 +33,8 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Primeira tela útil em até 2,5s em celular comum
-- [ ] Nenhum pacote inicial acima de 250 KB comprimido
+- [x] Primeira tela útil em até 2,5s em celular comum
+- [x] Nenhum pacote inicial acima de 250 KB comprimido
 
 ## 🔗 Depende de
 
@@ -44,6 +44,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Telas adiantadas junto com a sessão, imagens da marca 8 vezes menores, medida automática de peso e tempo
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

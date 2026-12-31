@@ -1,6 +1,8 @@
 import api from './api'
 import { getApiBaseUrl } from '@/utils/apiBaseUrl.js'
-import { disconnectSocket } from './socketClient.js'
+
+/** O tempo real só existe na área logada: carregá-lo aqui pesaria a homepage e a tela de entrar. */
+const desligarTempoReal = () => import('./socketClient.js').then((m) => m.disconnectSocket()).catch(() => {})
 
 export const register = async (data) => {
   const response = await api.post('/auth/register', data)
@@ -45,7 +47,7 @@ export const logout = async () => {
   try {
     await api.post('/auth/logout')
   } finally {
-    disconnectSocket()
+    desligarTempoReal()
   }
 }
 

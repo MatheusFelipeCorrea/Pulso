@@ -2,10 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   collectPlaceWikipediaTitles,
   getTripDestinationImage,
-  getTripCurrencyImage,
   normalizeDestinationText,
   parseDestinationParts,
-  resolveCountryCode,
 } from '@/utils/tripDestinationImages.js'
 import { buildCommonsSearchQueries, buildGeoWikiTitles } from '@/utils/tripCommonsImage.js'
 import { isPlaceWikiSummary } from '@/utils/tripWikipediaImage.js'
@@ -39,15 +37,6 @@ describe('tripDestinationImages', () => {
     })
     expect(image).toContain('/330px-')
     expect(image).not.toContain('/420px-')
-  })
-
-  it('resolve país pelo destinoMeta', () => {
-    expect(resolveCountryCode('Qualquer', { countryCode: 'US' }, 'USD')).toBe('US')
-    expect(resolveCountryCode('Buenos Aires, Argentina', null, 'ARS')).toBe('AR')
-  })
-
-  it('mapeia moeda para bandeira', () => {
-    expect(getTripCurrencyImage('JPY')).toContain('flagcdn.com/w320/jp.png')
   })
 
   it('gera títulos wiki geográficos para qualquer destino do catálogo', () => {

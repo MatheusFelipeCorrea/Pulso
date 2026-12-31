@@ -78,6 +78,7 @@
 }
 
 .cal-sete__dia {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -150,6 +151,7 @@
 }
 
 .cal-dia {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;

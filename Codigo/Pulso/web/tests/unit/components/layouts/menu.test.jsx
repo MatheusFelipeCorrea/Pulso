@@ -101,7 +101,7 @@ describe('topo', () => {
     expect(document.documentElement).toHaveClass('dark')
     fireEvent.click(screen.getByRole('button', { name: 'Usar modo claro' }))
 
-    const conta = screen.getByRole('button', { name: 'Menu de Ana Lima' })
+    const conta = screen.getByRole('button', { name: /Menu de ?Ana/ })
     await userEvent.click(conta)
     expect(screen.getByText('ana@x.com')).toBeInTheDocument()
     await userEvent.keyboard('{ArrowDown}')

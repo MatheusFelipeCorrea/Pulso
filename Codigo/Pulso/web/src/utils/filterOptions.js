@@ -84,13 +84,6 @@ export function recursoSelectOptions(recursos = []) {
   return recursos.map(recursoToSelectOption)
 }
 
-/** Recursos do filtro — mantém "Todos" sem ícone */
-export function recursoFilterOptions(recursos = []) {
-  return recursos.map((item) =>
-    item.value === 'TODOS' ? { value: item.value, label: item.label } : recursoToSelectOption(item)
-  )
-}
-
 /** Converte lista { value, label } ou objetos customizados em opções de Select */
 export function toSelectOptions(
   items = [],

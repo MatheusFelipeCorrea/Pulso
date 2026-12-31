@@ -45,17 +45,6 @@ function normalizeCacheKey(value) {
     .trim()
 }
 
-function _resizeWikiThumbnail(url, maxWidth) {
-  if (!url) return null
-  const match = url.match(/\/(\d+)px-/)
-  if (!match || !maxWidth) return url
-
-  const current = Number(match[1])
-  if (maxWidth >= current) return url
-
-  return url.replace(/\/(\d+)px-/, `/${maxWidth}px-`)
-}
-
 export function repairWikiThumbUrl(url) {
   if (!url || typeof url !== 'string') return url
   if (!/\/420px-/.test(url)) return url
@@ -127,9 +116,3 @@ export async function fetchPlaceThumbnails(titles) {
   }
   return null
 }
-
-/** @deprecated use fetchPlaceThumbnail */
-export const fetchWikipediaThumbnail = fetchPlaceThumbnail
-
-/** @deprecated use fetchPlaceThumbnails */
-export const fetchWikipediaThumbnails = fetchPlaceThumbnails

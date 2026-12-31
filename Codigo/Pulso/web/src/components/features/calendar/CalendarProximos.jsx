@@ -65,16 +65,16 @@ export function CalendarProximos({ items = [], selectedDate, onSelectDay, onMark
                 key={i}
                 type="button"
                 aria-pressed={Boolean(escolhido)}
-                aria-label={`${format(data, "EEEE, d 'de' MMMM", { locale: ptBR })}${nomes ? `: ${nomes}` : ''}`}
                 className={cn('cal-sete__dia', escolhido && 'cal-sete__dia--ativo')}
                 onClick={() => onSelectDay?.(data)}
               >
-                <span>{nomeDoDia(data, i)}</span>
-                <b>{format(data, 'd')}</b>
+                <span className="sr-only">{`${format(data, "EEEE, d 'de' MMMM", { locale: ptBR })}${nomes ? `: ${nomes}` : ''}`}</span>
+                <span aria-hidden="true">{nomeDoDia(data, i)}</span>
+                <b aria-hidden="true">{format(data, 'd')}</b>
                 {itens.slice(0, 2).map((item) => (
                   <IconeDoLembrete key={item.id} categoria={item.categoria} estilo="cheio" tamanho={30} />
                 ))}
-                {itens.length > 2 ? <small>+{itens.length - 2}</small> : null}
+                {itens.length > 2 ? <small aria-hidden="true">+{itens.length - 2}</small> : null}
               </button>
             )
           })}

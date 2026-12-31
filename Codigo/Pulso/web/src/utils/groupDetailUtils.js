@@ -1,7 +1,6 @@
 import { format, isToday, isYesterday, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { TRIP_EXPENSE_CATEGORY_MAP } from '@/utils/tripExpenseCategories.js'
 import { formatTripMoney } from '@/utils/tripDetailUtils.js'
 
 const tripCurrency = (viagem) => String(viagem?.moeda || 'BRL').toUpperCase()
@@ -56,10 +55,6 @@ export function formatGroupChatTimestamp(iso) {
   if (isToday(date)) return `Hoje, ${time}`
   if (isYesterday(date)) return `Ontem, ${time}`
   return format(date, "d MMM, HH:mm", { locale: ptBR })
-}
-
-export function getExpenseCategoryLabel(categoria) {
-  return TRIP_EXPENSE_CATEGORY_MAP[categoria]?.tableLabel ?? categoria
 }
 
 /**

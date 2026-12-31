@@ -81,12 +81,6 @@ export function getDayRangeState(day, { rangeStart, rangeEnd, hoverDay, selected
   return { type: 'default' }
 }
 
-export function isInRangePreview(day, start, end) {
-  if (!start || !end) return false
-  const [a, b] = isBefore(start, end) ? [start, end] : [end, start]
-  return isWithinInterval(startOfDay(day), { start: startOfDay(a), end: startOfDay(b) })
-}
-
 export {
   isSameMonth,
   isSameDay,

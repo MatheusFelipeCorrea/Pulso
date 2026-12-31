@@ -91,7 +91,7 @@ button.vt-semana__dia:hover {
   font-weight: 700;
 }
 
-.vt-semana__dia > svg {
+.vt-semana__dia svg {
   margin-top: 6px;
   color: var(--ds-color-text-secondary);
 }

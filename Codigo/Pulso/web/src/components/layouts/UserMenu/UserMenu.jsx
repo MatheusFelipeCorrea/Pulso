@@ -71,9 +71,11 @@ export function UserMenu({ compact = false }) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={`Menu de ${nome}`}
       >
-        <Avatar src={avatarUrl} name={nome} size="sm" fallback="color" />
+        <span aria-hidden="true">
+          <Avatar src={avatarUrl} name={nome} size="sm" fallback="color" />
+        </span>
+        <span className="sr-only">Menu de {compact ? nome : null}</span>
         {compact ? null : (
           <>
             <span className="user-menu__name">{nome.split(' ')[0]}</span>

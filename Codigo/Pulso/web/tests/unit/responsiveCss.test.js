@@ -18,20 +18,9 @@ const corpoDe = (lista, seletor) =>
     .map((regra) => regra.corpo)
     .join(' ')
 
-const responsive = regras(ler('styles/responsive.css'))
 const components = regras(ler('design-system/styles/components.css'))
 
 describe('ajustes de layout responsivo', () => {
-  it('reserva a quinta coluna para o ícone de aporte concluído', () => {
-    expect(corpoDe(responsive, '.group-contribution-modal__members li')).toContain(
-      'grid-template-columns: auto auto minmax(0, 1fr) auto auto'
-    )
-  })
-
-  it('leva o texto do detalhe da conquista para a própria linha', () => {
-    expect(corpoDe(responsive, '.ach-detalhe__texto')).toContain('flex-basis: 100%')
-  })
-
   it('impede que o embrulho do SegmentedControl encolha', () => {
     const corpo = corpoDe(components, '.ds-segmented > .ds-segmented__tooltip')
     expect(corpo).toContain('flex-shrink: 0')

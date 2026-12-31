@@ -247,15 +247,19 @@
   padding: 20px;
 }
 
-.conversa__lista {
-  display: flex;
+.conversa__rola {
   flex: 1;
-  flex-direction: column;
-  gap: 14px;
   min-height: 0;
-  padding: 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.conversa__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 100%;
+  padding: 4px;
 }
 
 .conversa__lista > :first-child {

@@ -87,14 +87,15 @@ export const Select = ({
           aria-haspopup="listbox"
           aria-expanded={isOpen}
           aria-labelledby={label ? `${id}-label ${id}` : undefined}
-          aria-label={ariaLabel && !label ? [ariaLabel, selectedOption?.label].filter(Boolean).join(': ') : undefined}
           onClick={toggle}
           onKeyDown={handleKeyDown}
         >
+          {ariaLabel && !label ? <span className="sr-only">{ariaLabel}: </span> : null}
           {selectedOption ? (
             <span className="flex min-w-0 flex-1 items-center gap-2 truncate text-[var(--ds-color-text)]">
               {selectedOption.icon ? (
                 <span
+                  aria-hidden="true"
                   className="ds-select-option__icon"
                   style={selectedOption.iconColor ? { color: selectedOption.iconColor } : undefined}
                 >

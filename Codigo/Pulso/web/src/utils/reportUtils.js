@@ -108,16 +108,6 @@ export function formatEixoMoeda(value) {
   return `${sinal}R$\u00A0${abs.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}`
 }
 
-/**
- * Tom da variação para a cor: `positivo` (bom), `negativo` (ruim) ou `neutro`.
- * Para despesas, subir é ruim.
- */
-export function tomVariacao(variacao, { inverso = false } = {}) {
-  if (variacao == null || variacao === 0) return 'neutro'
-  const subiu = variacao > 0
-  return subiu !== inverso ? 'positivo' : 'negativo'
-}
-
 /** Link para Transações filtrada pelas despesas do período do relatório. */
 export function linkTransacoesDoPeriodo(periodo) {
   if (!periodo?.inicio || !periodo?.fim) return '/transactions'

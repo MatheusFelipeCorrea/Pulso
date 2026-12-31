@@ -101,6 +101,3 @@ export const TRIP_BRAZIL_CITY_ENTRIES = [
     wikiTitles: ['João Pessoa'],
   },
 ]
-
-/** Imagem genérica Brasil — não usar foto do Rio como fallback universal */
-export const TRIP_BRAZIL_GENERIC_IMAGE = unsplash('1516026672322-bc52d61a55d5')
