@@ -1,4 +1,5 @@
-export const GRUPO_CODIGO_REGEX = /^PULSO-[A-Z0-9]{4}$/
+const CODIGO_TAMANHO = 8
+export const GRUPO_CODIGO_REGEX = /^PULSO-[A-Z0-9]{8}$/
 
 export function normalizarCodigoGrupo(value) {
   return String(value ?? '')
@@ -12,7 +13,7 @@ export function formatarCodigoGrupoInput(value) {
   if (!raw) return ''
 
   const withoutPrefix = raw.startsWith('PULSO-') ? raw.slice(6) : raw.replace(/^PULSO-?/, '')
-  const suffix = withoutPrefix.replace(/-/g, '').slice(0, 4)
+  const suffix = withoutPrefix.replace(/-/g, '').slice(0, CODIGO_TAMANHO)
   return suffix ? `PULSO-${suffix}` : 'PULSO-'
 }
 

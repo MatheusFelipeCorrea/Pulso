@@ -7,6 +7,7 @@ const authMiddleware = require('../middlewares/authMiddleware');
 const {
     authRegisterRateLimit,
     authLoginRateLimit,
+    authLoginContaRateLimit,
     authOAuthExchangeRateLimit,
     authRefreshRateLimit,
     authLogoutRateLimit,
@@ -43,6 +44,7 @@ router.post(
     '/login',
     authLoginRateLimit,
     validateMiddleware(loginSchema),
+    authLoginContaRateLimit,
     authController.login
 );
 
@@ -68,6 +70,7 @@ router.post(
 );
 
 router.get('/me', authMiddleware, authController.me);
+router.post('/termos', authMiddleware, authController.aceitarTermos);
 
 router.post(
     '/forgot-password',

@@ -41,7 +41,7 @@ describe('services/authService', () => {
     })
   })
 
-  it('register remove aceitarTermos e retorna payload da API', async () => {
+  it('register envia o aceite dos termos e retorna payload da API', async () => {
     api.post.mockResolvedValueOnce({ data: { id: '1' } })
 
     const result = await register({
@@ -55,6 +55,7 @@ describe('services/authService', () => {
       nome: 'Ana',
       email: 'ana@email.com',
       senha: 'abc',
+      aceitarTermos: true,
     })
     expect(result).toEqual({ id: '1' })
   })
@@ -63,7 +64,7 @@ describe('services/authService', () => {
     api.post.mockResolvedValueOnce({ data: { user: { id: 'u1' } } })
 
     const result = await login({
-      identificador: '  user@email.com  ',
+      email: '  User@email.com  ',
       senha: '123',
       lembrarMe: 'yes',
     })

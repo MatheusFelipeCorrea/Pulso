@@ -15,6 +15,11 @@ const {
     buildPasswordChangedEmailText,
 } = require('./emailTemplates/passwordChangedEmail');
 
+const {
+    buildGoogleLoginEmailHtml,
+    buildGoogleLoginEmailText,
+} = require('./emailTemplates/googleLoginEmail');
+
 let transporter;
 
 const getTransporter = () => {
@@ -80,6 +85,18 @@ const sendPasswordChangedEmail = async (email) => {
     });
 };
 
+const sendGoogleLoginEmail = async (email) => {
+    const loginUrl = `${env.FRONTEND_URL}/login`;
+
+    await getTransporter().sendMail({
+        from: { name: 'Pulso', address: env.SMTP_FROM || env.SMTP_USER },
+        to: email.trim().toLowerCase(),
+        subject: '🔑 Sua conta entra com o Google — Pulso',
+        text: buildGoogleLoginEmailText({ loginUrl }),
+        html: buildGoogleLoginEmailHtml({ loginUrl }),
+    });
+};
+
 const sendPasswordResetEmail = async (email, token) => {
     const resetUrl = `${env.FRONTEND_URL}/reset-password/${token}`;
     const recipientEmail = email.trim().toLowerCase();
@@ -106,4 +123,5 @@ module.exports = {
     sendVerificationEmail,
     sendPasswordResetEmail,
     sendPasswordChangedEmail,
+    sendGoogleLoginEmail,
 };

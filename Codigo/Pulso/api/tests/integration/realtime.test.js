@@ -7,6 +7,8 @@ jest.mock('../../src/repositories/grupoRepository', () => ({
     buscarMembro: jest.fn(),
     buscarPorId: jest.fn(),
     removerMembro: jest.fn(),
+    codigoConviteExiste: jest.fn(),
+    atualizar: jest.fn(),
     excluir: jest.fn(),
 }));
 jest.mock('../../src/services/notificationService', () => ({

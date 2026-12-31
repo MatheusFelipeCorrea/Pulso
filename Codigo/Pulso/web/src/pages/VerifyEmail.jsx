@@ -58,7 +58,7 @@ export default function VerifyEmail() {
 
     try {
       await authService.resendVerification(resendEmail.trim())
-      toast.success('Email de verificação reenviado!')
+      toast.success('Se a conta ainda não foi confirmada, o email chega em instantes.')
       navigate(`/register/email-sent?email=${encodeURIComponent(resendEmail.trim())}`, {
         replace: true,
       })

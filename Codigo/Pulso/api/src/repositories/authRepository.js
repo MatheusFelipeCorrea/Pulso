@@ -1,4 +1,5 @@
 const prisma = require('../config/database');
+const { hashToken } = require('../utils/tokenUtils');
 
 const createUser = async (data) => {
     return prisma.usuario.create({ data });
@@ -12,7 +13,7 @@ const createRefreshToken = async ({ usuarioId, token, expiraEm, sessaoId, userAg
     return prisma.tokenRenovacao.create({
         data: {
             usuarioId,
-            token,
+            token: hashToken(token),
             expiraEm,
             sessaoId,
             userAgent,
@@ -35,37 +36,20 @@ const findById = async (id) => {
     });
 };
 
-const findByEmailOrNome = async (identificador) => {
-    const trimmed = identificador.trim();
-
-    if (trimmed.includes('@')) {
-        return findByEmail(trimmed.toLowerCase());
-    }
-
-    return prisma.usuario.findFirst({
-        where: {
-            nome: {
-                equals: trimmed,
-                mode: 'insensitive',
-            },
-        },
-        include: { configuracoes: true },
-    });
-};
-
 const findRefreshToken = async (token) => {
-    return prisma.tokenRenovacao.findUnique({ where: { token } });
+    return prisma.tokenRenovacao.findUnique({ where: { token: hashToken(token) } });
 };
 
 const revokeRefreshToken = async (token) => {
-    const existing = await prisma.tokenRenovacao.findUnique({ where: { token } });
+    const tokenHash = hashToken(token);
+    const existing = await prisma.tokenRenovacao.findUnique({ where: { token: tokenHash } });
 
     if (!existing || existing.revogado) {
         return null;
     }
 
     const { count } = await prisma.tokenRenovacao.updateMany({
-        where: { token, revogado: false },
+        where: { token: tokenHash, revogado: false },
         data: {
             revogado: true,
             revogadoEm: new Date(),
@@ -77,13 +61,13 @@ const revokeRefreshToken = async (token) => {
 
 const findByVerificationToken = async (token) => {
     return prisma.usuario.findFirst({
-        where: { tokenVerificacaoEmail: token },
+        where: { tokenVerificacaoEmail: hashToken(token) },
     });
 };
 
 const findByResetToken = async (token) => {
     return prisma.usuario.findFirst({
-        where: { tokenResetSenha: token },
+        where: { tokenResetSenha: hashToken(token) },
     });
 };
 
@@ -153,7 +137,6 @@ module.exports = {
     createUser,
     findByEmail,
     findById,
-    findByEmailOrNome,
     findByGoogleId,
     findByVerificationToken,
     findByResetToken,

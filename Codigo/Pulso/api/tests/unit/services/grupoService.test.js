@@ -23,7 +23,7 @@ const grupoBase = (overrides = {}) => ({
     id: 'grupo-1',
     nome: 'Viagem em grupo',
     descricao: null,
-    codigoConvite: 'PULSO-X7K2',
+    codigoConvite: 'PULSO-X7K2M9QA',
     urlImagem: null,
     modoDivisao: 'PRETENSAO',
     criador: { id: 'usr-1', nome: 'Matheus', urlAvatar: null },
@@ -44,8 +44,8 @@ describe('grupoService', () => {
     });
 
     it('normaliza código de convite', () => {
-        expect(normalizarCodigoConvite(' pulso-x7k2 ')).toBe('PULSO-X7K2');
-        expect(CODIGO_REGEX.test('PULSO-X7K2')).toBe(true);
+        expect(normalizarCodigoConvite(' pulso-x7k2m9qa ')).toBe('PULSO-X7K2M9QA');
+        expect(CODIGO_REGEX.test('PULSO-X7K2M9QA')).toBe(true);
         expect(CODIGO_REGEX.test('PULSO-X7')).toBe(false);
     });
 

@@ -2,7 +2,6 @@ module.exports = {
     createUser: jest.fn(),
     findByEmail: jest.fn(),
     findById: jest.fn(),
-    findByEmailOrNome: jest.fn(),
     findByGoogleId: jest.fn(),
     findByVerificationToken: jest.fn(),
     findByResetToken: jest.fn(),

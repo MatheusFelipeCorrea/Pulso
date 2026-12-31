@@ -22,7 +22,7 @@ export default function RegisterEmailSent() {
 
     try {
       await authService.resendVerification(email)
-      toast.success('Email de verificação reenviado!')
+      toast.success('Se a conta ainda não foi confirmada, o email chega em instantes.')
     } catch (error) {
       toast.error(error.response?.data?.message || 'Erro ao reenviar email.')
     } finally {

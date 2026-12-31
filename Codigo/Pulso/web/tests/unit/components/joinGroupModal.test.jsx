@@ -36,7 +36,7 @@ function renderModal(props = {}) {
 }
 
 const digitar = (valor) =>
-  fireEvent.change(screen.getByPlaceholderText('PULSO-XXXX'), { target: { value: valor } })
+  fireEvent.change(screen.getByPlaceholderText('PULSO-XXXXXXXX'), { target: { value: valor } })
 
 describe('JoinGroupModal (PULSO-TASK-227 / PULSO-FEAT-045)', { timeout: 20000 }, () => {
   beforeEach(() => {
@@ -59,22 +59,22 @@ describe('JoinGroupModal (PULSO-TASK-227 / PULSO-FEAT-045)', { timeout: 20000 },
     grupoService.entrarNoGrupo.mockResolvedValue({ id: 'grupo-1' })
     const { onClose, onJoined } = renderModal()
 
-    digitar('pulso-x7k2')
+    digitar('pulso-x7k2m9qa')
 
     expect(await screen.findByText('Lisboa 2027')).toBeInTheDocument()
-    expect(grupoService.previewGrupoPorCodigo).toHaveBeenCalledWith('PULSO-X7K2')
+    expect(grupoService.previewGrupoPorCodigo).toHaveBeenCalledWith('PULSO-X7K2M9QA')
 
     fireEvent.click(screen.getByRole('button', { name: 'Entrar neste grupo' }))
 
     await waitFor(() => expect(screen.getByText('Detalhe do grupo')).toBeInTheDocument())
-    expect(grupoService.entrarNoGrupo).toHaveBeenCalledWith('PULSO-X7K2')
+    expect(grupoService.entrarNoGrupo).toHaveBeenCalledWith('PULSO-X7K2M9QA')
     expect(onJoined).toHaveBeenCalledWith({ id: 'grupo-1' })
     expect(onClose).toHaveBeenCalled()
   })
 
   it('quem já é membro é levado ao grupo sem entrar de novo', async () => {
     grupoService.previewGrupoPorCodigo.mockResolvedValue({ ...preview, jaMembro: true })
-    renderModal({ initialCodigo: 'PULSO-X7K2' })
+    renderModal({ initialCodigo: 'PULSO-X7K2M9QA' })
 
     expect(await screen.findByText('Você já faz parte deste grupo')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Ir para o grupo' }))
@@ -89,7 +89,7 @@ describe('JoinGroupModal (PULSO-TASK-227 / PULSO-FEAT-045)', { timeout: 20000 },
     })
     renderModal()
 
-    digitar('PULSO-ZZZZ')
+    digitar('PULSO-ZZZZZZZZ')
 
     expect(await screen.findByText('Código inválido ou grupo não encontrado')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeDisabled()

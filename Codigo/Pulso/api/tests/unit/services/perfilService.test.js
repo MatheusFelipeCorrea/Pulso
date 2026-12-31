@@ -16,6 +16,7 @@ const prisma = require('../../../src/config/database');
 const authRepository = require('../../../src/repositories/authRepository');
 const { emitEventSafely } = require('../../../src/messaging/events');
 const perfilService = require('../../../src/services/perfilService');
+const { hashToken } = require('../../../src/utils/tokenUtils');
 
 const senhaHash = bcrypt.hashSync('Senha@123', 4);
 const usuario = (extra = {}) => ({ id: 'u1', nome: 'Ana', email: 'a@x.com', senhaHash, ...extra });
@@ -44,7 +45,7 @@ describe('trocarSenha', () => {
         await perfilService.trocarSenha('u1', { senhaAtual: 'Senha@123', novaSenha: 'Nova@1234' }, 'atual');
 
         expect(prisma.tokenRenovacao.deleteMany).toHaveBeenCalledWith({
-            where: { usuarioId: 'u1', token: { not: 'atual' } },
+            where: { usuarioId: 'u1', token: { not: hashToken('atual') } },
         });
         expect(emitEventSafely).toHaveBeenCalledWith('email', { template: 'password-changed', email: 'a@x.com' });
     });
@@ -53,8 +54,8 @@ describe('trocarSenha', () => {
 describe('encerrarSessao', () => {
     beforeEach(() => {
         prisma.tokenRenovacao.findMany.mockResolvedValue([
-            { id: 't1', sessaoId: 's1', token: 'atual' },
-            { id: 't2', sessaoId: 's2', token: 'outro' },
+            { id: 't1', sessaoId: 's1', token: hashToken('atual') },
+            { id: 't2', sessaoId: 's2', token: hashToken('outro') },
         ]);
     });
 

@@ -91,7 +91,7 @@ export function CreateGroupModal({ open, onClose, onSubmit, loading }) {
               <Link2 size={16} aria-hidden />
               Código de convite
             </span>
-            <p className="group-create-modal__invite-code">PULSO-????</p>
+            <p className="group-create-modal__invite-code">PULSO-????????</p>
             <p className="group-create-modal__invite-share">Compartilhe este código para convidar membros</p>
             <Button type="button" variant="secondary" size="sm" leftIcon={<Copy size={14} />} disabled>
               Copiar código

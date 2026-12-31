@@ -30,11 +30,11 @@ describe('authSchemas', () => {
   })
 
   it('aplica defaults e obrigatoriedade no login', () => {
-    const valid = loginSchema.safeParse({ identificador: 'maria', senha: 'x' })
+    const valid = loginSchema.safeParse({ email: 'maria@email.com', senha: 'x' })
     expect(valid.success).toBe(true)
     expect(valid.data.lembrarMe).toBe(false)
 
-    const invalid = loginSchema.safeParse({ identificador: '', senha: '' })
+    const invalid = loginSchema.safeParse({ email: 'maria', senha: 'x' })
     expect(invalid.success).toBe(false)
   })
 

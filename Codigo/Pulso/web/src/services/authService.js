@@ -3,14 +3,13 @@ import { getApiBaseUrl } from '@/utils/apiBaseUrl.js'
 import { disconnectSocket } from './socketClient.js'
 
 export const register = async (data) => {
-  const { aceitarTermos: _aceitarTermos, ...payload } = data
-  const response = await api.post('/auth/register', payload)
+  const response = await api.post('/auth/register', data)
   return response.data
 }
 
-export const login = async ({ identificador, senha, lembrarMe }) => {
+export const login = async ({ email, senha, lembrarMe }) => {
   const response = await api.post('/auth/login', {
-    email: identificador.trim(),
+    email: email.trim().toLowerCase(),
     senha,
     lembrarMe: Boolean(lembrarMe),
   })
@@ -57,6 +56,11 @@ export const exchangeOAuth = async (exchange) => {
 
 export const getMe = async () => {
   const response = await api.get('/auth/me')
+  return response.data.user
+}
+
+export const aceitarTermos = async () => {
+  const response = await api.post('/auth/termos')
   return response.data.user
 }
 

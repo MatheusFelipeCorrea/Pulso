@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const AppError = require('../utils/appError');
 const { toDateOnlyInTimezone, todayInTimezone } = require('../utils/dateTimezone');
 const { storeGrupoImage } = require('./grupoImageStorageService');
@@ -28,7 +29,8 @@ const mapGrupoDetalhe = async (grupo, usuarioId) => {
     return mapGrupoDetalheBase(grupo, usuarioId, { rates });
 };
 
-const CODIGO_REGEX = /^PULSO-[A-Z0-9]{4}$/;
+const CODIGO_REGEX = /^PULSO-[A-Z0-9]{8}$/;
+const CODIGO_TAMANHO = 8;
 const CODIGO_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 const CATEGORIAS_DESPESA = [
@@ -52,8 +54,8 @@ const normalizarCodigoConvite = (codigo) =>
 
 const gerarCodigoConvite = () => {
     let suffix = '';
-    for (let i = 0; i < 4; i += 1) {
-        suffix += CODIGO_CHARS[Math.floor(Math.random() * CODIGO_CHARS.length)];
+    for (let i = 0; i < CODIGO_TAMANHO; i += 1) {
+        suffix += CODIGO_CHARS[crypto.randomInt(CODIGO_CHARS.length)];
     }
     return `PULSO-${suffix}`;
 };
@@ -259,7 +261,10 @@ const removerMembroGrupo = async (adminId, grupoId, membroId) => {
     }
 
     const nome = grupoNotificationService.nomeUsuarioNoGrupo(grupo, membroId);
+    // Quem é removido conhece o código atual: sem trocar, voltaria na mesma hora
+    const codigoConvite = await gerarCodigoUnico();
     await grupoRepository.removerMembro(grupoId, membroId);
+    await grupoRepository.atualizar(grupoId, { codigoConvite });
     // PULSO-TASK-177 (SEC-04): retirar sockets do membro removido da sala antes de emitir group:updated
     removeUserFromGroup(membroId, grupoId);
 

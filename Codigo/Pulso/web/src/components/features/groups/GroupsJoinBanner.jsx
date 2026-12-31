@@ -18,7 +18,7 @@ export function GroupsJoinBanner({ code, onCodeChange, onJoin }) {
           className="groups-page__join-input"
           value={code}
           onChange={(event) => onCodeChange(formatarCodigoGrupoInput(event.target.value))}
-          placeholder="PULSO-XXXX"
+          placeholder="PULSO-XXXXXXXX"
           leftIcon={<Link2 size={16} />}
           onKeyDown={(event) => {
             if (event.key === 'Enter') onJoin()

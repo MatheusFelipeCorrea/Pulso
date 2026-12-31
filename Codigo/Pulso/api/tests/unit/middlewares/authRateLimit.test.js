@@ -23,7 +23,7 @@ describe('authRateLimit middleware', () => {
         jest.isolateModules(() => {
             const limiters = require('../../../src/middlewares/authRateLimit');
 
-            expect(mockRateLimit).toHaveBeenCalledTimes(9);
+            expect(mockRateLimit).toHaveBeenCalledTimes(10);
             expect(limiters.authLoginRateLimit.instanceId).not.toBe(
                 limiters.authRegisterRateLimit.instanceId
             );
@@ -32,6 +32,16 @@ describe('authRateLimit middleware', () => {
             );
             expect(limiters.authSensitiveRateLimit).toBe(limiters.authLoginRateLimit);
         });
+    });
+
+    it('limita também por conta, contando só as falhas', () => {
+        jest.isolateModules(() => {
+            require('../../../src/middlewares/authRateLimit');
+        });
+
+        const opcoes = mockRateLimit.mock.calls.map(([o]) => o).find((o) => o.keyGenerator);
+        expect(opcoes).toMatchObject({ windowMs: 15 * 60 * 1000, max: 10, skipSuccessfulRequests: true });
+        expect(opcoes.keyGenerator({ body: { email: ' Ana@Pulso.dev ' }, ip: '1.1.1.1' })).toBe('ana@pulso.dev');
     });
 
     it('configura 5 req/min com mensagem padronizada', () => {

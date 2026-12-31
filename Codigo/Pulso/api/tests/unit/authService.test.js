@@ -8,6 +8,11 @@ const AppError = require('../../src/utils/appError');
 const logger = require('../../src/utils/logger');
 const authService = require('../../src/services/authService');
 const { authRepositoryMock, emailProviderMock } = require('../helpers/authMocks');
+const { TERMOS_VERSAO } = require('../../src/constants/termos');
+const { hashToken } = require('../../src/utils/tokenUtils');
+
+/** Emails que não seguram a resposta saem depois dela. */
+const emailsEmSegundoPlano = () => new Promise((resolve) => setImmediate(resolve));
 
 const validPassword = 'Pulso@123';
 const usuarioBase = {
@@ -84,6 +89,10 @@ describe('authService', () => {
             });
 
             expect(authRepositoryMock.createUser).toHaveBeenCalledTimes(1);
+            const [dados] = authRepositoryMock.createUser.mock.calls[0];
+            const token = emailProviderMock.sendVerificationEmail.mock.calls[0][1];
+            expect(dados.tokenVerificacaoEmail).toBe(hashToken(token));
+            expect(dados).toMatchObject({ termosVersao: TERMOS_VERSAO, termosAceitosEm: expect.any(Date) });
             expect(emailProviderMock.sendVerificationEmail).toHaveBeenCalledTimes(1);
             expect(result.message).toContain('Cadastro realizado');
             expect(result.email).toBe('a@b.com');
@@ -160,7 +169,7 @@ describe('authService', () => {
     describe('loginUser', () => {
         it('bloqueia login de email não verificado quando a senha está correta', async () => {
             const hash = await bcrypt.hash(validPassword, 10);
-            authRepositoryMock.findByEmailOrNome.mockResolvedValue({
+            authRepositoryMock.findByEmail.mockResolvedValue({
                 ...usuarioBase,
                 senhaHash: hash,
                 verificado: false,
@@ -173,7 +182,7 @@ describe('authService', () => {
 
         it('rejeita com 401 antes de revelar email não verificado quando a senha está incorreta', async () => {
             const hash = await bcrypt.hash(validPassword, 10);
-            authRepositoryMock.findByEmailOrNome.mockResolvedValue({
+            authRepositoryMock.findByEmail.mockResolvedValue({
                 ...usuarioBase,
                 senhaHash: hash,
                 verificado: false,
@@ -186,7 +195,7 @@ describe('authService', () => {
 
         it('rejeita credenciais inválidas', async () => {
             const hash = await bcrypt.hash(validPassword, 10);
-            authRepositoryMock.findByEmailOrNome.mockResolvedValue({
+            authRepositoryMock.findByEmail.mockResolvedValue({
                 ...usuarioBase,
                 senhaHash: hash,
             });
@@ -196,9 +205,18 @@ describe('authService', () => {
             ).rejects.toMatchObject({ statusCode: 401 });
         });
 
+        it('procura só pelo email, nunca pelo nome', async () => {
+            authRepositoryMock.findByEmail.mockResolvedValue(null);
+
+            await expect(
+                authService.loginUser({ email: ' Matheus ', senha: validPassword })
+            ).rejects.toMatchObject({ statusCode: 401 });
+            expect(authRepositoryMock.findByEmail).toHaveBeenCalledWith('matheus');
+        });
+
         it('autentica usuário verificado e emite tokens', async () => {
             const hash = await bcrypt.hash(validPassword, 10);
-            authRepositoryMock.findByEmailOrNome.mockResolvedValue({
+            authRepositoryMock.findByEmail.mockResolvedValue({
                 ...usuarioBase,
                 senhaHash: hash,
             });
@@ -290,73 +308,49 @@ describe('authService', () => {
     });
 
     describe('resendVerificationEmail', () => {
-        it('rejeita email inexistente', async () => {
-            authRepositoryMock.findByEmail.mockResolvedValue(null);
+        const pendente = { id: 'usr-2', email: 'pending@pulso.dev', verificado: false, provedorAuth: 'EMAIL' };
 
-            await expect(authService.resendVerificationEmail('missing@pulso.dev')).rejects.toMatchObject(
-                {
-                    statusCode: 404,
-                }
-            );
+        it.each([
+            ['email sem conta', null],
+            ['conta já confirmada', { ...pendente, verificado: true }],
+            ['conta do Google', { ...pendente, provedorAuth: 'GOOGLE' }],
+        ])('responde igual e não envia nada: %s', async (_caso, usuario) => {
+            authRepositoryMock.findByEmail.mockResolvedValueOnce(pendente);
+            const esperado = await authService.resendVerificationEmail('pending@pulso.dev');
+            await emailsEmSegundoPlano();
+            emailProviderMock.sendVerificationEmail.mockClear();
+
+            authRepositoryMock.findByEmail.mockResolvedValueOnce(usuario);
+            const result = await authService.resendVerificationEmail('pending@pulso.dev');
+            await emailsEmSegundoPlano();
+
+            expect(result).toEqual(esperado);
+            expect(emailProviderMock.sendVerificationEmail).not.toHaveBeenCalled();
         });
 
-        it('rejeita conta já verificada', async () => {
-            authRepositoryMock.findByEmail.mockResolvedValue({
-                id: 'usr-2',
-                email: 'verified@pulso.dev',
-                verificado: true,
-                provedorAuth: 'EMAIL',
-            });
+        it('envia o link e guarda só o resumo do token', async () => {
+            authRepositoryMock.findByEmail.mockResolvedValue(pendente);
 
-            await expect(
-                authService.resendVerificationEmail('verified@pulso.dev')
-            ).rejects.toMatchObject({
-                statusCode: 400,
-                message: 'Este email já foi verificado.',
-            });
+            await authService.resendVerificationEmail(' Pending@Pulso.dev ');
+            await emailsEmSegundoPlano();
+
+            const [destino, token] = emailProviderMock.sendVerificationEmail.mock.calls[0];
+            const [id, dados] = authRepositoryMock.updateUser.mock.calls[0];
+            expect(destino).toBe('pending@pulso.dev');
+            expect(id).toBe('usr-2');
+            expect(dados.tokenVerificacaoEmail).toBe(hashToken(token));
+            expect(dados.tokenVerificacaoEmail).not.toBe(token);
         });
 
-        it('rejeita conta sem provedor EMAIL', async () => {
-            authRepositoryMock.findByEmail.mockResolvedValue({
-                id: 'usr-2',
-                email: 'google@pulso.dev',
-                verificado: false,
-                provedorAuth: 'GOOGLE',
-            });
+        it('não muda a resposta quando o envio falha', async () => {
+            authRepositoryMock.findByEmail.mockResolvedValue(pendente);
+            emailProviderMock.sendVerificationEmail.mockRejectedValue(new Error('SMTP indisponível'));
 
-            await expect(authService.resendVerificationEmail('google@pulso.dev')).rejects.toMatchObject(
-                {
-                    statusCode: 400,
-                }
-            );
-        });
-
-        it('atualiza token e reenvia email', async () => {
-            authRepositoryMock.findByEmail.mockResolvedValue({
-                id: 'usr-2',
-                email: 'pending@pulso.dev',
-                verificado: false,
-                provedorAuth: 'EMAIL',
-            });
-            emailProviderMock.sendVerificationEmail.mockResolvedValue(undefined);
-
-            const result = await authService.resendVerificationEmail(' Pending@Pulso.dev ');
-
-            expect(authRepositoryMock.updateUser).toHaveBeenCalledWith(
-                'usr-2',
-                expect.objectContaining({
-                    tokenVerificacaoEmail: expect.any(String),
-                    tokenVerificacaoExpira: expect.any(Date),
-                })
-            );
-            expect(emailProviderMock.sendVerificationEmail).toHaveBeenCalledWith(
-                'pending@pulso.dev',
-                expect.any(String)
-            );
-            expect(result).toEqual({
-                message: 'Email de verificação reenviado.',
+            await expect(authService.resendVerificationEmail('pending@pulso.dev')).resolves.toMatchObject({
                 email: 'pending@pulso.dev',
             });
+            await emailsEmSegundoPlano();
+            expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('p***@pulso.dev'));
         });
     });
 
@@ -378,10 +372,23 @@ describe('authService', () => {
             emailProviderMock.sendPasswordResetEmail.mockResolvedValue(undefined);
 
             const result = await authService.requestPasswordReset(usuarioBase.email);
+            await emailsEmSegundoPlano();
 
-            expect(authRepositoryMock.updateUser).toHaveBeenCalledTimes(1);
+            const token = emailProviderMock.sendPasswordResetEmail.mock.calls[0][1];
+            expect(authRepositoryMock.updateUser.mock.calls[0][1].tokenResetSenha).toBe(hashToken(token));
             expect(emailProviderMock.sendPasswordResetEmail).toHaveBeenCalledTimes(1);
             expect(result.email).toMatch(/^t\*\*\*@/);
+        });
+
+        it('orienta a conta que só entra com o Google, com a mesma resposta', async () => {
+            authRepositoryMock.findByEmail.mockResolvedValue({ ...usuarioBase, googleId: 'g-1', provedorAuth: 'GOOGLE' });
+
+            const result = await authService.requestPasswordReset(usuarioBase.email);
+            await emailsEmSegundoPlano();
+
+            expect(result.message).toBe('Email de recuperação enviado.');
+            expect(emailProviderMock.sendGoogleLoginEmail).toHaveBeenCalledWith(usuarioBase.email, undefined);
+            expect(authRepositoryMock.updateUser).not.toHaveBeenCalled();
         });
 
         it('mantém resposta genérica e registra log quando o envio do email falha', async () => {
@@ -393,6 +400,7 @@ describe('authService', () => {
             emailProviderMock.sendPasswordResetEmail.mockRejectedValue(new Error('SMTP indisponível'));
 
             const result = await authService.requestPasswordReset(usuarioBase.email);
+            await emailsEmSegundoPlano();
 
             expect(result).toEqual({
                 message: 'Email de recuperação enviado.',
@@ -450,6 +458,7 @@ describe('authService', () => {
         it('atualiza senha, limpa token e revoga sessões', async () => {
             authRepositoryMock.findByResetToken.mockResolvedValue({
                 id: '1',
+                email: usuarioBase.email,
                 tokenResetExpira: new Date(Date.now() + 60_000),
             });
 
@@ -467,6 +476,7 @@ describe('authService', () => {
             );
             expect(authRepositoryMock.revokeAllRefreshTokensForUser).toHaveBeenCalledWith('1');
             expect(result.message).toContain('Senha alterada');
+            expect(emailProviderMock.sendPasswordChangedEmail).toHaveBeenCalledWith(usuarioBase.email, undefined);
         });
     });
 
@@ -491,6 +501,42 @@ describe('authService', () => {
                     displayName: 'Google User',
                 })
             ).rejects.toMatchObject({ statusCode: 409 });
+        });
+
+        it('assume o cadastro nunca confirmado e descarta o que foi criado antes', async () => {
+            authRepositoryMock.findByGoogleId.mockResolvedValue(null);
+            authRepositoryMock.findByEmail.mockResolvedValue({
+                ...usuarioBase,
+                nome: 'Outra pessoa',
+                senhaHash: 'senha-de-quem-nao-provou',
+                verificado: false,
+            });
+            authRepositoryMock.updateUser.mockImplementation(async (_id, dados) => dados);
+
+            const result = await authService.authenticateGoogle({
+                id: 'g-1',
+                emails: [{ value: usuarioBase.email }],
+                displayName: 'Dono do email',
+            });
+
+            expect(authRepositoryMock.revokeAllRefreshTokensForUser).toHaveBeenCalledWith(usuarioBase.id);
+            expect(result).toMatchObject({
+                googleId: 'g-1',
+                provedorAuth: 'GOOGLE',
+                verificado: true,
+                nome: 'Dono do email',
+                senhaHash: null,
+                tokenVerificacaoEmail: null,
+                tokenResetSenha: null,
+                termosVersao: null,
+            });
+        });
+
+        it('recusa email que o próprio Google não confirmou', async () => {
+            await expect(
+                authService.authenticateGoogle({ id: 'g-1', emails: [{ value: usuarioBase.email, verified: false }] })
+            ).rejects.toMatchObject({ statusCode: 400 });
+            expect(authRepositoryMock.findByGoogleId).not.toHaveBeenCalled();
         });
 
         it('retorna usuário existente por googleId', async () => {
@@ -689,8 +735,23 @@ describe('authService', () => {
                 urlAvatar: null,
                 modoUso: 'PJ',
                 vtHabilitado: true,
+                termosPendentes: true,
                 valorPadraoPassagem: '4.80',
             });
+        });
+    });
+
+    describe('aceitarTermos', () => {
+        it('grava data e versão e deixa de pedir', async () => {
+            authRepositoryMock.findById.mockResolvedValue({ ...usuarioBase, termosVersao: TERMOS_VERSAO });
+
+            const user = await authService.aceitarTermos(usuarioBase.id);
+
+            expect(authRepositoryMock.updateUser).toHaveBeenCalledWith(usuarioBase.id, {
+                termosVersao: TERMOS_VERSAO,
+                termosAceitosEm: expect.any(Date),
+            });
+            expect(user.termosPendentes).toBe(false);
         });
     });
 });

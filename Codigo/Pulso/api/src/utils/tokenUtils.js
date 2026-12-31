@@ -32,6 +32,9 @@ const getUserIdFromAccessToken = (token) => {
     }
 };
 
+/** O banco guarda só o resumo do token: quem ler a tabela não consegue usar a sessão nem o link. */
+const hashToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
+
 const createRefreshTokenValue = () => crypto.randomBytes(48).toString('hex');
 
 const getRefreshTokenExpiry = (lembrarMe = false) =>
@@ -44,6 +47,7 @@ module.exports = {
     REFRESH_TOKEN_REMEMBER_TTL_MS,
     signAccessToken,
     getUserIdFromAccessToken,
+    hashToken,
     createRefreshTokenValue,
     getRefreshTokenExpiry,
 };

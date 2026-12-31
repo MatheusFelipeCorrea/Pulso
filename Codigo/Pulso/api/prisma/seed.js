@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const { DEFAULT_CATEGORIES } = require('../src/constants/defaultCategories');
 const notificationService = require('../src/services/notificationService');
 const gamificationService = require('../src/services/gamificationService');
+const { TERMOS_VERSAO } = require('../src/constants/termos');
 
 const prisma = new PrismaClient();
 
@@ -192,6 +193,8 @@ async function upsertSeedUsuario({ email, nome, modoUso, config }, senhaHash) {
             nome,
             senhaHash,
             verificado: true,
+            termosAceitosEm: new Date(),
+            termosVersao: TERMOS_VERSAO,
             tokenResetSenha: null,
             tokenResetExpira: null,
             configuracoes: {
@@ -204,6 +207,8 @@ async function upsertSeedUsuario({ email, nome, modoUso, config }, senhaHash) {
             senhaHash,
             provedorAuth: 'EMAIL',
             verificado: true,
+            termosAceitosEm: new Date(),
+            termosVersao: TERMOS_VERSAO,
             configuracoes: {
                 create: configData,
             },
@@ -1423,7 +1428,7 @@ async function seedGruposDemo(usuariosPorEmail) {
 
     const demos = [
         {
-            codigo: 'PULSO-MC26',
+            codigo: 'PULSO-MCDEMO26',
             nome: 'Viagem Macaé 2026',
             descricao: 'Planejamento da viagem em grupo para Macaé — demo completa',
             destino: 'Macaé - RJ',
@@ -1475,7 +1480,7 @@ async function seedGruposDemo(usuariosPorEmail) {
 
     if (paulo && patricia) {
         demos.push({
-            codigo: 'PULSO-NE26',
+            codigo: 'PULSO-NEDEMO26',
             nome: 'Férias Nordeste 2026',
             descricao: 'Grupo maior para testar scroll de membros e pretensões',
             destino: 'Salvador - BA',
@@ -1539,7 +1544,7 @@ async function seedGruposDemo(usuariosPorEmail) {
 
     // Viagem do grupo em moeda estrangeira: pretensões digitadas em ARS (PULSO-TASK-234) e uma legada em BRL
     demos.push({
-        codigo: 'PULSO-BA27',
+        codigo: 'PULSO-BADEMO27',
         nome: 'Buenos Aires 2027',
         descricao: 'Viagem do grupo em peso argentino — pretensões na moeda local',
         destino: 'Buenos Aires - Argentina',
@@ -1696,9 +1701,9 @@ async function main() {
     }
     console.log('');
     console.log(`Grupos demo (login como ${MATHEUS_EMAIL}):`);
-    console.log('  • Viagem Macaé 2026 — código PULSO-MC26');
-    console.log('  • Férias Nordeste 2026 — código PULSO-NE26 (5 membros)');
-    console.log('  • Buenos Aires 2027 — código PULSO-BA27 (pretensões em ARS)');
+    console.log('  • Viagem Macaé 2026 — código PULSO-MCDEMO26');
+    console.log('  • Férias Nordeste 2026 — código PULSO-NEDEMO26 (5 membros)');
+    console.log('  • Buenos Aires 2027 — código PULSO-BADEMO27 (pretensões em ARS)');
 }
 
 main()

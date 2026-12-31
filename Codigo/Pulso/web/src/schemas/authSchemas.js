@@ -25,7 +25,7 @@ export const registerSchema = z
   })
 
 export const loginSchema = z.object({
-  identificador: z.string().min(1, 'Este campo é obrigatório'),
+  email: z.string().trim().min(1, 'Este campo é obrigatório').email('Entre com o seu email'),
   senha: z.string().min(1, 'Este campo é obrigatório'),
   lembrarMe: z.boolean().optional().default(false),
 })

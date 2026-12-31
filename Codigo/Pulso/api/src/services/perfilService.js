@@ -4,6 +4,7 @@ const AppError = require('../utils/appError');
 const logger = require('../utils/logger');
 const { decryptTokens } = require('../utils/googleTokenCrypto');
 const { createOAuthClient } = require('../utils/googleOAuth');
+const { hashToken } = require('../utils/tokenUtils');
 const { descreverAparelho } = require('../utils/sessaoUtils');
 const authRepository = require('../repositories/authRepository');
 const avatarStorage = require('./avatarStorageService');
@@ -86,7 +87,8 @@ const removerFoto = async (usuarioId) => {
 const idDaSessao = (token) => token.sessaoId || token.id;
 
 const sessaoEstaAtiva = async (usuarioId, refreshToken) =>
-    Boolean(refreshToken) && (await sessoesAtivas(usuarioId)).some((token) => token.token === refreshToken);
+    Boolean(refreshToken) &&
+    (await sessoesAtivas(usuarioId)).some((token) => token.token === hashToken(refreshToken));
 
 /**
  * Encerrar apaga o token em vez de marcá-lo como revogado: um token revogado que reaparece é
@@ -94,16 +96,17 @@ const sessaoEstaAtiva = async (usuarioId, refreshToken) =>
  */
 const apagarSessoesExceto = (usuarioId, refreshTokenAtual) =>
     prisma.tokenRenovacao.deleteMany({
-        where: { usuarioId, ...(refreshTokenAtual ? { token: { not: refreshTokenAtual } } : {}) },
+        where: { usuarioId, ...(refreshTokenAtual ? { token: { not: hashToken(refreshTokenAtual) } } : {}) },
     });
 
 const listarSessoes = async (usuarioId, refreshTokenAtual) => {
     const tokens = await sessoesAtivas(usuarioId);
+    const hashAtual = refreshTokenAtual ? hashToken(refreshTokenAtual) : null;
 
     return tokens
         .map((token) => ({
             id: idDaSessao(token),
-            atual: token.token === refreshTokenAtual,
+            atual: token.token === hashAtual,
             ...descreverAparelho(token.userAgent),
             ip: token.ipMascarado ?? null,
             ultimoAcesso: token.criadoEm,
@@ -116,7 +119,7 @@ const encerrarSessao = async (usuarioId, sessaoId, refreshTokenAtual) => {
     const alvo = tokens.find((token) => idDaSessao(token) === sessaoId);
 
     if (!alvo) throw new AppError('Sessão não encontrada.', 404);
-    if (alvo.token === refreshTokenAtual) {
+    if (refreshTokenAtual && alvo.token === hashToken(refreshTokenAtual)) {
         throw new AppError('Para encerrar esta sessão, use "Sair".', 400);
     }
 

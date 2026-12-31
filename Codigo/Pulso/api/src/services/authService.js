@@ -3,15 +3,17 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const AppError = require('../utils/appError');
 const authRepository = require('../repositories/authRepository');
-const { emitEvent, EVENT_QUEUES } = require('../messaging/events');
+const { emitEvent, emitEventSafely, EVENT_QUEUES } = require('../messaging/events');
 const { disconnectUserSockets } = require('../realtime/emitters');
 const categoryService = require('./categoryService');
 const codigoUsoUnicoService = require('./codigoUsoUnicoService');
 const logger = require('../utils/logger');
 const env = require('../config/env');
+const { TERMOS_VERSAO } = require('../constants/termos');
 const { isPrismaUniqueViolation, mapPrismaUniqueViolation } = require('../utils/prismaErrors');
 const {
     signAccessToken,
+    hashToken,
     createRefreshTokenValue,
     getRefreshTokenExpiry,
 } = require('../utils/tokenUtils');
@@ -41,6 +43,8 @@ const OAUTH_EXCHANGE_TTL_MS = 60 * 1000;
 //     }
 // };
 
+const aceiteDosTermos = () => ({ termosAceitosEm: new Date(), termosVersao: TERMOS_VERSAO });
+
 const maskEmail = (email) => {
     const [local, domain] = email.split('@');
 
@@ -49,6 +53,15 @@ const maskEmail = (email) => {
     }
 
     return `${local.charAt(0)}***@${domain}`;
+};
+
+/**
+ * Envia sem segurar a resposta: o tempo de espera do email diria quem tem conta.
+ */
+const enviarEmSegundoPlano = (template, email, token, descricao) => {
+    enviarEmail(template, email, token).catch((error) => {
+        logger.warn(`Falha ao enviar email de ${descricao} para ${maskEmail(email)}: ${error.message}`);
+    });
 };
 
 const validateSenhaForte = (senha) => {
@@ -84,8 +97,9 @@ const registerUser = async ({ nome, email, senha, confirmarSenha }) => {
             senhaHash,
             provedorAuth: 'EMAIL',
             verificado: false,
-            tokenVerificacaoEmail,
+            tokenVerificacaoEmail: hashToken(tokenVerificacaoEmail),
             tokenVerificacaoExpira,
+            ...aceiteDosTermos(),
             configuracoes: {
                 create: {
                     tema: 'CLARO',
@@ -163,41 +177,19 @@ const resendVerificationEmail = async (email) => {
     const normalizedEmail = email.trim().toLowerCase();
     const usuario = await authRepository.findByEmail(normalizedEmail);
 
-    if (!usuario) {
-        throw new AppError('Email não encontrado.', 404);
+    if (usuario && !usuario.verificado && usuario.provedorAuth === 'EMAIL') {
+        const tokenVerificacaoEmail = crypto.randomBytes(32).toString('hex');
+
+        await authRepository.updateUser(usuario.id, {
+            tokenVerificacaoEmail: hashToken(tokenVerificacaoEmail),
+            tokenVerificacaoExpira: new Date(Date.now() + TOKEN_VERIFICACAO_TTL_MS),
+        });
+        enviarEmSegundoPlano('verification', normalizedEmail, tokenVerificacaoEmail, 'verificação');
     }
 
-    if (usuario.verificado) {
-        throw new AppError('Este email já foi verificado.', 400);
-    }
-
-    if (usuario.provedorAuth !== 'EMAIL') {
-        throw new AppError('Esta conta não utiliza verificação por email.', 400);
-    }
-
-    const tokenVerificacaoEmail = crypto.randomBytes(32).toString('hex');
-    const tokenVerificacaoExpira = new Date(Date.now() + TOKEN_VERIFICACAO_TTL_MS);
-
-    await authRepository.updateUser(usuario.id, {
-        tokenVerificacaoEmail,
-        tokenVerificacaoExpira,
-    });
-
-    try {
-        await enviarEmail('verification', normalizedEmail, tokenVerificacaoEmail);
-    } catch (error) {
-        logger.warn(
-            `Falha ao reenviar email de verificação para ${normalizedEmail}: ${error.message}`
-        );
-
-        throw new AppError(
-            'Não foi possível enviar o email de verificação. Tente novamente em instantes.',
-            503
-        );
-    }
-
+    // Resposta única: não diz se o email tem conta, nem se ela já foi confirmada
     return {
-        message: 'Email de verificação reenviado.',
+        message: 'Se houver uma conta esperando confirmação, o email chega em instantes.',
         email: normalizedEmail,
     };
 };
@@ -253,6 +245,7 @@ const formatUserResponse = (usuario) => {
         urlAvatar: usuario.urlAvatar,
         modoUso,
         vtHabilitado,
+        termosPendentes: usuario.termosVersao !== TERMOS_VERSAO,
         valorPadraoPassagem: usuario.configuracoes?.valorPadraoPassagem
             ? Number(usuario.configuracoes.valorPadraoPassagem).toFixed(2)
             : null,
@@ -260,13 +253,13 @@ const formatUserResponse = (usuario) => {
 };
 
 const loginUser = async ({ email, senha, lembrarMe = false }, meta) => {
-    const identificador = email?.trim();
+    const normalizedEmail = email?.trim().toLowerCase();
 
-    if (!identificador || !senha) {
+    if (!normalizedEmail || !senha) {
         throw new AppError('Email ou senha incorretos.', 401);
     }
 
-    const usuario = await authRepository.findByEmailOrNome(identificador);
+    const usuario = await authRepository.findByEmail(normalizedEmail);
 
     if (!usuario || !usuario.senhaHash) {
         throw new AppError('Email ou senha incorretos.', 401);
@@ -378,6 +371,11 @@ const getAuthenticatedUser = async (userId) => {
     return formatUserResponse(usuario);
 };
 
+const aceitarTermos = async (userId) => {
+    await authRepository.updateUser(userId, aceiteDosTermos());
+    return getAuthenticatedUser(userId);
+};
+
 const requestPasswordReset = async (email) => {
     const normalizedEmail = email.trim().toLowerCase();
     const usuario = await authRepository.findByEmail(normalizedEmail);
@@ -387,31 +385,22 @@ const requestPasswordReset = async (email) => {
         email: maskEmail(normalizedEmail),
     };
 
+    if (usuario && !usuario.senhaHash && usuario.googleId) {
+        enviarEmSegundoPlano('google-login', normalizedEmail, undefined, 'recuperação');
+        return response;
+    }
+
     if (!usuario || !usuario.senhaHash) {
         return response;
     }
 
     const tokenResetSenha = crypto.randomBytes(32).toString('hex');
-    const tokenResetExpira = new Date(Date.now() + TOKEN_RESET_TTL_MS);
 
     await authRepository.updateUser(usuario.id, {
-        tokenResetSenha,
-        tokenResetExpira,
+        tokenResetSenha: hashToken(tokenResetSenha),
+        tokenResetExpira: new Date(Date.now() + TOKEN_RESET_TTL_MS),
     });
-
-    try {
-        await enviarEmail('password-reset', normalizedEmail, tokenResetSenha);
-    } catch (error) {
-        logger.warn(
-            `Falha ao enviar email de recuperação para ${normalizedEmail}: ${error.message}`
-        );
-
-        // PULSO-TASK-167 (SEC-06): manter resposta genérica para não revelar existência da conta quando o SMTP falha
-        // throw new AppError(
-        //     'Não foi possível enviar o email de recuperação. Tente novamente em instantes.',
-        //     503
-        // );
-    }
+    enviarEmSegundoPlano('password-reset', normalizedEmail, tokenResetSenha, 'recuperação');
 
     return response;
 };
@@ -455,6 +444,7 @@ const resetPassword = async (token, { senha, confirmarSenha }) => {
 
     await authRepository.revokeAllRefreshTokensForUser(usuario.id);
     disconnectUserSockets(usuario.id);
+    await emitEventSafely(EVENT_QUEUES.EMAIL, { template: 'password-changed', email: usuario.email });
 
     return {
         message: 'Senha alterada com sucesso.',
@@ -467,7 +457,7 @@ const authenticateGoogle = async (profile) => {
     const nome = profile.displayName || profile.name?.givenName || 'Usuário Pulso';
     const urlAvatar = profile.photos?.[0]?.value || null;
 
-    if (!email) {
+    if (!email || profile.emails[0].verified === false) {
         throw new AppError('Não foi possível obter o email da conta Google.', 400);
     }
 
@@ -482,6 +472,26 @@ const authenticateGoogle = async (profile) => {
     const byEmail = await authRepository.findByEmail(email);
 
     if (byEmail) {
+        // Cadastro nunca confirmado: quem prova ser dono do email é o Google. A senha, o nome e os
+        // links criados antes são de quem se cadastrou sem provar, e deixam de valer.
+        if (!byEmail.verificado) {
+            await authRepository.revokeAllRefreshTokensForUser(byEmail.id);
+            return authRepository.updateUser(byEmail.id, {
+                googleId,
+                provedorAuth: 'GOOGLE',
+                verificado: true,
+                nome,
+                urlAvatar,
+                senhaHash: null,
+                tokenVerificacaoEmail: null,
+                tokenVerificacaoExpira: null,
+                tokenResetSenha: null,
+                tokenResetExpira: null,
+                termosAceitosEm: null,
+                termosVersao: null,
+            });
+        }
+
         // Quem tem senha só ganha o Google pelo perfil, confirmando a senha
         if (byEmail.provedorAuth === 'EMAIL' || byEmail.senhaHash) {
             throw new AppError(
@@ -605,6 +615,7 @@ module.exports = {
     refreshAccessToken,
     logoutUser,
     getAuthenticatedUser,
+    aceitarTermos,
     formatUserResponse,
     requestPasswordReset,
     validateResetToken,

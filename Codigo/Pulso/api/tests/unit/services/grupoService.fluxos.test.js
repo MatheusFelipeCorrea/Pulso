@@ -35,7 +35,7 @@ const grupoBase = (overrides = {}) => ({
     id: 'grupo-1',
     nome: 'Viagem em grupo',
     descricao: null,
-    codigoConvite: 'PULSO-X7K2',
+    codigoConvite: 'PULSO-X7K2M9QA',
     urlImagem: null,
     modoDivisao: 'PRETENSAO',
     criador: { id: 'admin', nome: 'Matheus', urlAvatar: null },
@@ -63,7 +63,7 @@ describe('grupoService — fluxos prometidos pela PULSO-FEAT-045 (PULSO-TASK-227
     });
 
     describe('criação e entrada por código', () => {
-        it('cria o grupo com o criador como dono e código no formato PULSO-XXXX', async () => {
+        it('cria o grupo com o criador como dono e código no formato PULSO-XXXXXXXX', async () => {
             grupoRepository.buscarPorCodigoConvite.mockResolvedValue(null);
             grupoRepository.criar.mockImplementation(async (dados) =>
                 grupoBase({ ...dados, membros: [membro('admin', 'ADMIN', 'Matheus')] })
@@ -85,10 +85,10 @@ describe('grupoService — fluxos prometidos pela PULSO-FEAT-045 (PULSO-TASK-227
             expect(grupoRepository.buscarPorCodigoConvite).not.toHaveBeenCalled();
 
             grupoRepository.buscarPorCodigoConvite.mockResolvedValue(null);
-            await expect(grupoService.entrarPorCodigo('bia', 'pulso-zzzz')).rejects.toMatchObject({
+            await expect(grupoService.entrarPorCodigo('bia', 'pulso-zzzzzzzz')).rejects.toMatchObject({
                 statusCode: 404,
             });
-            expect(grupoRepository.buscarPorCodigoConvite).toHaveBeenCalledWith('PULSO-ZZZZ');
+            expect(grupoRepository.buscarPorCodigoConvite).toHaveBeenCalledWith('PULSO-ZZZZZZZZ');
             expect(grupoRepository.adicionarMembro).not.toHaveBeenCalled();
         });
 
@@ -99,7 +99,7 @@ describe('grupoService — fluxos prometidos pela PULSO-FEAT-045 (PULSO-TASK-227
             grupoRepository.buscarMembro.mockResolvedValue(null);
             grupoRepository.buscarPorId.mockResolvedValue(comBia);
 
-            await grupoService.entrarPorCodigo('bia', ' pulso-x7k2 ');
+            await grupoService.entrarPorCodigo('bia', ' pulso-x7k2m9qa ');
 
             expect(grupoRepository.adicionarMembro).toHaveBeenCalledWith('grupo-1', 'bia', 'MEMBRO');
             expect(grupoNotificationService.notificarGrupoAtividade).toHaveBeenCalledWith(
@@ -114,7 +114,7 @@ describe('grupoService — fluxos prometidos pela PULSO-FEAT-045 (PULSO-TASK-227
             grupoRepository.buscarPorCodigoConvite.mockResolvedValue(grupo);
             grupoRepository.buscarMembro.mockImplementation(membroDe(grupo));
 
-            await grupoService.entrarPorCodigo('ana', 'PULSO-X7K2');
+            await grupoService.entrarPorCodigo('ana', 'PULSO-X7K2M9QA');
 
             expect(grupoRepository.adicionarMembro).not.toHaveBeenCalled();
         });
@@ -129,6 +129,21 @@ describe('grupoService — fluxos prometidos pela PULSO-FEAT-045 (PULSO-TASK-227
                 message: 'Transfira a administração antes de sair ou exclua o grupo',
             });
             expect(grupoRepository.removerMembro).not.toHaveBeenCalled();
+        });
+
+        it('remover alguém troca o código, para a pessoa não voltar com o antigo', async () => {
+            const grupo = grupoBase();
+            grupoRepository.buscarPorId.mockImplementation(grupoVisivelPara(grupo));
+            grupoRepository.buscarMembro.mockImplementation(membroDe(grupo));
+            grupoRepository.codigoConviteExiste.mockResolvedValue(false);
+
+            await grupoService.removerMembroGrupo('admin', 'grupo-1', 'ana');
+
+            expect(grupoRepository.removerMembro).toHaveBeenCalledWith('grupo-1', 'ana');
+            const [id, dados] = grupoRepository.atualizar.mock.calls[0];
+            expect(id).toBe('grupo-1');
+            expect(dados.codigoConvite).toMatch(grupoService.CODIGO_REGEX);
+            expect(dados.codigoConvite).not.toBe(grupo.codigoConvite);
         });
 
         it('último membro ao sair exclui o grupo', async () => {

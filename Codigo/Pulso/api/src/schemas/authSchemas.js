@@ -17,6 +17,9 @@ const registerSchema = z
                     'Senha deve ter no mínimo 8 caracteres, 1 maiúscula, 1 número e 1 caractere especial.'
                 ),
                 confirmarSenha: z.string(),
+                aceitarTermos: z.literal(true, {
+                    error: 'Você precisa aceitar os Termos de Uso e a Política de Privacidade.',
+                }),
             })
             .refine((data) => data.senha === data.confirmarSenha, {
                 message: 'As senhas não conferem.',
@@ -38,7 +41,7 @@ const resendVerificationSchema = z.object({
 
 const loginSchema = z.object({
     body: z.object({
-        email: z.string().min(1, 'Email ou usuário é obrigatório'),
+        email: z.string().trim().email('Email inválido'),
         senha: z.string().min(1, 'Senha é obrigatória'),
         lembrarMe: z.boolean().optional().default(false),
     }),

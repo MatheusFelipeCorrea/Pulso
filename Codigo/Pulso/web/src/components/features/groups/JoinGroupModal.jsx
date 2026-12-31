@@ -166,7 +166,7 @@ export function JoinGroupModal({ open, onClose, initialCodigo = '', onJoined }) 
               <Link2 size={36} strokeWidth={1.5} />
             </span>
             <p>Cole o código de convite que recebeu</p>
-            <small>O código tem formato PULSO-XXXX</small>
+            <small>O código tem formato PULSO-XXXXXXXX</small>
           </div>
         ) : null}
 
@@ -174,7 +174,7 @@ export function JoinGroupModal({ open, onClose, initialCodigo = '', onJoined }) 
           className="group-join-modal__input"
           value={codigo}
           onChange={handleChange}
-          placeholder="PULSO-XXXX"
+          placeholder="PULSO-XXXXXXXX"
           leftIcon={<Link2 size={16} />}
           error={state === 'error' ? error : undefined}
           autoFocus

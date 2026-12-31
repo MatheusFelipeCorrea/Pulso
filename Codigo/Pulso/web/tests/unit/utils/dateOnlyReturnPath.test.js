@@ -16,8 +16,8 @@ describe('returnPath', () => {
   beforeEach(() => clearReturnPath())
 
   it('guarda um caminho interno', () => {
-    saveReturnPath('/groups/join/PULSO-AB12')
-    expect(peekReturnPath()).toBe('/groups/join/PULSO-AB12')
+    saveReturnPath('/groups/join/PULSO-AB12CD34')
+    expect(peekReturnPath()).toBe('/groups/join/PULSO-AB12CD34')
   })
 
   it.each(['//evil.example', '/\\evil.example', 'https://evil.example', '/login'])('ignora %s', (path) => {

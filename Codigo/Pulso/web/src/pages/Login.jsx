@@ -1,9 +1,8 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { UserRound } from 'lucide-react'
+import { Mail, UserRound } from 'lucide-react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef, useState } from 'react'
-import { User } from 'lucide-react'
 import { useDispatch } from 'react-redux'
 import { AuthLayout } from '@/components/layouts/AuthLayout'
 import {
@@ -65,15 +64,15 @@ export default function Login() {
     resolver: zodResolver(loginSchema),
     mode: 'onChange',
     defaultValues: {
-      identificador: '',
+      email: '',
       senha: '',
       lembrarMe: false,
     },
   })
 
-  const identificador = watch('identificador')
+  const email = watch('email')
   const senha = watch('senha')
-  const canSubmit = identificador.trim().length > 0 && senha.length > 0 && !isSubmitting
+  const canSubmit = email.trim().length > 0 && senha.length > 0 && !isSubmitting
 
   useEffect(() => {
     if (toastShownRef.current) return
@@ -104,10 +103,7 @@ export default function Login() {
 
       if (status === 403) {
         setShowResendVerification(true)
-        const value = getValues('identificador').trim()
-        if (value.includes('@')) {
-          setPendingVerificationEmail(value.toLowerCase())
-        }
+        setPendingVerificationEmail(getValues('email').trim().toLowerCase())
       } else if (status === 401) {
         setCredentialsError(message)
       } else {
@@ -119,22 +115,13 @@ export default function Login() {
   }
 
   const handleResendVerification = async () => {
-    const email =
-      pendingVerificationEmail ||
-      (getValues('identificador').trim().includes('@')
-        ? getValues('identificador').trim().toLowerCase()
-        : '')
-
-    if (!email) {
-      toast.error('Informe seu e-mail para reenviar a verificação.')
-      return
-    }
+    const email = pendingVerificationEmail || getValues('email').trim().toLowerCase()
 
     setIsResending(true)
 
     try {
       await authService.resendVerification(email)
-      toast.success('Email de verificação reenviado!')
+      toast.success('Se a conta ainda não foi confirmada, o email chega em instantes.')
       navigate(`/register/email-sent?email=${encodeURIComponent(email)}`)
     } catch (error) {
       toast.error(
@@ -160,13 +147,14 @@ export default function Login() {
         <form onSubmit={handleSubmit(onSubmit)} className="auth-form" noValidate>
           <div className="auth-form-inputs">
             <Controller
-              name="identificador"
+              name="email"
               control={control}
               render={({ field }) => (
                 <InputText
-                  placeholder="E-mail ou Nome de Usuário"
-                  leftIcon={<User size={20} />}
-                  error={credentialsError || errors.identificador?.message}
+                  placeholder="E-mail"
+                  type="email"
+                  leftIcon={<Mail size={20} />}
+                  error={credentialsError || errors.email?.message}
                   value={field.value}
                   onChange={(e) => {
                     setCredentialsError('')
@@ -175,7 +163,7 @@ export default function Login() {
                   }}
                   onBlur={field.onBlur}
                   name={field.name}
-                  autoComplete="username"
+                  autoComplete="email"
                 />
               )}
             />

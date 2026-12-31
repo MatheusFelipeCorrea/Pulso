@@ -43,7 +43,7 @@ const grupoBase = (viagem = viagemGrupo()) => ({
     id: 'grupo-1',
     nome: 'Viagem em grupo',
     descricao: null,
-    codigoConvite: 'PULSO-X7K2',
+    codigoConvite: 'PULSO-X7K2M9QA',
     urlImagem: null,
     modoDivisao: 'PRETENSAO',
     criador: usuario,

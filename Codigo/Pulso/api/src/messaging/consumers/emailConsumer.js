@@ -4,6 +4,7 @@ const TEMPLATES = Object.freeze({
     verification: 'sendVerificationEmail',
     'password-reset': 'sendPasswordResetEmail',
     'password-changed': 'sendPasswordChangedEmail',
+    'google-login': 'sendGoogleLoginEmail',
 });
 
 const handleEmailEvent = async ({ template, email, token }) => {

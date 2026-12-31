@@ -125,6 +125,15 @@ const me = async (req, res, next) => {
     }
 };
 
+const aceitarTermos = async (req, res, next) => {
+    try {
+        const user = await authService.aceitarTermos(req.user.id);
+        res.status(200).json({ user });
+    } catch (error) {
+        next(error);
+    }
+};
+
 const forgotPassword = async (req, res, next) => {
     try {
         const result = await authService.requestPasswordReset(req.body.email);
@@ -163,6 +172,7 @@ module.exports = {
     refresh,
     logout,
     me,
+    aceitarTermos,
     forgotPassword,
     validateResetToken,
     resetPassword,
