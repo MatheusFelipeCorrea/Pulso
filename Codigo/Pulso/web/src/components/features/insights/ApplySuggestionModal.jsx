@@ -1,51 +1,47 @@
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { ROTULO_TIPO_SUGESTAO } from '@/utils/insightUtils.js'
 import { Lampada } from '@/components/illustrations/desenhos/Lampada.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
 
-/** Confirmação do "Aplicar sugestão": mostra exatamente o que será criado antes de criar. */
+/** Mostra exatamente o que será criado antes de criar. */
 export function ApplySuggestionModal({ sugestao, loading = false, disabled = false, erro = null, onConfirm, onClose }) {
-  const aberto = Boolean(sugestao)
   return (
     <Modal
-      isOpen={aberto}
+      isOpen={Boolean(sugestao)}
       onClose={loading ? undefined : onClose}
       size="md"
-      className="janela"
       capa={{
-        titulo: 'Aplicar sugestão',
+        titulo: sugestao?.titulo ?? 'Aplicar sugestão',
+        texto: 'Só crio depois que você confirmar.',
         cor: 'ambar',
         desenho: <Lampada />,
       }}
     >
       {sugestao ? (
-        <>
-          <div className="janela__corpo">
-            <span className="insights-chip">{ROTULO_TIPO_SUGESTAO[sugestao.tipo] ?? 'Sugestão'}</span>
-            <h3 className="insights-modal__suggestion">{sugestao.titulo}</h3>
-            <p className="insights-text">{sugestao.texto}</p>
-            <div className="insights-modal__action">
-              <span className="insights-modal__action-label">O que será feito</span>
-              <strong>{sugestao.acao.resumo}</strong>
-            </div>
-            <p className="insights-note">
-              Nada é criado sem a sua confirmação. Você poderá editar depois na tela correspondente.
-            </p>
-            {erro ? (
-              <p className="insights-modal__error" role="alert">
-                {erro}
-              </p>
-            ) : null}
+        <CorpoDaJanela
+          rodape={
+            <>
+              <Button variant="outline" onClick={onClose} disabled={loading}>
+                Cancelar
+              </Button>
+              <Button onClick={() => onConfirm(sugestao)} loading={loading} disabled={disabled}>
+                Confirmar
+              </Button>
+            </>
+          }
+        >
+          <p className="ins-texto">{sugestao.texto}</p>
+          <div className="ins-acao">
+            Vou fazer isso
+            <strong>{sugestao.acao.resumo}</strong>
           </div>
-          <footer className="janela__rodape">
-            <Button variant="outline" onClick={onClose} disabled={loading}>
-              Cancelar
-            </Button>
-            <Button onClick={() => onConfirm(sugestao)} loading={loading} disabled={disabled}>
-              Confirmar
-            </Button>
-          </footer>
-        </>
+          <p className="ds-dica">Dá pra mudar depois na tela de cada um.</p>
+          {erro ? (
+            <p className="pergunta__erro" role="alert">
+              {erro}
+            </p>
+          ) : null}
+        </CorpoDaJanela>
       ) : null}
     </Modal>
   )

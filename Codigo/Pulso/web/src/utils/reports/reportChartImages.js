@@ -2,9 +2,9 @@ import { formatEixoMoeda, formatMesEixo, serieAtravessaAnos } from '@/utils/repo
 
 /** Paleta clara fixa: os arquivos exportados não dependem do tema da tela. */
 export const CORES_EXPORTACAO = {
-  primaria: '#7C3AED',
-  receita: '#16A34A',
-  despesa: '#DC2626',
+  primaria: '#5B21B6',
+  receita: '#047857',
+  despesa: '#BE185D',
   grade: '#E4E4E7',
   texto: '#71717A',
   zero: '#A1A1AA',

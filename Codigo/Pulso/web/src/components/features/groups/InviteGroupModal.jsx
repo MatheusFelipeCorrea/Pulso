@@ -92,7 +92,6 @@ export function InviteGroupModal({ open, grupo, onClose, onCopyCode, isAdmin, on
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="janela"
       capa={{
         titulo: 'Convidar pro grupo',
         texto: `${grupo.nome}, ${memberCount} ${memberCount === 1 ? 'membro' : 'membros'}`,

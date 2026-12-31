@@ -4,7 +4,7 @@ import { ptBR } from 'date-fns/locale'
 import { Banknote, Calendar, ChevronRight, Coins, Pencil, Trash2 } from 'lucide-react'
 import { ProgressBar } from '@/design-system/components/data-display/ProgressBar/ProgressBar.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
-import { BudgetTruncatedLabel } from '@/components/features/budget/BudgetTruncatedLabel.jsx'
+import { TruncatedText } from '@/design-system/components/data-display/TruncatedText/TruncatedText.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { getExpenseValueBrl } from '@/utils/tripDetailUtils.js'
 import { TRIP_EXPENSE_CATEGORY_MAP, getTripExpenseCategoryIcon } from '@/utils/tripExpenseCategories.js'
@@ -150,7 +150,7 @@ export function TripCard({ viagem, catalogMap = {}, onDetails, onEdit, onDelete 
               return (
                 <li key={categoria}>
                   <Icon size={14} aria-hidden />
-                  <BudgetTruncatedLabel text={meta.label} />
+                  <TruncatedText text={meta.label}>{meta.label}</TruncatedText>
                   <strong>{formatCurrency(valor)}</strong>
                 </li>
               )

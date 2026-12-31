@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-329"
 title: "Relatórios"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null
@@ -34,9 +34,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] PDF, Excel e CSV saem com os mesmos números da tela
-- [ ] Claro e escuro, de 390px a 1440px, sem rolagem lateral
-- [ ] Funciona só com o teclado e com leitor de tela
+- [x] PDF, Excel e CSV saem com os mesmos números da tela
+- [x] Claro e escuro, de 390px a 1440px, sem rolagem lateral
+- [x] Funciona só com o teclado e com leitor de tela
 
 ## 🔗 Depende de
 
@@ -47,6 +47,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Tela única com gráficos próprios e exportações no desenho novo em 31/12/2026
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

@@ -76,7 +76,6 @@ export function ChangeGroupImageModal({ open, onClose, grupo, onSubmit, loading 
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="janela"
       capa={{
         titulo: 'Foto do grupo',
         texto: usaViagem ? 'Usando a foto da viagem vinculada. Envie uma imagem para personalizar.' : 'Escolha uma foto da galeria ou cole um link.',

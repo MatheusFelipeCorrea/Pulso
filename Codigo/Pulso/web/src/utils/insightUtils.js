@@ -76,10 +76,10 @@ export function varianteDoScore(score) {
 }
 
 const FAIXAS_DO_SCORE = {
-  success: { rotulo: 'Excelente', cor: '#22C55E', tom: 'success' },
-  good: { rotulo: 'Bom', cor: '#84CC16', tom: 'success' },
-  warning: { rotulo: 'Regular', cor: '#F59E0B', tom: 'amber' },
-  danger: { rotulo: 'Atenção', cor: '#EF4444', tom: 'danger' },
+  success: { rotulo: 'Excelente', cor: 'var(--ds-color-success)', tom: 'success' },
+  good: { rotulo: 'Bom', cor: 'var(--ds-color-success)', tom: 'success' },
+  warning: { rotulo: 'Regular', cor: 'var(--ds-color-warning)', tom: 'amber' },
+  danger: { rotulo: 'Atenção', cor: 'var(--ds-color-danger)', tom: 'danger' },
 }
 
 /** Rótulo e cor do score, iguais aos do Dashboard. */

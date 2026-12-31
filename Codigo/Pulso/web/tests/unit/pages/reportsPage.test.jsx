@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { ThemeProvider } from '@/components/ThemeProvider.jsx'
@@ -122,32 +122,34 @@ describe('ReportsPage', () => {
         expect.objectContaining({ signal: expect.any(AbortSignal) })
       )
     )
-    expect(await screen.findByText('Dezembro/2026 comparado com Novembro/2026')).toBeInTheDocument()
+    expect(await screen.findByText('Faltou em Dezembro/2026')).toBeInTheDocument()
   })
 
-  it('mostra o comparativo de receitas, despesas e saldo com a variação', async () => {
+  it('mostra quanto entrou, saiu e faltou, com a diferença para o período anterior', async () => {
     renderPagina()
-    const grupo = await screen.findByRole('group', { name: 'Comparativo com o período anterior' })
-    const cards = within(grupo).getAllByRole('article')
-    expect(cards).toHaveLength(3)
-    expect(cards[0]).toHaveAccessibleName(/Receitas: .*4\.170,80.*\+16%.*Novembro\/2026/)
-    expect(cards[1]).toHaveAccessibleName(/Despesas: .*8\.681,45.*−35,6%/)
-    expect(cards[2]).toHaveAccessibleName(/Resultado: .*4\.510,65.*\+.*5\.363,06/)
+    const resumo = await screen.findByRole('region', { name: 'Resumo do período' })
+    expect(resumo).toHaveTextContent(/Faltou em Dezembro\/2026R\$\s?4\.510,65/)
+    expect(resumo).toHaveTextContent(/5\.363,06 melhor que em Novembro\/2026/)
+    expect(resumo).toHaveTextContent(/EntrouR\$\s?4\.170,8016% a mais que em Novembro\/2026/)
+    expect(resumo).toHaveTextContent(/SaiuR\$\s?8\.681,4535,6% a menos que em Novembro\/2026/)
   })
 
-  it('cada bloco tem um título (heading) próprio', async () => {
+  it('cada bloco tem um título próprio', async () => {
     renderPagina()
-    await screen.findByRole('group', { name: 'Comparativo com o período anterior' })
+    await screen.findByRole('region', { name: 'Resumo do período' })
     const titulos = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(titulos).toEqual([
-      'Resumo do período',
-      'Receitas x Despesas',
-      'Gastos por recurso',
-      'Evolução do saldo',
-      'Métricas rápidas',
-      'Análise por categoria',
-      'Maiores gastos',
-    ])
+    expect(titulos).toEqual(['Maiores gastos', 'De onde saiu', 'Uma categoria de perto', 'O que sobrou'])
+  })
+
+  it('as setas do teclado andam pelos meses do gráfico', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderPagina()
+    const grafico = await screen.findByRole('group', { name: /Entrou e saiu por mês/ })
+    const resumo = screen.getByRole('region', { name: 'Resumo do período' })
+    expect(within(resumo).getByText(/^Dez\/26: entrou/)).toBeInTheDocument()
+    act(() => grafico.focus())
+    await user.keyboard('{ArrowLeft}')
+    expect(within(resumo).getByText(/^Nov\/26: entrou R\$\s?3\.595,00, saiu R\$\s?13\.478,00/)).toBeInTheDocument()
   })
 
   it('lista os maiores gastos e o link leva às despesas do período em /transactions', async () => {
@@ -161,19 +163,22 @@ describe('ReportsPage', () => {
     )
   })
 
-  it('mostra as métricas rápidas', async () => {
+  it('mostra a média por dia, o dia mais caro e o que mais cresceu', async () => {
     renderPagina()
-    expect(await screen.findByText(/377,45\/dia/)).toBeInTheDocument()
-    expect(screen.getByText(/1\.514,00 gastos no dia/)).toBeInTheDocument()
-    expect(screen.getAllByText('08/12').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Moradia').length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/\+50%/).length).toBeGreaterThan(0)
+    const numeros = await screen.findByRole('list', { name: 'Três números do período' })
+    expect(within(numeros).getByText(/377,45/)).toBeInTheDocument()
+    expect(within(numeros).getByText('08/12')).toBeInTheDocument()
+    expect(within(numeros).getByText(/Saiu R\$\s?1\.514,00/)).toBeInTheDocument()
+    expect(within(numeros).getByText('Moradia')).toBeInTheDocument()
+    expect(within(numeros).getByText(/1\.000,00 a mais, 50%/)).toBeInTheDocument()
   })
 
-  it('gastos por recurso mostra os recursos sem gasto como "Sem gastos"', async () => {
+  it('diz de onde saiu e quais carteiras não tiveram gasto', async () => {
     renderPagina()
-    expect(await screen.findByText('Vale-Alimentação')).toBeInTheDocument()
-    expect(screen.getAllByText('Sem gastos').length).toBeGreaterThanOrEqual(3)
+    const lista = await screen.findByRole('list', { name: 'Gastos por recurso' })
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(lista).getByText('Vale-Alimentação')).toBeInTheDocument()
+    expect(screen.getByText('Sem gastos em Vale-Refeição, Vale-Transporte e Poupança.')).toBeInTheDocument()
   })
 
   it('a análise por categoria busca a série da primeira categoria', async () => {
@@ -185,14 +190,14 @@ describe('ReportsPage', () => {
         expect.objectContaining({ signal: expect.any(AbortSignal) })
       )
     )
-    expect(await screen.findByRole('img', { name: /Gastos com Moradia por mês/ })).toBeInTheDocument()
-    expect(screen.getByText('Média/mês')).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: /Gastos com Moradia por mês/ })).toBeInTheDocument()
+    expect(screen.getByText(/no período, R\$\s?1\.500,00 por mês/)).toBeInTheDocument()
   })
 
   it('trocar o período pelas abas recarrega os blocos e atualiza a URL', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     renderPagina()
-    await screen.findByRole('group', { name: 'Comparativo com o período anterior' })
+    await screen.findByRole('region', { name: 'Resumo do período' })
 
     await user.click(screen.getByRole('radio', { name: 'Últimos 3 meses' }))
 
@@ -210,7 +215,7 @@ describe('ReportsPage', () => {
     expect(screen.getByRole('radio', { name: 'Ano inteiro' })).toBeChecked()
   })
 
-  it('período sem movimentação mostra o estado vazio nos blocos', async () => {
+  it('período sem movimentação mostra um estado vazio só', async () => {
     reportService.obterResumo.mockResolvedValue(
       resumo({
         comparativo: {
@@ -226,16 +231,14 @@ describe('ReportsPage', () => {
       })
     )
     renderPagina()
-    expect(await screen.findAllByText('Sem movimentações neste período.')).not.toHaveLength(0)
-    expect(screen.getAllByText('Nenhuma despesa neste período.').length).toBeGreaterThan(0)
-    expect(screen.getByText('Nenhuma categoria com gastos neste período.')).toBeInTheDocument()
+    expect(await screen.findByText('Nada anotado nesse período')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Ver todos/ })).not.toBeInTheDocument()
   })
 
   it('se trocar o período falhar, o Exportar fica desabilitado (não exporta o resumo antigo)', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     renderPagina()
-    await screen.findByRole('group', { name: 'Comparativo com o período anterior' })
+    await screen.findByRole('region', { name: 'Resumo do período' })
     expect(screen.getByRole('button', { name: /exportar/i })).toBeEnabled()
 
     reportService.obterResumo.mockRejectedValueOnce({ response: { data: { message: 'Falha ao gerar o relatório.' } } })
@@ -255,21 +258,22 @@ describe('ReportsPage', () => {
     expect(screen.getAllByText('Falha ao gerar o relatório.').length).toBeGreaterThan(0)
 
     await user.click(botoes[0])
-    expect(await screen.findByRole('group', { name: 'Comparativo com o período anterior' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Resumo do período' })).toBeInTheDocument()
     expect(reportService.obterResumo).toHaveBeenCalledTimes(2)
   })
 
-  it('alterna a evolução do saldo entre "Do mês" e "Acumulado"', async () => {
+  it('alterna a evolução do saldo entre por mês e somando', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     renderPagina()
-    await screen.findByRole('group', { name: 'Comparativo com o período anterior' })
+    await screen.findByRole('region', { name: 'Resumo do período' })
 
-    const doMes = screen.getByRole('radio', { name: 'Saldo do mês' })
-    const acumulado = screen.getByRole('radio', { name: 'Saldo acumulado' })
+    const doMes = screen.getByRole('radio', { name: 'Por mês' })
+    const acumulado = screen.getByRole('radio', { name: 'Somando' })
     expect(doMes).toBeChecked()
 
     await user.click(acumulado)
     expect(acumulado).toBeChecked()
     expect(doMes).not.toBeChecked()
+    expect(screen.getByText(/^Dez\/26: acumulou -R\$\s?14\.393,65/)).toBeInTheDocument()
   })
 })

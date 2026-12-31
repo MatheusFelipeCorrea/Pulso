@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatPercent } from '@/utils/formatPercent.js'
-import { AlertTriangle, Calculator, Check, Info, Plus, RefreshCw, Tag, TrendingUp, Wallet, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
-import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { categoriaToSelectOption } from '@/utils/filterOptions.js'
+import { cn } from '@/design-system/utils/cn.js'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
+import { EscolherIcone } from '@/components/tela/Escolhas.jsx'
 import { Colunas } from '@/components/illustrations/desenhos/Colunas.jsx'
 
 const roundMoney = (valor) => Math.round(Number(valor) * 100) / 100
@@ -19,38 +21,58 @@ const limiteBase = (item) => Math.max(0, roundMoney(Number(item.limiteValor || 0
 
 const limiteTotal = (item) => roundMoney(Number(item.limiteValor || 0) + Number(item.valorRollover || 0))
 
+const limiteNovo = (categoria) => ({
+  categoriaId: categoria.id,
+  categoriaNome: categoria.nome,
+  categoriaIcone: categoria.icone,
+  categoriaCor: categoria.cor,
+  limiteValor: 0,
+  rolloverAtivo: false,
+  valorRollover: 0,
+})
+
+// lista fixa: um `[]` novo a cada desenho recarregaria os limites sem parar
+const NENHUMA = []
+
 export function BudgetEditModal({
   open,
   onClose,
   mesReferencia,
-  categoriasComLimite = [],
-  categoriasSemOrcamento = [],
+  categoriasComLimite = NENHUMA,
+  categoriasSemOrcamento = NENHUMA,
   rendaMensal = 0,
   preselectCategoriaId = null,
   onSalvar,
   submitting = false,
 }) {
   const [limites, setLimites] = useState([])
-  const [categoriaAdicionar, setCategoriaAdicionar] = useState(null)
+  const listaRef = useRef(null)
 
   useEffect(() => {
     if (!open) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    setLimites(
-      categoriasComLimite.map((item) => ({
-        categoriaId: item.categoriaId,
-        categoriaNome: item.categoriaNome,
-        categoriaIcone: item.categoriaIcone,
-        categoriaCor: item.categoriaCor,
-        // BUG-20 (PULSO-TASK-203): o limite salvo já inclui a sobra herdada; o campo edita só a base.
-        // limiteValor: item.limiteValor,
-        limiteValor: limiteBase(item),
-        rolloverAtivo: item.rolloverAtivo ?? false,
-        valorRollover: item.valorRollover ?? 0,
-      }))
-    )
-    setCategoriaAdicionar(preselectCategoriaId)
-  }, [open, categoriasComLimite, preselectCategoriaId])
+    const atuais = categoriasComLimite.map((item) => ({
+      categoriaId: item.categoriaId,
+      categoriaNome: item.categoriaNome,
+      categoriaIcone: item.categoriaIcone,
+      categoriaCor: item.categoriaCor,
+      // BUG-20 (PULSO-TASK-203): o limite salvo já inclui a sobra herdada; o campo edita só a base.
+      // limiteValor: item.limiteValor,
+      limiteValor: limiteBase(item),
+      rolloverAtivo: item.rolloverAtivo ?? false,
+      valorRollover: item.valorRollover ?? 0,
+    }))
+    const nova = categoriasSemOrcamento.find((c) => c.id === preselectCategoriaId)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- copia os limites do mês ao abrir
+    setLimites(nova ? [...atuais, limiteNovo(nova)] : atuais)
+  }, [open, categoriasComLimite, categoriasSemOrcamento, preselectCategoriaId])
+
+  // abriu por uma categoria: vai direto no campo dela
+  useEffect(() => {
+    if (!open || !preselectCategoriaId) return
+    const campo = listaRef.current?.querySelector(`[data-categoria="${preselectCategoriaId}"] input`)
+    campo?.scrollIntoView?.({ block: 'center' })
+    campo?.focus()
+  }, [open, preselectCategoriaId, limites.length])
 
   const categoriasDisponiveis = useMemo(() => {
     const idsUsados = new Set(limites.map((item) => item.categoriaId))
@@ -92,24 +114,9 @@ export function BudgetEditModal({
     )
   }
 
-  const handleAdicionar = () => {
-    if (!categoriaAdicionar) return
-    const categoria = categoriasDisponiveis.find((item) => item.id === categoriaAdicionar)
-    if (!categoria) return
-
-    setLimites((prev) => [
-      ...prev,
-      {
-        categoriaId: categoria.id,
-        categoriaNome: categoria.nome,
-        categoriaIcone: categoria.icone,
-        categoriaCor: categoria.cor,
-        limiteValor: 0,
-        rolloverAtivo: false,
-        valorRollover: 0,
-      },
-    ])
-    setCategoriaAdicionar(null)
+  const handleAdicionar = (id) => {
+    const categoria = categoriasDisponiveis.find((item) => item.id === id)
+    if (categoria) setLimites((prev) => [...prev, limiteNovo(categoria)])
   }
 
   const handleSalvar = async () => {
@@ -135,7 +142,6 @@ export function BudgetEditModal({
       isOpen={open}
       onClose={onClose}
       size="xl"
-      className="janela"
       capa={{
         titulo: 'Ajustar limites',
         texto: 'Quanto dá pra gastar em cada categoria por mês.',
@@ -143,155 +149,84 @@ export function BudgetEditModal({
         desenho: <Colunas />,
       }}
     >
-      <div className="janela__corpo">
-        <div className="budget-edit-modal__info">
-          <Info size={18} aria-hidden />
-          <p>
-            Defina quanto pretende gastar no máximo por categoria este mês. Você será alertado ao atingir{' '}
-            <strong>80%</strong> do limite.
-          </p>
-        </div>
-
-        <section className="budget-edit-modal__section">
-          <h3 className="budget-edit-modal__section-title">Limites por categoria</h3>
-          {limites.length === 0 ? (
-            <p className="budget-edit-modal__empty">Nenhum limite definido ainda.</p>
-          ) : (
-            <ul className="budget-edit-modal__list">
-              {limites.map((item) => (
-                <li key={item.categoriaId} className="budget-edit-modal__row">
-                  <div className="budget-edit-modal__cat">
-                    <span
-                      className="budget-edit-modal__cat-icon"
-                      style={{
-                        color: item.categoriaCor,
-                        background: `color-mix(in srgb, ${item.categoriaCor} 14%, transparent)`,
-                      }}
-                      aria-hidden
-                    >
-                      {resolveBadgeIcon(item.categoriaIcone ?? 'Tag', { size: 16 })}
-                    </span>
-                    <span className="budget-edit-modal__cat-name-wrap">
-                      <span className="budget-edit-modal__cat-name">{item.categoriaNome}</span>
-                      {item.valorRollover > 0 && (
-                        <span
-                          className="budget-edit-modal__rollover-hint"
-                          data-testid={`budget-rollover-hint-${item.categoriaId}`}
-                        >
-                          + {formatCurrency(item.valorRollover)} do mês anterior = {formatCurrency(limiteTotal(item))}{' '}
-                          no mês
-                        </span>
-                      )}
-                    </span>
-                  </div>
-
-                  <InputMoney
-                    value={item.limiteValor}
-                    onChange={(value) => handleAtualizarValor(item.categoriaId, value)}
-                    className="budget-edit-modal__money"
-                  />
-
-                  <Tooltip content="Acumular sobra no próximo mês" bare>
-                    <div className="budget-edit-modal__rollover">
-                      <RefreshCw size={14} aria-hidden />
-                      <Toggle
-                        size="compact"
-                        aria-label={`Acumular sobra de ${item.categoriaNome} no próximo mês`}
-                        checked={item.rolloverAtivo}
-                        onChange={(value) => handleAtualizarRollover(item.categoriaId, value)}
-                      />
-                    </div>
-                  </Tooltip>
-
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    ariaLabel={`Remover ${item.categoriaNome}`}
-                    icon={<X size={16} />}
-                    className="budget-edit-modal__remove"
-                    onClick={() => handleRemover(item.categoriaId)}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="budget-edit-modal__section">
-          <h3 className="budget-edit-modal__section-title">Adicionar categoria</h3>
-          <div className="budget-edit-modal__add">
-            <Select
-              label="Categoria"
-              value={categoriaAdicionar}
-              onChange={setCategoriaAdicionar}
-              options={categoriaOptions}
-              placeholder="Adicionar limite para..."
-              className="budget-edit-modal__add-select"
-            />
-            <Button
-              variant="secondary"
-              size="md"
-              leftIcon={<Plus size={16} />}
-              disabled={!categoriaAdicionar}
-              onClick={handleAdicionar}
-              className="budget-edit-modal__add-btn"
-            >
-              Adicionar
+      <CorpoDaJanela
+        rodape={
+          <>
+            <Button variant="outline" onClick={onClose} disabled={submitting}>
+              Cancelar
             </Button>
-          </div>
-        </section>
-
-        <aside className={`budget-edit-modal__summary${acimaDaRenda ? ' budget-edit-modal__summary--warn' : ''}`}>
-          <h4 className="budget-edit-modal__summary-title">Resumo do orçamento</h4>
-
-          <div className="budget-edit-modal__summary-row">
-            <Calculator size={16} aria-hidden />
-            <span>Orçamento total definido</span>
+            <Button onClick={handleSalvar} loading={submitting}>
+              Salvar limites
+            </Button>
+          </>
+        }
+      >
+        <div className={cn('orc-conta', acimaDaRenda && 'orc-conta--passou')}>
+          <span>
+            Seus limites somam
             <strong>{formatCurrency(orcamentoTotal)}</strong>
-          </div>
-
-          <div className="budget-edit-modal__summary-row">
-            <Wallet size={16} aria-hidden />
-            <span>Sua renda mensal</span>
-            <strong>{formatCurrency(rendaMensal)}</strong>
-          </div>
-
-          <div className="budget-edit-modal__summary-row budget-edit-modal__summary-row--highlight">
-            <TrendingUp size={16} aria-hidden />
-            <span>Sobra planejada</span>
-            <strong>
-              {formatCurrency(sobra)}
-              {rendaMensal > 0 ? ` (${formatPercent(sobraPct)})` : ''}
-            </strong>
-          </div>
-
+          </span>
           {/* PRD-09 (PULSO-TASK-205): sem renda configurada o modal dizia "Ótimo!". */}
           {semRenda ? (
-            <p className="budget-edit-modal__feedback" data-testid="budget-edit-modal-sem-renda">
-              <Info size={16} aria-hidden />
-              Configure sua renda mensal para comparar o orçamento com ela.
+            <p data-testid="budget-edit-modal-sem-renda">
+              Conta sua renda em Configurações que eu comparo com os limites.
+            </p>
+          ) : acimaDaRenda ? (
+            <p>
+              Passa {formatCurrency(-sobra)} da sua renda de {formatCurrency(rendaMensal)}.
             </p>
           ) : (
-            <p
-              className={`budget-edit-modal__feedback${acimaDaRenda ? ' budget-edit-modal__feedback--warn' : ' budget-edit-modal__feedback--ok'}`}
-            >
-              {acimaDaRenda ? <AlertTriangle size={16} aria-hidden /> : <Check size={16} aria-hidden />}
-              {acimaDaRenda
-                ? 'Atenção: seu orçamento está acima da sua renda mensal.'
-                : 'Ótimo! Seu orçamento está dentro da sua renda.'}
+            <p>
+              Ótimo! Sobram {formatCurrency(sobra)} da sua renda de {formatCurrency(rendaMensal)},{' '}
+              {formatPercent(sobraPct)}.
             </p>
           )}
-        </aside>
-      </div>
+        </div>
+        <p className="ds-dica">Eu te aviso quando uma categoria chegar em 80%.</p>
 
-      <footer className="janela__rodape">
-        <Button variant="outline" size="md" onClick={onClose} disabled={submitting}>
-          Cancelar
-        </Button>
-        <Button variant="primary" size="md" onClick={handleSalvar} disabled={submitting}>
-          {submitting ? 'Salvando...' : 'Salvar limites'}
-        </Button>
-      </footer>
+        {limites.length === 0 ? (
+          <p className="vazio-curto">Nenhum limite ainda. Escolhe uma categoria embaixo.</p>
+        ) : null}
+        <ul className="orc-limites" ref={listaRef}>
+          {limites.map((item) => (
+            <li key={item.categoriaId} data-categoria={item.categoriaId}>
+              <Tile cor={item.categoriaCor}>{resolveBadgeIcon(item.categoriaIcone ?? 'Tag', { size: 18 })}</Tile>
+              <span className="orc-limites__nome">
+                <b>{item.categoriaNome}</b>
+                {item.valorRollover > 0 ? (
+                  <small data-testid={`budget-rollover-hint-${item.categoriaId}`}>
+                    + {formatCurrency(item.valorRollover)} do mês passado, dá {formatCurrency(limiteTotal(item))}
+                  </small>
+                ) : null}
+              </span>
+              <InputMoney
+                aria-label={`Limite de ${item.categoriaNome}`}
+                value={item.limiteValor}
+                onChange={(value) => handleAtualizarValor(item.categoriaId, value)}
+              />
+              <IconButton
+                variant="ghost"
+                ariaLabel={`Remover ${item.categoriaNome}`}
+                icon={<X size={18} />}
+                onClick={() => handleRemover(item.categoriaId)}
+              />
+              <Toggle
+                size="compact"
+                label="O que sobrar passa pro mês que vem"
+                aria-label={`Acumular sobra de ${item.categoriaNome} no próximo mês`}
+                checked={item.rolloverAtivo}
+                onChange={(value) => handleAtualizarRollover(item.categoriaId, value)}
+              />
+            </li>
+          ))}
+        </ul>
+
+        {categoriaOptions.length ? (
+          <Pergunta titulo="Pôr limite em mais uma">
+            <EscolherIcone rotulo="Pôr limite em" opcoes={categoriaOptions} onChange={handleAdicionar} />
+          </Pergunta>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

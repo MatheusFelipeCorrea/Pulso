@@ -22,11 +22,6 @@ const responsive = regras(ler('styles/responsive.css'))
 const components = regras(ler('design-system/styles/components.css'))
 
 describe('ajustes de layout responsivo', () => {
-  it('aplica a área dos valores do orçamento ao embrulho', () => {
-    expect(corpoDe(responsive, '.budget-category-row__amounts-wrap')).toContain('grid-area: amounts')
-    expect(corpoDe(responsive, '.budget-category-row__amounts')).not.toContain('grid-area')
-  })
-
   it('reserva a quinta coluna para o ícone de aporte concluído', () => {
     expect(corpoDe(responsive, '.group-contribution-modal__members li')).toContain(
       'grid-template-columns: auto auto minmax(0, 1fr) auto auto'

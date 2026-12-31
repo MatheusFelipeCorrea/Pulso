@@ -254,7 +254,7 @@ describe('imagens dos gráficos', () => {
       { mes: '2026-11', saldo: '-300.00' },
       { mes: '2026-12', saldo: '500.00' },
     ])
-    expect(svg).toContain('fill="#DC2626"')
+    expect(svg).toContain('fill="#BE185D"')
     expect(svg).toContain('<polyline')
   })
 })

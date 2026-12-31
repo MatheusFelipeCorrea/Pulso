@@ -87,7 +87,6 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
       isOpen={open}
       onClose={onClose}
       size="lg"
-      className="janela"
       capa={{
         titulo: 'Nova meta do grupo',
         texto: `${grupo.nome}, ${memberCount} ${memberCount === 1 ? 'membro' : 'membros'}`,

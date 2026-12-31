@@ -10,7 +10,7 @@ Font.registerHyphenationCallback(partirPalavraLonga)
 
 const COR = {
   ...CORES_EXPORTACAO,
-  fundo: '#FAFAFB',
+  fundo: '#F6F5F9',
   borda: '#E4E4E7',
   titulo: '#18181B',
   roxoClaro: '#F3EEFF',
@@ -21,27 +21,27 @@ const percentual = (valor) => pdfTexto(formatPercentual(valor, { sinal: true }))
 
 const s = StyleSheet.create({
   page: { paddingTop: 36, paddingBottom: 54, paddingHorizontal: 36, fontSize: 10, color: COR.titulo, fontFamily: 'Helvetica' },
-  capa: { backgroundColor: COR.primaria, borderRadius: 12, padding: 22, marginBottom: 18, color: '#FFFFFF', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  capa: { backgroundColor: COR.primaria, borderRadius: 22, padding: 24, marginBottom: 22, color: '#FFFFFF', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   capaTextos: { flex: 1 },
   logoSelo: { backgroundColor: '#FFFFFF', borderRadius: 8, paddingVertical: 7, paddingHorizontal: 10, marginLeft: 16 },
   logo: { width: 86, height: 26 },
-  marca: { fontSize: 22, fontFamily: 'Helvetica-Bold', letterSpacing: 1 },
+  marca: { fontSize: 22, fontFamily: 'Helvetica-Bold' },
   capaTitulo: { fontSize: 13, marginTop: 4, opacity: 0.9 },
-  capaPeriodo: { fontSize: 18, fontFamily: 'Helvetica-Bold', marginTop: 14 },
+  capaPeriodo: { fontSize: 24, fontFamily: 'Helvetica-Bold', marginTop: 14 },
   capaMeta: { fontSize: 9, marginTop: 6, opacity: 0.85 },
-  secao: { marginBottom: 16 },
-  secaoTitulo: { fontSize: 12, fontFamily: 'Helvetica-Bold', marginBottom: 8, color: COR.primaria },
+  secao: { marginBottom: 20 },
+  secaoTitulo: { fontSize: 13, fontFamily: 'Helvetica-Bold', marginBottom: 9, color: COR.titulo },
   linhaCards: { flexDirection: 'row', gap: 10 },
-  card: { flex: 1, borderWidth: 1, borderColor: COR.borda, borderRadius: 8, padding: 10, backgroundColor: COR.fundo },
+  card: { flex: 1, borderRadius: 14, padding: 13, backgroundColor: COR.fundo },
   cardRotulo: { fontSize: 9, color: COR.texto },
   cardValor: { fontSize: 14, fontFamily: 'Helvetica-Bold', marginTop: 4 },
   cardDetalhe: { fontSize: 8, color: COR.texto, marginTop: 4 },
-  grafico: { width: '100%', borderWidth: 1, borderColor: COR.borda, borderRadius: 8 },
-  tabela: { borderWidth: 1, borderColor: COR.borda, borderRadius: 8 },
-  tabelaCab: { flexDirection: 'row', backgroundColor: COR.primaria, color: '#FFFFFF', fontFamily: 'Helvetica-Bold', fontSize: 9, paddingVertical: 6, paddingHorizontal: 8, borderTopLeftRadius: 7, borderTopRightRadius: 7 },
+  grafico: { width: '100%', borderRadius: 14 },
+  tabela: { borderRadius: 14 },
+  tabelaCab: { flexDirection: 'row', backgroundColor: COR.roxoClaro, color: COR.primaria, fontFamily: 'Helvetica-Bold', fontSize: 9, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 10 },
   tabelaLinha: { flexDirection: 'row', paddingVertical: 6, paddingHorizontal: 8, borderTopWidth: 1, borderTopColor: COR.borda, fontSize: 9 },
-  tabelaZebra: { backgroundColor: COR.fundo },
-  vazio: { fontSize: 10, color: COR.texto, padding: 12, borderWidth: 1, borderColor: COR.borda, borderRadius: 8, textAlign: 'center' },
+  tabelaZebra: {},
+  vazio: { fontSize: 10, color: COR.texto, padding: 14, backgroundColor: COR.fundo, borderRadius: 14, textAlign: 'center' },
   barraFundo: { height: 6, borderRadius: 3, backgroundColor: COR.roxoClaro, marginTop: 4 },
   barra: { height: 6, borderRadius: 3, backgroundColor: COR.primaria },
   rodape: { position: 'absolute', bottom: 24, left: 36, right: 36, flexDirection: 'row', justifyContent: 'space-between', fontSize: 8, color: COR.texto },
@@ -126,7 +126,7 @@ export function ReportPdfDocument({ resumo, usuario, graficos, logo = null, gera
       <Page size="A4" style={s.page}>
         <View style={s.capa}>
           <View style={s.capaTextos}>
-            {!logo && <Text style={s.marca}>PULSO</Text>}
+            {!logo && <Text style={s.marca}>Pulso</Text>}
             <Text style={[s.capaTitulo, logo && { marginTop: 0 }]}>Relatório financeiro</Text>
             <Text style={s.capaPeriodo}>{pdfTexto(periodo?.rotulo)}</Text>
             <Text style={s.capaMeta}>

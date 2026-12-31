@@ -149,7 +149,6 @@ export function JoinGroupModal({ open, onClose, initialCodigo = '', onJoined }) 
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="janela"
       capa={{
         titulo: 'Entrar com código',
         cor: 'indigo',

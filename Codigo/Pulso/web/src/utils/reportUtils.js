@@ -2,9 +2,9 @@ import { periodoAtual } from './transactionRecurrence.js'
 
 export const REPORT_PERIODOS = [
   { value: 'mes', label: 'Mês', descricao: 'Mês específico', meses: 1 },
-  { value: '3m', label: '3M', descricao: 'Últimos 3 meses', meses: 3 },
-  { value: '6m', label: '6M', descricao: 'Últimos 6 meses', meses: 6 },
-  { value: '12m', label: '12M', descricao: 'Últimos 12 meses', meses: 12 },
+  { value: '3m', label: '3 meses', descricao: 'Últimos 3 meses', meses: 3 },
+  { value: '6m', label: '6 meses', descricao: 'Últimos 6 meses', meses: 6 },
+  { value: '12m', label: '12 meses', descricao: 'Últimos 12 meses', meses: 12 },
   { value: 'ano', label: 'Ano', descricao: 'Ano inteiro', meses: 12 },
 ]
 

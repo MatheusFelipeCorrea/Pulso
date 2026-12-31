@@ -1,33 +1,25 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { Plus, RotateCcw } from 'lucide-react'
+import { Bus, HandCoins } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { setUser } from '@/store/slices/authSlice.js'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { Tabs } from '@/design-system/components/navigation/Tabs/Tabs.jsx'
-import { MonthPicker } from '@/design-system/components/pickers/MonthPicker/MonthPicker.jsx'
-import { Pagination } from '@/design-system/components/navigation/Pagination/Pagination.jsx'
+import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
-import { VtOptInScreen } from '@/components/features/transport/VtOptInScreen.jsx'
-import { VtDisabledScreen } from '@/components/features/transport/VtDisabledScreen.jsx'
-import { VtBalanceCards } from '@/components/features/transport/VtBalanceCards.jsx'
-import { VtSaleHistory } from '@/components/features/transport/VtSaleHistory.jsx'
-import { VtUsageHistory } from '@/components/features/transport/VtUsageHistory.jsx'
+import { VtHistorico } from '@/components/features/transport/VtHistorico.jsx'
+import { VtPassagens } from '@/components/features/transport/VtPassagens.jsx'
+import { VtRecarga } from '@/components/features/transport/VtRecarga.jsx'
 import { VtSaleModal } from '@/components/features/transport/VtSaleModal.jsx'
+import { VtSemana } from '@/components/features/transport/VtSemana.jsx'
 import { VtUsageModal } from '@/components/features/transport/VtUsageModal.jsx'
+import { Onibus } from '@/components/illustrations/desenhos/Onibus.jsx'
+import { Tela } from '@/components/tela/Tela.jsx'
 import * as transportService from '@/services/transportService.js'
 import { periodoAtual } from '@/utils/transactionRecurrence.js'
 import { DEFAULT_AUTHENTICATED_ROUTE } from '@/config/defaultAuthenticatedRoute.js'
-import {
-  canUseVtFeatures,
-  isVtDisabledByUser,
-  monthValueFromPeriodo,
-  needsVtOptIn,
-  periodoFromMonthValue,
-} from '@/utils/transportUtils.js'
+import { canUseVtFeatures, isVtDisabledByUser, needsVtOptIn } from '@/utils/transportUtils.js'
 
-const LIMITE = 10
+const LIMITE = 50
 
 export default function TransportVoucherPage() {
   const dispatch = useAppDispatch()
@@ -46,152 +38,86 @@ export default function TransportVoucherPage() {
   toastRef.current = toast
 
   const [periodo, setPeriodo] = useState(() => periodoAtual())
-  const [periodoRascunho, setPeriodoRascunho] = useState(() =>
-    monthValueFromPeriodo(periodoAtual())
-  )
-  const [loadingFilter, setLoadingFilter] = useState(false)
-  const [aba, setAba] = useState('vendas')
-  const [pagina, setPagina] = useState(1)
-
-  const [saldo, setSaldo] = useState(null)
-  const [vendasData, setVendasData] = useState(null)
-  const [usosData, setUsosData] = useState(null)
-
-  const [loadingSaldo, setLoadingSaldo] = useState(true)
-  const [loadingHistorico, setLoadingHistorico] = useState(true)
+  const [aba, setAba] = useState('usos')
+  const [dados, setDados] = useState({ saldo: null, usos: null, vendas: null })
+  const [loading, setLoading] = useState(true)
+  const [falhou, setFalhou] = useState(false)
+  const [buscandoMais, setBuscandoMais] = useState(false)
+  const { saldo, usos, vendas } = dados
 
   const [modalVenda, setModalVenda] = useState(false)
   const [modalUso, setModalUso] = useState(false)
+  const [diaDoUso, setDiaDoUso] = useState(null)
   const [submittingVenda, setSubmittingVenda] = useState(false)
   const [submittingUso, setSubmittingUso] = useState(false)
   const [vendaError, setVendaError] = useState('')
   const [usoError, setUsoError] = useState('')
   const [savingPreferencia, setSavingPreferencia] = useState(false)
 
-  const periodoRascunhoStr = useMemo(
-    () => periodoFromMonthValue(periodoRascunho),
-    [periodoRascunho]
+  const carregar = useCallback(
+    async (signal) => {
+      setLoading(true)
+      try {
+        const [novoSaldo, novosUsos, novasVendas] = await Promise.all([
+          transportService.obterSaldo(periodo, { signal }),
+          transportService.listarUsos(periodo, 1, LIMITE, { signal }),
+          transportService.listarVendas(periodo, 1, LIMITE, { signal }),
+        ])
+        if (signal?.aborted) return
+        setDados({ saldo: novoSaldo, usos: novosUsos, vendas: novasVendas })
+        setFalhou(false)
+      } catch (err) {
+        if (signal?.aborted) return
+        setFalhou(true)
+        toastRef.current.error(err.response?.data?.message ?? 'Não consegui abrir seu vale')
+      } finally {
+        if (!signal?.aborted) setLoading(false)
+      }
+    },
+    [periodo]
   )
-  const periodoPendente = periodoRascunhoStr !== periodo
-  const podeLimparPeriodo = !periodoPendente && periodo !== periodoAtual()
-
-  const carregarSaldo = useCallback(async (signal) => {
-    setLoadingSaldo(true)
-    try {
-      const data = await transportService.obterSaldo(periodo, { signal })
-      setSaldo(data)
-    } catch (err) {
-      if (signal?.aborted) return
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar saldo de VT')
-    } finally {
-      if (!signal?.aborted) {
-        setLoadingSaldo(false)
-        setLoadingFilter(false)
-      }
-    }
-  }, [periodo])
-
-  const carregarHistorico = useCallback(async (signal) => {
-    setLoadingHistorico(true)
-    try {
-      if (aba === 'vendas') {
-        const data = await transportService.listarVendas(periodo, pagina, LIMITE, { signal })
-        setVendasData(data)
-      } else {
-        const data = await transportService.listarUsos(periodo, pagina, LIMITE, { signal })
-        setUsosData(data)
-      }
-    } catch (err) {
-      if (signal?.aborted) return
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar histórico')
-    } finally {
-      if (!signal?.aborted) {
-        setLoadingHistorico(false)
-        setLoadingFilter(false)
-      }
-    }
-  }, [aba, periodo, pagina])
-
-  const recarregarTudo = useCallback(async () => {
-    try {
-      const [saldoData, historicoData] = await Promise.all([
-        transportService.obterSaldo(periodo),
-        aba === 'vendas'
-          ? transportService.listarVendas(periodo, pagina, LIMITE)
-          : transportService.listarUsos(periodo, pagina, LIMITE),
-      ])
-      setSaldo(saldoData)
-      if (aba === 'vendas') setVendasData(historicoData)
-      else setUsosData(historicoData)
-    } catch (err) {
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao atualizar dados')
-    }
-  }, [aba, periodo, pagina])
 
   useEffect(() => {
-    if (!canUse) return
+    if (!canUse) return undefined
     const ctrl = new AbortController()
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    carregarSaldo(ctrl.signal)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca os dados do mês escolhido
+    carregar(ctrl.signal)
     return () => ctrl.abort()
-  }, [canUse, carregarSaldo])
+  }, [canUse, carregar])
 
-  useEffect(() => {
-    if (!canUse) return
-    const ctrl = new AbortController()
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    carregarHistorico(ctrl.signal)
-    return () => ctrl.abort()
-  }, [canUse, carregarHistorico])
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    setPagina(1)
-  }, [periodo, aba])
-
-  const handlePeriodoRascunhoChange = (value) => {
-    setPeriodoRascunho(value)
+  const mudarPeriodo = (novo) => {
+    setDados({ saldo: null, usos: null, vendas: null })
+    setPeriodo(novo)
   }
 
-  const handleFiltrar = () => {
-    setLoadingFilter(true)
-    setPeriodo(periodoRascunhoStr)
-    setPagina(1)
-  }
-
-  const handleLimparFiltros = () => {
-    const atual = periodoAtual()
-    setLoadingFilter(true)
-    setPeriodoRascunho(monthValueFromPeriodo(atual))
-    setPeriodo(atual)
-    setPagina(1)
-  }
-
-  const handleBotaoFiltro = () => {
-    if (periodoPendente) {
-      handleFiltrar()
-    } else if (podeLimparPeriodo) {
-      handleLimparFiltros()
+  const buscarMais = async () => {
+    const buscar = aba === 'usos' ? transportService.listarUsos : transportService.listarVendas
+    setBuscandoMais(true)
+    try {
+      const mais = await buscar(periodo, dados[aba].paginacao.paginaAtual + 1, LIMITE)
+      setDados((d) => ({ ...d, [aba]: { ...mais, [aba]: [...d[aba][aba], ...mais[aba]] } }))
+    } catch (err) {
+      toast.error(err.response?.data?.message ?? 'Não consegui buscar mais')
+    } finally {
+      setBuscandoMais(false)
     }
   }
 
-  const botaoFiltroIcon = loadingFilter ? (
-    <SpinnerDots
-      label={podeLimparPeriodo && !periodoPendente ? 'Limpando filtros...' : 'Aplicando filtros...'}
-    />
-  ) : podeLimparPeriodo && !periodoPendente ? (
-    <RotateCcw size={16} />
-  ) : undefined
+  const abrirUso = (dia = null) => {
+    setDiaDoUso(dia)
+    setModalUso(true)
+  }
 
-  const handleVtPreferencia = async (habilitado) => {
+  const salvarPreferencia = async (habilitado) => {
+    if (savingPreferencia) return
     setSavingPreferencia(true)
     try {
       const res = await transportService.atualizarVtHabilitado(habilitado)
       dispatch(setUser({ ...user, vtHabilitado: res.vtHabilitado }))
       if (habilitado) {
-        toast.success('Vale Transporte habilitado!')
+        toast.success('Vale-transporte ligado')
       } else {
-        toast.success('Vale Transporte desabilitado.')
+        toast.success('Vale-transporte desligado')
         navigate(DEFAULT_AUTHENTICATED_ROUTE, { replace: true })
       }
     } catch (err) {
@@ -207,11 +133,11 @@ export default function TransportVoucherPage() {
     try {
       const res = await transportService.registrarVenda(payload)
       setModalVenda(false)
-      toast.success('Venda registrada com sucesso! 💜')
+      toast.success('Venda anotada')
       if (res.warning) {
         toast.warning(res.warning)
       }
-      await recarregarTudo()
+      await carregar()
     } catch (err) {
       const msg = err.response?.data?.message ?? 'Erro ao registrar venda'
       setVendaError(msg)
@@ -226,8 +152,8 @@ export default function TransportVoucherPage() {
     try {
       await transportService.registrarUso(payload)
       setModalUso(false)
-      toast.success('Uso registrado com sucesso! 💜')
-      await recarregarTudo()
+      toast.success('Uso anotado')
+      await carregar()
     } catch (err) {
       const msg = err.response?.data?.message ?? 'Erro ao registrar uso'
       setUsoError(msg)
@@ -240,119 +166,61 @@ export default function TransportVoucherPage() {
     return <Navigate to={DEFAULT_AUTHENTICATED_ROUTE} replace />
   }
 
-  if (showOptIn) {
+  if (showOptIn || showDisabled) {
     return (
-      <div className="vt-page">
-        <VtOptInScreen onConfirm={handleVtPreferencia} loading={savingPreferencia} />
-      </div>
-    )
-  }
-
-  if (showDisabled) {
-    return (
-      <div className="vt-page">
-        <VtDisabledScreen
-          onEnable={() => handleVtPreferencia(true)}
-          loading={savingPreferencia}
+      <Tela titulo="Vale-Transporte">
+        <EmptyState
+          title={showOptIn ? 'Você recebe vale-transporte?' : 'O vale-transporte tá desligado'}
+          description={
+            showOptIn
+              ? 'Se sua empresa ou contrato paga, eu conto as passagens. Se não, isso some do menu.'
+              : 'Você contou que não recebe. Se mudou, é só ligar de novo.'
+          }
+          desenho={<Onibus />}
+          action={{ label: showOptIn ? 'Sim, recebo' : 'Ligar de novo', onClick: () => salvarPreferencia(true) }}
+          secondaryAction={showOptIn ? { label: 'Não recebo', onClick: () => salvarPreferencia(false) } : undefined}
         />
-      </div>
+      </Tela>
     )
   }
 
-  const paginacao = aba === 'vendas' ? vendasData?.paginacao : usosData?.paginacao
+  const mesAtual = periodo === periodoAtual()
 
   return (
-    <div className="vt-page">
-      <header className="vt-page__header">
-        <h1 className="vt-page__title">Vale Transporte</h1>
-        <p className="vt-page__subtitle">
-          Acompanhe seu saldo, usos e vendas do vale transporte.
-        </p>
-      </header>
-
-      <section className="vt-filters" aria-label="Filtro de período">
-        <MonthPicker
-          label="Período"
-          value={periodoRascunho}
-          onChange={handlePeriodoRascunhoChange}
-          monthDisplay="long"
-          disableFuture
-          className="vt-filters__period"
-        />
-        <div className="vt-filters__action-wrap">
-          <Button
-            type="button"
-            variant={podeLimparPeriodo && !periodoPendente ? 'secondary' : 'primary'}
-            size="md"
-            disabled={loadingFilter || (!periodoPendente && !podeLimparPeriodo)}
-            onClick={handleBotaoFiltro}
-            leftIcon={botaoFiltroIcon}
-            className="vt-filters__action"
-          >
-            {periodoPendente ? 'Filtrar' : podeLimparPeriodo ? 'Limpar filtros' : 'Filtrar'}
+    <Tela
+      titulo="Vale-Transporte"
+      acoes={
+        <>
+          <Button variant="outline" leftIcon={<HandCoins size={18} />} onClick={() => setModalVenda(true)}>
+            Vendi passagem
           </Button>
+          <Button leftIcon={<Bus size={18} />} onClick={() => abrirUso()}>
+            Usei passagem
+          </Button>
+        </>
+      }
+    >
+      <VtPassagens saldo={saldo} periodo={periodo} onChangePeriodo={mudarPeriodo} loading={loading} />
+
+      <div className="duas duas--larga vt-corpo">
+        <div className="vt-coluna">
+          {mesAtual ? <VtSemana usos={usos?.usos} onUsar={abrirUso} /> : null}
+          <VtHistorico
+            aba={aba}
+            onAba={setAba}
+            usos={usos}
+            vendas={vendas}
+            loading={loading}
+            falhou={falhou}
+            onRetry={() => carregar()}
+            onUsar={() => abrirUso()}
+            onVender={() => setModalVenda(true)}
+            onMais={buscarMais}
+            buscandoMais={buscandoMais}
+          />
         </div>
-      </section>
-
-      <VtBalanceCards saldo={saldo} periodo={periodo} loading={loadingSaldo} />
-
-      <div className="vt-page__actions">
-        <Button
-          variant="secondary"
-          leftIcon={<Plus size={18} />}
-          onClick={() => setModalUso(true)}
-        >
-          Registrar uso
-        </Button>
-        <Button
-          variant="primary"
-          leftIcon={<Plus size={18} />}
-          onClick={() => setModalVenda(true)}
-        >
-          Registrar venda
-        </Button>
+        <VtRecarga saldo={saldo} periodo={periodo} />
       </div>
-
-      <section className="vt-history">
-        <div className="vt-history__tabs">
-          <Tabs
-            tabs={[
-              { key: 'vendas', label: 'Histórico de vendas' },
-              { key: 'usos', label: 'Histórico de usos' },
-            ]}
-            activeKey={aba}
-            onChange={setAba}
-          />
-        </div>
-
-        {aba === 'vendas' ? (
-          <VtSaleHistory
-            vendas={vendasData?.vendas ?? []}
-            totais={vendasData?.totais}
-            loading={loadingHistorico}
-            onRetry={carregarHistorico}
-            onRegister={() => setModalVenda(true)}
-          />
-        ) : (
-          <VtUsageHistory
-            usos={usosData?.usos ?? []}
-            totais={usosData?.totais}
-            loading={loadingHistorico}
-            onRetry={carregarHistorico}
-            onRegister={() => setModalUso(true)}
-          />
-        )}
-
-        {paginacao && paginacao.paginas > 1 ? (
-          <div className="vt-page__pagination">
-            <Pagination
-              page={paginacao.paginaAtual}
-              totalPages={paginacao.paginas}
-              onChange={setPagina}
-            />
-          </div>
-        ) : null}
-      </section>
 
       <VtSaleModal
         open={modalVenda}
@@ -368,6 +236,7 @@ export default function TransportVoucherPage() {
 
       <VtUsageModal
         open={modalUso}
+        dia={diaDoUso}
         saldo={saldo}
         valorPadrao={saldo?.valorPadraoPassagem ?? user?.valorPadraoPassagem}
         onClose={() => {
@@ -378,6 +247,6 @@ export default function TransportVoucherPage() {
         submitting={submittingUso}
         error={usoError}
       />
-    </div>
+    </Tela>
   )
 }

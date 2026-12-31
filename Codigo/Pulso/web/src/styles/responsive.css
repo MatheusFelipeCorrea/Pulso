@@ -8,138 +8,10 @@
   }
 }
 
-@media (max-width: 1000px) {
-  .insights-forecast,
-  .insights-cenarios,
-  .insights-alerts,
-  .insights-map,
-  .insights-renda__kpis {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .insights-suggestions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 767px) {
-
-  .insights-page__actions,
-  .insights-page__header {
-    width: 100%;
-  }
-
-  .insights-page__actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .insights-month-nav {
-    width: 100%;
-  }
-
-  .insights-month-nav__picker,
-  .insights-month-nav__picker > .relative,
-  .insights-month-nav__picker .ds-picker-container {
-    flex: 1;
-    width: 100%;
-    min-width: 0;
-  }
-
-  .insights-month-nav__picker .ds-picker-dropdown {
-    left: 0;
-    right: auto;
-    margin-left: 0;
-    width: min(336px, calc(100vw - 24px));
-    min-width: 0;
-    padding: 14px;
-  }
-
-  .insights-impact__bar {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .insights-impact__bar > :first-child {
-    grid-column: 1 / -1;
-  }
-
-  .insights-map__list em {
-    min-width: 0;
-  }
-
-  .insights-map__chart {
-    width: 188px;
-    height: 188px;
-    min-width: 188px;
-    min-height: 188px;
-  }
-
-  .insights-cta__link {
-    width: 100%;
-    text-align: center;
-  }
-
-  .insights-suggestions,
-  .insights-forecast,
-  .insights-alerts {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   .debt-details__body {
     padding-inline: 16px;
-  }
-
-  .budget-without-limit-card {
-    min-width: min(320px, 100%);
-    width: 100%;
-  }
-
-  .budget-category-table__body {
-    min-width: 0;
-  }
-
-  .budget-category-table__scroll {
-    overflow-x: visible;
-  }
-
-  .budget-category-row {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: 'name pct badge'
-      'bar bar bar'
-      'amounts amounts amounts';
-    gap: 8px 10px;
-    padding: 12px 4px;
-  }
-
-  .budget-category-row__name {
-    grid-area: name;
-  }
-
-  .budget-category-row__bar {
-    grid-area: bar;
-  }
-
-  .budget-category-row__amounts-wrap {
-    grid-area: amounts;
-  }
-
-  .budget-category-row__amounts {
-    text-align: left;
-  }
-
-  .budget-category-row__pct {
-    grid-area: pct;
-  }
-
-  .budget-category-row__badge {
-    grid-area: badge;
-    min-width: 0;
-    justify-content: flex-end;
-  }
-
-  .vt-filters__period,
-  .vt-filters__action-wrap {
-    max-width: none;
   }
 
   .trips-chart__head,
@@ -193,13 +65,6 @@
 
   .expense-split-form__participant-value {
     width: 100%;
-  }
-
-  .reports-popover {
-    left: 8px;
-    right: 8px;
-    width: auto;
-    transform: none;
   }
 
   .chat-window {

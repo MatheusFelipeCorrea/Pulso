@@ -1,17 +1,6 @@
-import { mascararValor } from '@/design-system/utils/valoresOcultos.js'
 import { periodoAtual } from '@/utils/transactionRecurrence.js'
 
 const MS_DIA = 86400000
-
-export function monthValueFromPeriodo(periodo) {
-  const [year, month] = (periodo || periodoAtual()).split('-').map(Number)
-  return { year, month }
-}
-
-export function periodoFromMonthValue(value) {
-  if (!value?.year || !value?.month) return periodoAtual()
-  return `${value.year}-${String(value.month).padStart(2, '0')}`
-}
 
 /** Countdown até o saldo VT resetar (início do mês seguinte ao período selecionado). */
 export function calcularResetVt(periodo = periodoAtual()) {
@@ -134,21 +123,4 @@ export function filterSidebarNavForUser(navItems, user) {
       return { ...item, children }
     })
     .filter(Boolean)
-}
-
-/** @deprecated use canUseVtFeatures */
-export function isModoVtPermitido(modoUso) {
-  return MODOS_VT_AUTOMATICOS.has(modoUso)
-}
-
-export function formatDiferenca(valor) {
-  const n = Number(valor)
-  if (Number.isNaN(n)) return { text: '—', tone: 'neutral' }
-  if (n > 0) return { text: `+ ${formatSigned(n)}`, tone: 'positive' }
-  if (n < 0) return { text: `- ${formatSigned(Math.abs(n))}`, tone: 'negative' }
-  return { text: formatSigned(0), tone: 'neutral' }
-}
-
-function formatSigned(n) {
-  return mascararValor(n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))
 }

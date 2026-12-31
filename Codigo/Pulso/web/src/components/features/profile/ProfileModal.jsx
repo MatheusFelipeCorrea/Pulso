@@ -17,7 +17,6 @@ export function ProfileModal({ isOpen, onClose, titulo, subtitulo, cor = 'roxo',
       }}
     >
       <Corpo
-        className="janela"
         onSubmit={
           onSubmit
             ? (event) => {

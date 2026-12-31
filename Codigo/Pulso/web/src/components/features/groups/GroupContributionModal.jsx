@@ -83,7 +83,6 @@ export function GroupContributionModal({
       isOpen={open}
       onClose={onClose}
       size="lg"
-      className="janela"
       capa={{
         titulo: 'Fazer aporte no grupo',
         cor: 'verde',

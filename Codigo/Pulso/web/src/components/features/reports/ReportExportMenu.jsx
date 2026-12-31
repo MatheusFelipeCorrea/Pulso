@@ -1,5 +1,7 @@
 import { createElement, useCallback, useEffect, useRef, useState } from 'react'
-import { ChevronDown, Download, FileSpreadsheet, FileText, Loader2, Sheet } from 'lucide-react'
+import { Download, FileSpreadsheet, FileText, Sheet } from 'lucide-react'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import { useAppSelector } from '@/store/hooks'
 import { listarTransacoesExportacao } from '@/services/reportService.js'
@@ -15,18 +17,21 @@ const OPCOES = [
     rotulo: 'Relatório em PDF',
     descricao: 'Resumo, gráficos e tabelas',
     Icone: FileText,
+    cor: 'rosa',
   },
   {
     id: 'xlsx',
     rotulo: 'Planilha Excel',
     descricao: 'Abas com todos os dados',
     Icone: FileSpreadsheet,
+    cor: 'verde',
   },
   {
     id: 'csv',
     rotulo: 'Transações em CSV',
     descricao: 'Para importar em outra ferramenta',
     Icone: Sheet,
+    cor: 'azul',
   },
 ]
 
@@ -183,39 +188,33 @@ export function ReportExportMenu({ filtro, params, resumo, disabled = false }) {
   const ocupado = exportando !== null
 
   return (
-    <div className="reports-export" ref={raizRef}>
-      <button
+    <div className="rel-exportar" ref={raizRef}>
+      <Button
         ref={gatilhoRef}
-        type="button"
-        className="reports-export__trigger"
         aria-haspopup="menu"
         aria-expanded={aberto}
-        aria-controls={aberto ? 'reports-export-menu' : undefined}
+        aria-controls={aberto ? 'rel-exportar-menu' : undefined}
         disabled={disabled || ocupado}
+        loading={ocupado}
+        leftIcon={<Download size={18} />}
         onClick={() => setAberto((v) => !v)}
         onKeyDown={abrirComSetas}
       >
-        {ocupado ? (
-          <Loader2 size={16} className="reports-export__spin" aria-hidden />
-        ) : (
-          <Download size={16} aria-hidden />
-        )}
-        <span>{ocupado ? 'Exportando…' : 'Exportar'}</span>
-        <ChevronDown size={14} className="reports-export__chevron" aria-hidden />
-      </button>
+        {ocupado ? 'Exportando' : 'Exportar'}
+      </Button>
       <span className="sr-only" role="status" aria-live="polite">
         {ocupado ? 'Gerando arquivo de exportação' : ''}
       </span>
 
       {aberto && (
         <ul
-          id="reports-export-menu"
-          className="reports-export__menu"
+          id="rel-exportar-menu"
+          className="rel-exportar__menu"
           role="menu"
           aria-label="Formatos de exportação"
           onKeyDown={navegar}
         >
-          {OPCOES.map(({ id, rotulo, descricao, Icone }, i) => (
+          {OPCOES.map(({ id, rotulo, descricao, Icone, cor }, i) => (
             <li key={id} role="none">
               <button
                 ref={(el) => {
@@ -223,13 +222,13 @@ export function ReportExportMenu({ filtro, params, resumo, disabled = false }) {
                 }}
                 type="button"
                 role="menuitem"
-                className="reports-export__item"
+                className="rel-exportar__item"
                 onClick={() => exportar(id)}
               >
-                <span className={`reports-export__icon reports-export__icon--${id}`} aria-hidden>
-                  <Icone size={16} />
-                </span>
-                <span className="reports-export__text">
+                <Tile cor={cor}>
+                  <Icone size={19} />
+                </Tile>
+                <span className="rel-exportar__text">
                   <strong>{rotulo}</strong>
                   <small>{descricao}</small>
                 </span>

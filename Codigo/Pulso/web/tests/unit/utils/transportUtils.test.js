@@ -4,12 +4,9 @@ import {
   canUseVtFeatures,
   filterSidebarNavForUser,
   formatDateBR,
-  formatDiferenca,
   isVtDisabledByUser,
   isVtNavVisible,
-  monthValueFromPeriodo,
   needsVtOptIn,
-  periodoFromMonthValue,
   toISODate,
 } from '@/utils/transportUtils.js'
 
@@ -21,12 +18,6 @@ describe('transportUtils', () => {
 
   afterEach(() => {
     vi.useRealTimers()
-  })
-
-  it('converte período para month value e vice-versa', () => {
-    expect(monthValueFromPeriodo('2026-02')).toEqual({ year: 2026, month: 2 })
-    expect(periodoFromMonthValue({ year: 2026, month: 2 })).toBe('2026-02')
-    expect(periodoFromMonthValue(null)).toBe('2026-06')
   })
 
   it('calcula reset VT para período passado, atual e futuro', () => {
@@ -80,11 +71,5 @@ describe('transportUtils', () => {
     expect(filterSidebarNavForUser(navItems, { modoUso: 'PESSOA_FISICA' })).toEqual([
       { id: 'financeiro', children: [{ id: 'transacoes' }] },
     ])
-  })
-
-  it('formata diferença monetária com tom correto', () => {
-    expect(formatDiferenca(10)).toMatchObject({ tone: 'positive' })
-    expect(formatDiferenca(-10)).toMatchObject({ tone: 'negative' })
-    expect(formatDiferenca('x')).toEqual({ text: '—', tone: 'neutral' })
   })
 })

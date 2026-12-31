@@ -45,7 +45,6 @@ export function EditGroupModal({ open, onClose, onSubmit, grupo, loading }) {
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="janela"
       capa={{
         titulo: 'Editar grupo',
         cor: 'roxo',

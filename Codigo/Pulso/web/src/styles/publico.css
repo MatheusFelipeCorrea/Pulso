@@ -194,7 +194,7 @@
   border-radius: 24px;
   background: var(--ds-color-card-bg);
   color: var(--ds-color-text);
-  box-shadow: var(--ds-shadow-modal);
+  box-shadow: var(--ds-shadow-xl);
 }
 
 .publico-topo__menu .publico-topo__link {

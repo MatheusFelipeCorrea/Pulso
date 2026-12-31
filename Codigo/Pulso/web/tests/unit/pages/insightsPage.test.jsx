@@ -5,8 +5,8 @@ import { MemoryRouter, useLocation } from 'react-router-dom'
 import { ThemeProvider } from '@/components/ThemeProvider.jsx'
 import InsightsPage from '@/pages/InsightsPage.jsx'
 import * as insightService from '@/services/insightService.js'
+import { faixaDoScore } from '@/utils/insightUtils.js'
 import { useInsights } from '@/hooks/useInsights.js'
-import { useInsightsPairHeight } from '@/hooks/useInsightsPairHeight.js'
 
 // PULSO-FEAT-075/116/117: tela de Insights com a API mockada.
 const toast = { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }
@@ -231,7 +231,7 @@ describe('InsightsPage', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('busca o painel do mês atual e mostra score, resumo e selo de IA', async () => {
+  it('busca o painel do mês atual e mostra a nota, a leitura e de onde veio o texto', async () => {
     renderPagina()
     expect(await screen.findByRole('heading', { level: 1, name: 'Insights' })).toBeInTheDocument()
     await waitFor(() => expect(insightService.obterPainel).toHaveBeenCalledWith({ mes: '2026-12' }, expect.anything()))
@@ -242,43 +242,43 @@ describe('InsightsPage', () => {
       )
     ).toBeInTheDocument()
     expect(screen.getByText(/A cada R\$ 100 que entraram/)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Para onde o dinheiro foi' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Gastos que pesam e passam despercebidos' })).toBeInTheDocument()
-    expect(screen.getByText('Gerado com IA')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Pra onde foi' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'O que se repete' })).toBeInTheDocument()
+    expect(screen.getByText(/O texto é de IA/)).toBeInTheDocument()
     expect(screen.getByText('O orçamento de Lazer passou do limite (782% usado).')).toBeInTheDocument()
     expect(screen.getByText(/Possível exagero em Lazer/)).toBeInTheDocument()
     expect(screen.getByText('Academia Smart Fit')).toBeInTheDocument()
     expect(screen.getByRole('article', { name: 'Cenário Otimista' })).toBeInTheDocument()
     expect(screen.getByRole('article', { name: 'Cenário Ritmo atual' })).toBeInTheDocument()
     expect(screen.getByRole('article', { name: 'Cenário Pessimista' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: /Previsão do mês/ })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Previsão do mês' })).toBeInTheDocument()
   })
 
-  it('usa o mês da URL e mostra o selo "por regras" quando a IA não foi usada', async () => {
+  it('usa o mês da URL e avisa que o texto saiu das regras quando a IA não foi usada', async () => {
     insightService.obterPainel.mockResolvedValue(
       painel({ mes: '2026-11', mesAtual: false, geradoPor: 'regras', previsao: null })
     )
     renderPagina('/insights?mes=2026-11')
-    expect(await screen.findByText('Gerado por regras')).toBeInTheDocument()
+    expect(await screen.findByText(/o texto saiu das minhas regras/)).toBeInTheDocument()
     expect(insightService.obterPainel).toHaveBeenCalledWith({ mes: '2026-11' }, expect.anything())
     // mês passado: sem previsão e sem botões de aplicar
     expect(screen.queryByText('Como o mês deve fechar')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Aplicar sugestão' })).not.toBeInTheDocument()
-    expect(screen.getByText(/sugestões só para consulta/)).toBeInTheDocument()
+    expect(screen.getByText(/só pra consultar/)).toBeInTheDocument()
   })
 
   it('mostra os cards do painel: renda, destinos, últimos meses e impacto nas metas', async () => {
     renderPagina()
-    const destinos = await screen.findByRole('region', { name: 'Destinos do dinheiro' })
+    const destinos = await screen.findByRole('region', { name: 'Onde você mais gastou' })
     expect(within(destinos).getByText('Imobiliária Central')).toBeInTheDocument()
     expect(within(destinos).getByText('Vale-Refeição')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /208,1% da renda já foi gasto/ })).toBeInTheDocument()
 
     expect(screen.getByRole('region', { name: 'Últimos meses' })).toBeInTheDocument()
 
-    const impacto = screen.getByRole('region', { name: 'Impacto nas suas metas' })
+    const impacto = screen.getByRole('region', { name: 'Suas metas chegam antes' })
     expect(within(impacto).getByText('Reserva de emergência')).toBeInTheDocument()
-    expect(within(impacto).getByRole('img', { name: /5 meses no ritmo atual e 4 meses com a economia/ })).toBeInTheDocument()
+    expect(within(impacto).getByText(/De 5 meses pra 4 meses/)).toBeInTheDocument()
   })
 
   it('não mostra a previsão guardada em um mês fechado', async () => {
@@ -286,19 +286,19 @@ describe('InsightsPage', () => {
     renderPagina('/insights?mes=2026-11')
     await screen.findByText('Seu mês pede atenção.')
     expect(screen.queryByText('Como o mês deve fechar')).not.toBeInTheDocument()
-    expect(screen.queryByRole('img', { name: /Previsão do mês/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Previsão do mês' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Aplicar sugestão' })).not.toBeInTheDocument()
   })
 
   it('anuncia o estado do checklist e os valores dos últimos meses', async () => {
     renderPagina()
-    const serie = await screen.findByRole('img', { name: /Receitas e despesas dos últimos meses/ })
-    expect(serie).toHaveAccessibleName(/novembro de 2026: receitas R\$\s?3\.596,00, despesas R\$\s?13\.470,00/)
+    const serie = await screen.findByRole('group', { name: /Entrou e saiu nos últimos meses/ })
+    expect(serie).toHaveAccessibleName(/novembro de 2026: entrou R\$\s?3\.596,00, saiu R\$\s?13\.470,00/)
 
     const saude = screen.getByRole('region', { name: 'Saúde financeira' })
     const [pendente, cumprido] = within(saude).getAllByRole('listitem')
-    expect(pendente).toHaveTextContent('Pendente: Despesas superaram receitas neste mês')
-    expect(cumprido).toHaveTextContent('Cumprido: Progresso médio das metas ativas: 32%')
+    expect(pendente).toHaveTextContent('Falta: Despesas superaram receitas neste mês')
+    expect(cumprido).toHaveTextContent('Tudo certo: Progresso médio das metas ativas: 32%')
   })
 
   it('colore o score com as mesmas faixas do Dashboard', async () => {
@@ -306,8 +306,7 @@ describe('InsightsPage', () => {
     insightService.obterPainel.mockResolvedValue(painel({ score: { ...base.score, score: 65, label: 'Bom' } }))
     const { container } = renderPagina()
     await screen.findByText('Seu mês pede atenção.')
-    expect(container.querySelector('.insights-gauge').style.getPropertyValue('--insights-gauge')).toBe('#84CC16')
-    expect(container.querySelector('.insights-score__badge').style.getPropertyValue('--insights-gauge')).toBe('#84CC16')
+    expect(container.querySelector('.ins-nota').style.getPropertyValue('--cor')).toBe(faixaDoScore(65).cor)
   })
 
   it('desabilita as ações das sugestões enquanto outro mês carrega', async () => {
@@ -322,7 +321,7 @@ describe('InsightsPage', () => {
     expect(screen.getByRole('button', { name: 'Dispensar' })).toBeDisabled()
 
     await act(async () => proximo.resolver(painel({ mes: '2026-11', mesAtual: false })))
-    expect(await screen.findByText(/sugestões só para consulta/)).toBeInTheDocument()
+    expect(await screen.findByText(/só pra consultar/)).toBeInTheDocument()
   })
 
   it('desabilita as ações das sugestões durante a regeneração', async () => {
@@ -332,7 +331,7 @@ describe('InsightsPage', () => {
     renderPagina()
     await screen.findByText('Crie um limite para Moradia')
 
-    await user.click(screen.getByRole('button', { name: /Regenerar/ }))
+    await user.click(screen.getByRole('button', { name: 'Ler de novo' }))
     expect(screen.getByRole('button', { name: 'Aplicar sugestão' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Dispensar' })).toBeDisabled()
 
@@ -383,30 +382,6 @@ describe('InsightsPage', () => {
     expect(insightService.dispensarSugestao).toHaveBeenCalledWith({ mes: '2026-11', chave: 'ORCAMENTO:cat-1' })
   })
 
-  it('recalcula a altura dos pares quando o painel muda', () => {
-    const original = window.matchMedia
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true })
-    const raiz = document.createElement('div')
-    raiz.className = 'insights-page'
-    raiz.innerHTML = '<div class="insights-grid"><div class="insights-card"></div><div class="insights-card"></div></div>'
-    document.body.appendChild(raiz)
-    const cards = [...raiz.querySelectorAll('.insights-card')]
-    let altura = 200
-    cards.forEach((card) => Object.defineProperty(card, 'offsetHeight', { get: () => altura }))
-
-    const { rerender, unmount } = renderHook(({ dados }) => useInsightsPairHeight(true, dados), {
-      initialProps: { dados: painel() },
-    })
-    expect(cards[0].style.height).toBe('200px')
-    altura = 320
-    rerender({ dados: painel({ mes: '2026-11' }) })
-    expect(cards[0].style.height).toBe('320px')
-
-    unmount()
-    raiz.remove()
-    window.matchMedia = original
-  })
-
   it('navega entre meses pela seta e sincroniza a URL', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     renderPagina()
@@ -427,10 +402,10 @@ describe('InsightsPage', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     renderPagina()
     await screen.findByText('Seu mês pede atenção.')
-    await user.click(screen.getByRole('button', { name: /Regenerar/ }))
+    await user.click(screen.getByRole('button', { name: 'Ler de novo' }))
     await waitFor(() => expect(insightService.regenerarPainel).toHaveBeenCalledWith({ mes: '2026-12' }))
-    expect(await screen.findByText('Gerado por regras')).toBeInTheDocument()
-    expect(toast.success).toHaveBeenCalledWith('Insights atualizados.')
+    expect(await screen.findByText(/o texto saiu das minhas regras/)).toBeInTheDocument()
+    expect(toast.success).toHaveBeenCalledWith('Li seu mês de novo')
   })
 
   it('mostra o erro do freio de requisições ao regenerar', async () => {
@@ -438,7 +413,7 @@ describe('InsightsPage', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     renderPagina()
     await screen.findByText('Seu mês pede atenção.')
-    await user.click(screen.getByRole('button', { name: /Regenerar/ }))
+    await user.click(screen.getByRole('button', { name: 'Ler de novo' }))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/Aguarde um minuto/)))
   })
 
@@ -457,7 +432,7 @@ describe('InsightsPage', () => {
       expect(insightService.aplicarSugestao).toHaveBeenCalledWith({ mes: '2026-12', chave: 'ORCAMENTO:cat-1' })
     )
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(toast.success).toHaveBeenCalledWith('Sugestão aplicada!')
+    expect(toast.success).toHaveBeenCalledWith('Pronto, apliquei')
     expect(screen.getByText('Aplicada')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ver onde foi criada' })).toHaveAttribute('href', '/budget')
   })
@@ -503,7 +478,7 @@ describe('InsightsPage', () => {
       geradoPor: 'regras',
     })
     renderPagina()
-    expect(await screen.findByText('Sem movimentações em dezembro de 2026')).toBeInTheDocument()
+    expect(await screen.findByText('Nada anotado em dezembro de 2026')).toBeInTheDocument()
     expect(screen.queryByText('Saúde financeira')).not.toBeInTheDocument()
   })
 
@@ -518,7 +493,7 @@ describe('InsightsPage', () => {
 
   it('o atalho do assistente leva ao chatbot com a pergunta pronta', async () => {
     renderPagina()
-    const link = await screen.findByRole('link', { name: 'Pedir ao assistente' })
+    const link = await screen.findByRole('link', { name: 'Pedir ao Pulsinho' })
     expect(link.getAttribute('href')).toMatch(/^\/chatbot\?pergunta=/)
   })
 })

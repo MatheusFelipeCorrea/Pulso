@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-263"
 title: "Meu dinheiro no visual novo"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null
@@ -30,11 +30,11 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ## ✅ Critérios de aceite
 
-- [ ] Orçamento e limites
-- [ ] Vale Transporte
-- [ ] Relatórios
-- [ ] Insights
-- [ ] Nenhuma função que existe hoje deixa de funcionar
+- [x] Orçamento e limites
+- [x] Vale Transporte
+- [x] Relatórios
+- [x] Insights
+- [x] Nenhuma função que existe hoje deixa de funcionar
 
 ## 🔗 Sub-issues
 
@@ -47,6 +47,7 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Orçamento, Vale-Transporte, Relatórios e Insights no desenho novo em 31/12/2026
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-330"
 title: "Insights"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null
@@ -33,9 +33,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Aplicar sugestão continua funcionando
-- [ ] Claro e escuro, de 390px a 1440px, sem rolagem lateral
-- [ ] Funciona só com o teclado e com leitor de tela
+- [x] Aplicar sugestão continua funcionando
+- [x] Claro e escuro, de 390px a 1440px, sem rolagem lateral
+- [x] Funciona só com o teclado e com leitor de tela
 
 ## 🔗 Depende de
 
@@ -46,6 +46,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Nota, previsão, alertas, sugestões e cenários em 31/12/2026
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

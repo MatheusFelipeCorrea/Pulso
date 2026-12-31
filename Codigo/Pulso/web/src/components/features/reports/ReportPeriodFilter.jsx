@@ -29,13 +29,13 @@ function PeriodPopover({ filtro, onChange, onClose }) {
     const limite = Number(anoAtual())
     const anos = Array.from({ length: 6 }, (_, i) => limite - 5 + i)
     return (
-      <div ref={ref} className="reports-popover" role="dialog" aria-label="Escolher ano">
-        <div className="reports-popover__grid reports-popover__grid--anos">
+      <div ref={ref} className="rel-grade" role="dialog" aria-label="Escolher ano">
+        <div className="rel-grade__grid rel-grade__grid--anos">
           {anos.map((a) => (
             <button
               key={a}
               type="button"
-              className="reports-popover__cell"
+              className="rel-grade__cell"
               aria-pressed={String(a) === filtro.ano}
               onClick={() => {
                 onChange({ ano: String(a) })
@@ -51,12 +51,12 @@ function PeriodPopover({ filtro, onChange, onClose }) {
   }
 
   return (
-    <div ref={ref} className="reports-popover" role="dialog" aria-label="Escolher mês">
-      <div className="reports-popover__header">
+    <div ref={ref} className="rel-grade" role="dialog" aria-label="Escolher mês">
+      <div className="rel-grade__header">
         <Tooltip content="Ano anterior" position="bottom">
           <button
             type="button"
-            className="reports-popover__nav"
+            className="rel-grade__nav"
             onClick={() => setAnoVisivel((a) => a - 1)}
             aria-label="Ano anterior"
           >
@@ -67,7 +67,7 @@ function PeriodPopover({ filtro, onChange, onClose }) {
         <Tooltip content="Próximo ano" position="bottom">
           <button
             type="button"
-            className="reports-popover__nav"
+            className="rel-grade__nav"
             onClick={() => setAnoVisivel((a) => a + 1)}
             disabled={anoVisivel >= Number(anoAtual())}
             aria-label="Próximo ano"
@@ -76,14 +76,14 @@ function PeriodPopover({ filtro, onChange, onClose }) {
           </button>
         </Tooltip>
       </div>
-      <div className="reports-popover__grid">
+      <div className="rel-grade__grid">
         {MESES_LONGOS.map((nome, i) => {
           const valor = `${anoVisivel}-${String(i + 1).padStart(2, '0')}`
           return (
             <button
               key={valor}
               type="button"
-              className="reports-popover__cell"
+              className="rel-grade__cell"
               aria-pressed={valor === filtro.mes}
               aria-label={`${nome} de ${anoVisivel}`}
               data-current={valor === atual || undefined}
@@ -98,7 +98,7 @@ function PeriodPopover({ filtro, onChange, onClose }) {
           )
         })}
       </div>
-      {filtro.periodo !== 'mes' ? <p className="reports-popover__hint">Escolha o último mês da janela</p> : null}
+      {filtro.periodo !== 'mes' ? <p className="rel-grade__hint">Escolha o último mês da janela</p> : null}
     </div>
   )
 }
@@ -119,7 +119,7 @@ export function ReportPeriodFilter({ filtro, onChange, loading = false }) {
   }
 
   return (
-    <div className="reports-filter" aria-busy={loading}>
+    <div className="rel-periodo" aria-busy={loading}>
       <SegmentedControl
         aria-label="Tipo de período"
         options={REPORT_PERIODOS.map((p) => ({
@@ -132,29 +132,24 @@ export function ReportPeriodFilter({ filtro, onChange, loading = false }) {
         onChange={(periodo) => onChange({ periodo })}
       />
 
-      <div className="reports-filter__nav">
+      <div className="escolher-mes rel-periodo__anda">
         <Tooltip content={isAno ? 'Ano anterior' : 'Mês anterior'} position="bottom">
-          <button
-            type="button"
-            className="reports-filter__arrow"
-            onClick={() => navegar(-1)}
-            aria-label={isAno ? 'Ano anterior' : 'Mês anterior'}
-          >
+          <button type="button" onClick={() => navegar(-1)} aria-label={isAno ? 'Ano anterior' : 'Mês anterior'}>
             <ChevronLeft size={18} />
           </button>
         </Tooltip>
 
-        <div className="reports-filter__current">
+        <div className="rel-periodo__atual">
           <button
             type="button"
-            className="reports-filter__label"
+            className="rel-periodo__nome"
             aria-haspopup="dialog"
             aria-expanded={aberto}
             onClick={() => setAberto((v) => !v)}
           >
             <CalendarDays size={16} aria-hidden />
             <span aria-live="polite">{rotuloFiltro(filtro)}</span>
-            <ChevronDown size={14} aria-hidden className="reports-filter__chevron" />
+            <ChevronDown size={14} aria-hidden />
           </button>
           {aberto ? <PeriodPopover filtro={filtro} onChange={onChange} onClose={fecharPopover} /> : null}
         </div>
@@ -162,7 +157,6 @@ export function ReportPeriodFilter({ filtro, onChange, loading = false }) {
         <Tooltip content={isAno ? 'Próximo ano' : 'Próximo mês'} position="bottom">
           <button
             type="button"
-            className="reports-filter__arrow"
             onClick={() => navegar(1)}
             disabled={noLimite}
             aria-label={isAno ? 'Próximo ano' : 'Próximo mês'}

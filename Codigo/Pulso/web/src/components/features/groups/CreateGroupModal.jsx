@@ -44,7 +44,6 @@ export function CreateGroupModal({ open, onClose, onSubmit, loading }) {
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="janela"
       capa={{
         titulo: 'Criar novo grupo',
         cor: 'roxo',

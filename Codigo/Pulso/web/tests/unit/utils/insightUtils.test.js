@@ -74,10 +74,10 @@ describe('insightUtils', () => {
     expect(varianteDoScore(41)).toBe('warning')
     expect(varianteDoScore(40)).toBe('danger')
 
-    expect(faixaDoScore(81)).toMatchObject({ rotulo: 'Excelente', cor: '#22C55E' })
-    expect(faixaDoScore(61)).toMatchObject({ rotulo: 'Bom', cor: '#84CC16' })
-    expect(faixaDoScore(41)).toMatchObject({ rotulo: 'Regular', cor: '#F59E0B' })
-    expect(faixaDoScore(40)).toMatchObject({ rotulo: 'Atenção', cor: '#EF4444' })
+    expect(faixaDoScore(81)).toMatchObject({ rotulo: 'Excelente', cor: 'var(--ds-color-success)' })
+    expect(faixaDoScore(61)).toMatchObject({ rotulo: 'Bom', cor: 'var(--ds-color-success)' })
+    expect(faixaDoScore(41)).toMatchObject({ rotulo: 'Regular', cor: 'var(--ds-color-warning)' })
+    expect(faixaDoScore(40)).toMatchObject({ rotulo: 'Atenção', cor: 'var(--ds-color-danger)' })
   })
 
   it('descreve a variação em relação ao mês anterior', () => {
