@@ -33,23 +33,23 @@
   flex-shrink: 0;
   font-size: var(--ds-font-size-14);
   font-weight: 500;
-  color: #7c3aed;
+  color: var(--ds-color-primary);
   text-decoration: none;
-  transition: opacity 150ms ease;
+  transition: opacity var(--ds-transition-fast);
 }
 
 .legal-back:hover {
   opacity: 0.8;
   text-decoration: none;
-  color: #7c3aed;
+  color: var(--ds-color-primary);
 }
 
 .dark .legal-back {
-  color: #a78bfa;
+  color: var(--ds-color-primary);
 }
 
 .dark .legal-back:hover {
-  color: #a78bfa;
+  color: var(--ds-color-primary);
 }
 
 /* ── Main ── */
@@ -72,8 +72,7 @@
   border-radius: 1.25rem;
   border: 1px solid var(--ds-color-border);
   background: var(--ds-color-card-bg);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.04),
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04),
     0 8px 32px rgba(0, 0, 0, 0.06);
 }
 
@@ -85,7 +84,7 @@
 
 .dark .legal-card {
   box-shadow: none;
-  border-color: #27272a;
+  border-color: var(--ds-color-border);
 }
 
 /* ── Cabeçalho do documento ── */
@@ -95,7 +94,7 @@
 }
 
 .dark .legal-doc-header {
-  border-bottom-color: #27272a;
+  border-bottom-color: var(--ds-color-border);
 }
 
 .legal-doc-badge {
@@ -106,14 +105,12 @@
   background: rgba(124, 58, 237, 0.1);
   font-size: var(--ds-font-size-13);
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: #7c3aed;
+  color: var(--ds-color-primary);
 }
 
 .dark .legal-doc-badge {
   background: rgba(124, 58, 237, 0.18);
-  color: #a78bfa;
+  color: var(--ds-color-primary);
 }
 
 .legal-doc-title {
@@ -175,11 +172,11 @@
   bottom: 0.2em;
   width: 3px;
   border-radius: 9999px;
-  background: #7c3aed;
+  background: var(--ds-color-primary);
 }
 
 .dark .legal-section-title::before {
-  background: #a78bfa;
+  background: var(--ds-color-primary);
 }
 
 .legal-section-content {
@@ -201,7 +198,7 @@
 }
 
 .dark .legal-doc-footer {
-  border-top-color: #27272a;
+  border-top-color: var(--ds-color-border);
 }
 
 @media (min-width: 640px) {
@@ -228,21 +225,21 @@
 .legal-link {
   font-size: var(--ds-font-size-14);
   font-weight: 600;
-  color: #7c3aed;
+  color: var(--ds-color-primary);
   text-decoration: none;
-  transition: opacity 150ms ease;
+  transition: opacity var(--ds-transition-fast);
 }
 
 .legal-link:hover {
-  color: #6d28d9;
+  color: var(--ds-color-primary);
 }
 
 .dark .legal-link {
-  color: #a78bfa;
+  color: var(--ds-color-primary);
 }
 
 .dark .legal-link:hover {
-  color: #c4b5fd;
+  color: var(--ds-color-primary);
 }
 
 .nao-encontrada {

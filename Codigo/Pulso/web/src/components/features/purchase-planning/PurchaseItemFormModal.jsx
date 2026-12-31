@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { Calendar, CalendarClock, CircleDollarSign, Link2, MessageSquare, Package, Plus, Target } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
@@ -239,14 +238,10 @@ export function PurchaseItemFormModal({
         desenho: <Sacola />,
       }}
     >
-      <form className="pp-form" onSubmit={handleSubmit} noValidate>
-        <div className="pp-form__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           <InputText
-            label={
-              <FormFieldLabel icon={Package} tone="purple">
-                Nome do item
-              </FormFieldLabel>
-            }
+            label="Nome do item"
             value={form.nome}
             onChange={(event) => updateForm({ nome: event.target.value })}
             placeholder="Ex.: Notebook Dell Inspiron"
@@ -255,11 +250,7 @@ export function PurchaseItemFormModal({
 
           <div className="pp-form__row">
             <InputMoney
-              label={
-                <FormFieldLabel icon={CircleDollarSign} tone="green">
-                  Valor estimado
-                </FormFieldLabel>
-              }
+              label="Valor estimado"
               value={form.valorEstimado}
               onChange={(valorEstimado) => updateForm({ valorEstimado })}
               required
@@ -282,11 +273,7 @@ export function PurchaseItemFormModal({
 
           <Textarea
             className="pp-form__notes"
-            label={
-              <FormFieldLabel icon={MessageSquare} tone="blue">
-                Observações
-              </FormFieldLabel>
-            }
+            label="Observações"
             value={form.observacoes}
             onChange={(event) => updateForm({ observacoes: event.target.value })}
             placeholder="Detalhes, cor, loja preferida..."
@@ -321,11 +308,7 @@ export function PurchaseItemFormModal({
             <Toggle
               checked={form.simularParcelas}
               onChange={(simularParcelas) => updateForm({ simularParcelas })}
-              label={
-                <FormFieldLabel icon={CalendarClock} tone="yellow">
-                  Simulação de parcelamento
-                </FormFieldLabel>
-              }
+              label="Simulação de parcelamento"
               description="Calcula o impacto das parcelas na sua renda."
             />
             {form.simularParcelas ? (
@@ -351,11 +334,7 @@ export function PurchaseItemFormModal({
               <Toggle
                 checked={form.vincularMeta}
                 onChange={(vincularMeta) => updateForm({ vincularMeta })}
-                label={
-                  <FormFieldLabel icon={Link2} tone="purple">
-                    Vincular a uma meta
-                  </FormFieldLabel>
-                }
+                label="Vincular a uma meta"
                 description="Acompanhe o progresso da compra com uma meta financeira."
               />
 
@@ -381,11 +360,7 @@ export function PurchaseItemFormModal({
                   {form.goalTab === GOAL_LINK_TABS.CREATE ? (
                     <>
                       <InputText
-                        label={
-                          <FormFieldLabel icon={Target} tone="purple">
-                            Nome da meta
-                          </FormFieldLabel>
-                        }
+                        label="Nome da meta"
                         value={form.criarMeta.nome}
                         onChange={(event) =>
                           updateForm({
@@ -395,11 +370,7 @@ export function PurchaseItemFormModal({
                         placeholder="Ex.: Comprar notebook"
                       />
                       <InputMoney
-                        label={
-                          <FormFieldLabel icon={CircleDollarSign} tone="green">
-                            Valor alvo
-                          </FormFieldLabel>
-                        }
+                        label="Valor alvo"
                         value={form.criarMeta.valorAlvo}
                         onChange={(valorAlvo) =>
                           updateForm({
@@ -408,11 +379,7 @@ export function PurchaseItemFormModal({
                         }
                       />
                       <DatePicker
-                        label={
-                          <FormFieldLabel icon={Calendar} tone="blue">
-                            Prazo
-                          </FormFieldLabel>
-                        }
+                        label="Prazo"
                         value={form.criarMeta.prazo}
                         onChange={(prazo) =>
                           updateForm({
@@ -440,7 +407,7 @@ export function PurchaseItemFormModal({
           {error ? <p className="pp-form__error">{error}</p> : null}
         </div>
 
-        <footer className="pp-form__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>

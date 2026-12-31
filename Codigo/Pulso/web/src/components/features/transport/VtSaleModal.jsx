@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Banknote, Bus, Calendar, CheckCircle2, Info, User } from 'lucide-react'
+import { Bus, CheckCircle2, Info, User } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
-import { VtFieldHint, VtFieldLabel } from '@/components/features/transport/VtFieldLabel.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { toISODate } from '@/utils/transportUtils.js'
 import { cn } from '@/design-system/utils/cn.js'
@@ -73,8 +72,8 @@ export function VtSaleModal({ open, saldo, onClose, onSubmit, submitting, error 
         desenho: <Acerto />,
       }}
     >
-      <form className="tx-form vt-form" onSubmit={handleSubmit} noValidate>
-        <div className="tx-form__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           <div className="vt-info-card">
             <div className="vt-info-card__icon vt-info-card__icon--bus" aria-hidden>
               <Bus size={22} />
@@ -90,9 +89,7 @@ export function VtSaleModal({ open, saldo, onClose, onSubmit, submitting, error 
           </div>
 
           <div className="vt-form-field">
-            <VtFieldLabel icon={User} htmlFor="vt-venda-comprador">
-              Comprador
-            </VtFieldLabel>
+            <label className="ds-rotulo" htmlFor="vt-venda-comprador">Comprador</label>
             <InputText
               id="vt-venda-comprador"
               value={nomeComprador}
@@ -104,9 +101,7 @@ export function VtSaleModal({ open, saldo, onClose, onSubmit, submitting, error 
           </div>
 
           <div className="vt-form-field">
-            <VtFieldLabel icon={Calendar} htmlFor="vt-venda-data">
-              Data da venda
-            </VtFieldLabel>
+            <label className="ds-rotulo" htmlFor="vt-venda-data">Data da venda</label>
             <DatePicker
               id="vt-venda-data"
               value={dataVenda}
@@ -116,9 +111,7 @@ export function VtSaleModal({ open, saldo, onClose, onSubmit, submitting, error 
           </div>
 
           <div className="vt-form-field">
-            <VtFieldLabel icon={Banknote} tone="green" htmlFor="vt-venda-nominal">
-              Valor nominal vendido
-            </VtFieldLabel>
+            <label className="ds-rotulo" htmlFor="vt-venda-nominal">Valor nominal vendido</label>
             <InputMoney
               id="vt-venda-nominal"
               value={valorNominal}
@@ -126,20 +119,18 @@ export function VtSaleModal({ open, saldo, onClose, onSubmit, submitting, error 
               disabled={submitting}
               error={displayError && valorNominal > saldoNum ? displayError : undefined}
             />
-            <VtFieldHint icon={Info}>Valor de face do VT que está vendendo</VtFieldHint>
+            <p className="ds-dica">Valor de face do VT que está vendendo</p>
           </div>
 
           <div className="vt-form-field">
-            <VtFieldLabel icon={Banknote} tone="green" htmlFor="vt-venda-recebido">
-              Valor recebido
-            </VtFieldLabel>
+            <label className="ds-rotulo" htmlFor="vt-venda-recebido">Valor recebido</label>
             <InputMoney
               id="vt-venda-recebido"
               value={valorRecebido}
               onChange={setValorRecebido}
               disabled={submitting}
             />
-            <VtFieldHint icon={Info}>Quanto o comprador te pagou</VtFieldHint>
+            <p className="ds-dica">Quanto o comprador te pagou</p>
           </div>
 
           <div className="vt-summary-card">
@@ -178,16 +169,16 @@ export function VtSaleModal({ open, saldo, onClose, onSubmit, submitting, error 
           ) : null}
         </div>
 
-        <footer className="tx-form__footer">
+        <footer className="janela__rodape">
           <span />
-          <div className="tx-form__footer-actions">
+          <>
             <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
               Cancelar
             </Button>
             <Button type="submit" variant="primary" loading={submitting}>
               Registrar venda
             </Button>
-          </div>
+          </>
         </footer>
       </form>
     </Modal>

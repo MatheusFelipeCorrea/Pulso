@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-259"
 title: "Menu, topo e barra do celular"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null
@@ -29,10 +29,10 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ## ✅ Critérios de aceite
 
-- [ ] Menu lateral por assunto
-- [ ] Topo, tema, avisos e conta
-- [ ] Barra do celular e menu completo
-- [ ] Nenhuma função que existe hoje deixa de funcionar
+- [x] Menu lateral por assunto
+- [x] Topo, tema, avisos e conta
+- [x] Barra do celular e menu completo
+- [x] Nenhuma função que existe hoje deixa de funcionar
 
 ## 🔗 Sub-issues
 
@@ -44,6 +44,7 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Menu, topo e barra do celular prontos e testados; ver spec PULSO-FEAT-259
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

@@ -2,15 +2,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Plus, Tag, Tags } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { Pagination } from '@/design-system/components/navigation/Pagination/Pagination.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
-import { TransactionSummaryCards } from '@/components/features/transactions/TransactionSummaryCards.jsx'
+import { TransactionDestaque } from '@/components/features/transactions/TransactionDestaque.jsx'
 import { TransactionFilters } from '@/components/features/transactions/TransactionFilters.jsx'
 import { TransactionList } from '@/components/features/transactions/TransactionList.jsx'
 import { TransactionFormModal } from '@/components/features/transactions/TransactionFormModal.jsx'
 import { CategoryManageModal } from '@/components/features/categories/CategoryManageModal.jsx'
 import { TagManageModal } from '@/components/features/tags/TagManageModal.jsx'
 import { DeleteTransactionModal } from '@/components/features/transactions/DeleteTransactionModal.jsx'
+import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
+import { useDebounce } from '@/design-system/hooks/useDebounce.js'
+import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { Tela } from '@/components/tela/Tela.jsx'
+import { obterDashboard } from '@/services/dashboardService.js'
 import * as transactionService from '@/services/transactionService.js'
 import * as tagService from '@/services/tagService.js'
 import { useTransactionFilterOptions } from '@/hooks/useTransactionFilterOptions.js'
@@ -18,8 +22,19 @@ import {
   buildTransactionApiFiltros,
   DEFAULT_TRANSACTION_FILTROS,
   filtrosTransacaoFromSearchParams,
-  filtrosTransacaoIguais,
+  filtrosTransacaoSaoPadrao,
+  periodoFromFiltros,
 } from '@/utils/transactionFilters.js'
+import {
+  datesIguais,
+  formatDateParam,
+  parseDateParam,
+  periodoFromDateRange,
+  periodoParaDateRange,
+} from '@/utils/dateRangeFilterUtils.js'
+
+const POR_PAGINA = 40
+const semRepetir = (lista) => [...new Map(lista.map((tx) => [tx.id, tx])).values()]
 
 export default function TransactionsPage() {
   const toast = useToast()
@@ -29,29 +44,22 @@ export default function TransactionsPage() {
 
   const [searchParams] = useSearchParams()
   const [filtros, setFiltros] = useState(() => filtrosTransacaoFromSearchParams(searchParams))
-  const [filtrosAtivos, setFiltrosAtivos] = useState(() => filtrosTransacaoFromSearchParams(searchParams))
-  const [pagina, setPagina] = useState(1)
-
-  const filtrosPendentes = useMemo(
-    () => !filtrosTransacaoIguais(filtros, filtrosAtivos),
-    [filtros, filtrosAtivos]
-  )
+  const busca = useDebounce(filtros.busca, 400)
+  const filtrosApi = useMemo(() => buildTransactionApiFiltros({ ...filtros, busca }), [filtros, busca])
+  // objeto novo a cada escolha: a chave evita buscar de novo quando nada mudou de verdade
+  const chave = JSON.stringify(filtrosApi)
 
   const [transacoes, setTransacoes] = useState([])
+  const [paginasVistas, setPaginasVistas] = useState(1)
   const [totalPaginas, setTotalPaginas] = useState(1)
-  const [totalItens, setTotalItens] = useState(0)
   const [resumo, setResumo] = useState(null)
   const [erroCarga, setErroCarga] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [buscandoMais, setBuscandoMais] = useState(false)
+  const [mesVisto, setMesVisto] = useState(null)
+  const [versao, setVersao] = useState(0)
 
-  const {
-    data: opcoesFiltro,
-    loading: opcoesLoading,
-    reload: reloadOpcoesFiltro,
-  } = useTransactionFilterOptions()
-
-  const [loadingList, setLoadingList] = useState(true)
-  const [loadingResumo, setLoadingResumo] = useState(true)
-  const [loadingFilter, setLoadingFilter] = useState(false)
+  const { data: opcoesFiltro, reload: reloadOpcoesFiltro } = useTransactionFilterOptions()
 
   const [modalOpen, setModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState('create')
@@ -65,81 +73,101 @@ export default function TransactionsPage() {
   const [categoryModalOpen, setCategoryModalOpen] = useState(false)
   const [tagModalOpen, setTagModalOpen] = useState(false)
 
-  const queryKey = useMemo(
-    () =>
-      JSON.stringify({
-        ...buildTransactionApiFiltros(filtrosAtivos),
-        pagina,
-      }),
-    [filtrosAtivos, pagina]
+  const pedidoRef = useRef(null)
+
+  /** Busca as `paginas` já abertas de uma vez, para editar no fim da lista não voltar ao começo. */
+  const carregarDados = useCallback(
+    async (paginas = 1) => {
+      pedidoRef.current?.abort()
+      const pedido = new AbortController()
+      pedidoRef.current = pedido
+      const { signal } = pedido
+      const params = JSON.parse(chave)
+      setLoading(true)
+      try {
+        const [resumoData, ...listas] = await Promise.all([
+          transactionService.obterResumo(params, { signal }),
+          ...Array.from({ length: paginas }, (_, i) =>
+            transactionService.buscarTransacoes({ ...params, pagina: i + 1, limite: POR_PAGINA }, { signal })
+          ),
+        ])
+        if (signal.aborted) return
+        setErroCarga(false)
+        setTransacoes(semRepetir(listas.flatMap((l) => l.transacoes)))
+        setTotalPaginas(listas[0].paginas)
+        setPaginasVistas(paginas)
+        setResumo(resumoData)
+      } catch (err) {
+        if (signal.aborted || err.code === 'ERR_CANCELED') return
+        // dados do filtro anterior não podem passar por resultado do novo
+        setTransacoes([])
+        setResumo(null)
+        setTotalPaginas(1)
+        setErroCarga(true)
+        toastRef.current.error(err.response?.data?.message ?? 'Não consegui carregar as transações')
+      } finally {
+        if (!signal.aborted) setLoading(false)
+      }
+    },
+    [chave]
   )
 
-  const carregarDados = useCallback(async (signal) => {
-    setLoadingList(true)
-    setLoadingResumo(true)
-
-    try {
-      const apiFiltros = buildTransactionApiFiltros(filtrosAtivos)
-      const queryFiltros = { ...apiFiltros, pagina, limite: 10 }
-      const [lista, resumoData] = await Promise.all([
-        transactionService.buscarTransacoes(queryFiltros, { signal }),
-        transactionService.obterResumo(apiFiltros, { signal }),
-      ])
-
-      if (signal?.aborted) return
-
-      // excluiu o último item da última página: volta para a anterior
-      const ultimaPagina = Math.max(1, lista.paginas)
-      if (pagina > ultimaPagina) {
-        setPagina(ultimaPagina)
-        return
-      }
-
-      setErroCarga(false)
-      setTransacoes(lista.transacoes)
-      setTotalPaginas(lista.paginas)
-      setTotalItens(lista.total)
-      setResumo(resumoData)
-    } catch (err) {
-      if (signal?.aborted || err.code === 'ERR_CANCELED') return
-      // dados do filtro anterior não podem passar por resultado do novo
-      setTransacoes([])
-      setResumo(null)
-      setTotalPaginas(1)
-      setErroCarga(true)
-      toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar transações')
-    } finally {
-      if (!signal?.aborted) {
-        setLoadingList(false)
-        setLoadingResumo(false)
-        setLoadingFilter(false)
-      }
-    }
-  }, [filtrosAtivos, pagina])
-
   useEffect(() => {
-    const controller = new AbortController()
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-    carregarDados(controller.signal)
-    return () => controller.abort()
-  }, [queryKey, carregarDados])
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca os dados do filtro escolhido
+    carregarDados()
+    return () => pedidoRef.current?.abort()
+  }, [carregarDados])
 
-  const handleFiltrosChange = (novos) => {
-    setFiltros(novos)
+  const buscarMais = async () => {
+    const pedido = pedidoRef.current
+    setBuscandoMais(true)
+    try {
+      const pagina = paginasVistas + 1
+      const lista = await transactionService.buscarTransacoes({ ...JSON.parse(chave), pagina, limite: POR_PAGINA })
+      // trocou o filtro enquanto buscava: essa página já não serve
+      if (pedido !== pedidoRef.current) return
+      setTransacoes((atual) => semRepetir([...atual, ...lista.transacoes]))
+      setPaginasVistas(pagina)
+      setTotalPaginas(lista.paginas)
+    } catch (err) {
+      toast.error(err.response?.data?.message ?? 'Não consegui buscar mais')
+    } finally {
+      setBuscandoMais(false)
+    }
   }
 
-  const handleFiltrar = () => {
-    setLoadingFilter(true)
-    setFiltrosAtivos({ ...filtros })
-    setPagina(1)
+  // O dia a dia e os saldos vêm do resumo do mês, o mesmo da tela Início.
+  const mes = periodoFromFiltros(filtros)
+  const umMesSo = Boolean(filtros.dataInicio && filtros.dataFim) && periodoFromDateRange(filtros.dataFim) === mes
+  const soPeriodo = !filtros.categoria && filtros.tipo === 'TODOS' && filtros.recurso === 'TODOS' && !busca
+  useEffect(() => {
+    if (!umMesSo) return undefined
+    const pedido = new AbortController()
+    obterDashboard({ mes }, { signal: pedido.signal })
+      .then((dados) => setMesVisto({ mes, serie: dados.receitasDespesas?.serie ?? [], recursos: dados.recursos ?? [] }))
+      .catch(() => {
+        // sem o gráfico a tela continua inteira; o erro da lista já avisa
+      })
+    return () => pedido.abort()
+  }, [mes, umMesSo, versao])
+
+  const doMes = umMesSo && mesVisto?.mes === mes ? mesVisto : null
+  const saldos = Object.fromEntries((doMes?.recursos ?? []).map((r) => [r.tipo, formatCurrency(Number(r.saldo))]))
+  const umDia = datesIguais(filtros.dataInicio, filtros.dataFim) ? formatDateParam(filtros.dataInicio) : null
+
+  const escolherDia = (dia) => {
+    const { start, end } = periodoParaDateRange(mes)
+    const data = parseDateParam(dia)
+    setFiltros((f) => ({
+      ...f,
+      ...(umDia === dia ? { dataInicio: start, dataFim: end } : { dataInicio: data, dataFim: data }),
+    }))
   }
 
-  const handleLimpar = () => {
-    const defaults = DEFAULT_TRANSACTION_FILTROS()
-    setLoadingFilter(true)
-    setFiltros(defaults)
-    setFiltrosAtivos(defaults)
-    setPagina(1)
+  const limpar = () => setFiltros(DEFAULT_TRANSACTION_FILTROS())
+  const recarregar = () => {
+    setVersao((v) => v + 1)
+    return carregarDados(paginasVistas)
   }
 
   const abrirCriar = () => {
@@ -152,11 +180,6 @@ export default function TransactionsPage() {
     setModalMode('edit')
     setSelectedTx(tx)
     setModalOpen(true)
-  }
-
-  const abrirExcluir = (tx) => {
-    setDeleteTarget(tx)
-    setDeleteOpen(true)
   }
 
   const resolverTags = async (tagIds = [], tagNames = []) => {
@@ -198,7 +221,7 @@ export default function TransactionsPage() {
       }
 
       setModalOpen(false)
-      await carregarDados()
+      await recarregar()
       await reloadOpcoesFiltro()
     } catch (err) {
       const msg = err.response?.data?.message ?? 'Erro ao salvar transação'
@@ -225,7 +248,7 @@ export default function TransactionsPage() {
       setDeleteOpen(false)
       setModalOpen(false)
       setDeleteTarget(null)
-      await carregarDados()
+      await recarregar()
     } catch (err) {
       toast.error(err.response?.data?.message ?? 'Erro ao excluir transação')
     } finally {
@@ -233,90 +256,60 @@ export default function TransactionsPage() {
     }
   }
 
+  const acoes = (
+    <>
+      <Button variant="outline" leftIcon={<Tag size={18} />} onClick={() => setTagModalOpen(true)}>
+        Tags
+      </Button>
+      <Button variant="outline" leftIcon={<Tags size={18} />} onClick={() => setCategoryModalOpen(true)}>
+        Categorias
+      </Button>
+      <Button className="tx-nova" leftIcon={<Plus size={18} />} onClick={abrirCriar}>
+        Nova transação
+      </Button>
+    </>
+  )
+
   return (
-    <div className="tx-page">
-      <header className="tx-page__header">
-        <div>
-          <h1 className="tx-page__title">Transações</h1>
-          <p className="tx-page__subtitle">Gerencie todas as suas receitas e despesas.</p>
-        </div>
-        <div className="tx-page__header-actions">
-          <Button
-            variant="secondary"
-            size="md"
-            className="shrink-0 whitespace-nowrap"
-            leftIcon={<Tag size={18} />}
-            onClick={() => setTagModalOpen(true)}
-          >
-            Tags
-          </Button>
-          <Button
-            variant="secondary"
-            size="md"
-            className="shrink-0 whitespace-nowrap"
-            leftIcon={<Tags size={18} />}
-            onClick={() => setCategoryModalOpen(true)}
-          >
-            Categorias
-          </Button>
-          <Button
-            variant="primary"
-            size="md"
-            className="tx-page__cta shrink-0 whitespace-nowrap"
-            leftIcon={<Plus size={18} />}
-            onClick={abrirCriar}
-          >
-            Nova transação
-          </Button>
-        </div>
-      </header>
+    <Tela titulo="Transações" acoes={acoes}>
+      <TransactionDestaque
+        resumo={resumo}
+        loading={loading}
+        recurso={filtros.recurso === 'TODOS' ? null : filtros.recurso}
+        serie={soPeriodo ? doMes?.serie : null}
+        periodo={mes}
+        hoje={formatDateParam(new Date())}
+        diaEscolhido={umDia}
+        onDia={escolherDia}
+      />
 
       <TransactionFilters
         filtros={filtros}
-        filtrosAtivos={filtrosAtivos}
         opcoes={opcoesFiltro}
-        opcoesLoading={opcoesLoading}
-        onChange={handleFiltrosChange}
-        onFiltrar={handleFiltrar}
-        onLimpar={handleLimpar}
-        filtrosPendentes={filtrosPendentes}
-        loading={loadingFilter}
+        saldos={saldos}
+        onChange={setFiltros}
+        onLimpar={limpar}
       />
 
-      {erroCarga && !loadingList ? (
-        <div role="alert" className="flex flex-col items-center gap-3 py-10 text-center">
-          <p>Não foi possível carregar as transações.</p>
-          <Button variant="secondary" onClick={() => carregarDados()}>
-            Tentar novamente
-          </Button>
-        </div>
-      ) : (
-        <>
-          <TransactionSummaryCards
-            resumo={resumo}
-            loading={loadingResumo}
-            recursoFiltro={filtrosAtivos.recurso !== 'TODOS' ? filtrosAtivos.recurso : null}
-          />
-
-          <TransactionList
-            transacoes={transacoes}
-            loading={loadingList}
-            onEdit={abrirEditar}
-            onDelete={abrirExcluir}
-          />
-        </>
-      )}
-
-      {totalPaginas > 1 ? (
-        <Pagination
-          page={pagina}
-          totalPages={totalPaginas}
-          totalItems={totalItens}
-          onChange={setPagina}
-          showInfo
-          className="tx-page__pagination"
+      {erroCarga && !loading ? (
+        <ErrorState
+          title="Não consegui carregar as transações"
+          message="Elas estão guardadas, foi só a busca que falhou."
+          onRetry={recarregar}
         />
-      ) : null}
+      ) : (
+        <TransactionList
+          transacoes={transacoes}
+          loading={loading}
+          filtrada={!filtrosTransacaoSaoPadrao(filtros)}
+          onEdit={abrirEditar}
+          onNova={abrirCriar}
+          onLimpar={limpar}
+          temMais={paginasVistas < totalPaginas}
+          onMais={buscarMais}
+          buscandoMais={buscandoMais}
+        />
+      )}
 
       <TransactionFormModal
         open={modalOpen}
@@ -344,14 +337,10 @@ export default function TransactionsPage() {
         open={categoryModalOpen}
         onClose={() => setCategoryModalOpen(false)}
         onChanged={reloadOpcoesFiltro}
-        tipoInicial={filtrosAtivos.tipo === 'RECEITA' ? 'RECEITA' : 'DESPESA'}
+        tipoInicial={filtros.tipo === 'RECEITA' ? 'RECEITA' : 'DESPESA'}
       />
 
-      <TagManageModal
-        open={tagModalOpen}
-        onClose={() => setTagModalOpen(false)}
-        onChanged={reloadOpcoesFiltro}
-      />
-    </div>
+      <TagManageModal open={tagModalOpen} onClose={() => setTagModalOpen(false)} onChanged={reloadOpcoesFiltro} />
+    </Tela>
   )
 }

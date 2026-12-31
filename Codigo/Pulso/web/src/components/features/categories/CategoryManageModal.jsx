@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Layers, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
+import { Linha } from '@/components/tela/Linha.jsx'
 import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmModal.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
-import { cn } from '@/design-system/utils/cn.js'
 import * as categoryService from '@/services/categoryService.js'
 import { CategoryFormModal } from './CategoryFormModal.jsx'
 import { CaixaAberta } from '@/components/illustrations/desenhos/CaixaAberta.jsx'
@@ -101,103 +104,63 @@ export function CategoryManageModal({ open, onClose, onChanged, tipoInicial = 'D
         isOpen={open}
         onClose={onClose}
         size="lg"
-        className="category-modal category-modal--manage"
         capa={{
-          titulo: 'Categorias personalizadas',
-          texto: 'Crie categorias com ícone e cor para usar nas transações.',
+          titulo: 'Suas categorias',
+          texto: 'Com o ícone e a cor que você quiser.',
           cor: 'indigo',
           desenho: <CaixaAberta />,
         }}
       >
-        <div className="category-manage">
-          <div className="category-manage__body">
-            {loading ? (
-              <div className="category-manage__loading">
-                <SpinnerDots label="Carregando categorias..." />
-              </div>
-            ) : personalizadas.length === 0 ? (
-              <div className="category-manage__empty">
-                <span className="category-manage__empty-icon" aria-hidden>
-                  <Sparkles size={28} />
-                </span>
-                <h3>Nenhuma categoria sua ainda</h3>
-                <p>
-                  As categorias padrão do Pulso continuam disponíveis. Crie as suas para organizar do seu jeito.
-                </p>
-                <Button type="button" variant="primary" size="md" leftIcon={<Plus size={18} />} onClick={abrirNova}>
-                  Criar primeira categoria
-                </Button>
-              </div>
-            ) : (
-              <>
-                <div className="category-manage__toolbar">
-                  <span className="category-manage__count">
-                    <Layers size={15} aria-hidden />
-                    {personalizadas.length} personalizada{personalizadas.length === 1 ? '' : 's'}
-                  </span>
-                  <Button type="button" variant="primary" size="sm" leftIcon={<Plus size={16} />} onClick={abrirNova}>
-                    Nova categoria
-                  </Button>
-                </div>
-
-                <ul className="category-manage__list">
-                  {personalizadas.map((item) => (
-                    <li key={item.id} className="category-manage__item">
-                      <span
-                        className="category-manage__item-icon"
-                        style={{
-                          color: item.cor,
-                          background: `color-mix(in srgb, ${item.cor} 16%, transparent)`,
-                          borderColor: `color-mix(in srgb, ${item.cor} 28%, transparent)`,
-                        }}
-                      >
-                        {resolveBadgeIcon(item.icone ?? 'Tag', { size: 18 })}
-                      </span>
-                      <div className="category-manage__item-body">
-                        <strong>{item.nome}</strong>
-                        <span
-                          className={cn(
-                            'category-manage__tipo',
-                            item.tipo === 'RECEITA'
-                              ? 'category-manage__tipo--income'
-                              : 'category-manage__tipo--expense'
-                          )}
-                        >
-                          {item.tipo === 'RECEITA' ? 'Receita' : 'Despesa'}
-                        </span>
-                      </div>
-                      <div className="category-manage__item-actions">
-                        <IconButton
-                          variant="ghost"
-                          size="sm"
-                          ariaLabel={`Editar ${item.nome}`}
-                          icon={<Pencil size={16} />}
-                          onClick={() => {
-                            setEditing(item)
-                            setFormOpen(true)
-                          }}
-                        />
-                        <IconButton
-                          variant="ghost"
-                          size="sm"
-                          ariaLabel={`Excluir ${item.nome}`}
-                          icon={<Trash2 size={16} />}
-                          onClick={() => setDeleteTarget(item)}
-                        />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-
-          {personalizadas.length > 0 ? (
-            <footer className="category-manage__footer">
-              <p>As categorias padrão do sistema não aparecem aqui, mas seguem disponíveis nos formulários.</p>
-            </footer>
+        <CorpoDaJanela
+          rodape={
+            personalizadas.length ? (
+              <Button leftIcon={<Plus size={18} />} onClick={abrirNova}>
+                Nova categoria
+              </Button>
+            ) : null
+          }
+        >
+          {loading ? (
+            [1, 2, 3].map((i) => <Skeleton key={i} height={58} />)
+          ) : personalizadas.length === 0 ? (
+            <EmptyState
+              title="Nenhuma categoria sua ainda"
+              description="As do Pulso já estão valendo. Cria as suas pra organizar do seu jeito."
+              action={{ label: 'Criar primeira categoria', onClick: abrirNova }}
+            />
+          ) : (
+            <ul>
+              {personalizadas.map((item) => (
+                <Linha
+                  key={item.id}
+                  as="li"
+                  icone={<Tile cor={item.cor}>{resolveBadgeIcon(item.icone ?? 'Tag', { size: 18 })}</Tile>}
+                  nome={item.nome}
+                  apoio={item.tipo === 'RECEITA' ? 'Receita' : 'Despesa'}
+                >
+                  <IconButton
+                    variant="ghost"
+                    ariaLabel={`Editar ${item.nome}`}
+                    icon={<Pencil size={18} />}
+                    onClick={() => {
+                      setEditing(item)
+                      setFormOpen(true)
+                    }}
+                  />
+                  <IconButton
+                    variant="ghost"
+                    ariaLabel={`Excluir ${item.nome}`}
+                    icon={<Trash2 size={18} />}
+                    onClick={() => setDeleteTarget(item)}
+                  />
+                </Linha>
+              ))}
+            </ul>
+          )}
+          {personalizadas.length ? (
+            <p className="ds-dica">As do Pulso não aparecem aqui, mas continuam valendo.</p>
           ) : null}
-        </div>
+        </CorpoDaJanela>
       </Modal>
 
       <CategoryFormModal

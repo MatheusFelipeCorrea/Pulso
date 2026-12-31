@@ -22,20 +22,6 @@ const responsive = regras(ler('styles/responsive.css'))
 const components = regras(ler('design-system/styles/components.css'))
 
 describe('ajustes de layout responsivo', () => {
-  it('ancora o seletor de mês do Dashboard na linha de ações', () => {
-    expect(corpoDe(responsive, '.dashboard-flow-chart__actions')).toContain('position: relative')
-    for (const seletor of [
-      '.dashboard-flow-chart__month-bar',
-      '.dashboard-flow-chart__month-picker',
-      '.dashboard-flow-chart__month-picker > .relative',
-    ]) {
-      expect(corpoDe(responsive, seletor)).toContain('position: static')
-    }
-    expect(corpoDe(responsive, '.dashboard-flow-chart__month-picker .ds-picker-dropdown')).toContain(
-      'width: min(336px, 100%)'
-    )
-  })
-
   it('aplica a área dos valores do orçamento ao embrulho', () => {
     expect(corpoDe(responsive, '.budget-category-row__amounts-wrap')).toContain('grid-area: amounts')
     expect(corpoDe(responsive, '.budget-category-row__amounts')).not.toContain('grid-area')

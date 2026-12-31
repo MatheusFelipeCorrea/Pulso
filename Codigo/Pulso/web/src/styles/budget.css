@@ -47,9 +47,9 @@
 .budget-summary {
   margin-bottom: 28px;
   padding: 20px 22px;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 16px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-color-modal-bg);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .budget-summary--loading {
@@ -83,7 +83,7 @@
 .dark .budget-summary__warning {
   background: rgb(234 88 12 / 0.12);
   border-color: rgb(234 88 12 / 0.35);
-  color: #fdba74;
+  color: var(--ds-color-orange);
 }
 
 .budget-summary__metrics {
@@ -111,18 +111,18 @@
 }
 
 .budget-summary__metric--purple .budget-summary__metric-icon {
-  background: color-mix(in srgb, #7c3aed 14%, transparent);
-  color: #7c3aed;
+  background: color-mix(in srgb, var(--ds-color-primary) 14%, transparent);
+  color: var(--ds-color-primary);
 }
 
 .budget-summary__metric--red .budget-summary__metric-icon {
-  background: color-mix(in srgb, #ef4444 14%, transparent);
-  color: #dc2626;
+  background: color-mix(in srgb, var(--ds-color-danger) 14%, transparent);
+  color: var(--ds-color-danger);
 }
 
 .budget-summary__metric--green .budget-summary__metric-icon {
-  background: color-mix(in srgb, #10b981 14%, transparent);
-  color: #059669;
+  background: color-mix(in srgb, var(--ds-color-success) 14%, transparent);
+  color: var(--ds-color-success);
 }
 
 .budget-summary__metric-content {
@@ -160,14 +160,14 @@
   min-width: 0;
   height: 100%;
   border-radius: 999px;
-  background: #7c3aed;
-  transition: width 320ms ease;
+  background: var(--ds-color-primary);
+  transition: width var(--ds-transition-fast);
 }
 
 .budget-summary__progress-fill-label {
   font-size: var(--ds-font-size-13);
   font-weight: 700;
-  color: #fff;
+  color: var(--ds-color-on-solid);
   white-space: nowrap;
 }
 
@@ -206,9 +206,9 @@
 }
 
 .budget-category-table {
-  border: 1px solid var(--ds-color-border);
-  border-radius: 16px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-color-modal-bg);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .budget-category-table__scroll {
@@ -257,8 +257,8 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--budget-cat-color, #7c3aed) 14%, transparent);
-  color: var(--budget-cat-color, #7c3aed);
+  background: color-mix(in srgb, var(--budget-cat-color, var(--ds-color-primary)) 14%, transparent);
+  color: var(--budget-cat-color, var(--ds-color-primary));
 }
 
 .budget-truncated-label,
@@ -287,31 +287,31 @@
 .budget-category-row__bar-fill {
   height: 100%;
   border-radius: 999px;
-  transition: width 320ms ease;
+  transition: width var(--ds-transition-fast);
 }
 
 .budget-category-row--primary .budget-category-row__bar-fill {
-  background: #7c3aed;
+  background: var(--ds-color-primary);
 }
 
 .budget-category-row--primary .budget-category-row__pct {
-  color: #a78bfa;
+  color: var(--ds-color-primary);
 }
 
 .budget-category-row--warning .budget-category-row__bar-fill {
-  background: #f59e0b;
+  background: var(--ds-color-warning);
 }
 
 .budget-category-row--warning .budget-category-row__pct {
-  color: #fbbf24;
+  color: var(--ds-color-warning);
 }
 
 .budget-category-row--danger .budget-category-row__bar-fill {
-  background: #ef4444;
+  background: var(--ds-color-danger);
 }
 
 .budget-category-row--danger .budget-category-row__pct {
-  color: #f87171;
+  color: var(--ds-color-danger);
 }
 
 .budget-category-row__amounts {
@@ -373,8 +373,8 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--budget-cat-color, #7c3aed) 14%, transparent);
-  color: var(--budget-cat-color, #7c3aed);
+  background: color-mix(in srgb, var(--budget-cat-color, var(--ds-color-primary)) 14%, transparent);
+  color: var(--budget-cat-color, var(--ds-color-primary));
 }
 
 .budget-without-limit-card__name {
@@ -385,40 +385,6 @@
 .budget-without-limit-card__action {
   flex-shrink: 0;
   white-space: nowrap;
-}
-
-.budget-edit-modal {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 2rem);
-  overflow: hidden;
-  padding: 0;
-}
-
-.budget-edit-modal__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-shrink: 0;
-  padding: 24px 24px 0;
-}
-
-.budget-edit-modal__title {
-  margin: 0;
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-font-size-21);
-  font-weight: 700;
-  color: var(--ds-color-text);
-}
-
-.budget-edit-modal__body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
 }
 
 .budget-edit-modal__info {
@@ -559,7 +525,7 @@
 }
 
 .budget-edit-modal__summary--warn {
-  background: color-mix(in srgb, #f59e0b 5%, var(--ds-color-modal-bg));
+  background: color-mix(in srgb, var(--ds-color-warning) 5%, var(--ds-color-modal-bg));
 }
 
 .budget-edit-modal__summary-title {
@@ -590,11 +556,11 @@
 }
 
 .budget-edit-modal__summary-row--highlight strong {
-  color: #10b981;
+  color: var(--ds-color-success);
 }
 
 .budget-edit-modal__summary--warn .budget-edit-modal__summary-row--highlight strong {
-  color: #f59e0b;
+  color: var(--ds-color-warning);
 }
 
 .budget-edit-modal__feedback {
@@ -609,22 +575,11 @@
 }
 
 .budget-edit-modal__feedback--ok {
-  color: #10b981;
+  color: var(--ds-color-success);
 }
 
 .budget-edit-modal__feedback--warn {
-  color: #f59e0b;
-}
-
-.budget-edit-modal__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-shrink: 0;
-  padding: 16px 24px 24px;
-  border-top: 1px solid var(--ds-color-border);
-  background: var(--ds-color-modal-bg);
+  color: var(--ds-color-warning);
 }
 
 @media (max-width: 960px) {
@@ -649,8 +604,7 @@
 
   .budget-edit-modal__row {
     grid-template-columns: 1fr auto;
-    grid-template-areas:
-      'cat remove'
+    grid-template-areas: 'cat remove'
       'money rollover';
   }
 

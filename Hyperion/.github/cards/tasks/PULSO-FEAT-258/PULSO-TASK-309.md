@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-309"
 title: "Botões, abas, escolhas e interruptores"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -34,9 +34,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Área de toque de 44px, e nunca menos de 24px
-- [ ] Foco visível no teclado
-- [ ] Estado desligado continua legível
+- [x] Área de toque de 44px, e nunca menos de 24px
+- [x] Foco visível no teclado
+- [x] Estado desligado continua legível
 
 ## 🔗 Depende de
 
@@ -46,6 +46,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Componentes redesenhados e testados; ver spec PULSO-FEAT-258
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

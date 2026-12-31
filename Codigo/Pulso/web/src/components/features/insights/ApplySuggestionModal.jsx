@@ -11,7 +11,7 @@ export function ApplySuggestionModal({ sugestao, loading = false, disabled = fal
       isOpen={aberto}
       onClose={loading ? undefined : onClose}
       size="md"
-      className="insights-modal"
+      className="janela"
       capa={{
         titulo: 'Aplicar sugestão',
         cor: 'ambar',
@@ -20,7 +20,7 @@ export function ApplySuggestionModal({ sugestao, loading = false, disabled = fal
     >
       {sugestao ? (
         <>
-          <div className="insights-modal__body">
+          <div className="janela__corpo">
             <span className="insights-chip">{ROTULO_TIPO_SUGESTAO[sugestao.tipo] ?? 'Sugestão'}</span>
             <h3 className="insights-modal__suggestion">{sugestao.titulo}</h3>
             <p className="insights-text">{sugestao.texto}</p>
@@ -37,7 +37,7 @@ export function ApplySuggestionModal({ sugestao, loading = false, disabled = fal
               </p>
             ) : null}
           </div>
-          <footer className="insights-modal__footer">
+          <footer className="janela__rodape">
             <Button variant="outline" onClick={onClose} disabled={loading}>
               Cancelar
             </Button>

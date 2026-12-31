@@ -2601,3 +2601,19 @@ input:focus-visible + .ds-radio-circle {
 .ds-empty-default--compact .ds-empty-default__title {
   font-size: var(--ds-font-size-16);
 }
+
+/* ── Rótulo e dica de campo ────────────────────────────────── */
+
+.ds-rotulo {
+  display: block;
+  font-size: var(--ds-font-size-14);
+  font-weight: 500;
+  color: var(--ds-color-text-secondary);
+}
+
+.ds-dica {
+  margin: 6px 0 0;
+  font-size: var(--ds-font-size-13);
+  line-height: 1.4;
+  color: var(--ds-color-text-secondary);
+}

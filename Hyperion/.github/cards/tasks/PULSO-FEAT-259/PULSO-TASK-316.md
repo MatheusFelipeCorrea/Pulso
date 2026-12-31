@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-316"
 title: "Topo, tema, avisos e conta"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -31,8 +31,8 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Esconder valores vale em todas as telas
-- [ ] Contador de avisos em tempo real
+- [x] Esconder valores vale em todas as telas
+- [x] Contador de avisos em tempo real
 
 ## 🔗 Depende de
 
@@ -42,6 +42,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Menu, topo e barra do celular prontos e testados; ver spec PULSO-FEAT-259
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

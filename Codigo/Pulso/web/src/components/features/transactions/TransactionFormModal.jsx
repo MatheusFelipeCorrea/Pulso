@@ -1,24 +1,36 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlignLeft, ArrowLeftRight, Calendar, CalendarClock, CircleDollarSign, Heart, RefreshCw, Sparkles, Tag, Tags, Trash2, Wallet } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, RefreshCw, Trash2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
-import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
 import { TagsInput } from '@/design-system/components/selects/TagsInput/TagsInput.jsx'
-import { Checkbox } from '@/design-system/components/forms/Checkbox/Checkbox.jsx'
+import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
+import { EscolherIcone, EscolherRecurso } from '@/components/tela/Escolhas.jsx'
 import { validarRecursoCategoria, validarTransferencia } from '@/utils/transactionValidation.js'
 import { REQUIRED_FIELD_ERROR } from '@/utils/formValidation.js'
 import { buildRecurrenceRule } from '@/utils/transactionRecurrence.js'
 import { sugerirCategoria } from '@/services/transactionService.js'
-import { cn } from '@/design-system/utils/cn.js'
-import { tagSuggestions, categoriaToSelectOption, recursoSelectOptions, toSelectOptions } from '@/utils/filterOptions.js'
+import {
+  tagSuggestions,
+  categoriaToSelectOption,
+  recursoSelectOptions,
+  toSelectOptions,
+} from '@/utils/filterOptions.js'
 import { CompraFeita } from '@/components/illustrations/desenhos/CompraFeita.jsx'
 
 const SUGESTAO_DEBOUNCE_MS = 400
 const SUGESTAO_DESCRICAO_MINIMA = 3
+
+const TIPOS = [
+  { value: 'DESPESA', label: 'Despesa', icon: <ArrowUpRight size={18} /> },
+  { value: 'RECEITA', label: 'Receita', icon: <ArrowDownLeft size={18} /> },
+  { value: 'TRANSFERENCIA', label: 'Transferência', icon: <ArrowLeftRight size={18} /> },
+]
 
 const emptyForm = () => ({
   tipo: 'DESPESA',
@@ -87,10 +99,7 @@ export function TransactionFormModal({
     }
   }, [open, mode, transacao])
 
-  const categoriasFiltradas = useMemo(
-    () => categorias.filter((c) => c.tipo === form.tipo),
-    [categorias, form.tipo]
-  )
+  const categoriasFiltradas = useMemo(() => categorias.filter((c) => c.tipo === form.tipo), [categorias, form.tipo])
 
   const categoriaOptions = categoriasFiltradas.map(categoriaToSelectOption)
 
@@ -188,9 +197,7 @@ export function TransactionFormModal({
 
   const removeTag = (nome) => {
     // tagIds e tagLabels não são paralelas (tag nova não tem id): remove pelo id do nome
-    const id = [...tagsCatalog, ...(transacao?.tags ?? [])].find(
-      (t) => t.nome.toLowerCase() === nome.toLowerCase()
-    )?.id
+    const id = [...tagsCatalog, ...(transacao?.tags ?? [])].find((t) => t.nome.toLowerCase() === nome.toLowerCase())?.id
     updateForm({
       tagLabels: form.tagLabels.filter((t) => t !== nome),
       tagIds: form.tagIds.filter((tagId) => tagId !== id),
@@ -232,13 +239,14 @@ export function TransactionFormModal({
         (nome) => !form.tagIds.some((id) => tagsCatalog.find((t) => t.id === id)?.nome === nome)
       ),
       recorrente: isEdit ? undefined : form.recorrente,
-      regraRecorrencia: !isEdit && form.recorrente
-        ? buildRecurrenceRule({
-            frequencia: form.frequencia,
-            ateQuando: form.ateQuando,
-            dataFim: form.dataFim,
-          })
-        : undefined,
+      regraRecorrencia:
+        !isEdit && form.recorrente
+          ? buildRecurrenceRule({
+              frequencia: form.frequencia,
+              ateQuando: form.ateQuando,
+              dataFim: form.dataFim,
+            })
+          : undefined,
     })
   }
 
@@ -251,235 +259,161 @@ export function TransactionFormModal({
       size="xl"
       capa={{
         titulo: mode === 'edit' ? 'Editar transação' : 'Nova transação',
-        texto: mode === 'edit' ? 'Edite os dados da movimentação' : 'Registre uma movimentação financeira',
+        texto: mode === 'edit' ? 'Muda o que precisar.' : 'O que entrou, saiu ou só trocou de lugar.',
         cor: 'roxo',
         desenho: <CompraFeita />,
       }}
     >
-      <form className="tx-form" onSubmit={handleSubmit} noValidate>
-        <div className="tx-form__body">
-          <div className="tx-form__toggle">
-            <button
-              type="button"
-              className={cn('tx-form__toggle-btn', isReceita && 'tx-form__toggle-btn--active tx-form__toggle-btn--income')}
-              onClick={() => updateForm({ tipo: 'RECEITA' })}
-            >
-              <Heart size={18} fill={isReceita ? 'currentColor' : 'none'} />
-              Receita
-            </button>
-            <button
-              type="button"
-              className={cn('tx-form__toggle-btn', form.tipo === 'DESPESA' && 'tx-form__toggle-btn--active tx-form__toggle-btn--expense')}
-              onClick={() => updateForm({ tipo: 'DESPESA' })}
-            >
-              <Heart size={18} fill={form.tipo === 'DESPESA' ? 'currentColor' : 'none'} />
-              Despesa
-            </button>
-            <button
-              type="button"
-              className={cn('tx-form__toggle-btn', isTransferencia && 'tx-form__toggle-btn--active tx-form__toggle-btn--transfer')}
-              onClick={() => updateForm({ tipo: 'TRANSFERENCIA' })}
-            >
-              <ArrowLeftRight size={18} />
-              Transferência
-            </button>
-          </div>
-
-          <div
-            className={cn(
-              'tx-form__money',
-              isTransferencia
-                ? 'tx-form__money--transfer'
-                : isReceita
-                  ? 'tx-form__money--income'
-                  : 'tx-form__money--expense'
-            )}
-          >
-            <InputMoney
-              label={
-                <FormFieldLabel icon={CircleDollarSign} tone="green">
-                  Valor
-                </FormFieldLabel>
-              }
-              value={form.valor}
-              onChange={(v) => updateForm({ valor: v })}
-              size="large"
-              required
-              error={fieldErrors.valor}
-            />
-          </div>
-
-          <div className="tx-form__grid">
-            <DatePicker
-              label={
-                <FormFieldLabel icon={Calendar} tone="purple">
-                  Data
-                </FormFieldLabel>
-              }
-              value={form.data}
-              onChange={(d) => updateForm({ data: d })}
-              required
-              error={fieldErrors.data}
-            />
-            {isTransferencia ? (
-              <Select
-                label={
-                  <FormFieldLabel icon={ArrowLeftRight} tone="blue">
-                    Recurso de destino
-                  </FormFieldLabel>
-                }
-                value={form.recursoDestino}
-                onChange={(v) => updateForm({ recursoDestino: v })}
-                options={recursoDestinoOptions}
-                placeholder="Selecione o recurso"
-                error={transferenciaError || fieldErrors.recursoDestino}
-                required
-              />
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
+          <>
+            {isEdit ? (
+              <Button
+                type="button"
+                variant="danger"
+                leftIcon={<Trash2 size={16} />}
+                onClick={() => onDelete?.(transacao)}
+              >
+                Excluir
+              </Button>
             ) : (
-              <Select
-                label={
-                  <FormFieldLabel icon={Tag} tone="blue">
-                    Categoria
-                  </FormFieldLabel>
-                }
-                value={form.categoriaId}
-                onChange={handleCategoriaChange}
-                options={categoriaOptions}
-                placeholder="Selecione uma categoria"
-                required
-                error={fieldErrors.categoriaId}
-              />
+              <Button type="button" variant="outline" onClick={onClose}>
+                Cancelar
+              </Button>
             )}
-          </div>
+            <Button type="submit" loading={submitting}>
+              Salvar
+            </Button>
+          </>
+        }
+      >
+        <SegmentedControl
+          aria-label="Tipo de transação"
+          fullWidth
+          value={form.tipo}
+          onChange={(tipo) => updateForm({ tipo })}
+          options={TIPOS}
+        />
 
-          {!isTransferencia && categoriaAutoSugerida && form.categoriaId ? (
-            <p className="tx-form__suggestion-hint">
-              <Sparkles size={12} style={{ display: 'inline', marginRight: 4 }} />
-              Categoria sugerida automaticamente
-            </p>
-          ) : null}
+        <InputMoney
+          label="Valor"
+          value={form.valor}
+          onChange={(v) => updateForm({ valor: v })}
+          size="large"
+          required
+          error={fieldErrors.valor}
+        />
 
-          <InputText
-            label={
-              <FormFieldLabel icon={AlignLeft} tone="purple">
-                Descrição
-              </FormFieldLabel>
+        <InputText
+          label="Descrição"
+          value={form.descricao}
+          onChange={(e) => updateForm({ descricao: e.target.value })}
+          placeholder="Ex: Almoço no RU"
+        />
+
+        {isTransferencia ? null : (
+          <Pergunta
+            titulo="Categoria"
+            erro={fieldErrors.categoriaId}
+            dica={
+              categoriaAutoSugerida && form.categoriaId ? 'Escolhi pela descrição. Se não for essa, é só trocar.' : null
             }
-            value={form.descricao}
-            onChange={(e) => updateForm({ descricao: e.target.value })}
-            placeholder="Ex: Almoço no RU"
+          >
+            <EscolherIcone
+              rotulo="Categoria"
+              opcoes={categoriaOptions}
+              valor={form.categoriaId}
+              onChange={handleCategoriaChange}
+            />
+          </Pergunta>
+        )}
+
+        <Pergunta
+          titulo={isReceita ? 'Onde entrou?' : 'De onde saiu?'}
+          erro={(isTransferencia ? null : recursoError) || fieldErrors.recurso}
+        >
+          <EscolherRecurso
+            rotulo={isReceita ? 'Onde entrou' : 'De onde saiu'}
+            opcoes={recursoOrigemOptions}
+            valor={form.recurso}
+            onChange={(recurso) => updateForm({ recurso })}
+            aviso={(recurso) =>
+              form.categoriaId ? validarRecursoCategoria(recurso, categoriaSelecionada, form.tipo) : null
+            }
           />
+        </Pergunta>
 
-          <Select
-            label={
-              <FormFieldLabel icon={Wallet} tone="green">
-                Recurso de origem
-              </FormFieldLabel>
-            }
-            value={form.recurso}
-            onChange={(v) => updateForm({ recurso: v })}
-            options={recursoOrigemOptions}
-            placeholder="Selecione o recurso"
-            error={(isTransferencia ? null : recursoError) || fieldErrors.recurso}
+        {isTransferencia ? (
+          <Pergunta titulo="Pra onde foi?" erro={transferenciaError || fieldErrors.recursoDestino}>
+            <EscolherRecurso
+              rotulo="Pra onde foi"
+              opcoes={recursoDestinoOptions}
+              valor={form.recursoDestino}
+              onChange={(recursoDestino) => updateForm({ recursoDestino })}
+            />
+          </Pergunta>
+        ) : null}
+
+        <div className="janela__dupla">
+          <DatePicker
+            label="Data"
+            value={form.data}
+            onChange={(d) => updateForm({ data: d })}
             required
+            error={fieldErrors.data}
           />
-
           <TagsInput
-            label={
-              <FormFieldLabel icon={Tags} tone="blue">
-                Tags
-              </FormFieldLabel>
-            }
+            label="Tags"
             tags={form.tagLabels}
             onAdd={addTagByName}
             onRemove={removeTag}
             suggestions={tagSuggestionList}
             placeholder="faculdade, almoço..."
           />
-
-          {/* BUG-07 (PULSO-TASK-187): a API não altera recorrência no PATCH; na edição o
-              checkbox não aparece e só informamos quando a transação é de uma série. */}
-          {isEdit ? (
-            isRecorrenteExistente ? (
-              <p className="tx-form__suggestion-hint" data-testid="tx-form-recurring-hint">
-                <RefreshCw size={12} style={{ display: 'inline', marginRight: 4 }} />
-                Esta transação faz parte de uma série recorrente. A recorrência não pode ser alterada
-                na edição.
-              </p>
-            ) : null
-          ) : (
-            <Checkbox
-              checked={form.recorrente}
-              onChange={(checked) => updateForm({ recorrente: checked })}
-              label={
-                <FormFieldLabel icon={RefreshCw} tone="purple" className="tx-form__recurring-label">
-                  Repetir automaticamente
-                </FormFieldLabel>
-              }
-            />
-          )}
-
-          {!isEdit && form.recorrente ? (
-            <div className="tx-form__grid tx-form__recurring">
-              <Select
-                label={
-                  <FormFieldLabel icon={RefreshCw} tone="purple">
-                    Frequência
-                  </FormFieldLabel>
-                }
-                value={form.frequencia}
-                onChange={(v) => updateForm({ frequencia: v })}
-                options={frequenciaOptions}
-              />
-              <Select
-                label={
-                  <FormFieldLabel icon={CalendarClock} tone="yellow">
-                    Até quando
-                  </FormFieldLabel>
-                }
-                value={form.ateQuando}
-                onChange={(v) => updateForm({ ateQuando: v })}
-                options={ateQuandoOptions}
-              />
-              {form.ateQuando === 'DATA' ? (
-                <DatePicker
-                  label={
-                    <FormFieldLabel icon={Calendar} tone="purple">
-                      Data final
-                    </FormFieldLabel>
-                  }
-                  value={form.dataFim}
-                  onChange={(d) => updateForm({ dataFim: d })}
-                />
-              ) : null}
-            </div>
-          ) : null}
         </div>
 
-        <footer className="tx-form__footer">
-          {mode === 'edit' ? (
-            <Button
-              type="button"
-              variant="secondary"
-              className="tx-btn-danger-outline"
-              leftIcon={<Trash2 size={16} />}
-              onClick={() => onDelete?.(transacao)}
-            >
-              Excluir
-            </Button>
-          ) : (
-            <span />
-          )}
-          <div className="tx-form__footer-actions">
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancelar
-            </Button>
-            <Button type="submit" variant="primary" loading={submitting}>
-              Salvar
-            </Button>
-          </div>
-        </footer>
-      </form>
+        {/* BUG-07 (PULSO-TASK-187): a API não altera recorrência no PATCH; na edição a
+            escolha não aparece e só informamos quando a transação é de uma série. */}
+        {isEdit ? (
+          isRecorrenteExistente ? (
+            <p className="tx-serie" data-testid="tx-form-recurring-hint">
+              <RefreshCw size={17} aria-hidden="true" />
+              Essa se repete. Pra mudar a repetição, exclua e lance de novo.
+            </p>
+          ) : null
+        ) : (
+          <Toggle
+            checked={form.recorrente}
+            onChange={(recorrente) => updateForm({ recorrente })}
+            label="Repetir automaticamente"
+          />
+        )}
+
+        {!isEdit && form.recorrente ? (
+          <>
+            <Pergunta titulo="De quanto em quanto tempo?">
+              <Chips
+                aria-label="Frequência"
+                options={frequenciaOptions}
+                value={form.frequencia}
+                onChange={(frequencia) => updateForm({ frequencia })}
+              />
+            </Pergunta>
+            <Pergunta titulo="Até quando?">
+              <Chips
+                aria-label="Até quando"
+                options={ateQuandoOptions}
+                value={form.ateQuando}
+                onChange={(ateQuando) => updateForm({ ateQuando })}
+              />
+            </Pergunta>
+            {form.ateQuando === 'DATA' ? (
+              <DatePicker label="Data final" value={form.dataFim} onChange={(d) => updateForm({ dataFim: d })} />
+            ) : null}
+          </>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

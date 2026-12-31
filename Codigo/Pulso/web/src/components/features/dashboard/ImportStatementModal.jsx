@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { FileText, Loader2, Upload, Wallet } from 'lucide-react'
+import { Upload } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
-import { getResourceConfig } from '@/components/features/dashboard/ResourceCard/resourceConfig.js'
+import { cn } from '@/design-system/utils/cn.js'
+import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
+import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
+import { EscolherRecurso } from '@/components/tela/Escolhas.jsx'
 import { ImportColumnMappingStep } from '@/components/features/dashboard/ImportColumnMappingStep.jsx'
-import { ImportManualBalanceStep } from '@/components/features/dashboard/ImportManualBalanceStep.jsx'
 import { ImportPreviewStep } from '@/components/features/dashboard/ImportPreviewStep.jsx'
 import { useTransactionFilterOptions } from '@/hooks/useTransactionFilterOptions.js'
 import * as importService from '@/services/importService.js'
@@ -17,6 +20,13 @@ import {
   isImportFileAllowed,
 } from '@/utils/importStatementTypes.js'
 import { Extrato } from '@/components/illustrations/desenhos/Extrato.jsx'
+
+const PASSOS = {
+  pick: { titulo: 'Importar extrato', texto: 'Eu leio, você confere e só depois entra.', tamanho: 'lg' },
+  mapping: { titulo: 'O que é cada coluna?', texto: 'Esse arquivo eu ainda não conhecia.', tamanho: 'md' },
+  preview: { titulo: 'Confere antes de entrar', texto: 'Nada é gravado sem a sua confirmação.', tamanho: 'xl' },
+  manual: { titulo: 'Quanto você tem?', tamanho: 'md' },
+}
 
 export function ImportStatementModal({ isOpen, onClose, onImported }) {
   const toast = useToast()
@@ -33,6 +43,7 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
   const [resumo, setResumo] = useState(null)
   const [saldoManual, setSaldoManual] = useState(0)
   const [tipoManual, setTipoManual] = useState(null)
+  const [arrastando, setArrastando] = useState(false)
 
   const { data: opcoesFiltro } = useTransactionFilterOptions({ enabled: isOpen })
   const categorias = opcoesFiltro?.categorias ?? []
@@ -49,6 +60,7 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
     setResumo(null)
     setSaldoManual(0)
     setTipoManual(null)
+    setArrastando(false)
     selectedTypeRef.current = null
   }, [])
 
@@ -130,10 +142,7 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
   }
 
   const handleConfirm = async ({ saldoExtratoOverride = null } = {}) => {
-    const origemImportacao =
-      origem ??
-      (linhas[0]?.recurso === 'DINHEIRO' ? 'CONTA' : linhas[0]?.recurso) ??
-      null
+    const origemImportacao = origem ?? (linhas[0]?.recurso === 'DINHEIRO' ? 'CONTA' : linhas[0]?.recurso) ?? null
 
     if (!origemImportacao) {
       toast.error('Origem da importação não identificada. Volte e selecione o tipo de extrato.')
@@ -153,20 +162,16 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
       const partes = []
       if (resultado.importadas > 0) {
         partes.push(
-          `${resultado.importadas} transação${resultado.importadas === 1 ? '' : 'ões'} registrada${resultado.importadas === 1 ? '' : 's'}`
+          `${resultado.importadas} ${resultado.importadas === 1 ? 'transação' : 'transações'} registrada${resultado.importadas === 1 ? '' : 's'}`
         )
       }
       if (resultado.ajusteSaldo) {
         partes.push(`saldo ajustado para R$ ${Number(resultado.saldoExtrato).toFixed(2).replace('.', ',')}`)
       }
-      toast.success(partes.join(' · ') || 'Importação concluída')
+      toast.success(partes.join(', ') || 'Importação concluída')
 
       if (resultado.importadas > 0) {
-        toast.info(
-          'Para ver as movimentações importadas, amplie o período em Transações — o filtro padrão mostra só o mês atual.',
-          null,
-          8000
-        )
+        toast.info('As mais antigas aparecem em Transações quando você muda o período.', null, 8000)
       }
       onImported?.()
       onClose?.()
@@ -177,150 +182,141 @@ export function ImportStatementModal({ isOpen, onClose, onImported }) {
     }
   }
 
-  const modalSize =
-    step === 'preview' ? 'xl' : step === 'mapping' ? 'lg' : step === 'manual' ? 'md' : 'md'
-  const tipoAtual = tipoManual ?? getImportStatementType(origem)
+  const tipoAtual = tipoManual ?? getImportStatementType(origem) ?? IMPORT_STATEMENT_TYPES[0]
+  const passo = PASSOS[step]
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      size={modalSize}
-      className={`dashboard-import-modal-wrap dashboard-import-modal-wrap--${step}`}
+      size={passo.tamanho}
       capa={{
-        titulo: 'Importar extrato',
-        texto: {
-        pick: 'PDF, OFX, CSV ou planilha do seu banco.',
-        mapping: 'Diga o que é cada coluna do arquivo.',
-        preview: 'Confira antes. Nada é gravado sem a sua confirmação.',
-        manual: `Quanto você tem hoje em ${tipoAtual?.label ?? 'benefício'}?`,
-      }[step],
+        titulo: passo.titulo,
+        texto:
+          step === 'manual'
+            ? tipoAtual.id === 'CONTA'
+              ? 'O saldo que o app do banco mostra agora.'
+              : `O saldo que o app do ${tipoAtual.label} mostra agora.`
+            : passo.texto,
         cor: 'azul',
         desenho: <Extrato />,
       }}
     >
-      <div className="dashboard-import-modal">
-        <div className="dashboard-import-modal__body">
-          {loading && step === 'pick' ? (
-            <div className="dashboard-import-modal__loading">
-              <Loader2 size={28} className="animate-spin" aria-hidden />
-              <p>Analisando arquivo…</p>
-            </div>
-          ) : null}
-
-          {!loading && step === 'pick' ? (
+      {step === 'pick' ? (
+        <CorpoDaJanela
+          rodape={
             <>
-              <ul className="dashboard-import-modal__list">
-                {IMPORT_STATEMENT_TYPES.map((type) => {
-                  const Icon = type.icon
-                  const resource = getResourceConfig(type.recurso)
-                  return (
-                    <li
-                      key={type.id}
-                      className="dashboard-import-modal__card"
-                      style={{ '--import-option-color': `var(${resource.colorVar})` }}
-                    >
-                      <div className="dashboard-import-modal__card-head">
-                        <span className="dashboard-import-modal__option-icon" aria-hidden>
-                          <Icon size={18} strokeWidth={2} />
-                        </span>
-                        <div className="dashboard-import-modal__option-body">
-                          <strong>{type.label}</strong>
-                          <span>{type.description}</span>
-                        </div>
-                      </div>
-                      <div className="dashboard-import-modal__card-actions">
-                        <button
-                          type="button"
-                          className="dashboard-import-modal__action dashboard-import-modal__action--primary"
-                          onClick={() => handleImportPdf(type)}
-                        >
-                          <Upload size={14} aria-hidden />
-                          Importar arquivo
-                        </button>
-                        <button
-                          type="button"
-                          className="dashboard-import-modal__action dashboard-import-modal__action--secondary"
-                          onClick={() => handleManualClick(type)}
-                        >
-                          <Wallet size={14} aria-hidden />
-                          Informar saldo
-                        </button>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept={IMPORT_STATEMENT_ACCEPT}
-                className="dashboard-import-modal__file-input"
-                onChange={handleFileInput}
-              />
+              <Button variant="outline" disabled={loading} onClick={() => handleManualClick(tipoAtual)}>
+                Informar saldo
+              </Button>
+              <Button loading={loading} leftIcon={<Upload size={18} />} onClick={() => handleImportPdf(tipoAtual)}>
+                Importar arquivo
+              </Button>
             </>
-          ) : null}
-
-          {step === 'mapping' ? (
-            <ImportColumnMappingStep
-              colunas={colunasDisponiveis}
-              mapping={mapeamento}
-              onChangeMapping={setMapeamento}
-              loading={loading}
-              onBack={reset}
-              onSubmit={() => {
-                const type = IMPORT_STATEMENT_TYPES.find((item) => item.id === origem)
-                if (!type || !arquivo) return
-                analisar({ file: arquivo, type, mapping: mapeamento })
-              }}
+          }
+        >
+          <Pergunta titulo="De onde é o extrato?">
+            <EscolherRecurso
+              rotulo="De onde é o extrato"
+              opcoes={IMPORT_STATEMENT_TYPES.map((t) => ({ value: t.recurso }))}
+              valor={tipoAtual.recurso}
+              onChange={(recurso) => setOrigem(IMPORT_STATEMENT_TYPES.find((t) => t.recurso === recurso).id)}
+              nomes={{ DINHEIRO: 'Conta do banco' }}
             />
-          ) : null}
+          </Pergunta>
 
-          {step === 'preview' ? (
-            <ImportPreviewStep
-              linhas={linhas}
-              categorias={categorias}
-              origem={origem}
-              origemLabel={getImportStatementType(origem)?.label}
-              arquivoNome={resumo?.arquivo}
-              onChangeLinhas={setLinhas}
-              onConfirm={() => handleConfirm()}
-              onBack={() => setStep('pick')}
-              loading={loading}
-              resumo={resumo}
-              onSaldoExtratoChange={(value) =>
-                setResumo((prev) => ({
-                  ...(prev ?? {}),
-                  saldoExtrato: value > 0 ? value : null,
-                }))
-              }
-            />
-          ) : null}
-
-          {step === 'manual' && tipoAtual ? (
-            <ImportManualBalanceStep
-              type={tipoAtual}
-              saldo={saldoManual}
-              onSaldoChange={setSaldoManual}
-              loading={loading}
-              onBack={() => setStep('pick')}
-              onConfirm={() => handleConfirm({ saldoExtratoOverride: saldoManual })}
-            />
-          ) : null}
-        </div>
-
-        {step === 'pick' && !loading ? (
-          <footer className="dashboard-import-modal__footer">
-            <span className="dashboard-import-modal__footer-note">
-              <FileText size={14} aria-hidden />
-              PDF, OFX, CSV e XLSX · leitura inteligente
+          <div
+            className={cn('importar-solte', arrastando && 'importar-solte--em-cima')}
+            onDragOver={(e) => {
+              e.preventDefault()
+              setArrastando(true)
+            }}
+            onDragLeave={() => setArrastando(false)}
+            onDrop={(e) => {
+              e.preventDefault()
+              setArrastando(false)
+              if (!loading) processFile(e.dataTransfer.files?.[0], tipoAtual)
+            }}
+          >
+            <Pulsinho humor={loading ? 'curioso' : 'feliz'} tamanho={84} />
+            <strong>{loading ? 'Tô lendo o arquivo' : 'Solta o arquivo aqui'}</strong>
+            <span role="status">
+              {loading
+                ? `${arquivo?.name ?? 'Extrato'}, já já eu mostro o que achei.`
+                : `Pode ser ${formatImportFormats()}.`}
             </span>
-            <Button variant="outline" onClick={onClose}>
-              Cancelar
-            </Button>
-          </footer>
-        ) : null}
-      </div>
+          </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={IMPORT_STATEMENT_ACCEPT}
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={handleFileInput}
+          />
+        </CorpoDaJanela>
+      ) : null}
+
+      {step === 'mapping' ? (
+        <ImportColumnMappingStep
+          colunas={colunasDisponiveis}
+          mapping={mapeamento}
+          onChangeMapping={setMapeamento}
+          loading={loading}
+          onBack={reset}
+          onSubmit={() => {
+            const type = getImportStatementType(origem)
+            if (!type || !arquivo) return
+            analisar({ file: arquivo, type, mapping: mapeamento })
+          }}
+        />
+      ) : null}
+
+      {step === 'preview' ? (
+        <ImportPreviewStep
+          linhas={linhas}
+          categorias={categorias}
+          origem={origem}
+          onChangeLinhas={setLinhas}
+          onConfirm={() => handleConfirm()}
+          onBack={() => setStep('pick')}
+          loading={loading}
+          resumo={resumo}
+          onSaldoExtratoChange={(value) =>
+            setResumo((prev) => ({ ...(prev ?? {}), saldoExtrato: value > 0 ? value : null }))
+          }
+        />
+      ) : null}
+
+      {step === 'manual' ? (
+        <CorpoDaJanela
+          rodape={
+            <>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setTipoManual(null)
+                  setStep('pick')
+                }}
+                disabled={loading}
+              >
+                Voltar
+              </Button>
+              <Button
+                loading={loading}
+                disabled={!(Number(saldoManual) > 0)}
+                onClick={() => handleConfirm({ saldoExtratoOverride: saldoManual })}
+              >
+                Confirmar saldo
+              </Button>
+            </>
+          }
+        >
+          <InputMoney label="Quanto tem agora?" size="large" value={saldoManual} onChange={setSaldoManual} required />
+          <p className="ds-dica">Eu acerto o saldo por aqui, sem inventar gasto nenhum.</p>
+        </CorpoDaJanela>
+      ) : null}
     </Modal>
   )
 }

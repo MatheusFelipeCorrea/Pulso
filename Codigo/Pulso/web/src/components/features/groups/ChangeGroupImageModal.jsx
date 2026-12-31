@@ -76,7 +76,7 @@ export function ChangeGroupImageModal({ open, onClose, grupo, onSubmit, loading 
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="group-image-modal"
+      className="janela"
       capa={{
         titulo: 'Foto do grupo',
         texto: usaViagem ? 'Usando a foto da viagem vinculada. Envie uma imagem para personalizar.' : 'Escolha uma foto da galeria ou cole um link.',
@@ -85,7 +85,7 @@ export function ChangeGroupImageModal({ open, onClose, grupo, onSubmit, loading 
       }}
     >
       <form className="group-image-modal__form" onSubmit={handleSubmit} noValidate>
-        <div className="group-image-modal__body">
+        <div className="janela__corpo">
           <GroupImagePicker
             nome={grupo.nome}
             previewUrl={imagemAtual}
@@ -138,7 +138,7 @@ export function ChangeGroupImageModal({ open, onClose, grupo, onSubmit, loading 
           {error ? <p className="group-image-modal__error">{error}</p> : null}
         </div>
 
-        <footer className="group-image-modal__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>

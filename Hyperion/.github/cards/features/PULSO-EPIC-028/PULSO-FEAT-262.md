@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-262"
 title: "Dia a dia no visual novo"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null
@@ -29,11 +29,11 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ## ✅ Critérios de aceite
 
-- [ ] Início
-- [ ] Transações e nova transação
-- [ ] Categorias e importar extrato
-- [ ] Calendário e lembretes
-- [ ] Nenhuma função que existe hoje deixa de funcionar
+- [x] Início
+- [x] Transações e nova transação
+- [x] Categorias e importar extrato
+- [x] Calendário e lembretes
+- [x] Nenhuma função que existe hoje deixa de funcionar
 
 ## 🔗 Sub-issues
 
@@ -46,6 +46,7 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Telas refeitas com os mesmos dados e rotas; ver spec PULSO-FEAT-262
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

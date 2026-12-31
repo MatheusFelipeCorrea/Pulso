@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Calendar, CircleDollarSign, ClipboardList, Eye, FolderOpen, Globe, Info, Trash2 } from 'lucide-react'
+import { Calendar, Eye, Globe, Info, Trash2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
@@ -141,8 +140,8 @@ export function TripExpenseFormModal({
         desenho: <Mala />,
       }}
     >
-      <form className="trip-expense-form" onSubmit={handleSubmit} noValidate>
-        <div className="trip-expense-form__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           {viagem ? (
             <div className="trip-expense-form__context">
               <span>
@@ -161,11 +160,7 @@ export function TripExpenseFormModal({
           ) : null}
 
           <Select
-            label={
-              <FormFieldLabel icon={FolderOpen} tone="purple">
-                Categoria
-              </FormFieldLabel>
-            }
+            label="Categoria"
             value={form.categoria}
             onChange={(categoria) => setForm((prev) => ({ ...prev, categoria }))}
             options={categoryOptions}
@@ -175,9 +170,9 @@ export function TripExpenseFormModal({
 
           <InputText
             label={
-              <FormFieldLabel icon={ClipboardList} tone="blue">
+              <span className="ds-rotulo">
                 Descrição <span className="trip-expense-form__optional">(opcional)</span>
-              </FormFieldLabel>
+              </span>
             }
             value={form.descricao}
             onChange={(event) =>
@@ -192,9 +187,7 @@ export function TripExpenseFormModal({
 
           <InputMoney
             label={
-              <FormFieldLabel icon={CircleDollarSign} tone="green">
-                Valor estimado ({moeda})
-              </FormFieldLabel>
+              <span className="ds-rotulo">Valor estimado ({moeda})</span>
             }
             prefix={currencySymbol(moeda)}
             value={form.valorEstimado}
@@ -229,11 +222,11 @@ export function TripExpenseFormModal({
           {error ? <p className="trip-expense-form__error">{error}</p> : null}
         </div>
 
-        <footer className="trip-expense-form__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <div className="trip-expense-form__footer-actions">
+          <>
             {isEdit ? (
               <Button
                 type="button"
@@ -248,7 +241,7 @@ export function TripExpenseFormModal({
             <Button type="submit" variant="primary" loading={submitting}>
               {isEdit ? 'Salvar' : 'Adicionar'}
             </Button>
-          </div>
+          </>
         </footer>
       </form>
     </Modal>

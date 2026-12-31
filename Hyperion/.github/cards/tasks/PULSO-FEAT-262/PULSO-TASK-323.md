@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-323"
 title: "Início"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -33,10 +33,10 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Os números batem com os da tela antiga para a mesma conta
-- [ ] Blocos de módulos que ainda não existem não aparecem
-- [ ] Claro e escuro, de 390px a 1440px, sem rolagem lateral
-- [ ] Funciona só com o teclado e com leitor de tela
+- [x] Os números batem com os da tela antiga para a mesma conta
+- [x] Blocos de módulos que ainda não existem não aparecem
+- [x] Claro e escuro, de 390px a 1440px, sem rolagem lateral
+- [x] Funciona só com o teclado e com leitor de tela
 
 ## 🔗 Depende de
 
@@ -47,6 +47,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Telas refeitas com os mesmos dados e rotas; ver spec PULSO-FEAT-262
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

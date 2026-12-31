@@ -4,7 +4,6 @@ import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { AlarmClock, Bell, Calendar, DollarSign, Eye, Hourglass, RefreshCw, Users, Wallet } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Checkbox } from '@/design-system/components/forms/Checkbox/Checkbox.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
@@ -165,8 +164,8 @@ export function ExpenseSplitReminderModal({
         desenho: <Sino />,
       }}
     >
-      <form className="expense-split-reminder" onSubmit={handleSubmit} noValidate>
-        <div className="expense-split-reminder__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           <div className="expense-split-reminder__card">
             <span
               className="expense-split-reminder__card-icon"
@@ -223,7 +222,7 @@ export function ExpenseSplitReminderModal({
               <AlarmClock size={16} aria-hidden /> Configurar lembrete
             </h3>
 
-            <FormFieldLabel icon={Calendar}>Quando lembrar?</FormFieldLabel>
+            <span className="ds-rotulo">Quando lembrar?</span>
             <div className="expense-split-reminder__row">
               <Select
                 value={quandoPreset}
@@ -317,7 +316,7 @@ export function ExpenseSplitReminderModal({
           </section>
         </div>
 
-        <footer className="expense-split-reminder__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>

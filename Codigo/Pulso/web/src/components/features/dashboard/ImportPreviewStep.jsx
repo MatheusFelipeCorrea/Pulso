@@ -1,11 +1,13 @@
-import { TruncatedText } from '@/design-system/components/data-display/TruncatedText/TruncatedText.jsx'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { AlertTriangle, FileText, Wallet } from 'lucide-react'
+import { AlertTriangle, Copy } from 'lucide-react'
+import { cn } from '@/design-system/utils/cn.js'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Checkbox } from '@/design-system/components/forms/Checkbox/Checkbox.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
-import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { categoriaToSelectOption } from '@/utils/filterOptions.js'
 import { categoriaCompativelImportacao, isOrigemComSaldoExtrato } from '@/utils/importBeneficioUtils.js'
@@ -18,21 +20,10 @@ function formatDateLabel(iso) {
   }
 }
 
-function StatCard({ label, value, tone = 'default' }) {
-  return (
-    <div className={`dashboard-import-preview__stat dashboard-import-preview__stat--${tone}`}>
-      <span className="dashboard-import-preview__stat-label">{label}</span>
-      <strong className="dashboard-import-preview__stat-value">{value}</strong>
-    </div>
-  )
-}
-
 export function ImportPreviewStep({
   linhas,
   categorias,
   origem,
-  origemLabel,
-  arquivoNome,
   onChangeLinhas,
   onConfirm,
   onBack,
@@ -50,6 +41,16 @@ export function ImportPreviewStep({
   ).length
   const todasSelecionadas = selecionadas === importaveis && importaveis > 0
   const comSaldoExtrato = isOrigemComSaldoExtrato(origem)
+
+  const somar = (tipo) =>
+    linhas.reduce((s, l) => s + (l.tipo === tipo && l.incluir !== false && !l.duplicata ? Number(l.valor) : 0), 0)
+  const numeros = [
+    { nome: 'Achei', valor: totalDetectadas },
+    { nome: 'Vão entrar', valor: selecionadas },
+    duplicatas > 0 ? { nome: 'Repetidas', valor: duplicatas } : null,
+    { nome: 'Entrou', valor: formatCurrency(somar('RECEITA')) },
+    { nome: 'Saiu', valor: formatCurrency(somar('DESPESA')) },
+  ].filter(Boolean)
 
   const podeConfirmar =
     (selecionadas > 0 && semCategoria === 0) || (selecionadas === 0 && saldoExtrato > 0 && comSaldoExtrato)
@@ -78,163 +79,100 @@ export function ImportPreviewStep({
     })
 
   return (
-    <div className="dashboard-import-preview">
-      {(origemLabel || arquivoNome) && (
-        <div className="dashboard-import-preview__meta">
-          {origemLabel ? <span className="dashboard-import-preview__badge">{origemLabel}</span> : null}
-          {arquivoNome ? (
-            <TruncatedText className="dashboard-import-preview__file" text={arquivoNome}>
-              <FileText size={14} aria-hidden />
-              {arquivoNome}
-            </TruncatedText>
-          ) : null}
-        </div>
-      )}
-
-      <div className="dashboard-import-preview__stats">
-        <StatCard label="Detectadas" value={totalDetectadas} />
-        <StatCard label="Para importar" value={selecionadas} tone="primary" />
-        {duplicatas > 0 ? (
-          <StatCard label="Duplicatas" value={duplicatas} tone="warning" />
-        ) : (
-          <StatCard label="Sem categoria" value={semCategoria} tone={semCategoria > 0 ? 'danger' : 'default'} />
-        )}
-      </div>
+    <CorpoDaJanela
+      className="conferir"
+      rodape={
+        <>
+          <Button variant="outline" onClick={onBack} disabled={loading}>
+            Voltar
+          </Button>
+          <Button loading={loading} disabled={!podeConfirmar} onClick={onConfirm}>
+            {selecionadas > 0
+              ? `Importar ${selecionadas} ${selecionadas === 1 ? 'transação' : 'transações'}`
+              : 'Confirmar saldo'}
+          </Button>
+        </>
+      }
+    >
+      <dl className="conferir__numeros">
+        {numeros.map(({ nome, valor }) => (
+          <div key={nome}>
+            <dt>{nome}</dt>
+            <dd>{valor}</dd>
+          </div>
+        ))}
+      </dl>
 
       {comSaldoExtrato ? (
-        <div className="dashboard-import-preview__saldo-panel">
-          <div className="dashboard-import-preview__saldo-copy">
-            <span className="dashboard-import-preview__saldo-icon" aria-hidden>
-              <Wallet size={16} />
-            </span>
-            <div>
-              <strong>Saldo no extrato</strong>
-              <p>O dashboard usará este valor; as movimentações entram como histórico.</p>
-            </div>
-          </div>
-          <div className="dashboard-import-preview__saldo-input">
-            <InputMoney label="Saldo atual" value={saldoExtrato} onChange={onSaldoExtratoChange} />
-          </div>
+        <div className="conferir__saldo">
+          <InputMoney label="Saldo que o extrato mostra" value={saldoExtrato} onChange={onSaldoExtratoChange} />
+          <p className="ds-dica">Uso esse valor como o saldo de agora. O que você importar entra só como histórico.</p>
         </div>
       ) : null}
 
       {semCategoria > 0 ? (
-        <div className="dashboard-import-preview__alert" role="status">
-          <AlertTriangle size={16} aria-hidden />
-          <span>
-            {semCategoria} transação{semCategoria === 1 ? '' : 'ões'} selecionada
-            {semCategoria === 1 ? '' : 's'} sem categoria — escolha uma categoria para continuar.
-          </span>
-        </div>
+        <p className="conferir__aviso" role="status">
+          <AlertTriangle size={18} aria-hidden="true" />
+          {semCategoria === 1 ? 'Falta escolher a categoria de 1.' : `Falta escolher a categoria de ${semCategoria}.`}
+        </p>
       ) : null}
 
-      <div className="dashboard-import-preview__toolbar">
-        <Checkbox checked={todasSelecionadas} onChange={toggleAll} label="Selecionar todas (exceto duplicatas)" />
-        <span className="dashboard-import-preview__toolbar-count">
-          {selecionadas} de {importaveis} marcadas
+      <div className="conferir__todas">
+        <Checkbox checked={todasSelecionadas} onChange={toggleAll} label="Marcar todas, menos as repetidas" />
+        <span>
+          {selecionadas} de {importaveis}
         </span>
       </div>
 
-      <div className="dashboard-import-preview__table-wrap">
-        <table className="dashboard-import-preview__table">
-          <thead>
-            <tr>
-              <th scope="col" className="col-check" aria-label="Incluir" />
-              <th scope="col">Data</th>
-              <th scope="col">Descrição</th>
-              <th scope="col" className="col-value">
-                Valor
-              </th>
-              <th scope="col" className="col-category">
-                Categoria
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {linhas.map((linha) => {
-              const incluida = linha.incluir !== false && !linha.duplicata
-              return (
-                <tr
-                  key={linha.id}
-                  className={[
-                    linha.duplicata ? 'is-duplicate' : undefined,
-                    !incluida && !linha.duplicata ? 'is-excluded' : undefined,
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  <td className="col-check">
-                    {linha.duplicata ? (
-                      <Tooltip content="Possível duplicata">
-                        <span className="dashboard-import-preview__dup" aria-label="Possível duplicata">
-                          <AlertTriangle size={14} aria-hidden />
-                        </span>
-                      </Tooltip>
-                    ) : (
-                      <Checkbox
-                        checked={linha.incluir !== false}
-                        onChange={(checked) => updateLinha(linha.id, { incluir: checked })}
-                        ariaLabel={`Incluir ${linha.descricao}`}
-                      />
-                    )}
-                  </td>
-                  <td className="col-date">{formatDateLabel(linha.data)}</td>
-                  <TruncatedText as="td" className="col-desc" text={linha.descricao || '—'} />
-                  <td className={`col-value ${linha.tipo === 'RECEITA' ? 'is-income' : 'is-expense'}`}>
-                    {linha.tipo === 'RECEITA' ? '+' : '−'}
-                    {formatCurrency(linha.valor)}
-                  </td>
-                  <td className="col-category">
-                    {linha.duplicata ? (
-                      <span className="dashboard-import-preview__dup-label">Duplicata</span>
-                    ) : (
-                      <div className="dashboard-import-preview__category-cell">
-                        <Select
-                          className="dashboard-import-preview__category-select"
-                          options={optionsForLinha(linha)}
-                          value={linha.categoriaId}
-                          onChange={(value) => {
-                            const cat = categorias.find((c) => c.id === value)
-                            updateLinha(linha.id, {
-                              categoriaId: value,
-                              categoriaNome: cat?.nome ?? null,
-                              categoriaAprendida: false,
-                            })
-                          }}
-                          placeholder="Categoria"
-                        />
-                        {linha.categoriaAprendida ? (
-                          <Tooltip content="Categoria aprendida com uma correção sua">
-                            <span className="dashboard-import-preview__learned">Aprendida</span>
-                          </Tooltip>
-                        ) : null}
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="dashboard-import-preview__actions">
-        <button type="button" className="dashboard-import-modal__back" onClick={onBack}>
-          ← Voltar
-        </button>
-        <button
-          type="button"
-          className="dashboard-import-mapping__submit"
-          disabled={loading || !podeConfirmar}
-          onClick={onConfirm}
-        >
-          {loading
-            ? 'Importando…'
-            : selecionadas > 0
-              ? `Importar ${selecionadas} transação${selecionadas === 1 ? '' : 'ões'}`
-              : 'Confirmar saldo'}
-        </button>
-      </div>
-    </div>
+      <ul className="conferir__lista">
+        {linhas.map((linha) => {
+          const receita = linha.tipo === 'RECEITA'
+          const incluida = linha.incluir !== false && !linha.duplicata
+          return (
+            <li key={linha.id} className={cn('conferir__linha', !incluida && 'conferir__linha--fora')}>
+              {linha.duplicata ? (
+                <Tile cor="ambar" tamanho={32}>
+                  <Copy size={16} />
+                </Tile>
+              ) : (
+                <Checkbox
+                  checked={linha.incluir !== false}
+                  onChange={(checked) => updateLinha(linha.id, { incluir: checked })}
+                  ariaLabel={`Incluir ${linha.descricao}`}
+                />
+              )}
+              <div className="conferir__texto">
+                <strong>{linha.descricao || 'Sem descrição'}</strong>
+                <span>
+                  {formatDateLabel(linha.data)}
+                  {linha.duplicata ? ', já tá no Pulso' : ''}
+                  {linha.categoriaAprendida ? ', categoria que você me ensinou' : ''}
+                </span>
+              </div>
+              <b className={receita ? 'conferir__entrou' : undefined}>
+                {receita ? '+' : '−'} {formatCurrency(linha.valor)}
+              </b>
+              {linha.duplicata ? null : (
+                <Select
+                  className="conferir__categoria"
+                  aria-label={`Categoria de ${linha.descricao}`}
+                  options={optionsForLinha(linha)}
+                  value={linha.categoriaId}
+                  onChange={(value) => {
+                    const cat = categorias.find((c) => c.id === value)
+                    updateLinha(linha.id, {
+                      categoriaId: value,
+                      categoriaNome: cat?.nome ?? null,
+                      categoriaAprendida: false,
+                    })
+                  }}
+                  placeholder="Categoria"
+                />
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </CorpoDaJanela>
   )
 }

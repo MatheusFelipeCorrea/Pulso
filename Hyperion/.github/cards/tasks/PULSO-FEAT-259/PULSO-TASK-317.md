@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-317"
 title: "Barra do celular e menu completo"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -34,8 +34,8 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Nada fica escondido atrás da barra
-- [ ] Respeita a área segura do aparelho
+- [x] Nada fica escondido atrás da barra
+- [x] Respeita a área segura do aparelho
 
 ## 🔗 Depende de
 
@@ -45,6 +45,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Menu, topo e barra do celular prontos e testados; ver spec PULSO-FEAT-259
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { formatPercent } from '@/utils/formatPercent.js'
 import { AlertTriangle, Calculator, Check, Info, Plus, RefreshCw, Tag, TrendingUp, Wallet, X } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
@@ -136,7 +135,7 @@ export function BudgetEditModal({
       isOpen={open}
       onClose={onClose}
       size="xl"
-      className="budget-edit-modal"
+      className="janela"
       capa={{
         titulo: 'Ajustar limites',
         texto: 'Quanto dá pra gastar em cada categoria por mês.',
@@ -144,7 +143,7 @@ export function BudgetEditModal({
         desenho: <Colunas />,
       }}
     >
-      <div className="budget-edit-modal__body">
+      <div className="janela__corpo">
         <div className="budget-edit-modal__info">
           <Info size={18} aria-hidden />
           <p>
@@ -222,11 +221,7 @@ export function BudgetEditModal({
           <h3 className="budget-edit-modal__section-title">Adicionar categoria</h3>
           <div className="budget-edit-modal__add">
             <Select
-              label={
-                <FormFieldLabel icon={Tag} tone="blue">
-                  Categoria
-                </FormFieldLabel>
-              }
+              label="Categoria"
               value={categoriaAdicionar}
               onChange={setCategoriaAdicionar}
               options={categoriaOptions}
@@ -289,7 +284,7 @@ export function BudgetEditModal({
         </aside>
       </div>
 
-      <footer className="budget-edit-modal__footer">
+      <footer className="janela__rodape">
         <Button variant="outline" size="md" onClick={onClose} disabled={submitting}>
           Cancelar
         </Button>

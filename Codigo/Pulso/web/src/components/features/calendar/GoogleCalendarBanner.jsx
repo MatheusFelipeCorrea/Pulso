@@ -1,29 +1,11 @@
-import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { CalendarDays } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
+import { CalendarioRepete } from '@/components/illustrations/desenhos/CalendarioRepete.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import * as calendarService from '@/services/calendarService.js'
-
-function GoogleCalendarIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden className="calendar-google__icon">
-      <rect x="3" y="4" width="18" height="17" rx="2" fill="#fff" stroke="#dadce0" strokeWidth="1" />
-      <rect x="3" y="4" width="18" height="5" rx="2" fill="#1a73e8" />
-      <text
-        x="12"
-        y="18"
-        textAnchor="middle"
-        fill="#1a73e8"
-        fontSize="8"
-        fontWeight="700"
-        fontFamily="Arial, sans-serif"
-      >
-        31
-      </text>
-    </svg>
-  )
-}
 
 export function GoogleCalendarBanner({ onStatusChange, refreshToken = 0, onOpenResync }) {
   const toast = useToast()
@@ -41,6 +23,7 @@ export function GoogleCalendarBanner({ onStatusChange, refreshToken = 0, onOpenR
     todosNaoPagos: 0,
   })
   const [loading, setLoading] = useState(true)
+  const [aberta, setAberta] = useState(false)
   const [actionLoading, setActionLoading] = useState(false)
 
   const carregar = useCallback(async () => {
@@ -75,6 +58,7 @@ export function GoogleCalendarBanner({ onStatusChange, refreshToken = 0, onOpenR
       const { url } = await calendarService.obterUrlGoogle()
       window.location.href = url
     } catch {
+      toastRef.current.error('Não consegui abrir o Google. Tenta de novo?')
       setActionLoading(false)
     }
   }
@@ -97,73 +81,67 @@ export function GoogleCalendarBanner({ onStatusChange, refreshToken = 0, onOpenR
     }
   }
 
-  if (loading) {
-    return (
-      <div className="calendar-google calendar-google--loading">
-        <SpinnerDots label="Carregando Google Agenda..." />
-      </div>
-    )
-  }
-
   const conectado = Boolean(status?.conectado)
+  const antigos = pendentes.todos ?? 0
 
   return (
-    <div className="calendar-google">
-      <div className="calendar-google__info">
-        <GoogleCalendarIcon />
-        <p className="calendar-google__status">
-          <strong className="calendar-google__label">Google Agenda:</strong>
-          <span className={`calendar-google__dot calendar-google__dot--${conectado ? 'on' : 'off'}`} aria-hidden />
-          <span className="calendar-google__status-text">{conectado ? 'Conectado' : 'Não conectado'}</span>
-          {conectado && status?.email ? (
-            <Tooltip content="Conta Google conectada ao Agenda" bare>
-              <span className="calendar-google__email">({status.email})</span>
-            </Tooltip>
-          ) : null}
-        </p>
-        {conectado ? (
-          <p className="calendar-google__hint">
-            Novos lembretes sincronizam automaticamente. Os criados antes da conexão podem ser enviados pelo botão ao
-            lado.
+    <>
+      <Button variant="outline" leftIcon={<CalendarDays size={18} />} loading={loading} onClick={() => setAberta(true)}>
+        Google Agenda
+        <span className={`cal-google__luz cal-google__luz--${conectado ? 'on' : 'off'}`} />
+        <span className="sr-only">{conectado ? ', conectado' : ', não conectado'}</span>
+      </Button>
+
+      <Modal
+        isOpen={aberta}
+        onClose={() => setAberta(false)}
+        size="md"
+        capa={{
+          titulo: 'Google Agenda',
+          texto: conectado ? 'Seus lembretes também aparecem lá.' : 'Veja seus lembretes na agenda do celular.',
+          cor: 'azul',
+          desenho: <CalendarioRepete />,
+        }}
+      >
+        <CorpoDaJanela
+          rodape={
+            conectado ? (
+              <>
+                <Button variant="outline" onClick={desconectar} loading={actionLoading}>
+                  Desconectar
+                </Button>
+                {antigos > 0 ? (
+                  <Button
+                    disabled={actionLoading}
+                    onClick={() => {
+                      setAberta(false)
+                      onOpenResync?.(pendentes)
+                    }}
+                  >
+                    Enviar anteriores ({antigos})
+                  </Button>
+                ) : null}
+              </>
+            ) : (
+              <Button onClick={conectar} loading={actionLoading}>
+                Conectar
+              </Button>
+            )
+          }
+        >
+          <p className="cal-google__texto">
+            {conectado
+              ? `Conectado${status?.email ? ` com ${status.email}` : ''}. Lembrete novo vai sozinho pra lá.`
+              : 'O Google vai pedir sua permissão. Eu crio um calendário chamado Pulso e só mexo nele.'}
           </p>
-        ) : null}
-      </div>
-
-      <div className="calendar-google__actions">
-        {conectado && (pendentes.todos ?? 0) > 0 ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="calendar-google__action"
-            onClick={() => onOpenResync?.(pendentes)}
-            disabled={actionLoading}
-          >
-            Sincronizar anteriores ({pendentes.todos})
-          </Button>
-        ) : null}
-
-        {conectado ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            className="calendar-google__action"
-            onClick={desconectar}
-            disabled={actionLoading}
-          >
-            {actionLoading ? 'Desconectando...' : 'Desconectar'}
-          </Button>
-        ) : (
-          <Button
-            variant="secondary"
-            size="sm"
-            className="calendar-google__action"
-            onClick={conectar}
-            disabled={actionLoading}
-          >
-            {actionLoading ? 'Abrindo Google...' : 'Conectar'}
-          </Button>
-        )}
-      </div>
-    </div>
+          {conectado && antigos > 0 ? (
+            <p className="cal-google__texto">
+              {antigos === 1 ? 'Tem 1 lembrete' : `Tem ${antigos} lembretes`} de antes da conexão que ainda não foi
+              enviado.
+            </p>
+          ) : null}
+        </CorpoDaJanela>
+      </Modal>
+    </>
   )
 }

@@ -19,7 +19,7 @@ describe('Select dentro de Modal', () => {
       </Modal>
     )
 
-    const gatilho = screen.getByRole('button', { name: 'Meta' })
+    const gatilho = screen.getByRole('button', { name: /^Meta/ })
     await user.click(gatilho)
     expect(gatilho).toHaveAttribute('aria-expanded', 'true')
 

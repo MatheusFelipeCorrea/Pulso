@@ -3,6 +3,7 @@
 @import './gamification.css';
 @import './achievements.css';
 @import './casca.css';
+@import './tela.css';
 @import './transactions.css';
 @import './categories.css';
 @import './budget.css';
@@ -15,6 +16,7 @@
 @import './purchase-planning.css';
 @import './expense-split.css';
 @import './dashboard.css';
+@import './inicio.css';
 @import './reports.css';
 @import './insights.css';
 @import './profile.css';

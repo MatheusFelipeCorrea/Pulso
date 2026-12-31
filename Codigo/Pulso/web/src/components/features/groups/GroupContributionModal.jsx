@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Calculator, Calendar, Check, CircleDollarSign, Coins, PartyPopper, Target, TrendingUp, UserRound, Users } from 'lucide-react'
+import { Calculator, Check, Coins, PartyPopper, Target, TrendingUp, UserRound, Users } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
@@ -84,7 +83,7 @@ export function GroupContributionModal({
       isOpen={open}
       onClose={onClose}
       size="lg"
-      className="group-contribution-modal"
+      className="janela"
       capa={{
         titulo: 'Fazer aporte no grupo',
         cor: 'verde',
@@ -92,7 +91,7 @@ export function GroupContributionModal({
       }}
     >
       <form className="group-contribution-modal__form" onSubmit={handleSubmit} noValidate>
-        <div className="group-contribution-modal__body">
+        <div className="janela__corpo">
           <section className="group-contribution-modal__summary" aria-label="Resumo da meta">
             <GroupThumbnail
               nome={grupo.nome}
@@ -162,11 +161,7 @@ export function GroupContributionModal({
             {metasAtivas.length > 1 ? (
               <Select
                 id="meta-aporte"
-                label={
-                  <FormFieldLabel icon={Target} tone="purple">
-                    Meta
-                  </FormFieldLabel>
-                }
+                label="Meta"
                 options={metasAtivas.map((item) => ({ value: item.id, label: item.nome }))}
                 value={meta?.id ?? null}
                 onChange={(id) => onMetaChange?.(id)}
@@ -174,20 +169,12 @@ export function GroupContributionModal({
             ) : null}
             <div className="group-contribution-modal__row">
               <InputMoney
-                label={
-                  <FormFieldLabel icon={CircleDollarSign} tone="purple">
-                    Valor do seu aporte
-                  </FormFieldLabel>
-                }
+                label="Valor do seu aporte"
                 value={valor}
                 onChange={setValor}
               />
               <DatePicker
-                label={
-                  <FormFieldLabel icon={Calendar} tone="purple">
-                    Data
-                  </FormFieldLabel>
-                }
+                label="Data"
                 value={data}
                 onChange={setData}
               />
@@ -243,7 +230,7 @@ export function GroupContributionModal({
           {error ? <p className="group-goals-modal__error">{error}</p> : null}
         </div>
 
-        <footer className="group-contribution-modal__footer">
+        <footer className="janela__rodape">
           <Button
             type="button"
             variant="outline"

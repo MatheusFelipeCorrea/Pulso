@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Calendar, CircleDollarSign, Eye, FileText, Pencil, PiggyBank, Shield, Sparkles, Target, Trash2, Zap } from 'lucide-react'
+import { PiggyBank, Shield, Sparkles, Target, Trash2, Zap } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { RadioIndicator } from '@/design-system/components/forms/Radio/RadioIndicator.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
@@ -159,8 +158,8 @@ export function GoalFormModal({
         desenho: <Potes />,
       }}
     >
-      <form className="goal-form" onSubmit={handleSubmit} noValidate>
-        <div className="goal-form__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           {!isEdit ? (
             <button
               type="button"
@@ -190,11 +189,7 @@ export function GoalFormModal({
           ) : null}
 
           <InputText
-            label={
-              <FormFieldLabel icon={Pencil} tone="purple">
-                Nome da meta
-              </FormFieldLabel>
-            }
+            label="Nome da meta"
             value={form.nome}
             onChange={(event) => setForm((prev) => ({ ...prev, nome: event.target.value }))}
             placeholder="Ex: Viagem para Macaé"
@@ -203,22 +198,14 @@ export function GoalFormModal({
           />
 
           <InputMoney
-            label={
-              <FormFieldLabel icon={CircleDollarSign} tone="green">
-                Valor alvo
-              </FormFieldLabel>
-            }
+            label="Valor alvo"
             value={form.valorAlvo}
             onChange={(valor) => setForm((prev) => ({ ...prev, valorAlvo: valor }))}
             disabled={isConcluida}
           />
 
           <DatePicker
-            label={
-              <FormFieldLabel icon={Calendar} tone="blue">
-                Prazo
-              </FormFieldLabel>
-            }
+            label="Prazo"
             value={form.prazo}
             onChange={(date) =>
               setForm((prev) => ({
@@ -234,11 +221,7 @@ export function GoalFormModal({
 
           <Textarea
             className="goal-form__notes"
-            label={
-              <FormFieldLabel icon={FileText} tone="purple">
-                Descrição (opcional)
-              </FormFieldLabel>
-            }
+            label="Descrição (opcional)"
             value={form.descricao}
             onChange={(event) => setForm((prev) => ({ ...prev, descricao: event.target.value }))}
             placeholder="Descreva sua meta..."
@@ -250,9 +233,7 @@ export function GoalFormModal({
 
           <fieldset className="goal-form__tipo">
             <legend>
-              <FormFieldLabel icon={Target} tone="purple">
-                Tipo de meta
-              </FormFieldLabel>
+              <span className="ds-rotulo">Tipo de meta</span>
             </legend>
             <div className="goal-form__tipo-options">
               <label className={`goal-form__tipo-option${form.tipo === 'CURTO_PRAZO' ? ' is-active' : ''}`}>
@@ -289,9 +270,7 @@ export function GoalFormModal({
           </fieldset>
 
           <section className="goal-form__preview">
-            <FormFieldLabel icon={Eye} tone="purple">
-              Preview
-            </FormFieldLabel>
+            <span className="ds-rotulo">Preview</span>
             {form.valorAlvo > 0 && form.prazo ? (
               <div className="goal-form__preview-content">
                 <PiggyBank size={44} className="goal-form__preview-icon" aria-hidden />
@@ -320,11 +299,11 @@ export function GoalFormModal({
           {error ? <p className="goal-form__error">{error}</p> : null}
         </div>
 
-        <footer className="goal-form__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <div className="goal-form__footer-actions">
+          <>
             {isEdit ? (
               <Button
                 type="button"
@@ -342,7 +321,7 @@ export function GoalFormModal({
                 {isEdit ? 'Salvar alterações' : 'Criar meta'}
               </Button>
             )}
-          </div>
+          </>
         </footer>
       </form>
     </Modal>

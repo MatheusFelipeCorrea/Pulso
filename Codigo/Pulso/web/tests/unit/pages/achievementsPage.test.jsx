@@ -156,7 +156,7 @@ describe('AchievementsPage', { timeout: 20000 }, () => {
     expect(within(painel).getByRole('heading', { name: /^Metas/ })).toHaveTextContent('Metas 1/2')
 
     // await user.selectOptions(within(painel).getByLabelText('Categoria'), 'METAS')
-    await user.click(within(painel).getByRole('button', { name: 'Categoria' }))
+    await user.click(within(painel).getByRole('button', { name: /^Categoria/ }))
     await user.click(screen.getByRole('option', { name: /^Metas/ }))
     expect(within(painel).getByText(/^2 conquistas/)).toBeInTheDocument()
     expect(within(painel).queryByText('Semana firme')).not.toBeInTheDocument()

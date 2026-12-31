@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Calendar, Check, CircleDollarSign, FileText, Info, Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Check, Info, Lightbulb, Plus, Trash2 } from 'lucide-react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
@@ -88,7 +87,7 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
       isOpen={open}
       onClose={onClose}
       size="lg"
-      className="group-goals-modal"
+      className="janela"
       capa={{
         titulo: 'Nova meta do grupo',
         texto: `${grupo.nome}, ${memberCount} ${memberCount === 1 ? 'membro' : 'membros'}`,
@@ -97,7 +96,7 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
       }}
     >
       <form className="group-goals-modal__form" onSubmit={handleSubmit} noValidate>
-        <div className="group-goals-modal__body">
+        <div className="janela__corpo">
           {metas.map((meta, index) => (
             <section key={`meta-${index}`} className="group-goals-modal__block">
               <div className="group-goals-modal__block-head">
@@ -117,11 +116,7 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
               </div>
 
               <InputText
-                label={
-                  <FormFieldLabel icon={Pencil} tone="purple">
-                    Nome da meta
-                  </FormFieldLabel>
-                }
+                label="Nome da meta"
                 value={meta.nome}
                 onChange={(event) => updateMeta(index, { nome: event.target.value })}
                 placeholder="Ex: Juntar pra hospedagem"
@@ -130,21 +125,13 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
 
               <div className="group-goals-modal__row">
                 <InputMoney
-                  label={
-                    <FormFieldLabel icon={CircleDollarSign} tone="purple">
-                      Valor alvo
-                    </FormFieldLabel>
-                  }
+                  label="Valor alvo"
                   value={meta.valorAlvo}
                   onChange={(valorAlvo) => updateMeta(index, { valorAlvo })}
                 />
 
                 <DatePicker
-                  label={
-                    <FormFieldLabel icon={Calendar} tone="purple">
-                      Prazo
-                    </FormFieldLabel>
-                  }
+                  label="Prazo"
                   value={meta.prazo}
                   onChange={(prazo) => updateMeta(index, { prazo })}
                   placeholder="Selecione a data"
@@ -152,11 +139,7 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
               </div>
 
               <Textarea
-                label={
-                  <FormFieldLabel icon={FileText} tone="purple">
-                    Descrição (opcional)
-                  </FormFieldLabel>
-                }
+                label="Descrição (opcional)"
                 value={meta.descricao}
                 onChange={(event) => updateMeta(index, { descricao: event.target.value })}
                 placeholder="Detalhes sobre esta meta..."
@@ -222,7 +205,7 @@ export function CreateGroupGoalsModal({ open, onClose, onSubmit, grupo, loading,
           {error ? <p className="group-goals-modal__error">{error}</p> : null}
         </div>
 
-        <footer className="group-goals-modal__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" className="group-goals-modal__cancel" onClick={onClose}>
             Cancelar
           </Button>

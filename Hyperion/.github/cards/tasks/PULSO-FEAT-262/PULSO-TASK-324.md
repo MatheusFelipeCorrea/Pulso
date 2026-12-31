@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-324"
 title: "Transações e nova transação"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -34,10 +34,10 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Criar, editar, apagar, transferir e repetir continuam funcionando
-- [ ] Lista longa rola sem travar
-- [ ] Claro e escuro, de 390px a 1440px, sem rolagem lateral
-- [ ] Funciona só com o teclado e com leitor de tela
+- [x] Criar, editar, apagar, transferir e repetir continuam funcionando
+- [x] Lista longa rola sem travar
+- [x] Claro e escuro, de 390px a 1440px, sem rolagem lateral
+- [x] Funciona só com o teclado e com leitor de tela
 
 ## 🔗 Depende de
 
@@ -48,6 +48,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Telas refeitas com os mesmos dados e rotas; ver spec PULSO-FEAT-262
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { Calendar, CircleDollarSign, MessageSquare } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Textarea } from '@/design-system/components/inputs/Textarea/Textarea.jsx'
@@ -72,14 +70,10 @@ export function DebtPaymentModal({ open, onClose, onSubmit, submitting = false, 
         desenho: <Acerto />,
       }}
     >
-      <form className="debt-payment-form" onSubmit={handleSubmit} noValidate>
-        <div className="debt-payment-form__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           <InputMoney
-            label={
-              <FormFieldLabel icon={CircleDollarSign} tone="green">
-                Valor do pagamento
-              </FormFieldLabel>
-            }
+            label="Valor do pagamento"
             value={valor}
             onChange={setValor}
             helperText="Informe só o valor recebido agora — pagamento parcial não move a dívida para Quitadas."
@@ -92,11 +86,7 @@ export function DebtPaymentModal({ open, onClose, onSubmit, submitting = false, 
           ) : null}
 
           <DatePicker
-            label={
-              <FormFieldLabel icon={Calendar} tone="purple">
-                Data do pagamento
-              </FormFieldLabel>
-            }
+            label="Data do pagamento"
             value={dataPagamento}
             onChange={setDataPagamento}
             maxDate={new Date()}
@@ -104,11 +94,7 @@ export function DebtPaymentModal({ open, onClose, onSubmit, submitting = false, 
 
           <Textarea
             className="debt-payment-form__notes"
-            label={
-              <FormFieldLabel icon={MessageSquare} tone="blue">
-                Observação (opcional)
-              </FormFieldLabel>
-            }
+            label="Observação (opcional)"
             value={observacao}
             onChange={(e) => setObservacao(e.target.value)}
             placeholder="Ex: Pagou metade no PIX"
@@ -120,7 +106,7 @@ export function DebtPaymentModal({ open, onClose, onSubmit, submitting = false, 
           {error ? <p className="debt-payment-form__error">{error}</p> : null}
         </div>
 
-        <footer className="debt-payment-form__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>

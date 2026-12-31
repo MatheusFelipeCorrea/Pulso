@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-312"
 title: "Avisos, dicas e desfazer"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -31,9 +31,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] O aviso não cobre a barra do celular
-- [ ] Leitor de tela anuncia sem roubar o foco
-- [ ] Desfazer volta exatamente ao que era
+- [x] O aviso não cobre a barra do celular
+- [x] Leitor de tela anuncia sem roubar o foco
+- [x] Desfazer volta exatamente ao que era
 
 ## 🔗 Depende de
 
@@ -43,6 +43,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Componentes redesenhados e testados; ver spec PULSO-FEAT-258
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

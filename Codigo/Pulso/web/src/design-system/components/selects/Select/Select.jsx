@@ -21,6 +21,7 @@ export const Select = ({
   required = false,
   id: idProp,
   className,
+  'aria-label': ariaLabel,
 }) => {
   const generatedId = useId()
   const id = idProp ?? generatedId
@@ -85,7 +86,8 @@ export const Select = ({
           disabled={disabled}
           aria-haspopup="listbox"
           aria-expanded={isOpen}
-          aria-labelledby={label ? `${id}-label` : undefined}
+          aria-labelledby={label ? `${id}-label ${id}` : undefined}
+          aria-label={ariaLabel && !label ? [ariaLabel, selectedOption?.label].filter(Boolean).join(': ') : undefined}
           onClick={toggle}
           onKeyDown={handleKeyDown}
         >

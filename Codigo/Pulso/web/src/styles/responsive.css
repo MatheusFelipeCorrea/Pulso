@@ -34,7 +34,6 @@
     align-items: stretch;
   }
 
-  .insights-page__actions .ds-button,
   .insights-month-nav {
     width: 100%;
   }
@@ -52,29 +51,6 @@
     right: auto;
     margin-left: 0;
     width: min(336px, calc(100vw - 24px));
-    min-width: 0;
-    padding: 14px;
-  }
-
-  /* Anchor the dashboard month dropdown to the full-width actions row. */
-  .dashboard-flow-chart__actions {
-    position: relative;
-    z-index: 2;
-  }
-
-  .dashboard-flow-chart__month-bar,
-  .dashboard-flow-chart__month-picker,
-  .dashboard-flow-chart__month-picker > .relative {
-    position: static;
-  }
-
-  .dashboard-flow-chart__month-picker .ds-picker-dropdown {
-    top: calc(38px + 0.25rem);
-    left: 0;
-    right: auto;
-    margin-left: 0;
-    box-sizing: border-box;
-    width: min(336px, 100%);
     min-width: 0;
     padding: 14px;
   }
@@ -109,42 +85,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .dashboard-donut__legend-row {
-    grid-template-columns: 28px minmax(0, 1fr) auto;
-  }
-
-  .dashboard-donut__legend-pill {
-    grid-column: 2;
-    justify-self: start;
-  }
-
-  .dashboard-donut__legend-value {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-  }
-
-  .dashboard-import-modal__header,
-  .dashboard-import-modal__footer,
-  .tx-form__header,
-  .tx-form__body,
-  .tx-form__footer,
-  .category-form__header,
-  .category-form__body,
-  .category-form__footer,
-  .calendar-reminder-form__header,
-  .calendar-reminder-form__body,
-  .calendar-reminder-form__footer,
-  .debt-details__header,
   .debt-details__body {
     padding-inline: 16px;
-  }
-
-  .tx-form__toggle {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .category-icon-picker__colors {
-    grid-template-columns: repeat(auto-fill, minmax(28px, 1fr));
   }
 
   .budget-without-limit-card {
@@ -162,8 +104,7 @@
 
   .budget-category-row {
     grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      'name pct badge'
+    grid-template-areas: 'name pct badge'
       'bar bar bar'
       'amounts amounts amounts';
     gap: 8px 10px;
@@ -194,22 +135,6 @@
     grid-area: badge;
     min-width: 0;
     justify-content: flex-end;
-  }
-
-  .calendar-page__grid-wrap {
-    padding: 10px 8px 12px;
-  }
-
-  .calendar-grid__weekdays,
-  .calendar-grid__days,
-  .calendar-reminder-form__day-grid {
-    gap: 3px;
-  }
-
-  .calendar-grid__day {
-    min-height: 44px;
-    padding: 4px 1px;
-    border-radius: 8px;
   }
 
   .vt-filters__period,
@@ -249,10 +174,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .group-modal__share-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .group-contribution-modal__members li {
     grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   }
@@ -279,10 +200,6 @@
     right: 8px;
     width: auto;
     transform: none;
-  }
-
-  .reports-filter__tab {
-    min-height: 40px;
   }
 
   .chat-window {
@@ -328,12 +245,5 @@
 
   .auth-card {
     padding: 1.25rem;
-  }
-}
-
-@media (max-width: 640px) {
-  .dashboard-flow-chart__month-picker .ds-picker-dropdown {
-    right: 0;
-    margin-inline: auto;
   }
 }

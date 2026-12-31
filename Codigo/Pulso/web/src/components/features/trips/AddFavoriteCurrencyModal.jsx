@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CircleDollarSign } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { CurrencySearchPicker } from '@/components/features/trips/CurrencySearchPicker.jsx'
 import { Mundo } from '@/components/illustrations/desenhos/Mundo.jsx'
@@ -64,8 +62,8 @@ export function AddFavoriteCurrencyModal({
         desenho: <Mundo />,
       }}
     >
-      <form className="trip-favorite-form" onSubmit={handleSubmit} noValidate>
-        <div className="trip-favorite-form__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           {availableCount === 0 ? (
             <p className="trip-favorite-form__empty">
               Todas as moedas disponíveis já estão nos seus favoritos.
@@ -76,18 +74,14 @@ export function AddFavoriteCurrencyModal({
               value={codigo}
               onChange={setCodigo}
               filterItems={(item) => !favoritasSet.has(item.code)}
-              label={
-                <FormFieldLabel icon={CircleDollarSign} tone="purple">
-                  Moeda
-                </FormFieldLabel>
-              }
+              label="Moeda"
             />
           )}
 
           {error ? <p className="trip-favorite-form__error">{error}</p> : null}
         </div>
 
-        <footer className="trip-favorite-form__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>

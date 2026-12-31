@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { ArrowDownLeft, ArrowUpRight, Check, Calendar, CalendarClock, CircleDollarSign, Heart, MessageSquare, User } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Check, Calendar, Heart } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
@@ -107,8 +106,8 @@ export function DebtFormModal({ open, onClose, onSubmit, submitting = false, div
         desenho: <MaoDinheiro />,
       }}
     >
-      <form className="debt-form" onSubmit={handleSubmit} noValidate>
-        <div className="debt-form__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           <section className="debt-form__section">
               <h3 className="debt-form__section-title">
                 {isEdit ? 'DIREÇÃO' : '1. DIREÇÃO'}
@@ -164,11 +163,7 @@ export function DebtFormModal({ open, onClose, onSubmit, submitting = false, div
 
             <div className="debt-form__grid">
               <InputText
-                label={
-                  <FormFieldLabel icon={User} tone="purple">
-                    Nome da pessoa
-                  </FormFieldLabel>
-                }
+                label="Nome da pessoa"
                 value={form.nomePessoa}
                 onChange={(e) => setForm((prev) => ({ ...prev, nomePessoa: e.target.value }))}
                 onBlur={() =>
@@ -186,21 +181,13 @@ export function DebtFormModal({ open, onClose, onSubmit, submitting = false, div
               />
 
               <InputMoney
-                label={
-                  <FormFieldLabel icon={CircleDollarSign} tone="green">
-                    Valor
-                  </FormFieldLabel>
-                }
+                label="Valor"
                 value={form.valor}
                 onChange={(v) => setForm((prev) => ({ ...prev, valor: v }))}
               />
 
               <DatePicker
-                label={
-                  <FormFieldLabel icon={Calendar} tone="purple">
-                    Data do empréstimo
-                  </FormFieldLabel>
-                }
+                label="Data do empréstimo"
                 value={form.dataEmprestimo}
                 onChange={(v) => setForm((prev) => ({ ...prev, dataEmprestimo: v }))}
                 maxDate={new Date()}
@@ -208,11 +195,7 @@ export function DebtFormModal({ open, onClose, onSubmit, submitting = false, div
 
               <div className="debt-form__toggle-row">
                 <Toggle
-                  label={
-                    <FormFieldLabel icon={CalendarClock} tone="yellow">
-                      Definir prazo de devolução?
-                    </FormFieldLabel>
-                  }
+                  label="Definir prazo de devolução?"
                   description="Você será lembrado quando o prazo se aproximar"
                   checked={form.definirPrazo}
                   onChange={(checked) =>
@@ -227,11 +210,7 @@ export function DebtFormModal({ open, onClose, onSubmit, submitting = false, div
 
               {form.definirPrazo ? (
                 <DatePicker
-                  label={
-                    <FormFieldLabel icon={Calendar} tone="purple">
-                      Prazo de devolução
-                    </FormFieldLabel>
-                  }
+                  label="Prazo de devolução"
                   value={form.prazoDevolucao}
                   onChange={(v) => setForm((prev) => ({ ...prev, prazoDevolucao: v }))}
                   minDate={form.dataEmprestimo}
@@ -240,11 +219,7 @@ export function DebtFormModal({ open, onClose, onSubmit, submitting = false, div
 
               <Textarea
                 className="debt-form__notes"
-                label={
-                  <FormFieldLabel icon={MessageSquare} tone="blue">
-                    Observação (opcional)
-                  </FormFieldLabel>
-                }
+                label="Observação (opcional)"
                 value={form.observacao}
                 onChange={(e) => setForm((prev) => ({ ...prev, observacao: e.target.value }))}
                 placeholder="Ex: Emprestei pra pagar o uber"
@@ -280,7 +255,7 @@ export function DebtFormModal({ open, onClose, onSubmit, submitting = false, div
           {error ? <p className="debt-form__error">{error}</p> : null}
         </div>
 
-        <footer className="debt-form__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>

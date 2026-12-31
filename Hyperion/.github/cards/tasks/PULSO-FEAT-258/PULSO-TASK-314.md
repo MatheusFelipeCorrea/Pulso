@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-314"
 title: "Vazio, carregando, erro e sem internet"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -31,8 +31,8 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Toda tela tem os quatro estados
-- [ ] O carregando tem o formato do conteúdo que vem
+- [x] Toda tela tem os quatro estados
+- [x] O carregando tem o formato do conteúdo que vem
 
 ## 🔗 Depende de
 
@@ -42,6 +42,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Componentes redesenhados e testados; ver spec PULSO-FEAT-258
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

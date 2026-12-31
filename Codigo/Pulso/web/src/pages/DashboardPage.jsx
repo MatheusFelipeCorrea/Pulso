@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { format, parseISO } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
+import { format } from 'date-fns'
 import { Upload, Zap } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
-import { DashboardBalanceSection } from '@/components/features/dashboard/DashboardBalanceSection.jsx'
-import {
-  currentDashboardPeriodo,
-  DashboardIncomeExpenseChart,
-} from '@/components/features/dashboard/DashboardIncomeExpenseChart.jsx'
+import { DashboardDestaque } from '@/components/features/dashboard/DashboardDestaque.jsx'
+import { DashboardCarteira } from '@/components/features/dashboard/DashboardCarteira.jsx'
 import { DashboardCategoryDonut } from '@/components/features/dashboard/DashboardCategoryDonut.jsx'
 import { DashboardRecentTransactions } from '@/components/features/dashboard/DashboardRecentTransactions.jsx'
 import { DashboardFinancialHealth } from '@/components/features/dashboard/DashboardFinancialHealth.jsx'
@@ -19,20 +15,11 @@ import { QuickAddModal } from '@/components/features/chatbot/QuickAddModal.jsx'
 import { EVENTO_DADOS_ATUALIZADOS } from '@/utils/chatbotUtils.js'
 import { useAppSelector } from '@/store/hooks'
 import { getUserDisplayName } from '@/utils/userDisplayName.js'
+import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
+import { Tela } from '@/components/tela/Tela.jsx'
 import * as dashboardService from '@/services/dashboardService.js'
 
-function currentPeriodo() {
-  return currentDashboardPeriodo()
-}
-
-function formatPeriodoResumo(periodo) {
-  try {
-    const label = format(parseISO(`${periodo}-01T12:00:00`), "MMMM 'de' yyyy", { locale: ptBR })
-    return periodo === currentPeriodo() ? 'Aqui está o resumo das suas finanças deste mês.' : `Resumo de ${label}.`
-  } catch {
-    return 'Aqui está o resumo das suas finanças.'
-  }
-}
+const currentPeriodo = () => format(new Date(), 'yyyy-MM')
 
 export default function DashboardPage() {
   const user = useAppSelector((state) => state.auth.user)
@@ -44,6 +31,7 @@ export default function DashboardPage() {
   const [periodo, setPeriodo] = useState(currentPeriodo)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [falhou, setFalhou] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [quickAddOpen, setQuickAddOpen] = useState(false)
 
@@ -53,9 +41,11 @@ export default function DashboardPage() {
       try {
         const payload = await dashboardService.obterDashboard({ mes: periodo }, { signal })
         setData(payload)
+        setFalhou(false)
       } catch (err) {
         if (signal?.aborted) return
-        toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar dashboard')
+        setFalhou(true)
+        toastRef.current.error(err.response?.data?.message ?? 'Não consegui abrir seu resumo')
       } finally {
         if (!signal?.aborted) setLoading(false)
       }
@@ -79,48 +69,60 @@ export default function DashboardPage() {
 
   const firstName = getUserDisplayName(user?.nome).split(' ')[0]
 
+  const acoes = (
+    <>
+      <Button variant="outline" leftIcon={<Upload size={18} />} onClick={() => setImportOpen(true)}>
+        Importar extrato
+      </Button>
+      <Button leftIcon={<Zap size={18} />} onClick={() => setQuickAddOpen(true)}>
+        Lançamento rápido
+      </Button>
+    </>
+  )
+
   return (
-    <div className="dashboard-page">
-      <header className="dashboard-page__header">
-        <div>
-          <h1>Olá, {firstName}! 👋</h1>
-          <p>{formatPeriodoResumo(periodo)}</p>
-        </div>
-
-        <div className="dashboard-page__actions">
-          <Button leftIcon={<Zap size={18} />} onClick={() => setQuickAddOpen(true)}>
-            Lançamento rápido
-          </Button>
-          <Button variant="secondary" leftIcon={<Upload size={18} />} onClick={() => setImportOpen(true)}>
-            Importar extrato
-          </Button>
-        </div>
-      </header>
-
-      <DashboardBalanceSection saldoTotal={data?.saldoTotal} recursos={data?.recursos ?? []} loading={loading} />
-
-      <DashboardBudgetAlerts alertas={data?.alertasOrcamento ?? []} periodo={periodo} />
-
-      <div className="dashboard-page__charts">
-        <DashboardIncomeExpenseChart
-          data={data?.receitasDespesas}
+    <Tela titulo={`Oi, ${firstName}`} humor="feliz" acoes={acoes}>
+      {falhou && !data ? (
+        <ErrorState
+          title="Não consegui abrir seu resumo"
+          message="Foi do nosso lado, seus dados tão seguros."
+          onRetry={() => carregar()}
           loading={loading}
-          periodo={periodo}
-          onChangePeriodo={setPeriodo}
         />
-        <DashboardCategoryDonut categorias={data?.gastosPorCategoria ?? []} loading={loading} />
-      </div>
+      ) : (
+        <>
+          <div className="duas duas--larga">
+            <DashboardDestaque
+              saldoTotal={data?.saldoTotal}
+              fluxo={data?.receitasDespesas}
+              periodo={periodo}
+              onChangePeriodo={setPeriodo}
+              loading={loading}
+            />
+            <DashboardCarteira
+              recursos={data?.recursos}
+              poupanca={data?.saldoTotal?.guardadoPoupanca}
+              loading={loading}
+            />
+          </div>
 
-      <div className="dashboard-page__bottom">
-        <DashboardRecentTransactions transacoes={data?.ultimasTransacoes ?? []} loading={loading} />
-        <DashboardFinancialHealth saude={data?.saudeFinanceira} loading={loading} />
-      </div>
+          <DashboardBudgetAlerts alertas={data?.alertasOrcamento ?? []} periodo={periodo} />
 
-      <DashboardActiveGoals metas={data?.metasAtivas ?? []} loading={loading} />
+          <div className="duas">
+            <DashboardCategoryDonut categorias={data?.gastosPorCategoria ?? []} loading={loading} />
+            <DashboardRecentTransactions transacoes={data?.ultimasTransacoes ?? []} loading={loading} />
+          </div>
+
+          <div className="duas">
+            <DashboardFinancialHealth saude={data?.saudeFinanceira} loading={loading} />
+            <DashboardActiveGoals metas={data?.metasAtivas ?? []} loading={loading} />
+          </div>
+        </>
+      )}
 
       <QuickAddModal isOpen={quickAddOpen} onClose={() => setQuickAddOpen(false)} onMudouDados={() => carregar()} />
 
       <ImportStatementModal isOpen={importOpen} onClose={() => setImportOpen(false)} onImported={() => carregar()} />
-    </div>
+    </Tela>
   )
 }

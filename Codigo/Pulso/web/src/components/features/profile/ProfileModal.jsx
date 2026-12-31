@@ -17,7 +17,7 @@ export function ProfileModal({ isOpen, onClose, titulo, subtitulo, cor = 'roxo',
       }}
     >
       <Corpo
-        className="profile-modal"
+        className="janela"
         onSubmit={
           onSubmit
             ? (event) => {
@@ -28,8 +28,8 @@ export function ProfileModal({ isOpen, onClose, titulo, subtitulo, cor = 'roxo',
         }
         noValidate={onSubmit ? true : undefined}
       >
-        <div className="profile-modal__body">{children}</div>
-        {rodape ? <footer className="profile-modal__footer">{rodape}</footer> : null}
+        <div className="janela__corpo">{children}</div>
+        {rodape ? <footer className="janela__rodape">{rodape}</footer> : null}
       </Corpo>
     </Modal>
   )

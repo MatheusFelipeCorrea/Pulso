@@ -92,7 +92,7 @@ export function InviteGroupModal({ open, grupo, onClose, onCopyCode, isAdmin, on
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="group-invite-modal"
+      className="janela"
       capa={{
         titulo: 'Convidar pro grupo',
         texto: `${grupo.nome}, ${memberCount} ${memberCount === 1 ? 'membro' : 'membros'}`,
@@ -100,7 +100,7 @@ export function InviteGroupModal({ open, grupo, onClose, onCopyCode, isAdmin, on
         desenho: <Pessoas />,
       }}
     >
-      <div className="group-invite-modal__body">
+      <div className="janela__corpo">
         <section className="group-invite-modal__block" aria-label="Código de convite">
           <span className="group-invite-modal__section-label">
             <Link2 size={16} aria-hidden />
@@ -225,7 +225,7 @@ export function InviteGroupModal({ open, grupo, onClose, onCopyCode, isAdmin, on
         </section>
       </div>
 
-      <footer className="group-invite-modal__footer">
+      <footer className="janela__rodape">
         <Button type="button" variant="outline" fullWidth className="group-invite-modal__close" onClick={onClose}>
           Fechar
         </Button>

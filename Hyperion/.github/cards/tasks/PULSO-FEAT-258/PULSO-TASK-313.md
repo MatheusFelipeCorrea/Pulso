@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-313"
 title: "Cartões, barras e gráficos"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -33,9 +33,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Todo gráfico tem texto equivalente
-- [ ] Cor nunca é a única diferença
-- [ ] Funciona em 390px sem rolagem lateral
+- [x] Todo gráfico tem texto equivalente
+- [x] Cor nunca é a única diferença
+- [x] Funciona em 390px sem rolagem lateral
 
 ## 🔗 Depende de
 
@@ -45,6 +45,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Componentes redesenhados e testados; ver spec PULSO-FEAT-258
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

@@ -1,250 +1,153 @@
-import { BellOff, Plus } from 'lucide-react'
-
-import { PulsoBadge } from '@/components/badges/PulsoBadge.jsx'
-
-import { badgeKindFromRecurso } from '@/components/badges/enumMappers'
-
+import { format } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
+import { ArrowLeftRight, Banknote, Plus } from 'lucide-react'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
-
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
-
-import { formatDayTitle } from './CalendarMonthGrid.jsx'
-import { ReminderDayCard } from './ReminderDayCard.jsx'
-
-
-
-export function CalendarDayPanel({
-
-  selectedDate,
-
-  detalhe,
-
-  loading,
-
-  onEditReminder,
-
-  onDeleteReminder,
-
-  onMarkPaid,
-
-  onCreateReminder,
-
-}) {
-
-  if (!selectedDate) {
-
-    return (
-
-      <aside className="calendar-day-panel calendar-day-panel--empty">
-
-        <p>Selecione um dia no calendário para ver detalhes.</p>
-
-      </aside>
-
-    )
-
-  }
-
-
-
-  if (loading) {
-
-    return (
-
-      <aside className="calendar-day-panel calendar-day-panel--loading">
-
-        <SpinnerDots center label="Carregando dia..." />
-
-      </aside>
-
-    )
-
-  }
-
-
-
-  const transacoes = detalhe?.transacoes ?? []
-
-  const lembretes = detalhe?.lembretes ?? []
-
-  const recebimentosFixos = detalhe?.recebimentosFixos ?? []
-
-  return (
-
-    <aside className="calendar-day-panel">
-
-      <header className="calendar-day-panel__header">
-
-        <h3>{formatDayTitle(selectedDate)}</h3>
-
-      </header>
-
-      {recebimentosFixos.length > 0 ? (
-        <section className="calendar-day-panel__section calendar-day-panel__section--recebimentos">
-          <h4>Recebimentos previstos</h4>
-          <ul className="calendar-day-panel__list">
-            {recebimentosFixos.map((item) => (
-              <li key={item.tipo} className="calendar-day-panel__item calendar-day-panel__item--recebimento">
-                <span className="calendar-grid__dot calendar-grid__dot--recebimento" aria-hidden />
-                <div className="calendar-day-panel__item-body">
-                  <strong>{item.label}</strong>
-                </div>
-                <span className="calendar-day-panel__item-value calendar-day-panel__item-value--income">
-                  +{formatCurrency(item.valor)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section className="calendar-day-panel__section">
-
-        <h4>Transações do dia</h4>
-
-        {transacoes.length === 0 ? (
-
-          <p className="calendar-day-panel__empty">Nenhuma transação neste dia.</p>
-
-        ) : (
-
-          <ul className="calendar-day-panel__list">
-
-            {transacoes.map((tx) => {
-
-              const isReceita = tx.tipo === 'RECEITA'
-
-              const recursoKind = badgeKindFromRecurso(tx.recurso)
-
-              const icon = resolveBadgeIcon(tx.categoria?.icone ?? 'Tag', { size: 16 })
-
-
-
-              return (
-
-                <li key={tx.id} className="calendar-day-panel__item">
-
-                  <span
-
-                    className="calendar-day-panel__item-icon"
-
-                    style={{
-
-                      color: tx.categoria?.cor,
-
-                      background: `color-mix(in srgb, ${tx.categoria?.cor ?? '#7C3AED'} 14%, transparent)`,
-
-                    }}
-
-                  >
-
-                    {icon}
-
-                  </span>
-
-                  <div className="calendar-day-panel__item-body">
-
-                    <strong>{tx.descricao || tx.categoria?.nome}</strong>
-
-                    {recursoKind ? <PulsoBadge kind={recursoKind} size="sm" /> : null}
-
-                  </div>
-
-                  <span
-
-                    className={`calendar-day-panel__item-value${
-
-                      isReceita ? ' calendar-day-panel__item-value--income' : ''
-
-                    }`}
-
-                  >
-
-                    {isReceita ? '+' : '-'}
-
-                    {formatCurrency(tx.valor)}
-
-                  </span>
-
-                </li>
-
-              )
-
-            })}
-
-          </ul>
-
-        )}
-
-      </section>
-
-
-
-      <div className="calendar-day-panel__totals">
-
-        <span>Receitas: {formatCurrency(detalhe?.totais?.receitas ?? 0)}</span>
-
-        <span>Despesas: {formatCurrency(detalhe?.totais?.despesas ?? 0)}</span>
-
-        <strong>Saldo: {formatCurrency(detalhe?.totais?.saldo ?? 0)}</strong>
-
-      </div>
-
-
-
-      <section className="calendar-day-panel__section calendar-day-panel__section--grow">
-
-        <h4>Lembretes / Vencimentos</h4>
-
-        {lembretes.length === 0 ? (
-
-          <div className="calendar-day-panel__empty-state">
-            <span className="calendar-day-panel__empty-icon" aria-hidden>
-              <BellOff size={20} />
-            </span>
-            <strong className="calendar-day-panel__empty-title">Dia livre de compromissos</strong>
-            <p className="calendar-day-panel__empty">Nenhum lembrete neste dia.</p>
-            {onCreateReminder ? (
-              <button
-                type="button"
-                className="calendar-day-panel__empty-action"
-                onClick={onCreateReminder}
-              >
-                <Plus size={14} aria-hidden />
-                Adicionar lembrete
-              </button>
-            ) : null}
-          </div>
-
-        ) : (
-
-          <ul
-            className={`calendar-day-panel__list calendar-day-panel__list--reminders${
-              lembretes.length > 2 ? ' calendar-day-panel__list--scroll' : ''
-            }`}
-          >
-            {lembretes.map((item) => (
-              <ReminderDayCard
-                key={item.id}
-                item={item}
-                onEdit={onEditReminder}
-                onDelete={onDeleteReminder}
-                onMarkPaid={onMarkPaid}
-              />
-            ))}
-          </ul>
-
-        )}
-
-      </section>
-
-
-
-    </aside>
-
-  )
-
+import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { Linha } from '@/components/tela/Linha.jsx'
+import { getResourceConfig } from '@/components/tela/recursos.js'
+import { LinhaDeLembrete } from './lembretes.jsx'
+
+const VALOR = {
+  RECEITA: (v) => `+ ${v}`,
+  DESPESA: (v) => `− ${v}`,
+  TRANSFERENCIA: (v) => v,
 }
 
+export function CalendarDayPanel({
+  selectedDate,
+  detalhe,
+  loading,
+  onEditReminder,
+  onDeleteReminder,
+  onMarkPaid,
+  onCreateReminder,
+}) {
+  if (!selectedDate) return null
+  const transacoes = detalhe?.transacoes ?? []
+  const lembretes = detalhe?.lembretes ?? []
+  const recebimentos = detalhe?.recebimentosFixos ?? []
+
+  return (
+    <aside className="ds-card quadro cal-painel" aria-label="Dia escolhido" aria-busy={loading || undefined}>
+      <header className="cal-painel__topo">
+        <b aria-hidden="true">{format(selectedDate, 'd')}</b>
+        <h2>
+          <span className="sr-only">{format(selectedDate, 'd')}, </span>
+          {format(selectedDate, 'EEEE', { locale: ptBR })}
+          <small>{format(selectedDate, "MMMM 'de' yyyy", { locale: ptBR })}</small>
+        </h2>
+        {onCreateReminder && lembretes.length ? (
+          <IconButton
+            variant="secondary"
+            ariaLabel="Novo lembrete neste dia"
+            icon={<Plus size={20} />}
+            onClick={onCreateReminder}
+          />
+        ) : null}
+      </header>
+
+      {loading ? (
+        [1, 2, 3].map((i) => <Skeleton key={i} height={52} />)
+      ) : (
+        <>
+          <section>
+            <h3>Lembretes</h3>
+            {lembretes.length ? (
+              <ul>
+                {lembretes.map((item) => (
+                  <LinhaDeLembrete
+                    key={item.id}
+                    item={item}
+                    noDia
+                    onEdit={onEditReminder}
+                    onDelete={onDeleteReminder}
+                    onMarkPaid={onMarkPaid}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <>
+                <p className="cal-painel__nada">Nenhum lembrete neste dia.</p>
+                {onCreateReminder ? (
+                  <Button variant="secondary" size="sm" leftIcon={<Plus size={17} />} onClick={onCreateReminder}>
+                    Adicionar lembrete
+                  </Button>
+                ) : null}
+              </>
+            )}
+          </section>
+
+          {recebimentos.length ? (
+            <section>
+              <h3>Deve entrar</h3>
+              <ul>
+                {recebimentos.map((item) => (
+                  <Linha
+                    key={item.tipo}
+                    as="li"
+                    icone={
+                      <Tile cor="azul">
+                        <Banknote size={18} />
+                      </Tile>
+                    }
+                    nome={item.label}
+                    valor={`+ ${formatCurrency(item.valor)}`}
+                    tom="entrou"
+                  />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <section>
+            <h3>Transações</h3>
+            {transacoes.length ? (
+              <ul>
+                {transacoes.map((tx) => (
+                  <Linha
+                    key={tx.id}
+                    as="li"
+                    icone={
+                      <Tile cor={tx.categoria?.cor ?? (tx.tipo === 'TRANSFERENCIA' ? 'azul' : 'roxo')}>
+                        {tx.tipo === 'TRANSFERENCIA' ? (
+                          <ArrowLeftRight size={18} />
+                        ) : (
+                          resolveBadgeIcon(tx.categoria?.icone ?? 'Tag', { size: 18 })
+                        )}
+                      </Tile>
+                    }
+                    nome={tx.descricao || tx.categoria?.nome || 'Transferência'}
+                    apoio={tx.recurso ? getResourceConfig(tx.recurso).label : null}
+                    valor={(VALOR[tx.tipo] ?? VALOR.DESPESA)(formatCurrency(tx.valor))}
+                    tom={tx.tipo === 'RECEITA' ? 'entrou' : undefined}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="cal-painel__nada">Nenhuma transação neste dia.</p>
+            )}
+          </section>
+
+          <dl className="cal-painel__contas">
+            <div>
+              <dt>Entrou</dt>
+              <dd>{formatCurrency(detalhe?.totais?.receitas ?? 0)}</dd>
+            </div>
+            <div>
+              <dt>Saiu</dt>
+              <dd>{formatCurrency(detalhe?.totais?.despesas ?? 0)}</dd>
+            </div>
+            <div>
+              <dt>Resultado</dt>
+              <dd>{formatCurrency(detalhe?.totais?.saldo ?? 0)}</dd>
+            </div>
+          </dl>
+        </>
+      )}
+    </aside>
+  )
+}

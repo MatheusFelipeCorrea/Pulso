@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Calendar, CircleDollarSign, Globe, Info, Link2, Plus, Target, Trash2, TrendingUp, Users } from 'lucide-react'
+import { Info, Plus, Target, Trash2, TrendingUp } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
@@ -295,8 +294,8 @@ export function TripFormModal({
         desenho: <Mala />,
       }}
     >
-      <form className="trip-form" onSubmit={handleSubmit} noValidate>
-        <div className="trip-form__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           <div className="trip-form__field trip-form__field--destination">
             <DestinationSearchPicker
               destino={form.destino}
@@ -316,11 +315,7 @@ export function TripFormModal({
                     moedaSugerida && catalog.some((item) => item.code === moedaSugerida) ? moedaSugerida : prev.moeda,
                 }))
               }
-              label={
-                <FormFieldLabel icon={Globe} tone="purple">
-                  {groupMode ? 'Destino da viagem' : 'Destino'}
-                </FormFieldLabel>
-              }
+              label={groupMode ? 'Destino da viagem' : 'Destino'}
               placeholder={
                 groupMode
                   ? 'Vincule uma viagem existente ou busque um destino...'
@@ -342,11 +337,7 @@ export function TripFormModal({
               }
               exclude={[]}
               listMaxHeight="11rem"
-              label={
-                <FormFieldLabel icon={CircleDollarSign} tone="purple">
-                  Moeda local
-                </FormFieldLabel>
-              }
+              label="Moeda local"
             />
 
             {catalog.length === 0 ? <p className="trip-form__hint">Carregando moedas disponíveis...</p> : null}
@@ -382,11 +373,7 @@ export function TripFormModal({
 
           <div className="trip-form__field">
             <DatePicker
-              label={
-                <FormFieldLabel icon={Calendar} tone="blue">
-                  Data prevista
-                </FormFieldLabel>
-              }
+              label="Data prevista"
               value={form.dataPrevista}
               onChange={(date) =>
                 setForm((prev) => ({
@@ -404,9 +391,9 @@ export function TripFormModal({
             <>
               <section className="trip-form__section">
                 <div className="trip-form__toggle-row">
-                  <FormFieldLabel icon={Link2} tone="purple">
+                  <span className="ds-rotulo">
                     Vincular a uma meta financeira? <span className="trip-form__optional">(opcional)</span>
-                  </FormFieldLabel>
+                  </span>
                   <Toggle
                     checked={form.vincularMeta}
                     onChange={(checked) =>
@@ -451,9 +438,9 @@ export function TripFormModal({
 
               <section className="trip-form__section trip-form__section--muted">
                 <div className="trip-form__toggle-row">
-                  <FormFieldLabel icon={Users} tone="purple">
+                  <span className="ds-rotulo">
                     Esta viagem é de um grupo? <span className="trip-form__optional">(opcional)</span>
-                  </FormFieldLabel>
+                  </span>
                   <Toggle
                     checked={form.vincularGrupo}
                     disabled={!grupoOptions.length}
@@ -487,11 +474,11 @@ export function TripFormModal({
           {error ? <p className="trip-form__error">{error}</p> : null}
         </div>
 
-        <footer className="trip-form__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <div className="trip-form__footer-actions">
+          <>
             {isEdit || (isGroupEdit && onDelete) ? (
               <Button
                 type="button"
@@ -513,7 +500,7 @@ export function TripFormModal({
                     ? 'Salvar alterações'
                     : 'Criar viagem'}
             </Button>
-          </div>
+          </>
         </footer>
       </form>
     </Modal>

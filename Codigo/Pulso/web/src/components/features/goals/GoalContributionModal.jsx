@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Calendar, CircleDollarSign, Clock, Eye } from 'lucide-react'
+import { AlertTriangle, Clock } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
@@ -74,8 +73,8 @@ export function GoalContributionModal({ open, onClose, onSubmit, submitting = fa
         desenho: <Potes />,
       }}
     >
-      <form className="goal-contribution-form" onSubmit={handleSubmit} noValidate>
-        <div className="goal-contribution-form__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           <div className="goal-contribution-form__meta-card">
             <div className="goal-contribution-form__meta">
               <GoalIcon nome={meta.nome} status={meta.status} />
@@ -100,22 +99,14 @@ export function GoalContributionModal({ open, onClose, onSubmit, submitting = fa
 
           <InputMoney
             className="goal-contribution-form__valor-input"
-            label={
-              <FormFieldLabel icon={CircleDollarSign} tone="green">
-                Valor do aporte
-              </FormFieldLabel>
-            }
+            label="Valor do aporte"
             value={valor}
             onChange={setValor}
             helperText={`Valor disponível para aportar: ${formatCurrency(saldo.valorRestante)}`}
           />
 
           <DatePicker
-            label={
-              <FormFieldLabel icon={Calendar} tone="blue">
-                Data
-              </FormFieldLabel>
-            }
+            label="Data"
             value={data}
             onChange={setData}
             maxDate={new Date()}
@@ -123,9 +114,7 @@ export function GoalContributionModal({ open, onClose, onSubmit, submitting = fa
 
           {preview ? (
             <section className="goal-contribution-form__preview">
-              <FormFieldLabel icon={Eye} tone="purple">
-                Preview
-              </FormFieldLabel>
+              <span className="ds-rotulo">Preview</span>
               <p>Após este aporte:</p>
               <div className="goal-contribution-form__progress-block">
                 <p className="goal-contribution-form__progress-headline goal-contribution-form__progress-headline--success">
@@ -158,7 +147,7 @@ export function GoalContributionModal({ open, onClose, onSubmit, submitting = fa
           {error ? <p className="goal-contribution-form__error">{error}</p> : null}
         </div>
 
-        <footer className="goal-contribution-form__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>

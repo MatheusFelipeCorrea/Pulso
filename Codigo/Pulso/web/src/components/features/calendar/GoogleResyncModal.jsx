@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { RadioIndicator } from '@/design-system/components/forms/Radio/RadioIndicator.jsx'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
 import * as calendarService from '@/services/calendarService.js'
 import { CalendarioRepete } from '@/components/illustrations/desenhos/CalendarioRepete.jsx'
 
@@ -38,82 +39,39 @@ export function GoogleResyncModal({ open, onClose, pendentes = { futuros: 0, tod
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="calendar-google-resync-modal"
       capa={{
-        titulo: 'Sincronizar lembretes anteriores?',
-        texto: <>Estes lembretes foram criados <strong>antes</strong> de conectar o Google Agenda. Escolha quais enviar para o calendário <strong>&quot;Pulso&quot;</strong>.</>,
+        titulo: 'Mandar os lembretes de antes?',
+        texto: 'Eles nasceram antes de você conectar o Google.',
         cor: 'azul',
         desenho: <CalendarioRepete />,
       }}
     >
-      <div className="calendar-google-resync">
-        <div className="calendar-google-resync__options">
-          {pendentes.futuros > 0 ? (
-            <label
-              className={`calendar-google-resync__option${
-                escopo === 'futuros' ? ' calendar-google-resync__option--selected' : ''
-              }`}
-            >
-              <input
-                type="radio"
-                name="sync-escopo"
-                value="futuros"
-                checked={escopo === 'futuros'}
-                onChange={() => setEscopo('futuros')}
-                className="sr-only"
-              />
-              <RadioIndicator checked={escopo === 'futuros'} />
-              <span>
-                <strong>Futuros não sincronizados</strong>
-                <small>
-                  {pendentes.futuros} lembrete{pendentes.futuros === 1 ? '' : 's'} — recomendado
-                </small>
-              </span>
-            </label>
-          ) : null}
-
-          {(pendentes.todos ?? 0) > (pendentes.futuros ?? 0) ? (
-            <label
-              className={`calendar-google-resync__option${
-                escopo === 'todos' ? ' calendar-google-resync__option--selected' : ''
-              }`}
-            >
-              <input
-                type="radio"
-                name="sync-escopo"
-                value="todos"
-                checked={escopo === 'todos'}
-                onChange={() => setEscopo('todos')}
-                className="sr-only"
-              />
-              <RadioIndicator checked={escopo === 'todos'} />
-              <span>
-                <strong>Todos os não sincronizados</strong>
-                <small>
-                  {pendentes.todos} lembrete{pendentes.todos === 1 ? '' : 's'}, incluindo vencidos
-                </small>
-              </span>
-            </label>
-          ) : null}
-        </div>
-
-        <footer className="calendar-google-resync__footer">
-          <Button type="button" variant="secondary" size="md" onClick={onClose} disabled={submitting}>
-            Agora não
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            size="md"
-            onClick={handleSync}
-            disabled={submitting || totalSelecionado === 0}
-          >
-            {submitting
-              ? 'Sincronizando...'
-              : `Sincronizar ${totalSelecionado} lembrete${totalSelecionado === 1 ? '' : 's'}`}
-          </Button>
-        </footer>
-      </div>
+      <CorpoDaJanela
+        rodape={
+          <>
+            <Button variant="outline" onClick={onClose} disabled={submitting}>
+              Agora não
+            </Button>
+            <Button onClick={handleSync} loading={submitting} disabled={totalSelecionado === 0}>
+              Enviar {totalSelecionado}
+            </Button>
+          </>
+        }
+      >
+        <Pergunta titulo="Quais eu mando?">
+          <Chips
+            aria-label="Quais lembretes enviar"
+            value={escopo}
+            onChange={setEscopo}
+            options={[
+              pendentes.futuros > 0 ? { value: 'futuros', label: `Só os que vão vencer (${pendentes.futuros})` } : null,
+              (pendentes.todos ?? 0) > (pendentes.futuros ?? 0)
+                ? { value: 'todos', label: `Todos, até os vencidos (${pendentes.todos})` }
+                : null,
+            ].filter(Boolean)}
+          />
+        </Pergunta>
+      </CorpoDaJanela>
     </Modal>
   )
 }

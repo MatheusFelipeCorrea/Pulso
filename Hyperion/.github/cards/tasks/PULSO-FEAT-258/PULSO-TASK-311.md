@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-311"
 title: "Janela com capa desenhada"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -34,9 +34,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Toda janela do sistema usa este componente e tem capa
-- [ ] Foco preso dentro, Esc fecha e o foco volta para quem abriu
-- [ ] Nenhuma janela passa da altura da tela sem rolagem
+- [x] Toda janela do sistema usa este componente e tem capa
+- [x] Foco preso dentro, Esc fecha e o foco volta para quem abriu
+- [x] Nenhuma janela passa da altura da tela sem rolagem
 
 ## 🔗 Depende de
 
@@ -46,6 +46,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Componentes redesenhados e testados; ver spec PULSO-FEAT-258
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

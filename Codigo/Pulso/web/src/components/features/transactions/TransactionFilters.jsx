@@ -1,142 +1,88 @@
-import { useMemo, useState } from 'react'
-import { RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { useMemo } from 'react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, RotateCcw } from 'lucide-react'
+import { cn } from '@/design-system/utils/cn.js'
+import { categoriaFilterOptions } from '@/utils/filterOptions.js'
 import { filtrosTransacaoSaoPadrao } from '@/utils/transactionFilters.js'
 import { InputSearch } from '@/design-system/components/inputs/InputSearch/InputSearch.jsx'
-import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { DateRangePicker } from '@/design-system/components/pickers/DateRangePicker/DateRangePicker.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
-import { categoriaFilterOptions, recursoFilterOptions, toSelectOptions } from '@/utils/filterOptions.js'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
+import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
+import { EscolherRecurso } from '@/components/tela/Escolhas.jsx'
 
-export function TransactionFilters({
-  filtros,
-  filtrosAtivos,
-  opcoes,
-  opcoesLoading,
-  onChange,
-  onFiltrar,
-  onLimpar,
-  filtrosPendentes,
-  loading,
-  somentePeriodoCategoria = false,
-}) {
-  const [aberto, setAberto] = useState(() => !filtrosTransacaoSaoPadrao(filtrosAtivos))
-  const mostrarCampos = somentePeriodoCategoria || aberto
-  const categoriaOptions = useMemo(
-    () => categoriaFilterOptions(opcoes?.categorias ?? []),
+const TIPOS = [
+  { value: 'TODOS', label: 'Tudo' },
+  { value: 'RECEITA', label: 'Entrou', icon: <ArrowDownLeft size={17} /> },
+  { value: 'DESPESA', label: 'Saiu', icon: <ArrowUpRight size={17} /> },
+  { value: 'TRANSFERENCIA', label: 'Movi', icon: <ArrowLeftRight size={17} /> },
+]
+
+/** Cada escolha já filtra. Tocar de novo na mesma tira o filtro. */
+export function TransactionFilters({ filtros, opcoes, saldos, onChange, onLimpar }) {
+  const categorias = useMemo(
+    () => categoriaFilterOptions(opcoes?.categorias ?? []).filter((c) => c.value),
     [opcoes?.categorias]
   )
-  const tipoOptions = toSelectOptions(opcoes?.tipos)
-  const recursoOptions = recursoFilterOptions(opcoes?.recursos)
-
-  const podeLimpar = !filtrosPendentes && !filtrosTransacaoSaoPadrao(filtrosAtivos)
-
-  const handleFilterChange = (patch) => {
-    onChange?.({ ...filtros, ...patch })
-  }
-
-  const handleBotao = () => {
-    if (filtrosPendentes) {
-      onFiltrar?.()
-    } else if (podeLimpar) {
-      onLimpar?.()
-    }
-  }
-
-  const botaoIcon = loading ? (
-    <SpinnerDots label={podeLimpar && !filtrosPendentes ? 'Limpando filtros...' : 'Aplicando filtros...'} />
-  ) : podeLimpar && !filtrosPendentes ? (
-    <RotateCcw size={16} />
-  ) : undefined
-
-  const botaoAplicar = (
-    <div className="tx-filters__action-wrap">
-      <Button
-        variant={podeLimpar && !filtrosPendentes ? 'secondary' : 'primary'}
-        size="md"
-        disabled={loading || (!filtrosPendentes && !podeLimpar)}
-        onClick={handleBotao}
-        leftIcon={botaoIcon}
-        className="tx-filters__action"
-      >
-        {filtrosPendentes ? 'Filtrar' : podeLimpar ? 'Limpar filtros' : 'Filtrar'}
-      </Button>
-    </div>
-  )
-
-  if (opcoesLoading) {
-    return (
-      <section className="tx-filters-card">
-        <Skeleton className="h-[4.5rem] w-full rounded-lg" />
-      </section>
-    )
-  }
+  const recursos = (opcoes?.recursos ?? []).filter((r) => r.value !== 'TODOS')
+  const mudar = (parte) => onChange?.({ ...filtros, ...parte })
 
   return (
-    <section className="tx-filters-card">
-      {somentePeriodoCategoria ? null : (
-        <div className="filters-bar">
-          <div className="filters-bar__search">
-            <InputSearch
-              label="Buscar"
-              value={filtros.busca}
-              onChange={(v) => handleFilterChange({ busca: v })}
-              placeholder="Buscar por descrição ou tag..."
-            />
-          </div>
-          <Button
-            variant="secondary"
-            size="md"
-            aria-expanded={aberto}
-            leftIcon={<SlidersHorizontal size={16} />}
-            onClick={() => setAberto((atual) => !atual)}
-          >
-            Filtros
-          </Button>
-          {botaoAplicar}
-        </div>
-      )}
-
-      {mostrarCampos ? (
-        <div className={somentePeriodoCategoria ? 'filters-bar' : 'tx-filters__row tx-filters__row--collapsible'}>
-          <DateRangePicker
-            label="Período"
-            startDate={filtros.dataInicio}
-            endDate={filtros.dataFim}
-            onChange={({ start, end }) => handleFilterChange({ dataInicio: start, dataFim: end })}
-            maxDate={new Date()}
-            fullWidth
-          />
-
-          <Select
-            label="Categoria"
-            value={filtros.categoria || ''}
-            onChange={(v) => handleFilterChange({ categoria: v || null })}
-            options={categoriaOptions}
-          />
-
-          {somentePeriodoCategoria ? (
-            botaoAplicar
-          ) : (
-            <>
-              <Select
-                label="Tipo"
-                value={filtros.tipo}
-                onChange={(v) => handleFilterChange({ tipo: v })}
-                options={tipoOptions}
-              />
-
-              <Select
-                label="Recurso"
-                value={filtros.recurso}
-                onChange={(v) => handleFilterChange({ recurso: v })}
-                options={recursoOptions}
-              />
-            </>
-          )}
-        </div>
+    <section className="tx-filtros" aria-label="Filtros">
+      {recursos.length ? (
+        <EscolherRecurso
+          rotulo="Filtrar por recurso"
+          opcoes={recursos}
+          saldos={saldos}
+          valor={filtros.recurso}
+          onChange={(recurso) => mudar({ recurso: recurso === filtros.recurso ? 'TODOS' : recurso })}
+        />
       ) : null}
+
+      <div className="tx-filtros__linha">
+        <DateRangePicker
+          startDate={filtros.dataInicio}
+          endDate={filtros.dataFim}
+          onChange={({ start, end }) => mudar({ dataInicio: start, dataFim: end })}
+          maxDate={new Date()}
+        />
+        <InputSearch
+          aria-label="Buscar por descrição ou tag"
+          value={filtros.busca}
+          onChange={(busca) => mudar({ busca })}
+          placeholder="Buscar por descrição ou tag"
+        />
+        <SegmentedControl aria-label="Tipo" options={TIPOS} value={filtros.tipo} onChange={(tipo) => mudar({ tipo })} />
+      </div>
+
+      <div className="tx-filtros__linha">
+        <div className="tx-filtros__categorias" role="group" aria-label="Filtrar por categoria">
+          {categorias.map((c) => {
+            const ativa = filtros.categoria === c.value
+            return (
+              <Tooltip key={c.value} content={c.label} bare>
+                <button
+                  type="button"
+                  aria-label={c.label}
+                  aria-pressed={ativa}
+                  className={cn('tx-filtros__categoria', ativa && 'tx-filtros__categoria--ativa')}
+                  onClick={() => mudar({ categoria: ativa ? null : c.value })}
+                >
+                  <Tile cor={c.iconColor} estilo={ativa ? 'cheio' : 'suave'} tamanho={44}>
+                    {c.icon}
+                  </Tile>
+                  {ativa ? <span>{c.label}</span> : null}
+                </button>
+              </Tooltip>
+            )
+          })}
+        </div>
+        {filtrosTransacaoSaoPadrao(filtros) ? null : (
+          <Button variant="outline" leftIcon={<RotateCcw size={16} />} onClick={onLimpar}>
+            Limpar filtros
+          </Button>
+        )}
+      </div>
     </section>
   )
 }

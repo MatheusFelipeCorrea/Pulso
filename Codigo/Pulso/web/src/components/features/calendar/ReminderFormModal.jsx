@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Bell, Calendar, CircleDollarSign, Clock, Hash, Paperclip, RefreshCw, Tag } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { Select } from '@/design-system/components/selects/Select/Select.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
 import { TimePicker } from '@/design-system/components/pickers/TimePicker/TimePicker.jsx'
-import { Checkbox } from '@/design-system/components/forms/Checkbox/Checkbox.jsx'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
+import { EscolherIcone } from '@/components/tela/Escolhas.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
 import { REQUIRED_FIELD_ERROR, isRequiredValueEmpty } from '@/utils/formValidation.js'
 import {
   buildReminderCategorySelectOptions,
   getReminderCategoryMeta,
+  ReminderCategoryIcon,
 } from '@/utils/reminderCategories.jsx'
 import { Calendario } from '@/components/illustrations/desenhos/Calendario.jsx'
 
@@ -34,19 +35,25 @@ const emptyForm = (defaultDate = new Date(), googleConnected = false) => ({
   categoria: 'FATURA_CARTAO',
   sincronizarGoogle: googleConnected,
   repetirMensal: false,
-  diaRecorrencia: defaultDate.getDate(),
+  diaRecorrencia: Math.min(28, defaultDate.getDate()),
 })
 
-function GoogleCalendarGlyph() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
-      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
-      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-    </svg>
-  )
-}
+const DIAS = Array.from({ length: 28 }, (_, i) => i + 1)
+/** As mais usadas viram desenho; o resto fica na lista. */
+const ATALHOS = [
+  'LUZ',
+  'AGUA',
+  'ALUGUEL',
+  'INTERNET',
+  'FATURA_CARTAO',
+  'STREAMING',
+  'ACADEMIA',
+  'CURSO',
+  'IMPOSTO',
+  'ANIVERSARIO',
+  'COMPROMISSO',
+  'OUTRO',
+]
 
 export function ReminderFormModal({
   open,
@@ -62,7 +69,18 @@ export function ReminderFormModal({
   const isEdit = Boolean(lembrete)
 
   const categoriaOptions = useMemo(() => buildReminderCategorySelectOptions(), [])
-  const categoriaMeta = getReminderCategoryMeta(form.categoria)
+  const atalhos = useMemo(
+    () =>
+      ATALHOS.map((value) => {
+        const { label, color } = getReminderCategoryMeta(value)
+        return { value, label, iconColor: color, icon: <ReminderCategoryIcon categoria={value} size={19} /> }
+      }),
+    []
+  )
+  const mudar = (parte) => {
+    setForm((prev) => ({ ...prev, ...parte }))
+    setFieldErrors((prev) => Object.fromEntries(Object.entries(prev).filter(([campo]) => !(campo in parte))))
+  }
 
   useEffect(() => {
     if (!open) return
@@ -126,7 +144,6 @@ export function ReminderFormModal({
       isOpen={open}
       onClose={onClose}
       size="xl"
-      className="calendar-reminder-modal"
       capa={{
         titulo: isEdit ? 'Editar lembrete' : 'Novo lembrete',
         texto: 'Pra não esquecer o que importa.',
@@ -134,193 +151,102 @@ export function ReminderFormModal({
         desenho: <Calendario />,
       }}
     >
-      <form className="calendar-reminder-form" onSubmit={handleSubmit} noValidate>
-        <div className="calendar-reminder-form__body">
-          <InputText
-            label={
-              <FormFieldLabel icon={Paperclip} tone="purple">
-                Título
-              </FormFieldLabel>
-            }
-            value={form.titulo}
-            onChange={(e) => {
-              const titulo = e.target.value
-              setForm((prev) => ({ ...prev, titulo }))
-              if (fieldErrors.titulo) {
-                setFieldErrors((prev) => {
-                  const next = { ...prev }
-                  delete next.titulo
-                  return next
-                })
-              }
-            }}
-            placeholder="Ex: Fatura do cartão"
-            required
-            error={fieldErrors.titulo}
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
+          <>
+            <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={submitting} disabled={!form.titulo.trim()}>
+              {isEdit ? 'Salvar alterações' : 'Criar lembrete'}
+            </Button>
+          </>
+        }
+      >
+        <Pergunta titulo="O que é?">
+          <EscolherIcone
+            rotulo="Tipo do lembrete"
+            opcoes={atalhos}
+            valor={form.categoria}
+            onChange={handleCategoriaChange}
           />
-
-          <div className="calendar-reminder-form__row">
-            <InputMoney
-              label={
-                <FormFieldLabel icon={CircleDollarSign} tone="green">
-                  Valor (opcional)
-                </FormFieldLabel>
-              }
-              value={form.valor}
-              onChange={(value) => setForm((prev) => ({ ...prev, valor: value }))}
-            />
-            <DatePicker
-              label={
-                <FormFieldLabel icon={Calendar} tone="purple">
-                  Data de vencimento
-                </FormFieldLabel>
-              }
-              value={form.dataVencimento}
-              onChange={(value) => {
-                setForm((prev) => ({
-                  ...prev,
-                  dataVencimento: value,
-                  diaRecorrencia: value.getDate(),
-                }))
-                if (fieldErrors.dataVencimento) {
-                  setFieldErrors((prev) => {
-                    const next = { ...prev }
-                    delete next.dataVencimento
-                    return next
-                  })
-                }
-              }}
-              required
-              error={fieldErrors.dataVencimento}
-            />
-            <TimePicker
-              label={
-                <FormFieldLabel icon={Clock} tone="blue">
-                  Horário do lembrete
-                </FormFieldLabel>
-              }
-              value={form.horaLembrete}
-              onChange={(value) => setForm((prev) => ({ ...prev, horaLembrete: value }))}
-            />
-          </div>
-
           <Select
-            label={
-              <FormFieldLabel icon={Bell} tone="yellow">
-                Antecedência
-              </FormFieldLabel>
-            }
-            value={form.antecedencia}
-            onChange={(value) => setForm((prev) => ({ ...prev, antecedencia: value }))}
-            options={ANTECEDENCIA_OPTIONS.map((opt) => ({
-              ...opt,
-              icon: <Bell size={16} strokeWidth={2} />,
-              iconColor: '#EAB308',
-            }))}
-          />
-
-          <Select
-            label={
-              <FormFieldLabel icon={Tag} tone="blue">
-                Ícone / Tipo
-              </FormFieldLabel>
-            }
+            aria-label="Outro tipo"
             value={form.categoria}
             onChange={handleCategoriaChange}
             options={categoriaOptions}
-            placeholder="Selecione a categoria"
+            placeholder="Outro tipo"
           />
+        </Pergunta>
 
-          <section className="calendar-reminder-form__card">
-            <div className="calendar-reminder-form__card-body">
-              <span className="calendar-reminder-form__card-icon calendar-reminder-form__card-icon--google">
-                <GoogleCalendarGlyph />
-              </span>
-              <div className="calendar-reminder-form__card-text">
-                <strong>Sincronizar com Google Agenda</strong>
-                <p>
-                  {googleConnected
-                    ? 'Este lembrete será adicionado ao calendário Pulso no Google.'
-                    : 'Conecte o Google Agenda acima para sincronizar este lembrete.'}
-                </p>
-              </div>
-            </div>
-            <Toggle
-              checked={googleConnected && form.sincronizarGoogle}
-              disabled={!googleConnected || submitting}
-              onChange={(checked) => setForm((prev) => ({ ...prev, sincronizarGoogle: checked }))}
-            />
-          </section>
+        <InputText
+          label="Título"
+          value={form.titulo}
+          onChange={(e) => mudar({ titulo: e.target.value })}
+          placeholder={getReminderCategoryMeta(form.categoria).label}
+          required
+          error={fieldErrors.titulo}
+        />
 
-          <section className="calendar-reminder-form__card calendar-reminder-form__card--stacked">
-            <div className="calendar-reminder-form__card-head">
-              <span
-                className="calendar-reminder-form__card-icon"
-                style={{
-                  color: categoriaMeta.color,
-                  background: `color-mix(in srgb, ${categoriaMeta.color} 14%, transparent)`,
-                }}
-              >
-                <RefreshCw size={18} strokeWidth={2} />
-              </span>
-              <strong>Repetência (opcional)</strong>
-            </div>
+        <InputMoney label="Valor, se tiver" size="large" value={form.valor} onChange={(valor) => mudar({ valor })} />
 
-            <Checkbox
-              label="Repetir todo mês"
-              checked={form.repetirMensal}
-              onChange={(checked) => setForm((prev) => ({ ...prev, repetirMensal: checked }))}
-            />
-
-            {form.repetirMensal ? (
-              <div className="calendar-reminder-form__day-picker">
-                <FormFieldLabel icon={Hash} tone="purple" className="calendar-reminder-form__day-picker-label">
-                  Dia do mês
-                </FormFieldLabel>
-                <div
-                  className="calendar-reminder-form__day-grid"
-                  role="radiogroup"
-                  aria-label="Dia da recorrência mensal"
-                >
-                  {Array.from({ length: 28 }, (_, index) => {
-                    const day = index + 1
-                    const selected = form.diaRecorrencia === day
-                    return (
-                      <button
-                        key={day}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        className={`calendar-reminder-form__day-cell${selected ? ' calendar-reminder-form__day-cell--selected' : ''}`}
-                        onClick={() => setForm((prev) => ({ ...prev, diaRecorrencia: day }))}
-                      >
-                        {day}
-                      </button>
-                    )
-                  })}
-                </div>
-                <p className="calendar-reminder-form__recurrence-hint">
-                  Este lembrete será criado automaticamente todo dia{' '}
-                  <strong>{form.diaRecorrencia}</strong> de cada mês.
-                </p>
-              </div>
-            ) : (
-              <p className="calendar-reminder-form__recurrence-hint calendar-reminder-form__recurrence-hint--muted">
-                Ative a repetição para escolher em qual dia do mês o lembrete será recriado.
-              </p>
-            )}
-          </section>
+        <div className="janela__dupla">
+          <DatePicker
+            label="Quando vence?"
+            value={form.dataVencimento}
+            onChange={(data) => mudar({ dataVencimento: data, diaRecorrencia: Math.min(28, data.getDate()) })}
+            required
+            error={fieldErrors.dataVencimento}
+          />
+          <TimePicker
+            label="Que horas te aviso?"
+            value={form.horaLembrete}
+            onChange={(horaLembrete) => mudar({ horaLembrete })}
+          />
         </div>
 
-        <footer className="calendar-reminder-form__footer">
-          <Button type="button" variant="outline" size="md" onClick={onClose} disabled={submitting}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="primary" size="md" disabled={submitting || !form.titulo.trim()}>
-            {submitting ? 'Salvando...' : isEdit ? 'Salvar alterações' : 'Criar lembrete'}
-          </Button>
-        </footer>
-      </form>
+        <Pergunta titulo="Quanto tempo antes?">
+          <Chips
+            aria-label="Antecedência"
+            value={form.antecedencia}
+            onChange={(antecedencia) => mudar({ antecedencia })}
+            options={ANTECEDENCIA_OPTIONS}
+          />
+        </Pergunta>
+
+        <Toggle
+          label="Repetir todo mês"
+          checked={form.repetirMensal}
+          onChange={(repetirMensal) => mudar({ repetirMensal })}
+        />
+        {form.repetirMensal ? (
+          <Pergunta titulo="Em que dia?" dica={`Crio um novo todo dia ${form.diaRecorrencia}.`}>
+            <div className="cal-dias-do-mes" role="group" aria-label="Dia da repetição">
+              {DIAS.map((dia) => (
+                <button
+                  key={dia}
+                  type="button"
+                  aria-pressed={form.diaRecorrencia === dia}
+                  onClick={() => mudar({ diaRecorrencia: dia })}
+                >
+                  {dia}
+                </button>
+              ))}
+            </div>
+          </Pergunta>
+        ) : null}
+
+        <Toggle
+          label="Mandar pro Google Agenda"
+          description={
+            googleConnected ? 'Vai pro calendário Pulso.' : 'Conecta o Google no topo do calendário pra poder ligar.'
+          }
+          checked={googleConnected && form.sincronizarGoogle}
+          disabled={!googleConnected || submitting}
+          onChange={(sincronizarGoogle) => mudar({ sincronizarGoogle })}
+        />
+      </CorpoDaJanela>
     </Modal>
   )
 }

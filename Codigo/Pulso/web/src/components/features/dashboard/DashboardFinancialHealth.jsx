@@ -1,136 +1,67 @@
-import { AlertCircle, CheckCircle2, Target, TrendingDown, Wallet } from 'lucide-react'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { CircleAlert, CircleCheck } from 'lucide-react'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
+import { Linha } from '@/components/tela/Linha.jsx'
+import { Quadro } from '@/components/tela/Tela.jsx'
 
-const CHECKLIST_ICONS = {
-  fluxo: Wallet,
-  orcamento: TrendingDown,
-  metas: Target,
-}
+const NOMES = { fluxo: 'Fluxo', orcamento: 'Orçamento', metas: 'Metas' }
 
-function getScoreTier(score) {
-  if (score >= 81) {
-    return { key: 'excellent', color: '#22C55E', soft: 'color-mix(in srgb, #22C55E 14%, transparent)' }
-  }
-  if (score >= 61) {
-    return { key: 'good', color: '#84CC16', soft: 'color-mix(in srgb, #84CC16 14%, transparent)' }
-  }
-  if (score <= 40) {
-    return { key: 'attention', color: '#EF4444', soft: 'color-mix(in srgb, #EF4444 14%, transparent)' }
-  }
-  return { key: 'regular', color: '#F59E0B', soft: 'color-mix(in srgb, #F59E0B 14%, transparent)' }
-}
-
-function HealthGauge({ score, label, color }) {
-  const radius = 68
-  const halfCirc = Math.PI * radius
-  const filled = (Math.max(0, Math.min(100, score)) / 100) * halfCirc
-
-  return (
-    <div className="dashboard-health__gauge" style={{ '--health-color': color }}>
-      <svg viewBox="0 0 200 118" aria-hidden>
-        <path
-          className="dashboard-health__gauge-track"
-          d="M 32 98 A 68 68 0 0 1 168 98"
-          fill="none"
-          strokeWidth="14"
-          strokeLinecap="round"
-        />
-        <path
-          className="dashboard-health__gauge-fill"
-          d="M 32 98 A 68 68 0 0 1 168 98"
-          fill="none"
-          strokeWidth="14"
-          strokeLinecap="round"
-          stroke={color}
-          strokeDasharray={`${filled} ${halfCirc}`}
-        />
-      </svg>
-
-      <div className="dashboard-health__score">
-        <strong>{score}</strong>
-        <span className="dashboard-health__score-label">{label}</span>
-      </div>
-    </div>
-  )
-}
-
-function HealthChecklistItem({ item }) {
-  const Icon = CHECKLIST_ICONS[item.id] ?? Wallet
-  const ok = Boolean(item.ok)
-
-  return (
-    <li className={`dashboard-health__item${ok ? ' is-ok' : ' is-warn'}`}>
-      <span className="dashboard-health__item-icon" aria-hidden>
-        {ok ? <CheckCircle2 size={16} strokeWidth={2.25} /> : <AlertCircle size={16} strokeWidth={2.25} />}
-      </span>
-      <div className="dashboard-health__item-body">
-        <span className="dashboard-health__item-kicker">
-          <Icon size={12} strokeWidth={2.25} aria-hidden />
-          {item.id === 'fluxo' ? 'Fluxo' : item.id === 'orcamento' ? 'Orçamento' : 'Metas'}
-        </span>
-        <span className="dashboard-health__item-text">{item.texto}</span>
-      </div>
-    </li>
-  )
+const faixa = (nota) => {
+  if (nota >= 81) return { cor: 'var(--ds-color-success)', humor: 'comemorando' }
+  if (nota >= 61) return { cor: 'var(--ds-color-success)', humor: 'feliz' }
+  if (nota > 40) return { cor: 'var(--ds-color-warning)', humor: 'curioso' }
+  return { cor: 'var(--ds-color-danger)', humor: 'preocupado' }
 }
 
 export function DashboardFinancialHealth({ saude, loading }) {
-  if (loading) {
-    return (
-      <section className="dashboard-card dashboard-card--health">
-        <SpinnerDots center label="Calculando saúde financeira..." />
-      </section>
-    )
-  }
-
-  const score = saude?.score ?? 0
-  const label = saude?.label ?? '—'
-  const checklist = saude?.checklist ?? []
-  const tier = getScoreTier(score)
-  const okCount = checklist.filter((item) => item.ok).length
-
+  const nota = Math.max(0, Math.min(100, Number(saude?.score ?? 0)))
+  const { cor, humor } = faixa(nota)
   return (
-    <section className="dashboard-card dashboard-card--health">
-      <header className="dashboard-card__header dashboard-health__header">
-        <div className="dashboard-health__heading">
-          <h2>Saúde financeira</h2>
-          <p className="dashboard-health__subtitle">
-            {okCount} de {checklist.length} indicadores positivos
-          </p>
-        </div>
-        <span
-          className="dashboard-health__badge"
-          style={{ color: tier.color, background: tier.soft, borderColor: `color-mix(in srgb, ${tier.color} 35%, transparent)` }}
-        >
-          {label}
-        </span>
-      </header>
-
-      <div className="dashboard-health">
-        <div className="dashboard-health__hero">
-          <HealthGauge score={score} label={label} color={tier.color} />
-
-          <div className="dashboard-health__summary">
-            <p className="dashboard-health__message">{saude?.mensagem}</p>
-            <div className="dashboard-health__scale" aria-hidden>
-              <span>0</span>
-              <div className="dashboard-health__scale-track">
-                <span
-                  className="dashboard-health__scale-fill"
-                  style={{ width: `${score}%`, background: tier.color }}
+    <Quadro titulo="Saúde financeira">
+      {loading ? (
+        <Skeleton variant="card" height={260} />
+      ) : (
+        <>
+          <div className="saude" style={{ '--cor': cor }}>
+            <div className="saude__arco">
+              <svg viewBox="0 0 200 112" role="img" aria-label={`Nota ${nota} de 100, ${saude?.label ?? ''}`}>
+                <path d="M16 100a84 84 0 0 1 168 0" pathLength="100" />
+                <path
+                  d="M16 100a84 84 0 0 1 168 0"
+                  pathLength="100"
+                  strokeDasharray={`${nota} 100`}
+                  visibility={nota ? undefined : 'hidden'}
                 />
-              </div>
-              <span>100</span>
+              </svg>
+              <strong aria-hidden="true">{nota}</strong>
+              <span aria-hidden="true">{saude?.label}</span>
             </div>
+            <p>{saude?.mensagem}</p>
+            <Pulsinho humor={humor} tamanho={74} />
           </div>
-        </div>
-
-        <ul className="dashboard-health__checklist">
-          {checklist.map((item) => (
-            <HealthChecklistItem key={item.id} item={item} />
-          ))}
-        </ul>
-      </div>
-    </section>
+          <ul>
+            {(saude?.checklist ?? []).map((item) => (
+              <Linha
+                key={item.id}
+                as="li"
+                icone={
+                  <Tile cor={item.ok ? 'verde' : 'vermelho'} tamanho={36}>
+                    {item.ok ? <CircleCheck size={18} /> : <CircleAlert size={18} />}
+                  </Tile>
+                }
+                nome={
+                  <>
+                    {NOMES[item.id] ?? 'Geral'}
+                    <span className="sr-only">{item.ok ? ', tudo certo' : ', precisa de atenção'}</span>
+                  </>
+                }
+                apoio={item.texto}
+              />
+            ))}
+          </ul>
+        </>
+      )}
+    </Quadro>
   )
 }

@@ -11,10 +11,7 @@
 
 .profile-page h1,
 .profile-page h2,
-.profile-page p,
-.profile-modal h2,
-.profile-modal h3,
-.profile-modal p {
+.profile-page p {
   margin: 0;
 }
 
@@ -27,8 +24,7 @@
 
 .profile-page__header p,
 .profile-hint,
-.profile-card__header p,
-.profile-modal__header p {
+.profile-card__header p {
   color: var(--ds-color-text-secondary);
   font-size: var(--ds-font-size-sm);
 }
@@ -58,14 +54,14 @@
   flex-direction: column;
   gap: var(--ds-space-4);
   padding: var(--ds-space-5);
-  border: 1px solid var(--ds-color-border);
-  border-radius: 16px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-color-card-bg);
   color: var(--ds-color-text);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .profile-card--perigo {
-  border-color: color-mix(in srgb, #ef4444 45%, transparent);
+  border-color: color-mix(in srgb, var(--ds-color-danger) 45%, transparent);
   align-items: flex-start;
 }
 
@@ -92,8 +88,8 @@
 }
 
 .profile-card--perigo .profile-card__icon {
-  color: #ef4444;
-  background: color-mix(in srgb, #ef4444 14%, transparent);
+  color: var(--ds-color-danger);
+  background: color-mix(in srgb, var(--ds-color-danger) 14%, transparent);
 }
 
 .profile-identity {
@@ -117,7 +113,7 @@
   border: 2px solid var(--ds-color-card-bg);
   border-radius: 50%;
   background: var(--ds-color-primary);
-  color: #fff;
+  color: var(--ds-color-on-solid);
   cursor: pointer;
 }
 
@@ -149,15 +145,13 @@
   color: var(--ds-color-text-secondary);
 }
 
-.profile-form,
-.profile-modal__body {
+.profile-form {
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-4);
 }
 
 .profile-row,
-.profile-pref,
 .profile-session {
   display: flex;
   align-items: center;
@@ -177,18 +171,6 @@
   color: var(--ds-color-text-secondary);
   font-size: var(--ds-font-size-sm);
   overflow-wrap: anywhere;
-}
-
-.profile-pref {
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-
-.profile-income {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 96px;
-  gap: var(--ds-space-3);
-  align-items: start;
 }
 
 .profile-progress {
@@ -223,33 +205,6 @@
   color: var(--ds-color-primary);
   font-weight: 600;
   cursor: pointer;
-}
-
-.profile-modal {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-4);
-  padding: var(--ds-space-5);
-  color: var(--ds-color-text);
-}
-
-.profile-modal__header {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--ds-space-3);
-}
-
-.profile-modal__header h2 {
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-font-size-xl);
-  font-weight: var(--ds-font-weight-bold);
-}
-
-.profile-modal__footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--ds-space-3);
 }
 
 .profile-subtitle {
@@ -305,15 +260,8 @@
 }
 
 .profile-erro {
-  color: #ef4444;
+  color: var(--ds-color-danger);
   font-size: var(--ds-font-size-sm);
-}
-
-.sidebar-user__link {
-  display: block;
-  margin-top: 4px;
-  font-size: var(--ds-font-size-sm);
-  color: var(--ds-color-primary);
 }
 
 /* ---------- Configurações ---------- */
@@ -329,11 +277,11 @@
   flex-direction: column;
   gap: var(--ds-space-3);
   padding: var(--ds-space-3) var(--ds-space-2);
-  border: 1px solid var(--ds-color-border);
-  border-radius: 18px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-color-card-bg);
   position: sticky;
   top: var(--ds-space-4);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .cfg-nav__group {
@@ -347,8 +295,6 @@
   color: var(--ds-color-text-secondary);
   font-size: var(--ds-font-size-13);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .cfg-nav__item {
@@ -361,7 +307,7 @@
   border-radius: 12px;
   color: var(--ds-color-text);
   text-decoration: none;
-  transition: background 150ms, border-color 150ms;
+  transition: background var(--ds-transition-fast), border-color var(--ds-transition-fast);
 }
 
 .cfg-nav__item:hover {
@@ -382,7 +328,7 @@
 }
 
 .cfg-nav__item[aria-current='page'] .cfg-nav__icon {
-  color: #fff;
+  color: var(--ds-color-on-solid);
   background: var(--cfg-cor);
 }
 
@@ -435,13 +381,12 @@
   padding: var(--ds-space-5);
   border: 1px solid color-mix(in srgb, var(--cfg-cor) 30%, var(--ds-color-border));
   border-radius: 18px;
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--cfg-cor) 22%, transparent), transparent 70%),
+  background: linear-gradient(120deg, color-mix(in srgb, var(--cfg-cor) 22%, transparent), transparent 70%),
     var(--ds-color-card-bg);
 }
 
 .cfg-hero .cfg-nav__icon {
-  color: #fff;
+  color: var(--ds-color-on-solid);
   background: var(--cfg-cor);
 }
 
@@ -483,15 +428,13 @@
   color: var(--ds-color-text-secondary);
   font-size: var(--ds-font-size-13);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .cfg-group__card {
   overflow: visible;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 16px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-color-card-bg);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .cfg-row {
@@ -503,7 +446,7 @@
 }
 
 .cfg-row {
-  transition: background 150ms;
+  transition: background var(--ds-transition-fast);
 }
 
 .cfg-row:hover {
@@ -567,10 +510,10 @@
   min-width: 0;
   margin: 0;
   padding: var(--ds-space-4);
-  border: 1px solid var(--ds-color-border);
   border-top: 3px solid var(--cfg-cor);
-  border-radius: 16px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-color-card-bg);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .cfg-total {
@@ -580,9 +523,9 @@
   justify-content: space-between;
   gap: var(--ds-space-3);
   padding: var(--ds-space-4) var(--ds-space-5);
-  border: 1px solid var(--ds-color-border);
-  border-radius: 16px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-color-card-bg);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .cfg-total div {
@@ -672,7 +615,7 @@
 
 .cfg-theme__preview i:first-child {
   width: 45%;
-  background: #7c3aed;
+  background: var(--ds-color-primary);
 }
 
 .cfg-theme__preview i:last-child {
@@ -680,15 +623,15 @@
 }
 
 .cfg-theme__preview--light {
-  background: #f4f4f5;
+  background: var(--ds-color-hover);
 }
 
 .cfg-theme__preview--dark {
-  background: #18181b;
+  background: var(--ds-color-card-bg);
 }
 
 .cfg-theme__preview--system {
-  background: linear-gradient(115deg, #f4f4f5 50%, #18181b 50%);
+  background: linear-gradient(115deg, var(--ds-color-hover) 50%, var(--ds-color-card-bg) 50%);
 }
 
 .cfg-theme__name {
@@ -711,7 +654,7 @@
 }
 
 .cfg-link--perigo {
-  color: #ef4444;
+  color: var(--ds-color-danger);
 }
 
 @media (max-width: 900px) {

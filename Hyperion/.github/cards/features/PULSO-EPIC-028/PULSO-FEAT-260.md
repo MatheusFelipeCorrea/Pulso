@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-260"
 title: "Desenhos e Pulsinho"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "High"
 sprint: null
@@ -31,9 +31,9 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ## ✅ Critérios de aceite
 
-- [ ] Biblioteca de desenhos
-- [ ] Pulsinho com os humores
-- [ ] Nenhuma função que existe hoje deixa de funcionar
+- [x] Biblioteca de desenhos
+- [x] Pulsinho com os humores
+- [x] Nenhuma função que existe hoje deixa de funcionar
 
 ## 🔗 Sub-issues
 
@@ -44,6 +44,7 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Desenhos, cenas e Pulsinho prontos; ver spec PULSO-FEAT-260
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

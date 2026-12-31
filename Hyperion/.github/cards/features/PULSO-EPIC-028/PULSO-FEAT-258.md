@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-258"
 title: "Componentes novos"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null
@@ -30,13 +30,13 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ## ✅ Critérios de aceite
 
-- [ ] Botões, abas, escolhas e interruptores
-- [ ] Campos de valor, texto e datas
-- [ ] Janela com capa desenhada
-- [ ] Avisos, dicas e desfazer
-- [ ] Cartões, barras e gráficos
-- [ ] Vazio, carregando, erro e sem internet
-- [ ] Nenhuma função que existe hoje deixa de funcionar
+- [x] Botões, abas, escolhas e interruptores
+- [x] Campos de valor, texto e datas
+- [x] Janela com capa desenhada
+- [x] Avisos, dicas e desfazer
+- [x] Cartões, barras e gráficos
+- [x] Vazio, carregando, erro e sem internet
+- [x] Nenhuma função que existe hoje deixa de funcionar
 
 ## 🔗 Sub-issues
 
@@ -51,6 +51,7 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Componentes redesenhados e testados; ver spec PULSO-FEAT-258
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

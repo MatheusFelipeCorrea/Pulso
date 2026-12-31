@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { Calendar, CircleDollarSign, Link2, Package, Plus, Target } from 'lucide-react'
+import { Link2, Package, Plus } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
@@ -144,8 +143,8 @@ export function LinkGoalModal({
         desenho: <Potes />,
       }}
     >
-      <form className="pp-form" onSubmit={handleSubmit} noValidate>
-        <div className="pp-form__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           <div className="pp-link-goal-item">
             <span className="pp-link-goal-item__icon" aria-hidden>
               <Package size={18} />
@@ -202,11 +201,7 @@ export function LinkGoalModal({
           {tab === GOAL_LINK_TABS.CREATE ? (
             <>
               <InputText
-                label={
-                  <FormFieldLabel icon={Target} tone="purple">
-                    Nome da meta
-                  </FormFieldLabel>
-                }
+                label="Nome da meta"
                 value={criarMeta.nome}
                 onChange={(event) =>
                   setCriarMeta((prev) => ({ ...prev, nome: event.target.value }))
@@ -214,20 +209,12 @@ export function LinkGoalModal({
                 placeholder="Ex.: Comprar notebook"
               />
               <InputMoney
-                label={
-                  <FormFieldLabel icon={CircleDollarSign} tone="green">
-                    Valor alvo
-                  </FormFieldLabel>
-                }
+                label="Valor alvo"
                 value={criarMeta.valorAlvo}
                 onChange={(valorAlvo) => setCriarMeta((prev) => ({ ...prev, valorAlvo }))}
               />
               <DatePicker
-                label={
-                  <FormFieldLabel icon={Calendar} tone="blue">
-                    Prazo
-                  </FormFieldLabel>
-                }
+                label="Prazo"
                 value={criarMeta.prazo}
                 onChange={(prazo) => setCriarMeta((prev) => ({ ...prev, prazo }))}
                 minDate={new Date()}
@@ -244,7 +231,7 @@ export function LinkGoalModal({
           {error ? <p className="pp-form__error">{error}</p> : null}
         </div>
 
-        <footer className="pp-form__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>

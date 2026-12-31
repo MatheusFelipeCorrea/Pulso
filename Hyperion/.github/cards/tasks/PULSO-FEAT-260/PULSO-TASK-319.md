@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-319"
 title: "Pulsinho com os humores"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null
@@ -31,8 +31,8 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Aparece com função: explicar, avisar ou comemorar
-- [ ] Para de se mexer com redução de movimento
+- [x] Aparece com função: explicar, avisar ou comemorar
+- [x] Para de se mexer com redução de movimento
 
 ## 🔗 Depende de
 
@@ -42,6 +42,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Desenhos, cenas e Pulsinho prontos; ver spec PULSO-FEAT-260
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

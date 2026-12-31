@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Tag } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
 import { REQUIRED_FIELD_ERROR, isRequiredValueEmpty } from '@/utils/formValidation.js'
 import { Caderno } from '@/components/illustrations/desenhos/Caderno.jsx'
 
@@ -34,7 +33,6 @@ export function TagFormModal({ open, onClose, onSubmit, submitting = false, tag 
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="category-modal category-modal--form"
       capa={{
         titulo: isEdit ? 'Editar tag' : 'Nova tag',
         texto: 'Pra filtrar e agrupar suas transações.',
@@ -42,43 +40,33 @@ export function TagFormModal({ open, onClose, onSubmit, submitting = false, tag 
         desenho: <Caderno />,
       }}
     >
-      <form className="category-form" onSubmit={handleSubmit} noValidate>
-        <div className="category-form__body">
-          <InputText
-            label={
-              <FormFieldLabel icon={Tag} tone="purple">
-                Nome
-              </FormFieldLabel>
-            }
-            value={nome}
-            onChange={(e) => {
-              const value = e.target.value
-              setNome(value)
-              if (fieldErrors.nome) {
-                setFieldErrors((prev) => {
-                  const next = { ...prev }
-                  delete next.nome
-                  return next
-                })
-              }
-            }}
-            placeholder="Ex: Viagem, Assinaturas, Mercado..."
-            required
-            error={fieldErrors.nome}
-            maxLength={40}
-            autoFocus
-          />
-        </div>
-
-        <footer className="category-form__footer">
-          <Button type="button" variant="outline" size="md" onClick={onClose} disabled={submitting}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="primary" size="md" disabled={submitting || !nome.trim()}>
-            {submitting ? 'Salvando...' : isEdit ? 'Salvar alterações' : 'Criar tag'}
-          </Button>
-        </footer>
-      </form>
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
+          <>
+            <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={submitting} disabled={!nome.trim()}>
+              {isEdit ? 'Salvar alterações' : 'Criar tag'}
+            </Button>
+          </>
+        }
+      >
+        <InputText
+          label="Nome"
+          value={nome}
+          onChange={(e) => {
+            setNome(e.target.value)
+            setFieldErrors({})
+          }}
+          placeholder="Viagem, assinaturas, mercado"
+          required
+          error={fieldErrors.nome}
+          maxLength={40}
+          autoFocus
+        />
+      </CorpoDaJanela>
     </Modal>
   )
 }

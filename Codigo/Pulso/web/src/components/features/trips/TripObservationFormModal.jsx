@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { FileText, Globe, Info, Link2, ListChecks, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Globe, Info, Plus, Trash2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { Textarea } from '@/design-system/components/inputs/Textarea/Textarea.jsx'
@@ -165,11 +164,7 @@ export function TripObservationFormModal({
           ) : null}
 
           <InputText
-            label={
-              <FormFieldLabel icon={Pencil} tone="purple">
-                Título
-              </FormFieldLabel>
-            }
+            label="Título"
             value={form.titulo}
             onChange={(event) => {
               const titulo = event.target.value.slice(0, TITLE_MAX)
@@ -189,11 +184,7 @@ export function TripObservationFormModal({
 
           <Textarea
             className="trip-observation-form__content"
-            label={
-              <FormFieldLabel icon={FileText} tone="purple">
-                Conteúdo
-              </FormFieldLabel>
-            }
+            label="Conteúdo"
             value={form.conteudo}
             onChange={(event) =>
               setForm((prev) => ({
@@ -214,9 +205,7 @@ export function TripObservationFormModal({
           </div>
 
           <section className="trip-observation-form__panel">
-            <FormFieldLabel icon={ListChecks} tone="purple">
-              Checklist (itens)
-            </FormFieldLabel>
+            <span className="ds-rotulo">Checklist (itens)</span>
 
             {form.checklist.length > 0 ? (
               <ul className="trip-observation-form__checklist">
@@ -273,9 +262,7 @@ export function TripObservationFormModal({
           </section>
 
           <section className="trip-observation-form__panel">
-            <FormFieldLabel icon={Link2} tone="purple">
-              Link útil
-            </FormFieldLabel>
+            <span className="ds-rotulo">Link útil</span>
             <InputText
               value={form.linkUrl}
               onChange={(event) =>

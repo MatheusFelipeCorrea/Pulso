@@ -149,14 +149,14 @@ export function JoinGroupModal({ open, onClose, initialCodigo = '', onJoined }) 
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="group-join-modal"
+      className="janela"
       capa={{
         titulo: 'Entrar com código',
         cor: 'indigo',
         desenho: <Pessoas />,
       }}
     >
-      <div className="group-join-modal__body">
+      <div className="janela__corpo">
         {showIdleHint ? (
           <div className="group-join-modal__idle" aria-hidden>
             <span className="group-join-modal__idle-icon">
@@ -225,7 +225,7 @@ export function JoinGroupModal({ open, onClose, initialCodigo = '', onJoined }) 
         ) : null}
       </div>
 
-      <footer className="group-join-modal__footer">
+      <footer className="janela__rodape">
         <Button
           type="button"
           variant="primary"

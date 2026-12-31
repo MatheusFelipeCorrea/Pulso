@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-318"
 title: "Biblioteca de desenhos"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "High"
 sprint: null
@@ -34,8 +34,8 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Desenho decorativo é ignorado pelo leitor de tela
-- [ ] Fica bom em fundo claro e escuro
+- [x] Desenho decorativo é ignorado pelo leitor de tela
+- [x] Fica bom em fundo claro e escuro
 
 ## 🔗 Depende de
 
@@ -45,6 +45,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Desenhos, cenas e Pulsinho prontos; ver spec PULSO-FEAT-260
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

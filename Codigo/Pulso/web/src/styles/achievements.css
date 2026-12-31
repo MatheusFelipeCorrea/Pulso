@@ -258,8 +258,7 @@
 .ach-botao-texto:focus-visible,
 .ach-conquista:focus-visible,
 .ach-resumo__badge:focus-visible,
-.ach-faixa:focus-visible,
-.ach-modal__fechar:focus-visible {
+.ach-faixa:focus-visible {
   outline: 2px solid var(--ds-color-primary);
   outline-offset: 2px;
 }
@@ -1161,38 +1160,6 @@
   background: var(--ach-amber);
 }
 
-/* ---------- Ranking ---------- */
-
-.ach-segmento {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: var(--ds-radius-full);
-  background: var(--ds-color-surface);
-  border: 1px solid var(--ds-color-border);
-}
-
-.ach-segmento button {
-  padding: 4px 12px;
-  border: 0;
-  border-radius: var(--ds-radius-full);
-  background: none;
-  font: inherit;
-  font-size: var(--ds-font-size-xs);
-  font-weight: var(--ds-font-weight-semibold);
-  color: var(--ds-color-text-muted);
-  cursor: pointer;
-}
-
-.ach-segmento button[aria-pressed='true'] {
-  background: var(--ds-color-primary);
-  color: #fff;
-}
-
-.ach-segmento button:focus-visible {
-  outline: 2px solid var(--ds-color-primary);
-  outline-offset: 2px;
-}
-
 .ach-ranking__corpo {
   display: flex;
   flex-direction: column;
@@ -1699,42 +1666,6 @@
   overflow: hidden;
 }
 
-.ach-modal__cabecalho {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--ds-space-3);
-  padding: var(--ds-space-5) var(--ds-space-6) var(--ds-space-3);
-  border-bottom: 1px solid var(--ds-color-border);
-}
-
-.ach-modal__titulo {
-  margin: 0;
-  font-size: var(--ds-font-size-lg);
-  font-weight: var(--ds-font-weight-bold);
-  color: var(--ds-color-text);
-}
-
-.ach-modal__sub {
-  margin: 2px 0 0;
-  font-size: var(--ds-font-size-sm);
-  color: var(--ds-color-text-muted);
-}
-
-.ach-modal__fechar {
-  display: inline-flex;
-  padding: 6px;
-  border: 0;
-  border-radius: var(--ds-radius-full);
-  background: none;
-  color: var(--ds-color-text-muted);
-  cursor: pointer;
-}
-
-.ach-modal__fechar:hover {
-  background: var(--ds-color-hover);
-}
-
 .ach-modal__corpo {
   flex: 1;
   overflow-y: auto;
@@ -1814,8 +1745,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ach-modal__corpo,
-  .ach-modal__cabecalho {
+  .ach-modal__corpo {
     padding-inline: var(--ds-space-4);
   }
 }

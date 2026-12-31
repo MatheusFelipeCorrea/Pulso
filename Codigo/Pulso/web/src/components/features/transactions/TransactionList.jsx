@@ -1,162 +1,169 @@
-import { format, parseISO } from 'date-fns'
+import { useMemo } from 'react'
+import { endOfWeek, format, isSameDay, isSameWeek, parseISO, startOfWeek, subWeeks } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { ArrowLeftRight, Pencil, RefreshCw, Trash2 } from 'lucide-react'
-import { PulsoBadge } from '@/components/badges/PulsoBadge.jsx'
-import { badgeKindFromRecurso } from '@/components/badges/enumMappers'
-import { getBadgeDefinition } from '@/components/badges/badgeCatalog.js'
+import { ArrowLeftRight, RefreshCw } from 'lucide-react'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
-import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
 import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
 import { cn } from '@/design-system/utils/cn.js'
 import { isAjusteSaldoImportacao } from '@/utils/importBeneficioUtils.js'
+import { getResourceConfig } from '@/components/tela/recursos.js'
 
-function groupByDate(transacoes) {
-  const groups = new Map()
+const SEGUNDA = { weekStartsOn: 1 }
+const gastos = (lista) => lista.reduce((s, t) => s + (t.tipo === 'DESPESA' ? Number(t.valor) : 0), 0)
 
-  for (const tx of transacoes) {
-    const key = format(parseISO(tx.data), 'yyyy-MM-dd')
-    if (!groups.has(key)) groups.set(key, [])
-    groups.get(key).push(tx)
-  }
-
-  return [...groups.entries()].map(([key, items]) => ({
-    key,
-    label: format(parseISO(`${key}T12:00:00`), "d 'de' MMMM 'de' yyyy", { locale: ptBR }),
-    items,
-  }))
+function nomeDaSemana(data, hoje) {
+  if (isSameWeek(data, hoje, SEGUNDA)) return 'Esta semana'
+  if (isSameWeek(data, subWeeks(hoje, 1), SEGUNDA)) return 'Semana passada'
+  const inicio = startOfWeek(data, SEGUNDA)
+  const fim = endOfWeek(data, SEGUNDA)
+  const mesmoMes = inicio.getMonth() === fim.getMonth()
+  return `${format(inicio, mesmoMes ? 'd' : "d 'de' MMMM", { locale: ptBR })} a ${format(fim, "d 'de' MMMM", { locale: ptBR })}`
 }
 
-function TransactionRow({ transacao, onEdit, onDelete }) {
-  const isReceita = transacao.tipo === 'RECEITA'
-  const isTransferencia = transacao.tipo === 'TRANSFERENCIA'
-  const isAjuste = isAjusteSaldoImportacao(transacao.descricao)
-  const recursoKind = badgeKindFromRecurso(transacao.recurso)
-  const categoriaIcon = resolveBadgeIcon(transacao.categoria?.icone ?? 'Tag', { size: 18 })
+/** Junta em semanas (de segunda a domingo) e, dentro delas, em dias. */
+// eslint-disable-next-line react-refresh/only-export-components -- função pura testada junto do componente
+export function agruparPorSemana(transacoes, hoje = new Date()) {
+  const semanas = new Map()
+  for (const tx of transacoes) {
+    const data = parseISO(tx.data)
+    const chave = format(startOfWeek(data, SEGUNDA), 'yyyy-MM-dd')
+    if (!semanas.has(chave)) semanas.set(chave, { chave, nome: nomeDaSemana(data, hoje), dias: new Map() })
+    const { dias } = semanas.get(chave)
+    const dia = format(data, 'yyyy-MM-dd')
+    if (!dias.has(dia)) dias.set(dia, { chave: dia, data, itens: [] })
+    dias.get(dia).itens.push(tx)
+  }
+  return [...semanas.values()].map((s) => {
+    const dias = [...s.dias.values()].map((d) => ({ ...d, saiu: gastos(d.itens) }))
+    return { ...s, dias, saiu: dias.reduce((t, d) => t + d.saiu, 0) }
+  })
+}
 
-  const recursoOrigemLabel = getBadgeDefinition(recursoKind)?.label ?? transacao.recurso
-  const recursoDestinoLabel =
-    getBadgeDefinition(badgeKindFromRecurso(transacao.recursoDestino))?.label ?? transacao.recursoDestino
-
+function Item({ transacao: tx, onEdit }) {
+  const receita = tx.tipo === 'RECEITA'
+  const transferencia = tx.tipo === 'TRANSFERENCIA'
+  const { label, icon: Icone, cor } = getResourceConfig(tx.recurso)
+  const destino = tx.recursoDestino ? getResourceConfig(tx.recursoDestino).label : null
+  const valor = formatCurrency(Number(tx.valor))
+  const nome = tx.descricao || (transferencia ? `${label} para ${destino}` : tx.categoria?.nome)
   return (
-    <div className="tx-item">
-      <div
-        className="tx-item__icon"
-        style={
-          isTransferencia
-            ? { backgroundColor: 'color-mix(in srgb, #3B82F6 18%, transparent)', color: '#3B82F6' }
-            : {
-                backgroundColor: `color-mix(in srgb, ${transacao.categoria?.cor ?? '#7C3AED'} 18%, transparent)`,
-                color: transacao.categoria?.cor ?? '#7C3AED',
-              }
-        }
-      >
-        {isTransferencia ? <ArrowLeftRight size={18} /> : categoriaIcon}
-      </div>
-
-      <div className="tx-item__body">
-        <div className="tx-item__main">
-          <p className="tx-item__title">
-            {transacao.descricao ||
-              (isTransferencia ? `${recursoOrigemLabel} → ${recursoDestinoLabel}` : transacao.categoria?.nome)}
-          </p>
-          {isAjuste ? (
-            <p className="tx-item__hint">Não entra no resumo do período — só concilia o saldo da carteira</p>
+    <li>
+      <button type="button" className="linha" onClick={() => onEdit?.(tx)}>
+        <Tile cor={transferencia ? 'azul' : (tx.categoria?.cor ?? 'roxo')}>
+          {transferencia ? <ArrowLeftRight size={18} /> : resolveBadgeIcon(tx.categoria?.icone ?? 'Tag', { size: 18 })}
+        </Tile>
+        <span className="linha__texto">
+          <span className="linha__nome">
+            {nome}
+            {tx.recorrente || tx.paiId ? (
+              <RefreshCw className="tx-repete" size={14} aria-label="Se repete" role="img" />
+            ) : null}
+          </span>
+          <span className="linha__apoio tx-recurso" style={{ color: `var(--ds-mod-${cor})` }}>
+            <Icone size={14} aria-hidden="true" />
+            {transferencia ? `${label} para ${destino}` : label}
+          </span>
+          {isAjusteSaldoImportacao(tx.descricao) ? (
+            <span className="linha__apoio">Só acerta o saldo, não entra no resumo</span>
           ) : null}
-          {recursoKind ? (
-            <div className="tx-item__badge">
-              <PulsoBadge kind={recursoKind} size="sm" />
-            </div>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="tx-item__aside">
-        <p
-          className={cn(
-            'tx-item__amount',
-            isTransferencia
-              ? 'tx-item__amount--transfer'
-              : isReceita
-                ? 'tx-item__amount--income'
-                : 'tx-item__amount--expense'
-          )}
-        >
-          {isTransferencia ? '' : isReceita ? '+' : '-'} {formatCurrency(Number(transacao.valor))}
-        </p>
-
-        <div className="tx-item__actions">
-          {transacao.recorrente || transacao.paiId ? (
-            <Tooltip content="Transação recorrente">
-              <span className="tx-item__recurring" aria-label="Transação recorrente">
-                <RefreshCw size={14} />
-              </span>
-            </Tooltip>
-          ) : null}
-          <IconButton
-            variant="ghost"
-            size="sm"
-            ariaLabel="Editar transação"
-            icon={<Pencil size={16} />}
-            onClick={() => onEdit?.(transacao)}
-          />
-          <IconButton
-            variant="ghost"
-            size="sm"
-            ariaLabel="Excluir transação"
-            icon={<Trash2 size={16} className="text-[var(--ds-color-danger)]" />}
-            onClick={() => onDelete?.(transacao)}
-          />
-        </div>
-      </div>
-    </div>
+        </span>
+        <span className={cn('linha__valor', receita && 'linha__valor--entrou')}>
+          {transferencia ? valor : `${receita ? '+' : '−'} ${valor}`}
+        </span>
+        <span className="sr-only">, abrir pra editar ou excluir</span>
+      </button>
+    </li>
   )
 }
 
-export function TransactionList({ transacoes = [], loading, onEdit, onDelete }) {
-  // Só troca a lista por um spinner de tela cheia quando ainda não há nada pra mostrar
-  // (primeira carga). Trocar de página/filtro com uma lista já visível apenas esmaece
-  // o conteúdo — substituir tudo por um spinner solto encolhe a altura da página e
-  // faz o navegador "pular" o scroll para o topo.
+function Dia({ dia, hoje, ...acoes }) {
+  const eHoje = isSameDay(dia.data, hoje)
+  return (
+    <article className={cn('ds-card tx-dia', eHoje && 'tx-dia--hoje')}>
+      <header>
+        <b aria-hidden="true">{format(dia.data, 'd')}</b>
+        <h3>
+          <span className="sr-only">{format(dia.data, "d 'de' MMMM, ", { locale: ptBR })}</span>
+          {eHoje ? 'hoje' : format(dia.data, 'EEEE', { locale: ptBR })}
+        </h3>
+        {dia.itens.length > 1 && dia.saiu ? <span>− {formatCurrency(dia.saiu)}</span> : null}
+      </header>
+      <ul>
+        {dia.itens.map((tx) => (
+          <Item key={tx.id} transacao={tx} {...acoes} />
+        ))}
+      </ul>
+    </article>
+  )
+}
+
+export function TransactionList({
+  transacoes = [],
+  loading,
+  filtrada,
+  onEdit,
+  onNova,
+  onLimpar,
+  temMais,
+  onMais,
+  buscandoMais,
+}) {
+  const hoje = useMemo(() => new Date(), [])
+  const semanas = useMemo(() => agruparPorSemana(transacoes, hoje), [transacoes, hoje])
+
   if (loading && !transacoes.length) {
     return (
-      <div className="tx-list__loading" aria-busy="true">
-        <SpinnerDots center label="Carregando transações..." />
+      <div className="tx-dias" aria-busy="true" aria-label="Carregando transações">
+        {[1, 2, 3].map((i) => (
+          <Skeleton key={i} variant="card" height={170} />
+        ))}
       </div>
     )
   }
 
   if (!transacoes.length) {
-    return (
+    return filtrada ? (
       <EmptyState
-        title="Nenhuma transação encontrada"
-        description="Comece registrando uma!"
-        className="tx-list__empty"
+        title="Nada com esses filtros"
+        description="Tenta outro período ou tira um filtro."
+        action={{ label: 'Limpar filtros', onClick: onLimpar }}
+      />
+    ) : (
+      <EmptyState
+        title="Nada anotado neste mês"
+        description="Lança a primeira, leva uns segundos."
+        action={{ label: 'Nova transação', onClick: onNova }}
       />
     )
   }
 
-  const groups = groupByDate(transacoes)
-
   return (
-    <div className={cn('tx-list', loading && 'tx-list--refreshing')} aria-busy={loading || undefined}>
-      {groups.map((group) => (
-        <section key={group.key} className="tx-list__group">
-          <h3 className="tx-list__date">{group.label}</h3>
-          <div className="tx-list__items">
-            {group.items.map((tx) => (
-              <TransactionRow
-                key={tx.id}
-                transacao={tx}
-                onEdit={onEdit}
-                onDelete={onDelete}
-              />
+    <div className={cn('tx-semanas', loading && 'tx-semanas--trocando')} aria-busy={loading || undefined}>
+      {semanas.map((semana, i) => (
+        <section key={semana.chave} className="tx-semana">
+          <header>
+            <h2 className="titulo-parte">{semana.nome}</h2>
+            {/* a última semana pode estar pela metade enquanto há mais para buscar */}
+            {semana.saiu && !(temMais && i === semanas.length - 1) ? (
+              <span>Saiu {formatCurrency(semana.saiu)}</span>
+            ) : null}
+          </header>
+          <div className="tx-dias">
+            {semana.dias.map((dia) => (
+              <Dia key={dia.chave} dia={dia} hoje={hoje} onEdit={onEdit} />
             ))}
           </div>
         </section>
       ))}
+      {temMais ? (
+        <Button variant="secondary" fullWidth loading={buscandoMais} onClick={onMais}>
+          Ver mais
+        </Button>
+      ) : null}
     </div>
   )
 }

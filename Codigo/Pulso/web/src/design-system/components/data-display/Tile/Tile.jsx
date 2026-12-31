@@ -7,7 +7,7 @@ import { cn } from '../../../utils/cn.js'
  */
 export const Tile = ({ cor = 'roxo', estilo = 'suave', tamanho = 40, children, className }) => {
   const doModulo = /^[a-z]+$/.test(cor)
-  const valor = doModulo ? `var(--ds-mod-${cor}${estilo === 'cheio' ? '-solid' : ''})` : cor
+  const valor = doModulo ? `var(--ds-mod-${cor}${estilo === 'cheio' ? '-solid' : ''})` : estilo === 'cheio' ? cor : `color-mix(in srgb, ${cor} 76%, var(--ds-color-text))`
   return (
     <span
       aria-hidden="true"

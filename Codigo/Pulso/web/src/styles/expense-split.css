@@ -67,9 +67,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 16px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-color-modal-bg);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .expense-split-summary__card {
@@ -77,9 +77,9 @@
   align-items: center;
   gap: 14px;
   padding: 20px 22px;
-  border-radius: 16px;
-  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-color-modal-bg);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .expense-split-summary__icon {
@@ -93,13 +93,13 @@
 }
 
 .expense-split-summary__card--receive .expense-split-summary__icon {
-  color: #16a34a;
-  background: color-mix(in srgb, #22c55e 14%, transparent);
+  color: var(--ds-color-success);
+  background: color-mix(in srgb, var(--ds-color-success) 14%, transparent);
 }
 
 .expense-split-summary__card--pay .expense-split-summary__icon {
-  color: #dc2626;
-  background: color-mix(in srgb, #ef4444 14%, transparent);
+  color: var(--ds-color-danger);
+  background: color-mix(in srgb, var(--ds-color-danger) 14%, transparent);
 }
 
 .expense-split-summary__card--saldo .expense-split-summary__icon {
@@ -139,10 +139,10 @@
   flex-direction: column;
   gap: 14px;
   padding: 18px;
-  border: 1px solid var(--ds-color-border);
-  border-radius: 16px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-color-modal-bg);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--ds-transition-fast), box-shadow var(--ds-transition-fast);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .expense-split-card:hover {
@@ -256,7 +256,7 @@
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--ds-color-primary), var(--ds-color-success));
-  transition: width 0.3s ease;
+  transition: width var(--ds-transition-fast);
 }
 
 .expense-split-card__participants {
@@ -275,7 +275,7 @@
   padding: 8px 6px 8px 10px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--ds-color-border) 22%, transparent);
-  transition: background 0.15s ease;
+  transition: background var(--ds-transition-fast);
 }
 
 .expense-split-card__participant:hover {
@@ -341,7 +341,7 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background var(--ds-transition-fast), border-color var(--ds-transition-fast);
 }
 
 .expense-split-card__details-btn:hover {
@@ -368,7 +368,7 @@
   background: transparent;
   color: var(--ds-color-text-secondary);
   cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  transition: color var(--ds-transition-fast), background var(--ds-transition-fast), border-color var(--ds-transition-fast);
 }
 
 .expense-split-card__action--remind {
@@ -376,7 +376,7 @@
 }
 
 .expense-split-card__action--delete {
-  --action-color: #ef4444;
+  --action-color: var(--ds-color-danger);
 }
 
 .expense-split-card__action:hover {
@@ -415,7 +415,7 @@
 }
 
 .expense-split-history__chevron {
-  transition: transform 160ms ease;
+  transition: transform var(--ds-transition-fast);
   color: var(--ds-color-text-secondary);
 }
 
@@ -491,32 +491,6 @@
   padding: 0;
 }
 
-.expense-split-form {
-  display: flex;
-  flex-direction: column;
-  max-height: inherit;
-  overflow: hidden;
-}
-
-.expense-split-form__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-shrink: 0;
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--ds-color-border);
-}
-
-.expense-split-form__body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 20px 24px;
-}
-
 .expense-split-form__row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -533,8 +507,6 @@
   font-size: var(--ds-font-size-13);
   font-weight: 700;
   color: var(--ds-color-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
 }
 
 .expense-split-form__section-heading {
@@ -593,7 +565,7 @@
 }
 
 .expense-split-form__payer-icon {
-  color: #16a34a;
+  color: var(--ds-color-success);
 }
 
 .expense-split-form__payer-input {
@@ -665,7 +637,7 @@
 }
 
 .expense-split-form__formula strong {
-  color: #16a34a;
+  color: var(--ds-color-success);
 }
 
 .expense-split-form__divider {
@@ -720,7 +692,7 @@
 }
 
 .expense-split-form__preview-value {
-  color: #16a34a;
+  color: var(--ds-color-success);
 }
 
 .expense-split-form__preview-note {
@@ -740,15 +712,6 @@
   color: var(--ds-color-danger);
 }
 
-.expense-split-form__footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  flex-shrink: 0;
-  padding: 16px 24px;
-  border-top: 1px solid var(--ds-color-border);
-}
-
 /* ── Modal "Lembrar de Cobrar" ─────────────────────────────── */
 
 .expense-split-reminder-modal {
@@ -757,39 +720,6 @@
   max-height: calc(100vh - 2rem);
   overflow: hidden;
   padding: 0;
-}
-
-.expense-split-reminder {
-  display: flex;
-  flex-direction: column;
-  max-height: inherit;
-  overflow: hidden;
-}
-
-.expense-split-reminder__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-shrink: 0;
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--ds-color-border);
-}
-
-.expense-split-reminder__header h2 {
-  margin: 0;
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-font-size-21);
-  font-weight: 700;
-}
-
-.expense-split-reminder__body {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 20px 24px;
 }
 
 .expense-split-reminder__card {
@@ -868,7 +798,7 @@
 }
 
 .expense-split-reminder__pending-icon {
-  color: #ca8a04;
+  color: var(--ds-color-warning);
   flex-shrink: 0;
 }
 
@@ -945,11 +875,6 @@
   font-weight: 600;
 }
 
-.expense-split-reminder__section > .ds-form-field-label {
-  display: inline-flex;
-  margin-bottom: 8px;
-}
-
 .expense-split-reminder__google-preview {
   margin: 10px 0 0;
   padding: 10px 12px;
@@ -991,11 +916,11 @@
 }
 
 .expense-split-reminder__preview-icon--yellow {
-  color: #ca8a04;
+  color: var(--ds-color-warning);
 }
 
 .expense-split-reminder__preview-icon--green {
-  color: #16a34a;
+  color: var(--ds-color-success);
 }
 
 .expense-split-reminder__preview-icon--blue {
@@ -1003,24 +928,15 @@
 }
 
 .expense-split-reminder__preview-yellow {
-  color: #ca8a04;
+  color: var(--ds-color-warning);
 }
 
 .expense-split-reminder__preview-green {
-  color: #16a34a;
+  color: var(--ds-color-success);
 }
 
 .expense-split-reminder__preview-blue {
   color: var(--ds-color-info);
-}
-
-.expense-split-reminder__footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  flex-shrink: 0;
-  padding: 16px 24px;
-  border-top: 1px solid var(--ds-color-border);
 }
 
 @media (max-width: 900px) {
@@ -1058,14 +974,12 @@
     width: 100%;
   }
 
-  .expense-split-card__footer,
-  .expense-split-reminder__footer {
+  .expense-split-card__footer {
     flex-direction: column-reverse;
     align-items: stretch;
   }
 
-  .expense-split-card__footer > *,
-  .expense-split-reminder__footer > * {
+  .expense-split-card__footer > * {
     width: 100%;
   }
 }

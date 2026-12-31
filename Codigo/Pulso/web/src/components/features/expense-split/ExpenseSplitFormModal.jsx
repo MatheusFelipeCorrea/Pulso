@@ -1,8 +1,7 @@
 import { parseDateOnly, toDateOnly } from '@/utils/dateOnly.js'
 import { useEffect, useMemo, useState } from 'react'
-import { Calculator, Calendar, Check, CircleDollarSign, Folder, Info, Pencil, Plus, User, Users, X } from 'lucide-react'
+import { Calculator, Check, Info, Plus, User, Users, X } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { RadioIndicator } from '@/design-system/components/forms/Radio/RadioIndicator.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
@@ -195,32 +194,32 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
         desenho: <Acerto />,
       }}
     >
-      <form className="expense-split-form" onSubmit={handleSubmit} noValidate>
-        <div className="expense-split-form__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           <section className="expense-split-form__section">
             <h3>1. Dados da despesa</h3>
             <div className="expense-split-form__row">
               <InputText
-                label={<FormFieldLabel icon={Pencil}>Descrição</FormFieldLabel>}
+                label="Descrição"
                 placeholder="Ex: Jantar no Outback"
                 value={form.titulo}
                 onChange={(e) => setForm((prev) => ({ ...prev, titulo: e.target.value }))}
               />
               <InputMoney
-                label={<FormFieldLabel icon={CircleDollarSign}>Valor total</FormFieldLabel>}
+                label="Valor total"
                 value={form.valorTotal}
                 onChange={(valor) => setForm((prev) => ({ ...prev, valorTotal: valor }))}
               />
             </div>
             <div className="expense-split-form__row">
               <DatePicker
-                label={<FormFieldLabel icon={Calendar}>Data</FormFieldLabel>}
+                label="Data"
                 value={form.data}
                 onChange={(valor) => setForm((prev) => ({ ...prev, data: valor }))}
                 maxDate={new Date()}
               />
               <Select
-                label={<FormFieldLabel icon={Folder}>Categoria</FormFieldLabel>}
+                label="Categoria"
                 value={categoriaIdAtual}
                 onChange={(valor) => setForm((prev) => ({ ...prev, categoriaId: valor }))}
                 options={categoriaOptions}
@@ -399,7 +398,7 @@ export function ExpenseSplitFormModal({ open, onClose, onSubmit, submitting = fa
           {error ? <p className="expense-split-form__error">{error}</p> : null}
         </div>
 
-        <footer className="expense-split-form__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>

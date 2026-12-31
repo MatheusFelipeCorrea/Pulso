@@ -1,147 +1,76 @@
 import { Link } from 'react-router-dom'
-import { formatPercent } from '@/utils/formatPercent.js'
-import { ArrowDown, ArrowLeftRight, ArrowUp, Bot, List } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, List } from 'lucide-react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { formatPercent } from '@/utils/formatPercent.js'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
 
-const METRIC_ICONS = {
-  green: ArrowUp,
-  red: ArrowDown,
-  purple: ArrowLeftRight,
-  blue: List,
-}
-
-function normalizeVariacao(variacao) {
-  if (variacao?.tipo) return variacao
-  if (variacao == null || Number.isNaN(variacao)) return null
-  if (typeof variacao === 'number') {
-    if (variacao === 0) return { tipo: 'igual' }
-    return { tipo: 'percentual', valor: variacao }
-  }
-  return null
-}
-
-function formatVariacao(variacao) {
-  const normalized = normalizeVariacao(variacao)
-  if (!normalized?.tipo) return null
-
-  switch (normalized.tipo) {
+/** Comparação com o mês anterior, do jeito que a API manda. */
+// eslint-disable-next-line react-refresh/only-export-components -- função pura testada junto do componente
+export function textoDaVariacao(variacao) {
+  const v = typeof variacao === 'number' ? { tipo: variacao ? 'percentual' : 'igual', valor: variacao } : variacao
+  const mais = v?.valor > 0
+  switch (v?.tipo) {
     case 'igual':
-      return { text: 'Igual ao mês anterior', neutral: true }
+      return 'igual ao mês anterior'
     case 'sem_base':
-      return { text: 'Sem lançamentos no mês anterior', neutral: true }
+      return 'nada no mês anterior'
     case 'valor_novo':
-      return {
-        text: `↑ ${formatCurrency(normalized.valor)} vs mês anterior`,
-        positivo: normalized.valor > 0,
-      }
-    case 'percentual': {
-      const positivo = normalized.valor > 0
-      return {
-        text: `${positivo ? '↑' : '↓'} ${formatPercent(Math.abs(normalized.valor))} vs mês anterior`,
-        positivo,
-      }
-    }
-    case 'contagem': {
-      const positivo = normalized.valor > 0
-      return {
-        text: positivo
-          ? `↑ ${normalized.valor} a mais que mês anterior`
-          : `↓ ${Math.abs(normalized.valor)} a menos que mês anterior`,
-        positivo,
-      }
-    }
+      return `${formatCurrency(v.valor)} a mais que antes`
+    case 'percentual':
+      return `${formatPercent(Math.abs(v.valor))} ${mais ? 'a mais' : 'a menos'} que antes`
+    case 'contagem':
+      return `${Math.abs(v.valor)} ${mais ? 'a mais' : 'a menos'} que antes`
     default:
       return null
   }
 }
 
-function MetricCell({ label, value, variacao, tone }) {
-  const Icon = METRIC_ICONS[tone]
-  const delta = formatVariacao(variacao)
-
-  return (
-    <div className={`calendar-insight__metric calendar-insight__metric--${tone}`}>
-      <div className="calendar-insight__metric-head">
-        <div className="calendar-insight__metric-icon" aria-hidden>
-          <Icon size={16} strokeWidth={2.25} />
-        </div>
-        <p className="calendar-insight__metric-label">{label}</p>
-      </div>
-      <p className="calendar-insight__metric-value">{value}</p>
-      {delta ? (
-        <span
-          className={`calendar-insight__metric-delta${
-            delta.neutral ? ' calendar-insight__metric-delta--neutral' : ''
-          }`}
-        >
-          {delta.text}
-        </span>
-      ) : null}
-    </div>
-  )
-}
-
 export function CalendarInsightCard({ resumo, loading, monthDate }) {
-  const tituloMes = monthDate
-    ? format(monthDate, 'MMMM/yyyy', { locale: ptBR }).replace(/^\w/, (c) => c.toUpperCase())
-    : ''
-
-  if (loading) {
-    return (
-      <section className="calendar-insight calendar-insight--loading">
-        <SpinnerDots center label="Carregando resumo..." />
-      </section>
-    )
-  }
-
+  if (loading && !resumo) return <Skeleton variant="card" height={150} />
+  const mes = monthDate ? format(monthDate, 'MMMM', { locale: ptBR }) : 'mês'
+  const numeros = [
+    {
+      nome: 'Entrou',
+      valor: formatCurrency(resumo?.receitasTotal ?? 0),
+      v: resumo?.variacaoReceitas,
+      Icone: ArrowDownLeft,
+      tom: 'entrou',
+    },
+    {
+      nome: 'Saiu',
+      valor: formatCurrency(resumo?.despesasTotal ?? 0),
+      v: resumo?.variacaoDespesas,
+      Icone: ArrowUpRight,
+      tom: 'saiu',
+    },
+    { nome: 'Transações', valor: resumo?.totalTransacoes ?? 0, v: resumo?.variacaoTransacoes, Icone: List },
+  ]
   return (
-    <section className="calendar-insight">
-      <header className="calendar-insight__header">
-        <h2>Resumo de {tituloMes}</h2>
-        <span className="calendar-insight__mascot" aria-hidden>
-          <Bot size={28} strokeWidth={1.75} />
-        </span>
-      </header>
-
-      <div className="calendar-insight__ai-slot">
-        <p className="calendar-insight__ai-placeholder">
-          <Link to="/insights">
-            <strong>Ver os insights do mês</strong>
-          </Link>
-          : para onde o dinheiro foi e o que dá para ajustar.
-        </p>
+    <section className="heroi cal-resumo" aria-label={`Resumo de ${mes}`}>
+      <div>
+        <p className="heroi__rotulo">Resultado de {mes}</p>
+        <p className="heroi__valor">{formatCurrency(resumo?.saldo ?? 0)}</p>
+        <p className="heroi__apoio">{textoDaVariacao(resumo?.variacaoSaldo)}</p>
       </div>
-
-      <div className="calendar-insight__metrics">
-        <MetricCell
-          label="Receitas"
-          value={formatCurrency(resumo?.receitasTotal ?? 0)}
-          variacao={resumo?.variacaoReceitas}
-          tone="green"
-        />
-        <MetricCell
-          label="Despesas"
-          value={formatCurrency(resumo?.despesasTotal ?? 0)}
-          variacao={resumo?.variacaoDespesas}
-          tone="red"
-        />
-        <MetricCell
-          label="Resultado"
-          value={formatCurrency(resumo?.saldo ?? 0)}
-          variacao={resumo?.variacaoSaldo}
-          tone="purple"
-        />
-        <MetricCell
-          label="Transações"
-          value={resumo?.totalTransacoes ?? 0}
-          variacao={resumo?.variacaoTransacoes}
-          tone="blue"
-        />
+      <div className="heroi__numeros">
+        {numeros.map(({ nome, valor, v, Icone, tom }) => (
+          <div key={nome} className="numero">
+            <span className={`numero__icone${tom ? ` numero__icone--${tom}` : ''}`} aria-hidden="true">
+              <Icone size={19} />
+            </span>
+            <span>
+              <small>{nome}</small>
+              <strong>{valor}</strong>
+              <small>{textoDaVariacao(v)}</small>
+            </span>
+          </div>
+        ))}
       </div>
-
+      <Link to="/insights" className="btn-heroi">
+        Ver os insights do mês
+      </Link>
     </section>
   )
 }

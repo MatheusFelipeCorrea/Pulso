@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Layers, Pencil, Plus, Sparkles, Tag, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
-import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
+import { Linha } from '@/components/tela/Linha.jsx'
 import { ConfirmModal } from '@/design-system/components/overlays/Modal/ConfirmModal.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
@@ -90,88 +94,59 @@ export function TagManageModal({ open, onClose, onChanged }) {
         isOpen={open}
         onClose={onClose}
         size="lg"
-        className="category-modal category-modal--manage"
         capa={{
           titulo: 'Tags',
-          texto: 'Organize transações com etiquetas personalizadas.',
+          texto: 'Etiquetas pra juntar transações do seu jeito.',
           cor: 'ciano',
           desenho: <Caderno />,
         }}
       >
-        <div className="category-manage">
-          <div className="category-manage__body">
-            {loading ? (
-              <div className="category-manage__loading">
-                <SpinnerDots label="Carregando tags..." />
-              </div>
-            ) : tags.length === 0 ? (
-              <div className="category-manage__empty">
-                <span className="category-manage__empty-icon" aria-hidden>
-                  <Sparkles size={28} />
-                </span>
-                <h3>Nenhuma tag ainda</h3>
-                <p>Crie tags para filtrar e agrupar transações rapidamente.</p>
-                <Button type="button" variant="primary" size="md" leftIcon={<Plus size={18} />} onClick={abrirNova}>
-                  Criar primeira tag
-                </Button>
-              </div>
-            ) : (
-              <>
-                <div className="category-manage__toolbar">
-                  <span className="category-manage__count">
-                    <Layers size={15} aria-hidden />
-                    {tags.length} tag{tags.length === 1 ? '' : 's'}
-                  </span>
-                  <Button type="button" variant="primary" size="sm" leftIcon={<Plus size={16} />} onClick={abrirNova}>
-                    Nova tag
-                  </Button>
-                </div>
-
-                <ul className="category-manage__list">
-                  {tags.map((item) => {
-                    const cor = item.cor || TAG_COLOR
-                    return (
-                      <li key={item.id} className="category-manage__item">
-                        <span
-                          className="category-manage__item-icon"
-                          style={{
-                            color: cor,
-                            background: `color-mix(in srgb, ${cor} 16%, transparent)`,
-                            borderColor: `color-mix(in srgb, ${cor} 28%, transparent)`,
-                          }}
-                        >
-                          {resolveBadgeIcon(item.icone ?? 'Tag', { size: 18 })}
-                        </span>
-                        <div className="category-manage__item-body">
-                          <strong>{item.nome}</strong>
-                        </div>
-                        <div className="category-manage__item-actions">
-                          <IconButton
-                            variant="ghost"
-                            size="sm"
-                            ariaLabel={`Editar ${item.nome}`}
-                            icon={<Pencil size={16} />}
-                            onClick={() => {
-                              setEditing(item)
-                              setFormOpen(true)
-                            }}
-                          />
-                          <IconButton
-                            variant="ghost"
-                            size="sm"
-                            ariaLabel={`Excluir ${item.nome}`}
-                            icon={<Trash2 size={16} />}
-                            onClick={() => setDeleteTarget(item)}
-                          />
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </>
-            )}
-          </div>
-        </div>
+        <CorpoDaJanela
+          rodape={
+            tags.length ? (
+              <Button leftIcon={<Plus size={18} />} onClick={abrirNova}>
+                Nova tag
+              </Button>
+            ) : null
+          }
+        >
+          {loading ? (
+            [1, 2, 3].map((i) => <Skeleton key={i} height={58} />)
+          ) : tags.length === 0 ? (
+            <EmptyState
+              title="Nenhuma tag ainda"
+              description="Servem pra juntar e achar transações rapidinho."
+              action={{ label: 'Criar primeira tag', onClick: abrirNova }}
+            />
+          ) : (
+            <ul>
+              {tags.map((item) => (
+                <Linha
+                  key={item.id}
+                  as="li"
+                  icone={<Tile cor={item.cor || TAG_COLOR}>{resolveBadgeIcon(item.icone ?? 'Tag', { size: 18 })}</Tile>}
+                  nome={item.nome}
+                >
+                  <IconButton
+                    variant="ghost"
+                    ariaLabel={`Editar ${item.nome}`}
+                    icon={<Pencil size={18} />}
+                    onClick={() => {
+                      setEditing(item)
+                      setFormOpen(true)
+                    }}
+                  />
+                  <IconButton
+                    variant="ghost"
+                    ariaLabel={`Excluir ${item.nome}`}
+                    icon={<Trash2 size={18} />}
+                    onClick={() => setDeleteTarget(item)}
+                  />
+                </Linha>
+              ))}
+            </ul>
+          )}
+        </CorpoDaJanela>
       </Modal>
 
       <TagFormModal

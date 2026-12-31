@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-315"
 title: "Menu lateral por assunto"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -35,9 +35,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] O grupo da tela atual já abre
-- [ ] Lembra se estava recolhido
-- [ ] Anda pelo teclado
+- [x] O grupo da tela atual já abre
+- [x] Lembra se estava recolhido
+- [x] Anda pelo teclado
 
 ## 🔗 Depende de
 
@@ -47,6 +47,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Menu, topo e barra do celular prontos e testados; ver spec PULSO-FEAT-259
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

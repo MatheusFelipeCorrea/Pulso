@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
-import { ArrowDownCircle, ArrowUpCircle, Layers, Tag, Ticket } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { CategoryIconPicker } from './CategoryIconPicker.jsx'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
 import { CATEGORIA_BENEFICIO_PRESETS } from '@/constants/categoryBeneficioGroups.js'
 import { REQUIRED_FIELD_ERROR, isRequiredValueEmpty } from '@/utils/formValidation.js'
-import { cn } from '@/design-system/utils/cn.js'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { CorpoDaJanela, Pergunta } from '@/components/tela/Janela.jsx'
 import { CaixaAberta } from '@/components/illustrations/desenhos/CaixaAberta.jsx'
 
 const emptyForm = (tipo = 'DESPESA') => ({
@@ -33,7 +35,7 @@ export function CategoryFormModal({
   const [fieldErrors, setFieldErrors] = useState({})
   const isEdit = Boolean(categoria)
   const isReceita = form.tipo === 'RECEITA'
-  const previewNome = form.nome.trim() || 'Minha categoria'
+  const presetEscolhido = CATEGORIA_BENEFICIO_PRESETS.find((p) => p.value === form.grupoBeneficio)
 
   useEffect(() => {
     if (!open) return
@@ -78,7 +80,6 @@ export function CategoryFormModal({
       isOpen={open}
       onClose={onClose}
       size="xl"
-      className="category-modal category-modal--form"
       capa={{
         titulo: isEdit ? 'Editar categoria' : 'Nova categoria',
         texto: 'Escolha o ícone e a cor.',
@@ -86,144 +87,73 @@ export function CategoryFormModal({
         desenho: <CaixaAberta />,
       }}
     >
-      <form className="category-form" onSubmit={handleSubmit} noValidate>
-        <div className="category-form__body">
-          <div
-            className="category-form__preview-card"
-            style={{
-              borderColor: `color-mix(in srgb, ${form.cor} 35%, var(--ds-color-border))`,
-              background: `color-mix(in srgb, ${form.cor} 8%, transparent)`,
-            }}
-          >
-            <span
-              className="category-form__preview-icon"
-              style={{
-                color: form.cor,
-                background: `color-mix(in srgb, ${form.cor} 20%, transparent)`,
-              }}
-            >
-              {resolveBadgeIcon(form.icone, { size: 22 })}
-            </span>
-            <div className="category-form__preview-text">
-              <strong>{previewNome}</strong>
-              <span>{isReceita ? 'Receita' : 'Despesa'}</span>
-            </div>
-          </div>
-
+      <CorpoDaJanela
+        onSubmit={handleSubmit}
+        rodape={
+          <>
+            <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={submitting} disabled={!form.nome.trim()}>
+              {isEdit ? 'Salvar alterações' : 'Criar categoria'}
+            </Button>
+          </>
+        }
+      >
+        <div className="category-form__nome">
+          <Tile cor={form.cor} estilo="cheio" tamanho={64}>
+            {resolveBadgeIcon(form.icone, { size: 30 })}
+          </Tile>
           <InputText
-            label={
-              <FormFieldLabel icon={Tag} tone="purple">
-                Nome
-              </FormFieldLabel>
-            }
+            label="Nome"
             value={form.nome}
             onChange={(e) => {
               const nome = e.target.value
               setForm((prev) => ({ ...prev, nome }))
-              if (fieldErrors.nome) {
-                setFieldErrors((prev) => {
-                  const next = { ...prev }
-                  delete next.nome
-                  return next
-                })
-              }
+              setFieldErrors({})
             }}
-            placeholder="Ex: Assinaturas, Freelance extra..."
+            placeholder="Assinaturas, pets, freela"
             required
             error={fieldErrors.nome}
             maxLength={60}
           />
-
-          {!isEdit ? (
-            <div className="category-form__tipo">
-              <FormFieldLabel icon={Layers} tone="blue" className="category-form__tipo-label">
-                Tipo
-              </FormFieldLabel>
-              <div className="category-form__tipo-toggle">
-                <button
-                  type="button"
-                  className={cn(
-                    'category-form__tipo-btn',
-                    !isReceita && 'category-form__tipo-btn--active category-form__tipo-btn--expense'
-                  )}
-                  onClick={() => setForm((prev) => ({ ...prev, tipo: 'DESPESA' }))}
-                >
-                  <ArrowDownCircle size={18} />
-                  Despesa
-                </button>
-                <button
-                  type="button"
-                  className={cn(
-                    'category-form__tipo-btn',
-                    isReceita && 'category-form__tipo-btn--active category-form__tipo-btn--income'
-                  )}
-                  onClick={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      tipo: 'RECEITA',
-                      grupoBeneficio: '',
-                    }))
-                  }
-                >
-                  <ArrowUpCircle size={18} />
-                  Receita
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {!isReceita ? (
-            <div className="category-form__beneficio">
-              <FormFieldLabel icon={Ticket} tone="green" className="category-form__beneficio-label">
-                Tipo de gasto (vales)
-              </FormFieldLabel>
-              <p className="category-form__beneficio-intro">
-                Opcional. Define quais vales (VA, VR, VT) aparecem ao registrar despesa nesta categoria.
-              </p>
-              <div className="category-form__beneficio-presets" role="radiogroup" aria-label="Tipo de gasto para vales">
-                {CATEGORIA_BENEFICIO_PRESETS.map((preset) => {
-                  const selected = form.grupoBeneficio === preset.value
-                  return (
-                    <button
-                      key={preset.value || 'comum'}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      className={cn(
-                        'category-form__beneficio-preset',
-                        selected && 'category-form__beneficio-preset--active'
-                      )}
-                      onClick={() => setForm((prev) => ({ ...prev, grupoBeneficio: preset.value }))}
-                    >
-                      <span className="category-form__beneficio-preset-title">{preset.title}</span>
-                      <span className="category-form__beneficio-preset-desc">{preset.description}</span>
-                      <span className="category-form__beneficio-preset-hint">{preset.hint}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          ) : null}
-
-          <CategoryIconPicker
-            icones={icones}
-            cores={cores}
-            valueIcon={form.icone}
-            valueCor={form.cor}
-            onChangeIcon={(icone) => setForm((prev) => ({ ...prev, icone }))}
-            onChangeCor={(cor) => setForm((prev) => ({ ...prev, cor }))}
-          />
         </div>
 
-        <footer className="category-form__footer">
-          <Button type="button" variant="outline" size="md" onClick={onClose} disabled={submitting}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="primary" size="md" disabled={submitting || !form.nome.trim()}>
-            {submitting ? 'Salvando...' : isEdit ? 'Salvar alterações' : 'Criar categoria'}
-          </Button>
-        </footer>
-      </form>
+        {isEdit ? null : (
+          <SegmentedControl
+            aria-label="Tipo"
+            fullWidth
+            value={form.tipo}
+            onChange={(tipo) =>
+              setForm((prev) => ({ ...prev, tipo, grupoBeneficio: tipo === 'RECEITA' ? '' : prev.grupoBeneficio }))
+            }
+            options={[
+              { value: 'DESPESA', label: 'Despesa', icon: <ArrowUpRight size={18} /> },
+              { value: 'RECEITA', label: 'Receita', icon: <ArrowDownLeft size={18} /> },
+            ]}
+          />
+        )}
+
+        <CategoryIconPicker
+          icones={icones}
+          cores={cores}
+          valueIcon={form.icone}
+          valueCor={form.cor}
+          onChangeIcon={(icone) => setForm((prev) => ({ ...prev, icone }))}
+          onChangeCor={(cor) => setForm((prev) => ({ ...prev, cor }))}
+        />
+
+        {isReceita ? null : (
+          <Pergunta titulo="Pode sair de quais vales?" dica={presetEscolhido?.hint}>
+            <Chips
+              aria-label="Vales aceitos"
+              value={form.grupoBeneficio}
+              onChange={(grupoBeneficio) => setForm((prev) => ({ ...prev, grupoBeneficio }))}
+              options={CATEGORIA_BENEFICIO_PRESETS.map((p) => ({ value: p.value, label: p.title }))}
+            />
+          </Pergunta>
+        )}
+      </CorpoDaJanela>
     </Modal>
   )
 }

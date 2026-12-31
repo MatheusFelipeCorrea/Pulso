@@ -2,7 +2,6 @@ import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { Trash2 } from 'lucide-react'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 
 export function GoalAportesSection({
@@ -17,9 +16,7 @@ export function GoalAportesSection({
 
   return (
     <section className="goal-form__aportes">
-      <FormFieldLabel icon={Trash2} tone="purple">
-        Histórico de aportes
-      </FormFieldLabel>
+      <span className="ds-rotulo">Histórico de aportes</span>
 
       {isConcluida ? (
         <p className="goal-form__aportes-hint">

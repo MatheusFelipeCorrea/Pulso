@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Bookmark, Bus, Calculator, Calendar, CircleDollarSign, Hash, Info, Minus, Plus } from 'lucide-react'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
+import { Bus, Calculator, Minus, Plus } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
-import { VtFieldHint, VtFieldLabel } from '@/components/features/transport/VtFieldLabel.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { toISODate } from '@/utils/transportUtils.js'
 import { Onibus } from '@/components/illustrations/desenhos/Onibus.jsx'
@@ -83,8 +81,8 @@ export function VtUsageModal({
         desenho: <Onibus />,
       }}
     >
-      <form className="tx-form vt-form" onSubmit={handleSubmit} noValidate>
-        <div className="tx-form__body">
+      <form className="janela" onSubmit={handleSubmit} noValidate>
+        <div className="janela__corpo">
           <div className="vt-info-card">
             <div className="vt-info-card__icon vt-info-card__icon--bus" aria-hidden>
               <Bus size={22} />
@@ -102,9 +100,7 @@ export function VtUsageModal({
           </div>
 
           <div className="vt-form-field">
-            <VtFieldLabel icon={Hash} htmlFor="vt-uso-quantidade">
-              Quantidade de passagens
-            </VtFieldLabel>
+            <label className="ds-rotulo" htmlFor="vt-uso-quantidade">Quantidade de passagens</label>
             <div className="vt-stepper" id="vt-uso-quantidade">
               <IconButton
                 variant="secondary"
@@ -124,33 +120,29 @@ export function VtUsageModal({
                 disabled={submitting}
               />
             </div>
-            <VtFieldHint>Informe quantas passagens você utilizou</VtFieldHint>
+            <p className="ds-dica">Informe quantas passagens você utilizou</p>
           </div>
 
           <div className="vt-form-field">
-            <VtFieldLabel icon={CircleDollarSign} htmlFor="vt-uso-valor">
-              Valor por passagem
-            </VtFieldLabel>
+            <label className="ds-rotulo" htmlFor="vt-uso-valor">Valor por passagem</label>
             <InputMoney
               id="vt-uso-valor"
               value={valorPorPassagem}
               onChange={setValorPorPassagem}
               disabled={submitting}
             />
-            <VtFieldHint icon={Info}>Valor padrão da sua região</VtFieldHint>
+            <p className="ds-dica">Valor padrão da sua região</p>
           </div>
 
           <div className="vt-form-field">
-            <VtFieldLabel icon={Calendar} htmlFor="vt-uso-data">
-              Data
-            </VtFieldLabel>
+            <label className="ds-rotulo" htmlFor="vt-uso-data">Data</label>
             <DatePicker
               id="vt-uso-data"
               value={data}
               onChange={setData}
               disabled={submitting}
             />
-            <VtFieldHint icon={Info}>Data em que você utilizou o VT</VtFieldHint>
+            <p className="ds-dica">Data em que você utilizou o VT</p>
           </div>
 
           <div className="vt-info-card vt-info-card--calc">
@@ -174,17 +166,11 @@ export function VtUsageModal({
             <Toggle
               checked={salvarPadrao}
               onChange={setSalvarPadrao}
-              label={
-                <FormFieldLabel icon={Bookmark} tone="blue">
-                  Salvar valor da passagem como padrão
-                </FormFieldLabel>
-              }
+              label="Salvar valor da passagem como padrão"
               description="Usar este valor como padrão nas próximas vezes"
               disabled={submitting}
             />
-            <VtFieldHint icon={Info} className="vt-field-hint--toggle">
-              Mantém o valor unitário para os próximos registros de uso
-            </VtFieldHint>
+            <p className="ds-dica">Mantém o valor unitário para os próximos registros de uso</p>
           </div>
 
           {displayError ? (
@@ -194,16 +180,16 @@ export function VtUsageModal({
           ) : null}
         </div>
 
-        <footer className="tx-form__footer">
+        <footer className="janela__rodape">
           <span />
-          <div className="tx-form__footer-actions">
+          <>
             <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
               Cancelar
             </Button>
             <Button type="submit" variant="primary" loading={submitting}>
               Registrar uso
             </Button>
-          </div>
+          </>
         </footer>
       </form>
     </Modal>

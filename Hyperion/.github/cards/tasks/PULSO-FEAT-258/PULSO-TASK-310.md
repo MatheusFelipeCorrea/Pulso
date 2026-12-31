@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-310"
 title: "Campos de valor, texto e datas"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -36,9 +36,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Cola valor com ou sem R$ e pontos
-- [ ] Funciona só com o teclado
-- [ ] Erro aparece junto do campo, em português simples
+- [x] Cola valor com ou sem R$ e pontos
+- [x] Funciona só com o teclado
+- [x] Erro aparece junto do campo, em português simples
 
 ## 🔗 Depende de
 
@@ -48,6 +48,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Componentes redesenhados e testados; ver spec PULSO-FEAT-258
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

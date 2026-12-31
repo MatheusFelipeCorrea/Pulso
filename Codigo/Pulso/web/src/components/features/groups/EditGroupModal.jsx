@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Pencil, Users } from 'lucide-react'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
-import { FormFieldLabel } from '@/design-system/components/forms/FormFieldLabel/FormFieldLabel.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { Textarea } from '@/design-system/components/inputs/Textarea/Textarea.jsx'
@@ -47,7 +45,7 @@ export function EditGroupModal({ open, onClose, onSubmit, grupo, loading }) {
       isOpen={open}
       onClose={onClose}
       size="md"
-      className="group-create-modal"
+      className="janela"
       capa={{
         titulo: 'Editar grupo',
         cor: 'roxo',
@@ -55,13 +53,9 @@ export function EditGroupModal({ open, onClose, onSubmit, grupo, loading }) {
       }}
     >
       <form className="group-create-modal__form" onSubmit={handleSubmit} noValidate>
-        <div className="group-create-modal__body">
+        <div className="janela__corpo">
           <InputText
-            label={
-              <FormFieldLabel icon={Users} tone="purple">
-                Nome do grupo
-              </FormFieldLabel>
-            }
+            label="Nome do grupo"
             value={nome}
             onChange={(event) => setNome(event.target.value)}
             placeholder="Ex: Viagem Macaé 2026"
@@ -71,11 +65,7 @@ export function EditGroupModal({ open, onClose, onSubmit, grupo, loading }) {
 
           <Textarea
             className="group-create-modal__notes"
-            label={
-              <FormFieldLabel icon={Pencil} tone="purple">
-                Descrição (opcional)
-              </FormFieldLabel>
-            }
+            label="Descrição (opcional)"
             value={descricao}
             onChange={(event) => setDescricao(event.target.value)}
             placeholder="Descreva o propósito do grupo..."
@@ -87,7 +77,7 @@ export function EditGroupModal({ open, onClose, onSubmit, grupo, loading }) {
           {error ? <p className="group-create-modal__error">{error}</p> : null}
         </div>
 
-        <footer className="group-create-modal__footer">
+        <footer className="janela__rodape">
           <Button type="button" variant="outline" className="group-create-modal__cancel" onClick={onClose}>
             Cancelar
           </Button>
