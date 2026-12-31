@@ -155,11 +155,11 @@ export function AuthHero({ variant = 'register' }) {
     return (
       <div className="auth-hero auth-hero--stacked auth-hero--reset-success">
         <div className="auth-hero__content">
-          <h1 className="text-[1.75rem] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[2rem]">
+          <h1 className="text-[length:var(--ds-font-size-26)] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[length:var(--ds-font-size-34)]">
             Sua segurança está em{' '}
             <span className="text-[#7C3AED] dark:text-[#A78BFA]">boas mãos.</span>
           </h1>
-          <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-[var(--ds-color-text-secondary)]">
+          <p className="mt-4 max-w-md text-[length:var(--ds-font-size-15)] leading-relaxed text-[var(--ds-color-text-secondary)]">
             Senha alterada com sucesso. Agora você pode continuar cuidando das suas finanças com
             tranquilidade.
           </p>
@@ -180,11 +180,11 @@ export function AuthHero({ variant = 'register' }) {
     return (
       <div className="auth-hero auth-hero--stacked auth-hero--reset-password">
         <div className="auth-hero__content">
-          <h1 className="text-[1.75rem] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[2rem]">
+          <h1 className="text-[length:var(--ds-font-size-26)] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[length:var(--ds-font-size-34)]">
             Sua segurança{' '}
             <span className="text-[#7C3AED] dark:text-[#A78BFA]">é nossa prioridade.</span>
           </h1>
-          <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-[var(--ds-color-text-secondary)]">
+          <p className="mt-4 max-w-md text-[length:var(--ds-font-size-15)] leading-relaxed text-[var(--ds-color-text-secondary)]">
             Crie uma nova senha forte e única para manter suas informações protegidas.
           </p>
         </div>
@@ -204,11 +204,11 @@ export function AuthHero({ variant = 'register' }) {
     return (
       <div className="auth-hero auth-hero--stacked auth-hero--forgot-password">
         <div className="auth-hero__content">
-          <h1 className="text-[1.75rem] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[2rem]">
+          <h1 className="text-[length:var(--ds-font-size-26)] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[length:var(--ds-font-size-34)]">
             Recupere o acesso e retome o controle das{' '}
             <span className="text-[#7C3AED] dark:text-[#A78BFA]">suas finanças.</span>
           </h1>
-          <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-[var(--ds-color-text-secondary)]">
+          <p className="mt-4 max-w-md text-[length:var(--ds-font-size-15)] leading-relaxed text-[var(--ds-color-text-secondary)]">
             É rápido, seguro e você estará de volta em poucos passos.
           </p>
         </div>
@@ -228,11 +228,11 @@ export function AuthHero({ variant = 'register' }) {
     return (
       <div className="auth-hero auth-hero--stacked auth-hero--password-sent">
         <div className="auth-hero__content">
-          <h1 className="text-[1.75rem] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[2rem]">
+          <h1 className="text-[length:var(--ds-font-size-26)] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[length:var(--ds-font-size-34)]">
             Mais segurança para{' '}
             <span className="text-[#7C3AED] dark:text-[#A78BFA]">você, sempre.</span>
           </h1>
-          <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-[var(--ds-color-text-secondary)]">
+          <p className="mt-4 max-w-md text-[length:var(--ds-font-size-15)] leading-relaxed text-[var(--ds-color-text-secondary)]">
             A alteração de senha é um cuidado essencial para manter suas informações sempre
             protegidas.
           </p>
@@ -253,11 +253,11 @@ export function AuthHero({ variant = 'register' }) {
     return (
       <div className="auth-hero auth-hero--stacked auth-hero--login">
         <div className="auth-hero__content">
-          <h1 className="text-[1.75rem] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[2rem]">
+          <h1 className="text-[length:var(--ds-font-size-26)] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[length:var(--ds-font-size-34)]">
             Finanças sob controle.{' '}
             <span className="text-[#7C3AED] dark:text-[#A78BFA]">Decisões com confiança.</span>
           </h1>
-          <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-[var(--ds-color-text-secondary)]">
+          <p className="mt-4 max-w-md text-[length:var(--ds-font-size-15)] leading-relaxed text-[var(--ds-color-text-secondary)]">
             Acompanhe seus gastos, organize suas finanças e alcance seus objetivos com mais clareza.
           </p>
         </div>
@@ -277,11 +277,11 @@ export function AuthHero({ variant = 'register' }) {
     return (
       <div className="auth-hero auth-hero--stacked auth-hero--email-sent">
         <div className="auth-hero__content">
-          <h1 className="text-[1.75rem] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[2rem]">
+          <h1 className="text-[length:var(--ds-font-size-26)] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[length:var(--ds-font-size-34)]">
             Um passo a mais para cuidar do{' '}
             <span className="text-[#7C3AED] dark:text-[#A78BFA]">seu futuro.</span>
           </h1>
-          <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-[var(--ds-color-text-secondary)]">
+          <p className="mt-4 max-w-md text-[length:var(--ds-font-size-15)] leading-relaxed text-[var(--ds-color-text-secondary)]">
             Verifique seu email e ative sua conta para começar a transformar suas finanças hoje mesmo.
           </p>
         </div>
@@ -300,11 +300,11 @@ export function AuthHero({ variant = 'register' }) {
   return (
     <div className="auth-hero auth-hero--register">
       <div className="auth-hero__content">
-        <h1 className="text-[1.75rem] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[2rem]">
+        <h1 className="text-[length:var(--ds-font-size-26)] font-bold leading-[1.25] tracking-tight text-[var(--ds-color-text)] xl:text-[length:var(--ds-font-size-34)]">
           Comece sua jornada financeira{' '}
           <span className="text-[#7C3AED] dark:text-[#A78BFA]">com o Pulso.</span>
         </h1>
-        <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-[var(--ds-color-text-secondary)]">
+        <p className="mt-4 max-w-md text-[length:var(--ds-font-size-15)] leading-relaxed text-[var(--ds-color-text-secondary)]">
           Organize seus gastos, alcance seus objetivos e tenha controle total das suas finanças.
         </p>
 

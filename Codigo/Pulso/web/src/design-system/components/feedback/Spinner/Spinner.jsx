@@ -7,7 +7,7 @@ import { cn } from '../../../utils/cn.js'
  * Conforme protótipo:
  * - Tamanhos: sm(16px), md(24px), lg(40px), xl(64px)
  * - Stroke width: 3px (sm/md), 4px (lg/xl)
- * - Track visível: #27272A (dark) / #E4E4E7 (light)
+ * - Track visível: --ds-color-border
  * - Animação: rotação 360° infinita, linear, 1s
  * 
  * @component
@@ -55,12 +55,12 @@ export const Spinner = forwardRef(
     // CORES POR VARIANTE
     // ============================================================
     const colors = {
-      primary: '#7C3AED',
-      white: '#FAFAFA',
+      primary: 'var(--ds-color-primary)',
+      white: 'var(--ds-color-on-solid)',
       current: 'currentColor',
-      success: '#10B981',
-      danger: '#EF4444',
-      warning: '#F59E0B',
+      success: 'var(--ds-color-success)',
+      danger: 'var(--ds-color-danger)',
+      warning: 'var(--ds-color-warning)',
     }
 
     const spinnerColor = colors[variant]

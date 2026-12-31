@@ -35,7 +35,7 @@ export function TestFoundation() {
         
         {/* Header */}
         <div className="space-y-2">
-          <h1 className="text-[var(--ds-font-size-2xl)] font-bold">
+          <h1 className="text-[length:var(--ds-font-size-2xl)] font-bold">
             🎨 Design System Foundation Test
           </h1>
           <p className="text-[var(--ds-color-text-secondary)]">

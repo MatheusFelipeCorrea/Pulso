@@ -21,7 +21,7 @@ export const tooltipVariants = cva(
     'whitespace-nowrap',
     'opacity-0',
     'transition-opacity',
-    'duration-[var(--ds-transition-fast)]',
+    'duration-[var(--ds-duration-fast)]',
     'bg-[var(--ds-color-tooltip-bg)]',
     'text-[var(--ds-color-tooltip-text)]',
   ],

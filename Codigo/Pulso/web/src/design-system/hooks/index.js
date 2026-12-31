@@ -12,3 +12,4 @@ export { useMediaQuery, useIsMobile, useIsTablet, useIsDesktop } from './useMedi
 export { useKeyboard } from './useKeyboard.js'
 export { useCopyToClipboard } from './useCopyToClipboard.js'
 export { useToggle } from './useToggle.js'
+export { useReducedMotion, prefereMenosMovimento, comportamentoDaRolagem } from './useReducedMotion.js'

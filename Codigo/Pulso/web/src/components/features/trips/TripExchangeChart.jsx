@@ -129,13 +129,13 @@ export function TripExchangeChart({ catalog = [] }) {
               <CartesianGrid stroke="var(--ds-color-border)" vertical={false} />
               <XAxis
                 dataKey="dateLabel"
-                tick={{ fontSize: 11 }}
+                tick={{ fontSize: 13 }}
                 stroke="var(--ds-color-text-secondary)"
                 interval="preserveStartEnd"
                 minTickGap={24}
               />
               <YAxis
-                tick={{ fontSize: 11 }}
+                tick={{ fontSize: 13 }}
                 stroke="var(--ds-color-text-secondary)"
                 domain={['auto', 'auto']}
                 tickFormatter={(value) =>

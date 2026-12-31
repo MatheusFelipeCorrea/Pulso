@@ -45,7 +45,7 @@ export const AvatarGroup = ({
           className={cn(
             'flex items-center justify-center rounded-full bg-[var(--ds-color-surface-elevated)] font-medium text-[var(--ds-color-text-secondary)] ring-2 ring-[var(--ds-color-background)]',
             OVERLAP[size],
-            size === 'xs' && 'h-6 w-6 text-[10px]',
+            size === 'xs' && 'h-6 w-6 text-[length:var(--ds-font-size-13)]',
             size === 'sm' && 'h-8 w-8 text-xs',
             size === 'md' && 'h-10 w-10 text-sm',
             size === 'lg' && 'h-16 w-16 text-lg',

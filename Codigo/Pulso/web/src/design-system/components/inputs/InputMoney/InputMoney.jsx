@@ -85,7 +85,7 @@ export const InputMoney = forwardRef(
             className={cn(
               'ds-input-container flex h-14 flex-col items-center justify-center gap-0.5',
               'rounded-[var(--ds-radius-md)] border bg-[var(--ds-color-input-bg)] px-4',
-              'transition-colors duration-[var(--ds-transition-fast)]',
+              'transition-colors duration-[var(--ds-duration-fast)]',
               borderClass,
               disabled && 'cursor-not-allowed bg-[var(--ds-color-input-disabled)] opacity-50'
             )}
@@ -101,7 +101,7 @@ export const InputMoney = forwardRef(
               disabled={disabled}
               placeholder={placeholder}
               aria-invalid={hasError || undefined}
-              className={cn(inputClass, 'w-full text-center text-[32px] font-bold leading-tight')}
+              className={cn(inputClass, 'w-full text-center text-[length:var(--ds-font-size-34)] font-bold leading-tight')}
               onFocus={(e) => { setIsFocused(true); onFocus?.(e) }}
               onBlur={(e) => { setIsFocused(false); onBlur?.(e) }}
               {...rest}
@@ -112,7 +112,7 @@ export const InputMoney = forwardRef(
             className={cn(
               'ds-input-container flex h-11 items-center',
               'rounded-[var(--ds-radius-md)] border bg-[var(--ds-color-input-bg)]',
-              'transition-colors duration-[var(--ds-transition-fast)]',
+              'transition-colors duration-[var(--ds-duration-fast)]',
               borderClass,
               disabled && 'cursor-not-allowed bg-[var(--ds-color-input-disabled)] opacity-50'
             )}

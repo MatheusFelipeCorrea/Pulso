@@ -41,7 +41,7 @@ function buildHours(format24) {
 
 const TimeColumn = ({ label, items, selected, onSelect, formatItem = (v) => String(v).padStart(2, '0') }) => (
   <div className="flex flex-1 flex-col">
-    <span className="mb-1 text-center text-[10px] font-semibold uppercase tracking-wide text-[var(--ds-color-text-secondary)]">
+    <span className="mb-1 text-center text-[length:var(--ds-font-size-13)] font-semibold uppercase tracking-wide text-[var(--ds-color-text-secondary)]">
       {label}
     </span>
     <div className="max-h-40 overflow-y-auto">

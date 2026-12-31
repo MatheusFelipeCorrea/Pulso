@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useReducedMotion } from '../../../../utils/gamification/motion.js'
+import { useReducedMotion } from '@/design-system/hooks/useReducedMotion.js'
 
 const CORES = ['#7C3AED', '#A78BFA', '#10B981', '#F59E0B', '#EC4899', '#0EA5E9']
 const PECAS = 90

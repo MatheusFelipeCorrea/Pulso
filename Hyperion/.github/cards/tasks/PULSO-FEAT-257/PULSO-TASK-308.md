@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-308"
 title: "Movimento com respeito a quem pediu menos"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -33,13 +33,14 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Com redução de movimento, nada anda, conta nem pisca sozinho
-- [ ] Animação nunca atrasa um clique
+- [x] Com redução de movimento, nada anda, conta nem pisca sozinho
+- [x] Animação nunca atrasa um clique
 
 ## 📋 Resumo
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Durações e curvas em variáveis, hook único useReducedMotion e rolagem por código que respeita a opção
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

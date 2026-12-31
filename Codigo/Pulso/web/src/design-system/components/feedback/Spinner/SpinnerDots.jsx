@@ -7,7 +7,7 @@ import { cn } from '../../../utils/cn.js'
  * Conforme protótipo:
  * - 3 pontos de 8px cada
  * - Espaçamento: 8px entre eles
- * - Cor: #A1A1AA
+ * - Cor: --ds-color-text-secondary
  * - Animação: pulse em sequência (1.2s, ease-in-out)
  * 
  * @component

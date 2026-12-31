@@ -12,14 +12,15 @@
 
 .vt-page__title {
   margin: 0 0 4px;
-  font-size: 28px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26);
   font-weight: 700;
   color: var(--ds-color-text);
 }
 
 .vt-page__subtitle {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   color: var(--ds-color-text-secondary);
 }
 
@@ -115,7 +116,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 15px;
+  font-size: var(--ds-font-size-15);
   font-weight: 600;
   color: var(--ds-color-text);
 }
@@ -202,13 +203,14 @@
 
 .vt-metric__label {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
 .vt-metric__value {
   margin: 0;
-  font-size: 22px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-21);
   font-weight: 700;
   color: var(--vt-accent);
   line-height: 1.2;
@@ -216,7 +218,7 @@
 
 .vt-metric__sub {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
@@ -226,7 +228,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 17px;
+  font-size: var(--ds-font-size-16);
   font-weight: 700;
   color: var(--ds-color-text);
 }
@@ -265,7 +267,7 @@
 }
 
 .vt-countdown-bar__label {
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   font-weight: 700;
   color: #fff;
   line-height: 1;
@@ -283,7 +285,7 @@
 
 .vt-next-sale__date {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
@@ -337,7 +339,7 @@
 
 .vt-table-footer-note {
   display: block;
-  font-size: 11px;
+  font-size: var(--ds-font-size-13);
   font-weight: 500;
   color: var(--ds-color-text-secondary);
 }
@@ -364,7 +366,8 @@
 
 .vt-blocked__title {
   margin: 0 0 12px;
-  font-size: 22px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-21);
   font-weight: 700;
 }
 
@@ -425,7 +428,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 500;
   color: var(--ds-color-text);
 }
@@ -447,7 +450,7 @@
   align-items: flex-start;
   gap: 6px;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   line-height: 1.45;
   color: var(--ds-color-text-secondary);
 }
@@ -513,13 +516,14 @@
 
 .vt-info-card__label {
   margin: 0 0 4px;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
 .vt-info-card__value {
   margin: 0;
-  font-size: 24px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26);
   font-weight: 700;
   color: #2563eb;
 }
@@ -534,7 +538,7 @@
   align-items: center;
   gap: 6px;
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
@@ -578,7 +582,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   color: var(--ds-color-text-secondary);
 }
 
@@ -605,7 +609,7 @@
   gap: 10px;
   padding: 12px 14px;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   line-height: 1.5;
 }
 
@@ -629,14 +633,15 @@
 .vt-stepper__value {
   min-width: 48px;
   text-align: center;
-  font-size: 24px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26);
   font-weight: 700;
   color: var(--ds-color-text);
 }
 
 .vt-field-error {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-danger);
 }
 

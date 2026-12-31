@@ -71,13 +71,13 @@ export function MonthComparisonChart({ serie = [], mesesDestaque = [], totais })
               <CartesianGrid stroke={palette.grid} vertical={false} strokeDasharray="4 6" />
               <XAxis
                 dataKey="eixo"
-                tick={{ fill: palette.tick, fontSize: 11 }}
+                tick={{ fill: palette.tick, fontSize: 13 }}
                 axisLine={false}
                 tickLine={false}
                 dy={8}
               />
               <YAxis
-                tick={{ fill: palette.tick, fontSize: 11 }}
+                tick={{ fill: palette.tick, fontSize: 13 }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={formatEixoMoeda}

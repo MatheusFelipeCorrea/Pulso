@@ -93,7 +93,7 @@ export const InputSearch = forwardRef(
           className={cn(
             'ds-input-container flex items-center gap-3',
             'rounded-[var(--ds-radius-md)] border bg-[var(--ds-color-input-bg)]',
-            'transition-colors duration-[var(--ds-transition-fast)]',
+            'transition-colors duration-[var(--ds-duration-fast)]',
             isCompact ? 'h-9 px-3' : 'h-11 px-4',
             isFocused ? 'border-[var(--ds-color-input-focus)]' : 'border-[var(--ds-color-input-border)]',
             disabled && 'cursor-not-allowed opacity-50'

@@ -5,7 +5,7 @@ export const SelectCheckbox = ({ checked, disabled, className, ...rest }) => (
   <span
     className={cn(
       'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border',
-      'transition-colors duration-[var(--ds-transition-fast)]',
+      'transition-colors duration-[var(--ds-duration-fast)]',
       checked
         ? 'border-[var(--ds-color-primary)] bg-[var(--ds-color-primary)] text-white'
         : 'border-[var(--ds-color-border)] bg-transparent',

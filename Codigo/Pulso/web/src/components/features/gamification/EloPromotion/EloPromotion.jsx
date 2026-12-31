@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { EloEmblem } from '../EloEmblem/EloEmblem.jsx'
 import { corDoElo } from '@/utils/gamification/achievementTheme.js'
-import { useReducedMotion } from '@/utils/gamification/motion.js'
+import { useReducedMotion } from '@/design-system/hooks/useReducedMotion.js'
 
 const FAISCAS = 14
 

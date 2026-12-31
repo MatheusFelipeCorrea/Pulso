@@ -1,24 +1,5 @@
 import { useEffect, useState } from 'react'
-
-const QUERY = '(prefers-reduced-motion: reduce)'
-
-const prefereMovimentoReduzido = () =>
-  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(QUERY).matches
-
-/** true quando o usuário pediu menos animação (também desliga confete, tremida e slides). */
-export function useReducedMotion() {
-  const [reduzido, setReduzido] = useState(prefereMovimentoReduzido)
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
-    const consulta = window.matchMedia(QUERY)
-    const aoMudar = (e) => setReduzido(e.matches)
-    consulta.addEventListener?.('change', aoMudar)
-    return () => consulta.removeEventListener?.('change', aoMudar)
-  }, [])
-
-  return reduzido
-}
+import { useReducedMotion } from '@/design-system/hooks/useReducedMotion.js'
 
 /** Sobe de 0 até `alvo` em `duracao` ms; com movimento reduzido mostra o valor final direto. */
 export function useContadorAnimado(alvo, { duracao = 900, ativo = true } = {}) {

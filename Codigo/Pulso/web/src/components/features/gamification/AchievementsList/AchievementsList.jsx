@@ -3,7 +3,7 @@ import { Trophy } from 'lucide-react'
 import { AchievementCard } from '../AchievementCard/AchievementCard.jsx'
 import { GamificationBlock, BlocoVazio } from '../GamificationBlock.jsx'
 import { desbloqueadasRecentes, proximasConquistas } from '@/utils/gamification/achievementsView.js'
-import { useReducedMotion } from '@/utils/gamification/motion.js'
+import { useReducedMotion } from '@/design-system/hooks/useReducedMotion.js'
 
 const MAX_POR_FAIXA = 14
 const MINIMO_NA_FAIXA = 8

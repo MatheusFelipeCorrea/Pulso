@@ -6,7 +6,7 @@ export const SelectChevron = ({ open }) => (
     size={20}
     className={cn(
       'ml-auto shrink-0 text-[var(--ds-color-text-secondary)]',
-      'transition-transform duration-[var(--ds-transition-fast)]',
+      'transition-transform duration-[var(--ds-duration-fast)]',
       open && 'rotate-180'
     )}
   />

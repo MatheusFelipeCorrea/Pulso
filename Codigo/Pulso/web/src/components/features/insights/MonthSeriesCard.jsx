@@ -71,9 +71,9 @@ export function MonthSeriesCard({ serie = [], mes }) {
         <ResponsiveContainer width="100%" height={148}>
           <BarChart data={dados} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barGap={4}>
             <CartesianGrid stroke={palette.grid} strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="rotulo" tick={{ fill: palette.tick, fontSize: 12 }} tickLine={false} axisLine={false} />
+            <XAxis dataKey="rotulo" tick={{ fill: palette.tick, fontSize: 13 }} tickLine={false} axisLine={false} />
             <YAxis
-              tick={{ fill: palette.tick, fontSize: 11 }}
+              tick={{ fill: palette.tick, fontSize: 13 }}
               tickLine={false}
               axisLine={false}
               width={64}

@@ -30,8 +30,8 @@ export class AppErrorBoundary extends Component {
           }}
         >
           <div style={{ maxWidth: 480, textAlign: 'center' }}>
-            <h1 style={{ fontSize: '1.25rem', marginBottom: '0.75rem' }}>Algo deu errado</h1>
-            <p style={{ color: '#71717a', marginBottom: '1rem', fontSize: '0.875rem' }}>
+            <h1 style={{ fontSize: '21px', marginBottom: '0.75rem' }}>Algo deu errado</h1>
+            <p style={{ color: '#71717a', marginBottom: '1rem', fontSize: '14px' }}>
               {this.state.error?.message || 'Erro ao carregar a página.'}
             </p>
             <button

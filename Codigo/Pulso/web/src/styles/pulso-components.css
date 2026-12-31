@@ -139,7 +139,8 @@
 
 .pulso-resource-card__value {
   margin: var(--ds-space-2) 0 0;
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-family: var(--ds-font-display);
+  font-size: clamp(var(--ds-font-size-26), 2.5vw, var(--ds-font-size-34));
   font-weight: var(--ds-font-weight-bold);
   color: var(--pulso-resource-color);
   line-height: var(--ds-line-height-tight);
@@ -231,7 +232,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   font-weight: var(--ds-font-weight-medium);
   color: var(--ds-color-primary);
   cursor: pointer;
@@ -270,7 +271,7 @@
   border: 1px solid var(--ds-color-border);
   background: var(--ds-color-surface);
   color: var(--ds-color-primary);
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   font-weight: var(--ds-font-weight-medium);
   cursor: pointer;
 }
@@ -366,7 +367,7 @@
   border: 1px solid var(--ds-color-border);
   background: transparent;
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: 600;
   color: var(--ds-color-text-secondary);
   cursor: pointer;
@@ -399,7 +400,7 @@
 }
 
 .pulso-notification-item__title {
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: var(--ds-font-weight-bold);
   color: var(--ds-color-text);
   text-transform: uppercase;
@@ -408,13 +409,13 @@
 }
 
 .pulso-notification-item__description {
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
   line-height: var(--ds-line-height-normal);
 }
 
 .pulso-notification-item__time {
-  font-size: 11px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
   flex-shrink: 0;
   padding-top: 2px;
@@ -449,7 +450,7 @@ button.pulso-notification-item__body:hover .pulso-notification-item__title {
 }
 
 .pulso-notification-item__title {
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   text-transform: none;
   letter-spacing: 0;
 }

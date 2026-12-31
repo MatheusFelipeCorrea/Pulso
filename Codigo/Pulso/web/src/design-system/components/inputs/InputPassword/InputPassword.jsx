@@ -129,7 +129,7 @@ export const InputPassword = forwardRef(
                   <li
                     key={rule.label}
                     className={cn(
-                      'flex items-center gap-2 text-xs transition-colors duration-[var(--ds-transition-fast)]',
+                      'flex items-center gap-2 text-xs transition-colors duration-[var(--ds-duration-fast)]',
                       passed ? 'text-[var(--ds-color-success)]' : 'text-[var(--ds-color-danger)]'
                     )}
                   >

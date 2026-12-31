@@ -190,7 +190,7 @@
 .pulso-quiz__titulo {
   margin: 0;
   flex: 1;
-  font-size: 1.1rem;
+  font-size: var(--ds-font-size-18);
   font-weight: 700;
 }
 
@@ -199,7 +199,7 @@
   border-radius: 9999px;
   background: #fde68a;
   color: #78350f;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-13);
   font-weight: 800;
 }
 
@@ -244,7 +244,7 @@
 
 .pulso-quiz__contagem {
   margin: 0 0 0.4rem;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-13);
   font-weight: 600;
   color: var(--ds-color-text-secondary);
 }
@@ -276,7 +276,7 @@
 
 .pulso-quiz__tema {
   margin: 0 0 0.25rem;
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-13);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -285,7 +285,7 @@
 
 .pulso-quiz__enunciado {
   margin: 0 0 1rem;
-  font-size: 1.1rem;
+  font-size: var(--ds-font-size-18);
   font-weight: 700;
   line-height: 1.4;
   outline: none;
@@ -347,7 +347,7 @@
   height: 1.8rem;
   border-radius: 9999px;
   background: var(--ds-color-border);
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-13);
   font-weight: 700;
 }
 
@@ -411,7 +411,7 @@
 
 .pulso-quiz__explicacao p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-14);
   line-height: 1.5;
   color: var(--ds-color-text-secondary);
 }
@@ -424,7 +424,7 @@
 
 .pulso-quiz__erro-envio {
   margin: 0.75rem 0 0;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-14);
   color: var(--ds-color-danger);
 }
 
@@ -499,7 +499,8 @@
 
 .pulso-quiz__titulo-final {
   margin: 0;
-  font-size: 1.5rem;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26);
   font-weight: 800;
 }
 
@@ -510,14 +511,15 @@
 
 .pulso-quiz__xp-total {
   margin: 0.25rem 0;
-  font-size: 2.6rem;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-46);
   font-weight: 800;
   line-height: 1;
   color: var(--ds-color-primary);
 }
 
 .pulso-quiz__xp-total span {
-  font-size: 1.1rem;
+  font-size: var(--ds-font-size-18);
 }
 
 .pulso-quiz__elo {

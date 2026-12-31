@@ -273,7 +273,7 @@ export function DashboardIncomeExpenseChart({ data, loading, periodo, onChangePe
               <XAxis
                 dataKey="dia"
                 tickFormatter={(dia, index) => formatPeriodoLabel(chartSerie[index] ?? { dia })}
-                tick={{ fill: palette.tick, fontSize: 11 }}
+                tick={{ fill: palette.tick, fontSize: 13 }}
                 axisLine={false}
                 tickLine={false}
                 interval="preserveStartEnd"
@@ -282,7 +282,7 @@ export function DashboardIncomeExpenseChart({ data, loading, periodo, onChangePe
               />
 
               <YAxis
-                tick={{ fill: palette.tick, fontSize: 11 }}
+                tick={{ fill: palette.tick, fontSize: 13 }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={formatAxisCurrency}

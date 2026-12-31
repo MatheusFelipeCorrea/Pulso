@@ -172,111 +172,17 @@ design-system/
 
 Os componentes usam variáveis CSS ao invés de cores hardcoded. O projeto que consome o design system define os valores.
 
-### tokens.css (variáveis genéricas)
+### Onde estão os valores
 
-```css
-:root {
-/* Cores semânticas — o projeto DEVE sobrescrever */
---ds-color-primary: ;
---ds-color-primary-light: ;
---ds-color-primary-dark: ;
---ds-color-background: ;
---ds-color-surface: ;
---ds-color-text: ;
---ds-color-text-secondary: ;
---ds-color-border: ;
---ds-color-input-bg: ;
---ds-color-hover: ;
---ds-color-success: ;
---ds-color-danger: ;
---ds-color-warning: ;
---ds-color-info: ;
+`styles/tokens.css` é a única fonte: cores dos dois temas, cores de módulo, letra, espaço, cantos, sombra e movimento. A tabela com os valores fica em `Documentacao/05-Prototipos/Readme.md`.
 
-/* Spacing */
---ds-space-1: 4px;
---ds-space-2: 8px;
---ds-space-3: 12px;
---ds-space-4: 16px;
---ds-space-5: 20px;
---ds-space-6: 24px;
---ds-space-8: 32px;
---ds-space-10: 40px;
---ds-space-12: 48px;
+Regras, conferidas por `tests/unit/baseVisual.test.js`:
 
-/* Radius */
---ds-radius-sm: 4px;
---ds-radius-md: 8px;
---ds-radius-lg: 12px;
---ds-radius-xl: 16px;
---ds-radius-full: 999px;
-
-/* Font */
---ds-font-sans: ;
---ds-font-mono: ;
---ds-font-size-xs: 12px;
---ds-font-size-sm: 14px;
---ds-font-size-md: 16px;
---ds-font-size-lg: 18px;
---ds-font-size-xl: 24px;
---ds-font-size-2xl: 32px;
-
-/* Shadows */
---ds-shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
---ds-shadow-md: 0 4px 6px rgba(0,0,0,0.1);
---ds-shadow-lg: 0 10px 15px rgba(0,0,0,0.15);
-
-/* Transitions */
---ds-transition-fast: 150ms ease;
---ds-transition-normal: 200ms ease;
---ds-transition-slow: 300ms ease;
-
-/* Z-index */
---ds-z-dropdown: 100;
---ds-z-modal: 200;
---ds-z-toast: 300;
---ds-z-tooltip: 400;
-}
-```
-
-### Exemplo de tema (Pulso)
-
-```css
-:root {
---ds-color-primary: #7C3AED;
---ds-color-primary-light: #A78BFA;
---ds-color-primary-dark: #5B21B6;
---ds-color-background: #FAFAFA;
---ds-color-surface: #F4F4F5;
---ds-color-text: #18181B;
---ds-color-text-secondary: #71717A;
---ds-color-border: #E4E4E7;
---ds-color-input-bg: #FFFFFF;
---ds-color-hover: #F4F4F5;
---ds-color-success: #10B981;
---ds-color-danger: #EF4444;
---ds-color-warning: #F59E0B;
---ds-color-info: #3B82F6;
---ds-font-sans: 'Inter', sans-serif;
---ds-font-mono: 'JetBrains Mono', monospace;
-}
-
-.dark {
---ds-color-primary: #A78BFA;
---ds-color-primary-light: #C4B5FD;
---ds-color-primary-dark: #7C3AED;
---ds-color-background: #09090B;
---ds-color-surface: #18181B;
---ds-color-text: #FAFAFA;
---ds-color-text-secondary: #A1A1AA;
---ds-color-border: #27272A;
---ds-color-input-bg: #27272A;
---ds-color-hover: #27272A;
---ds-color-success: #34D399;
---ds-color-danger: #F87171;
---ds-color-warning: #FBBF24;
---ds-color-info: #60A5FA;
-}
-```
+- nenhuma cor escrita à mão no design system
+- tamanho de letra só da escala `--ds-font-size-13` a `--ds-font-size-58`
+- fundo cheio com texto branco usa as variáveis `-solid`
+- em `animation`, use `--ds-duration-*` com `--ds-ease-*`; em `transition`, `--ds-transition-*` já traz as duas coisas
+- rolagem por código usa `comportamentoDaRolagem()`; animação em JavaScript consulta `useReducedMotion()`
 
 ---
 

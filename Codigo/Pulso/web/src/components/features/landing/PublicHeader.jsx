@@ -6,11 +6,12 @@ import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { useTheme } from '@/design-system/hooks/useTheme.js'
 import { NAV_LINKS } from './landingData.js'
+import { comportamentoDaRolagem } from '@/design-system/hooks/useReducedMotion.js'
 
 const MOBILE_MENU_ID = 'landing-mobile-menu'
 
 function scrollToSection(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  document.getElementById(id)?.scrollIntoView({ behavior: comportamentoDaRolagem(), block: 'start' })
 }
 
 /**

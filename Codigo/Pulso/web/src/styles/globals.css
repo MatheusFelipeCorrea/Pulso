@@ -33,6 +33,29 @@
     --color-info-500: #3B82F6;
     --color-info-600: #2563EB;
 
-    --font-sans: 'Inter', sans-serif;
+    --font-sans: 'Funnel Sans Variable', 'Funnel Sans', system-ui, sans-serif;
+    --font-display: 'Funnel Display Variable', 'Funnel Display', 'Funnel Sans Variable', sans-serif;
+
+    /* Mesma escala dos tokens: text-xs a text-5xl caem em 13, 14, 16, 18, 21, 26, 34, 46 e 58 */
+    --text-xs: 13px;
+    --text-sm: 14px;
+    --text-base: 16px;
+    --text-lg: 18px;
+    --text-xl: 21px;
+    --text-2xl: 26px;
+    --text-3xl: 34px;
+    --text-4xl: 46px;
+    --text-5xl: 58px;
     --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* Texto grande é título ou número: usa a letra de título */
+@layer base {
+    .text-xl,
+    .text-2xl,
+    .text-3xl,
+    .text-4xl,
+    .text-5xl {
+        font-family: var(--ds-font-display);
+    }
 }

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-257"
 title: "Base visual: cores, letra, espaço e movimento"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Highest"
 sprint: null
@@ -28,10 +28,10 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ## ✅ Critérios de aceite
 
-- [ ] Cores e temas do protótipo em variáveis
-- [ ] Escala de letra e de espaço
-- [ ] Movimento com respeito a quem pediu menos
-- [ ] Nenhuma função que existe hoje deixa de funcionar
+- [x] Cores e temas do protótipo em variáveis
+- [x] Escala de letra e de espaço
+- [x] Movimento com respeito a quem pediu menos
+- [x] Nenhuma função que existe hoje deixa de funcionar
 
 ## 🔗 Sub-issues
 
@@ -43,6 +43,7 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Implementada em 31/12/2026, com spec e testes
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

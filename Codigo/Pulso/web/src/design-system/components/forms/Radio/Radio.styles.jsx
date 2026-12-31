@@ -7,7 +7,7 @@ export const radioDotVariants = cva('ds-radio-dot')
 
 export const radioCardVariants = cva(
   [
-    'flex cursor-pointer rounded-[var(--ds-radius-md)] border p-3 transition-colors duration-[var(--ds-transition-fast)]',
+    'flex cursor-pointer rounded-[var(--ds-radius-md)] border p-3 transition-colors duration-[var(--ds-duration-fast)]',
   ],
   {
     variants: {

@@ -6,6 +6,9 @@ import { store } from './store'
 import App from './App'
 import { AppErrorBoundary } from './components/AppErrorBoundary.jsx'
 import { ThemeProvider } from './components/ThemeProvider.jsx'
+// Letras servidas pelo próprio site
+import '@fontsource-variable/funnel-display/index.css'
+import '@fontsource-variable/funnel-sans/index.css'
 // Design System - Foundation (devem ser importados antes do globals.css)
 import './design-system/styles/tokens.css'
 import './design-system/styles/base.css'

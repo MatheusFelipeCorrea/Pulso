@@ -146,7 +146,7 @@ export const DateRangePicker = ({
               <ChevronDown
                 size={20}
                 className={cn(
-                  'text-[var(--ds-color-placeholder)] transition-transform duration-[var(--ds-transition-fast)]',
+                  'text-[var(--ds-color-placeholder)] transition-transform duration-[var(--ds-duration-fast)]',
                   isOpen && 'rotate-180'
                 )}
               />

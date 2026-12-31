@@ -14,14 +14,15 @@
 
 .debts-page__title {
   margin: 0 0 6px;
-  font-size: 28px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26);
   font-weight: 700;
   color: var(--ds-color-text);
 }
 
 .debts-page__subtitle {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   color: var(--ds-color-text-secondary);
 }
 
@@ -139,7 +140,7 @@
 
 .debts-card__note {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: 400;
   color: var(--ds-color-text-secondary);
   overflow: hidden;
@@ -154,7 +155,7 @@
 }
 
 .debts-card__balance-meta {
-  font-size: 11px;
+  font-size: var(--ds-font-size-13);
   font-weight: 500;
   color: var(--ds-color-text-secondary);
 }
@@ -178,7 +179,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
@@ -195,7 +196,7 @@
 }
 
 .debts-card__payment-note {
-  font-size: 11px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
   overflow-wrap: anywhere;
 }
@@ -234,13 +235,14 @@
 
 .debt-payment-form__header h2 {
   margin: 0 0 4px;
-  font-size: 20px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-21);
   font-weight: 700;
 }
 
 .debt-payment-form__header p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
@@ -255,13 +257,13 @@
 
 .debt-payment-form__error {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: #dc2626;
 }
 
 .debt-payment-form__hint {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   line-height: 1.45;
   color: var(--ds-color-text-secondary);
 }
@@ -290,7 +292,7 @@
 
 .debts-summary__title {
   margin: 0 0 6px;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 600;
 }
 
@@ -308,7 +310,8 @@
 
 .debts-summary__value {
   margin: 0 0 4px;
-  font-size: 28px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -317,7 +320,7 @@
 
 .debts-summary__meta {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
@@ -468,7 +471,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: 600;
   color: var(--ds-color-primary);
   cursor: pointer;
@@ -486,7 +489,7 @@
 }
 
 .debts-card__person strong {
-  font-size: 15px;
+  font-size: var(--ds-font-size-15);
   font-weight: 600;
   color: var(--ds-color-text);
   overflow: hidden;
@@ -564,14 +567,14 @@
 .debts-card__label {
   display: block;
   margin-bottom: 4px;
-  font-size: 11px;
+  font-size: var(--ds-font-size-13);
   font-weight: 500;
   color: var(--ds-color-text-secondary);
   letter-spacing: 0.01em;
 }
 
 .debts-card__value {
-  font-size: 16px;
+  font-size: var(--ds-font-size-16);
   font-weight: 700;
   line-height: 1.2;
 }
@@ -590,7 +593,7 @@
 
 .debts-card__date,
 .debts-card__deadline {
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 500;
   color: var(--ds-color-text);
 }
@@ -600,7 +603,7 @@
   align-items: center;
   gap: 7px;
   width: fit-content;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -693,14 +696,15 @@
   align-items: center;
   gap: 6px;
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: 600;
   color: var(--ds-color-text-secondary);
 }
 
 .debt-details__header h2 {
   margin: 0 0 8px;
-  font-size: 22px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-21);
   font-weight: 700;
 }
 
@@ -708,7 +712,7 @@
   display: inline-flex;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: 600;
 }
 
@@ -756,13 +760,13 @@
 .debt-details__stat-label {
   display: block;
   margin-bottom: 6px;
-  font-size: 11px;
+  font-size: var(--ds-font-size-13);
   font-weight: 500;
   color: var(--ds-color-text-secondary);
 }
 
 .debt-details__stat strong {
-  font-size: 18px;
+  font-size: var(--ds-font-size-18);
   font-weight: 700;
   color: var(--ds-color-text);
 }
@@ -815,14 +819,14 @@
 .debt-details__note span {
   display: block;
   margin-bottom: 2px;
-  font-size: 11px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
 .debt-details__info-item strong,
 .debt-details__note p {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 600;
   color: var(--ds-color-text);
 }
@@ -833,7 +837,7 @@
 
 .debt-details__history h3 {
   margin: 0 0 12px;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 700;
   color: var(--ds-color-text);
 }
@@ -871,7 +875,7 @@
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: 700;
   color: var(--ds-color-primary);
   background: color-mix(in srgb, var(--ds-color-primary) 14%, transparent);
@@ -880,21 +884,21 @@
 .debt-details__timeline-content time {
   display: block;
   margin-bottom: 4px;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: 600;
   color: var(--ds-color-text-secondary);
 }
 
 .debt-details__timeline-text {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 600;
   color: var(--ds-color-text);
 }
 
 .debt-details__timeline-note {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
@@ -928,14 +932,15 @@
 
 .debt-form__header h2 {
   margin: 0 0 4px;
-  font-size: 20px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-21);
   font-weight: 700;
   color: var(--ds-color-text);
 }
 
 .debt-form__header p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
@@ -958,7 +963,7 @@
 
 .debt-form__section-title {
   margin: 0 0 12px;
-  font-size: 11px;
+  font-size: var(--ds-font-size-13);
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--ds-color-primary);
@@ -1027,13 +1032,13 @@
 }
 
 .debt-form__direction-title {
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 600;
   line-height: 1.3;
 }
 
 .debt-form__direction-sub {
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
   line-height: 1.3;
 }
@@ -1091,7 +1096,7 @@
 .debt-payment-form__notes .ds-textarea-field {
   min-height: 72px;
   padding: 12px 14px;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   line-height: 1.5;
 }
 
@@ -1099,7 +1104,7 @@
 .debt-payment-form__notes .ds-textarea-container > span[aria-hidden='true'] {
   bottom: 10px;
   right: 12px;
-  font-size: 11px;
+  font-size: var(--ds-font-size-13);
   opacity: 0.65;
 }
 
@@ -1149,13 +1154,14 @@
 
 .debt-form__preview-line {
   margin: 0 0 4px;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   color: var(--ds-color-text-secondary);
 }
 
 .debt-form__preview-value {
   margin: 0;
-  font-size: 24px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26);
   font-weight: 700;
 }
 
@@ -1172,19 +1178,19 @@
   align-items: center;
   gap: 6px;
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
 .debt-form__preview-hint {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
 .debt-form__error {
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: #dc2626;
 }
 

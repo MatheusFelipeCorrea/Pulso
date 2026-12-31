@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-307"
 title: "Escala de letra e de espaço"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -35,14 +35,15 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Nenhum texto que informa abaixo de 13px
-- [ ] Números usam algarismos alinhados
-- [ ] Uma regra de lint ou teste barra tamanho fora da escala
+- [x] Nenhum texto que informa abaixo de 13px
+- [x] Números usam algarismos alinhados
+- [x] Uma regra de lint ou teste barra tamanho fora da escala
 
 ## 📋 Resumo
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Escala única de 10 tamanhos em todas as telas e fontes servidas pelo próprio site. As miniaturas da homepage saem na PULSO-TASK-320
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

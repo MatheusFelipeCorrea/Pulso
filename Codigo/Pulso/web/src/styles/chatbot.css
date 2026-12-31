@@ -88,6 +88,7 @@
 }
 
 .chatbot-page__header h1 {
+  font-family: var(--ds-font-display);
   font-size: var(--ds-font-size-2xl);
   font-weight: var(--ds-font-weight-bold);
   letter-spacing: -0.02em;
@@ -425,7 +426,8 @@
 
 .chat-welcome h2 {
   margin: 0;
-  font-size: var(--ds-font-size-xl, 20px);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-xl);
   letter-spacing: -0.02em;
   color: var(--ds-color-text);
 }
@@ -1015,7 +1017,7 @@ ol.chat-md__list {
 
 .chat-modal__title {
   margin: 0;
-  font-size: var(--ds-font-size-lg, 18px);
+  font-size: var(--ds-font-size-lg);
   color: var(--ds-color-text);
 }
 
@@ -1043,7 +1045,7 @@ ol.chat-md__list {
   align-items: center;
   gap: var(--ds-space-2);
   margin: 0;
-  font-size: var(--ds-font-size-lg, 18px);
+  font-size: var(--ds-font-size-lg);
   color: var(--ds-color-text);
 }
 

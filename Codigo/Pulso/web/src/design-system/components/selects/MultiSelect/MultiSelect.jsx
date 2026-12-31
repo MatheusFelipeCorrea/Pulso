@@ -124,7 +124,7 @@ export const MultiSelect = ({
                 className={cn(
                   'ds-select-option flex w-full items-center gap-3 px-4 py-3 text-left text-sm',
                   'text-[var(--ds-color-text)]',
-                  'transition-colors duration-[var(--ds-transition-fast)]'
+                  'transition-colors duration-[var(--ds-duration-fast)]'
                 )}
               >                <SelectCheckbox checked={allSelected} />
                 <span>Selecionar todos</span>
@@ -141,7 +141,7 @@ export const MultiSelect = ({
                     onClick={() => toggleValue(option.value)}
                     className={cn(
                       'ds-select-option flex w-full items-center gap-3 px-4 py-3 text-left text-sm',
-                      'transition-colors duration-[var(--ds-transition-fast)]',
+                      'transition-colors duration-[var(--ds-duration-fast)]',
                       checked ? 'text-[var(--ds-color-primary-light)]' : 'text-[var(--ds-color-text)]'
                     )}
                   >                    <SelectCheckbox checked={checked} />

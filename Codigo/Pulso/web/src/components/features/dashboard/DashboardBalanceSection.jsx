@@ -7,6 +7,7 @@ import { ResourceCard } from '@/components/features/dashboard/ResourceCard/Resou
 import { RESOURCE_TYPES } from '@/components/features/dashboard/ResourceCard/resourceConfig.js'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { SpinnerDots } from '@/design-system/components/feedback/Spinner/SpinnerDots.jsx'
+import { comportamentoDaRolagem } from '@/design-system/hooks/useReducedMotion.js'
 
 function VariacaoBadge({ variacao }) {
   if (!variacao || variacao.tipo === 'igual') return null
@@ -72,7 +73,7 @@ export function DashboardBalanceSection({ saldoTotal, recursos = [], loading }) 
     const gap = 0
     const step = firstCard ? firstCard.getBoundingClientRect().width + gap : track.clientWidth * 0.75
 
-    track.scrollBy({ left: direction * step, behavior: 'smooth' })
+    track.scrollBy({ left: direction * step, behavior: comportamentoDaRolagem() })
   }
 
   if (loading) {

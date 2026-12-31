@@ -13,21 +13,21 @@
   /* ============================================================
      CORES PRINCIPAIS
      ============================================================ */
-  --ds-color-primary: #7C3AED;
+  --ds-color-primary: #6D28D9;
   --ds-color-primary-light: #A78BFA;
   --ds-color-primary-dark: #5B21B6;
   --ds-color-primary-range: color-mix(in srgb, var(--ds-color-primary-light) 35%, transparent);
 
   /* Botões roxos: principal no repouso, tom claro no hover */
-  --ds-color-button-primary: var(--ds-color-primary);
-  --ds-color-button-primary-hover: #8B5CF6;
-  --ds-color-button-primary-active: #6D28D9;
-  --ds-color-button-primary-border: var(--ds-color-primary);
+  --ds-color-button-primary: #7C3AED;
+  --ds-color-button-primary-hover: #6D28D9;
+  --ds-color-button-primary-active: #5B21B6;
+  --ds-color-button-primary-border: #7C3AED;
 
   /* ============================================================
      BACKGROUND E SUPERFÍCIE
      ============================================================ */
-  --ds-color-background: #FAFAFA;
+  --ds-color-background: #F4F4F5;
   --ds-color-bg: var(--ds-color-background);
   --ds-color-surface: #F4F4F5;
   --ds-color-surface-elevated: #E4E4E7;
@@ -38,7 +38,7 @@
      ============================================================ */
   --ds-color-text: #18181B;
   --ds-color-text-primary: var(--ds-color-text);
-  --ds-color-text-secondary: #71717A;
+  --ds-color-text-secondary: #63636C;
   --ds-color-text-muted: var(--ds-color-text-secondary);
 
   /* ============================================================
@@ -52,7 +52,7 @@
   --ds-color-input-bg: #FFFFFF;
   --ds-color-input-border: #E4E4E7;
   --ds-color-input-focus: #7C3AED;
-  --ds-color-placeholder: #A1A1AA;
+  --ds-color-placeholder: var(--ds-color-text-secondary);
   --ds-color-input-disabled: #F4F4F5;
   --ds-color-hover: #F4F4F5;
   --ds-color-surface-hover: var(--ds-color-hover);
@@ -64,12 +64,12 @@
   /* ============================================================
      SEMÂNTICAS
      ============================================================ */
-  --ds-color-success: #10B981;
-  --ds-color-danger: #EF4444;
-  --ds-color-warning: #F59E0B;
-  --ds-color-info: #3B82F6;
-  --ds-color-cyan: #06B6D4;
-  --ds-color-orange: #F97316;
+  --ds-color-success: #047857;
+  --ds-color-danger: #C92A2A;
+  --ds-color-warning: #B45309;
+  --ds-color-info: #1D4ED8;
+  --ds-color-cyan: #0E7490;
+  --ds-color-orange: #C2410C;
 
   /* ============================================================
      OVERLAY / MODAL / TOOLTIP
@@ -78,7 +78,7 @@
   --ds-color-modal-bg: #FFFFFF;
   --ds-color-tooltip-bg: #FFFFFF;
   --ds-color-tooltip-text: #18181B;
-  --ds-color-tooltip-muted: #71717A;
+  --ds-color-tooltip-muted: #63636C;
   --ds-color-tooltip-border: color-mix(in srgb, #7C3AED 22%, #E4E4E7);
   --ds-shadow-tooltip:
     0 12px 28px -10px rgba(124, 58, 237, 0.32),
@@ -93,19 +93,59 @@
   --ds-color-dropdown-hover: #F4F4F5;
 
   /* Toggle / Checkbox / Radio */
-  --ds-color-toggle-track-off: #E5E7EB;
+  --ds-color-toggle-track-off: #D4D4D8;
   --ds-color-toggle-border: #F3F4F6;
   --ds-color-toggle-thumb-off: #FAFAFA;
   --ds-color-toggle-thumb-on: #FAFAFA;
-  --ds-color-toggle-thumb-hover: #71717A;
+  --ds-color-toggle-thumb-hover: #63636C;
   --ds-color-control-border: #71717A;
-  --ds-color-picker-cell-hover: #F3E8FF;
+  --ds-color-picker-cell-hover: #EDE9FE;
   --ds-color-empty-icon: var(--ds-color-primary);
-  --ds-color-progress-track: #ECECF2;
+  --ds-color-progress-track: #ECECF0;
   --ds-color-table-row-selected: color-mix(in srgb, var(--ds-color-primary) 10%, transparent);
   --ds-color-error-surface: color-mix(in srgb, var(--ds-color-danger) 10%, transparent);
   --ds-color-error-inline-bg: color-mix(in srgb, var(--ds-color-danger) 5%, transparent);
   --ds-color-error-inline-border: color-mix(in srgb, var(--ds-color-danger) 30%, transparent);
+
+  /* ============================================================
+     PROTÓTIPO DO REDESIGN
+     ============================================================ */
+  --ds-color-primary-soft: #EDE9FE;
+  --ds-color-track: #ECECF0;
+  --ds-color-hero: #5B21B6;
+  --ds-color-hero-line: #6D28D9;
+  --ds-color-on-hero: #FFFFFF;
+  --ds-color-on-hero-soft: #DDD6FE;
+
+  /* Fundo cheio com texto branco: igual nos dois temas para manter o contraste */
+  --ds-color-on-solid: #FFFFFF;
+  --ds-color-success-solid: #047857;
+  --ds-color-success-solid-hover: #065F46;
+  --ds-color-danger-solid: #C92A2A;
+  --ds-color-danger-solid-hover: #A61E1E;
+
+  /* Cores de módulo: a do tema para ícone e texto, a "solid" para fundo cheio */
+  --ds-mod-roxo: #7C3AED;
+  --ds-mod-laranja: #C2410C;
+  --ds-mod-verde: #047857;
+  --ds-mod-azul: #1D4ED8;
+  --ds-mod-rosa: #BE185D;
+  --ds-mod-ciano: #0E7490;
+  --ds-mod-ambar: #B45309;
+  --ds-mod-indigo: #4338CA;
+  --ds-mod-vermelho: #B91C1C;
+  --ds-mod-cinza: #52525B;
+  --ds-mod-roxo-solid: #7C3AED;
+  --ds-mod-laranja-solid: #C2410C;
+  --ds-mod-verde-solid: #047857;
+  --ds-mod-azul-solid: #1D4ED8;
+  --ds-mod-rosa-solid: #BE185D;
+  --ds-mod-ciano-solid: #0E7490;
+  --ds-mod-ambar-solid: #B45309;
+  --ds-mod-indigo-solid: #4338CA;
+  --ds-mod-vermelho-solid: #B91C1C;
+  --ds-mod-cinza-solid: #52525B;
+  --ds-mod-tint: 8%;
 
   /* ============================================================
      ESPAÇAMENTOS
@@ -124,25 +164,42 @@
   /* ============================================================
      BORDER RADIUS
      ============================================================ */
+  /* Cantos: 12, 16, 22 e 28. O de 4 é só para peças miúdas, como a caixinha de marcar. */
   --ds-radius-sm: 4px;
-  --ds-radius-md: 8px;
-  --ds-radius-lg: 12px;
-  --ds-radius-xl: 16px;
+  --ds-radius-md: 12px;
+  --ds-radius-lg: 16px;
+  --ds-radius-xl: 22px;
+  --ds-radius-2xl: 28px;
   --ds-radius-full: 999px;
 
   /* ============================================================
      TIPOGRAFIA
      ============================================================ */
-  --ds-font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ds-font-sans: 'Funnel Sans Variable', 'Funnel Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Títulos e números grandes */
+  --ds-font-display: 'Funnel Display Variable', 'Funnel Display', var(--ds-font-sans);
   --ds-font-mono: 'Fira Code', 'Cascadia Code', 'Monaco', 'Courier New', monospace;
 
-  --ds-font-size-xs: 12px;
-  --ds-font-size-sm: 14px;
-  --ds-font-size-md: 16px;
+  /* Escala única: 13, 14, 15, 16, 18, 21, 26, 34, 46 e 58. Nada fora dela. */
+  --ds-font-size-13: 13px;
+  --ds-font-size-14: 14px;
+  --ds-font-size-15: 15px;
+  --ds-font-size-16: 16px;
+  --ds-font-size-18: 18px;
+  --ds-font-size-21: 21px;
+  --ds-font-size-26: 26px;
+  --ds-font-size-34: 34px;
+  --ds-font-size-46: 46px;
+  --ds-font-size-58: 58px;
+
+  /* Apelidos que já existiam */
+  --ds-font-size-xs: var(--ds-font-size-13);
+  --ds-font-size-sm: var(--ds-font-size-14);
+  --ds-font-size-md: var(--ds-font-size-16);
   --ds-font-size-base: var(--ds-font-size-md);
-  --ds-font-size-lg: 18px;
-  --ds-font-size-xl: 24px;
-  --ds-font-size-2xl: 32px;
+  --ds-font-size-lg: var(--ds-font-size-18);
+  --ds-font-size-xl: var(--ds-font-size-26);
+  --ds-font-size-2xl: var(--ds-font-size-34);
 
   --ds-line-height-tight: 1.25;
   --ds-line-height-normal: 1.5;
@@ -156,17 +213,24 @@
   /* ============================================================
      SOMBRAS
      ============================================================ */
-  --ds-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --ds-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --ds-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.15);
-  --ds-shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.2);
+  --ds-shadow-sm: 0 1px 2px rgba(46, 16, 101, 0.05);
+  --ds-shadow-md: 0 1px 2px rgba(46, 16, 101, 0.05), 0 10px 28px -18px rgba(46, 16, 101, 0.22);
+  --ds-shadow-lg: 0 2px 6px rgba(46, 16, 101, 0.06), 0 18px 40px -20px rgba(46, 16, 101, 0.3);
+  --ds-shadow-xl: 0 34px 80px -30px rgba(46, 16, 101, 0.45);
 
   /* ============================================================
      TRANSIÇÕES
      ============================================================ */
-  --ds-transition-fast: 150ms ease;
-  --ds-transition-normal: 200ms ease;
-  --ds-transition-slow: 300ms ease;
+  --ds-duration-fast: 200ms;
+  --ds-duration-base: 320ms;
+  --ds-duration-slow: 420ms;
+  /* out: aparece e assenta. move: anda de um lugar para outro. */
+  --ds-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ds-ease-move: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --ds-transition-fast: var(--ds-duration-fast) var(--ds-ease-out);
+  --ds-transition-normal: var(--ds-duration-base) var(--ds-ease-out);
+  --ds-transition-slow: var(--ds-duration-slow) var(--ds-ease-move);
 
   /* ============================================================
      Z-INDEX
@@ -192,8 +256,8 @@
 
   /* Botões: roxo principal fixo (não usar o primary claro do tema escuro) */
   --ds-color-button-primary: #7C3AED;
-  --ds-color-button-primary-hover: #8B5CF6;
-  --ds-color-button-primary-active: #6D28D9;
+  --ds-color-button-primary-hover: #6D28D9;
+  --ds-color-button-primary-active: #5B21B6;
   --ds-color-button-primary-border: #7C3AED;
 
   /* BACKGROUND E SUPERFÍCIE */
@@ -213,12 +277,12 @@
   --ds-color-border: #27272A;
 
   /* INPUTS E FORMULÁRIOS */
-  --ds-color-input-bg: #27272A;
+  --ds-color-input-bg: #242428;
   --ds-color-input-border: #3F3F46;
-  --ds-color-input-focus: #7C3AED;
-  --ds-color-placeholder: #71717A;
+  --ds-color-input-focus: #A78BFA;
+  --ds-color-placeholder: var(--ds-color-text-secondary);
   --ds-color-input-disabled: #18181B;
-  --ds-color-hover: #27272A;
+  --ds-color-hover: #242428;
   --ds-color-surface-hover: var(--ds-color-hover);
   /* Selects e textareas seguem o mesmo fundo/borda dos inputs. */
   /* --ds-color-textarea-bg: #18181B; */
@@ -226,7 +290,7 @@
   /* --ds-color-select-border: #27272A; */
   --ds-color-textarea-bg: var(--ds-color-input-bg);
   --ds-color-textarea-border: var(--ds-color-input-border);
-  --ds-color-select-bg: #27272A;
+  --ds-color-select-bg: #242428;
   --ds-color-select-border: var(--ds-color-input-border);
 
   /* SEMÂNTICAS */
@@ -252,26 +316,43 @@
   --ds-color-skeleton-base: #27272A;
   --ds-color-skeleton-shimmer: #3F3F46;
   --ds-color-dropdown-bg: #18181B;
-  --ds-color-dropdown-hover: #27272A;
+  --ds-color-dropdown-hover: #242428;
 
   /* Toggle / Checkbox / Radio */
-  --ds-color-toggle-track-off: #27272A;
+  --ds-color-toggle-track-off: #3F3F46;
   --ds-color-toggle-border: #3F3F46;
-  --ds-color-toggle-thumb-off: #71717A;
+  --ds-color-toggle-thumb-off: #D4D4D8;
   --ds-color-toggle-thumb-on: #FAFAFA;
   --ds-color-toggle-thumb-hover: #71717A;
-  --ds-color-control-border: #71717A;
-  --ds-color-picker-cell-hover: #27272A;
+  --ds-color-control-border: #8B8B94;
+  --ds-color-picker-cell-hover: #2A2140;
   --ds-color-empty-icon: #71717A;
-  --ds-color-progress-track: #27272A;
+  --ds-color-progress-track: #2E2E33;
   --ds-color-table-row-selected: color-mix(in srgb, var(--ds-color-primary) 20%, transparent);
   --ds-color-error-surface: color-mix(in srgb, var(--ds-color-danger) 10%, transparent);
   --ds-color-error-inline-bg: color-mix(in srgb, var(--ds-color-danger) 5%, transparent);
   --ds-color-error-inline-border: color-mix(in srgb, var(--ds-color-danger) 30%, transparent);
 
-  /* SOMBRAS - remover no dark mode */
+  /* PROTÓTIPO DO REDESIGN */
+  --ds-color-primary-soft: #2A2140;
+  --ds-color-track: #2E2E33;
+  --ds-color-hero: #3B1A86;
+  --ds-color-hero-line: #4C2399;
+  --ds-mod-roxo: #A78BFA;
+  --ds-mod-laranja: #FB923C;
+  --ds-mod-verde: #34D399;
+  --ds-mod-azul: #60A5FA;
+  --ds-mod-rosa: #F472B6;
+  --ds-mod-ciano: #22D3EE;
+  --ds-mod-ambar: #FBBF24;
+  --ds-mod-indigo: #A5B4FC;
+  --ds-mod-vermelho: #F87171;
+  --ds-mod-cinza: #A1A1AA;
+  --ds-mod-tint: 15%;
+
+  /* SOMBRAS: no escuro o relevo vem de um fio claro, não de sombra */
   --ds-shadow-sm: none;
-  --ds-shadow-md: none;
-  --ds-shadow-lg: none;
-  --ds-shadow-xl: none;
+  --ds-shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px #242428;
+  --ds-shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px #242428;
+  --ds-shadow-xl: 0 0 0 1px #242428, 0 34px 80px -30px rgba(0, 0, 0, 0.8);
 }

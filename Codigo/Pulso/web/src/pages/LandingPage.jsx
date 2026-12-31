@@ -17,6 +17,7 @@ import {
   LandingCta,
 } from '@/components/features/landing/LandingSections.jsx'
 import { LandingFooter } from '@/components/features/landing/LandingFooter.jsx'
+import { comportamentoDaRolagem } from '@/design-system/hooks/useReducedMotion.js'
 
 export default function LandingPage() {
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated)
@@ -26,7 +27,7 @@ export default function LandingPage() {
     const hash = window.location.hash.replace('#', '')
     if (!hash) return
     const timer = window.setTimeout(() => {
-      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      document.getElementById(hash)?.scrollIntoView({ behavior: comportamentoDaRolagem(), block: 'start' })
     }, 100)
     return () => window.clearTimeout(timer)
   }, [])

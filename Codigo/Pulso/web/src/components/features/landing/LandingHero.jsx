@@ -2,12 +2,13 @@ import { Link } from 'react-router-dom'
 import { ArrowDown, ArrowRight } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { LandingDashboardPreview } from './LandingDashboardPreview.jsx'
+import { comportamentoDaRolagem } from '@/design-system/hooks/useReducedMotion.js'
 
 // PULSO-TASK-222 (PRD-07): prova social fictícia removida ("+5.000 usuários" com avatares e estrelas).
 // const AVATARS = ['AM', 'BC', 'CD', 'EF']
 
 function scrollToSection(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  document.getElementById(id)?.scrollIntoView({ behavior: comportamentoDaRolagem(), block: 'start' })
 }
 
 export function LandingHero() {

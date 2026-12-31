@@ -26,7 +26,9 @@ html {
 }
 
 body {
-  font-family: 'Inter', var(--ds-font-sans);
+  font-family: var(--ds-font-sans);
+  /* algarismos com a mesma largura: valores ficam alinhados em qualquer lista */
+  font-variant-numeric: tabular-nums;
   font-size: var(--ds-font-size-md);
   line-height: var(--ds-line-height-normal);
   color: var(--ds-color-text);
@@ -83,13 +85,13 @@ body {
    ============================================================ */
 ::selection {
   background-color: var(--ds-color-primary);
-  color: white;
+  color: var(--ds-color-on-solid);
   text-shadow: none;
 }
 
 ::-moz-selection {
   background-color: var(--ds-color-primary);
-  color: white;
+  color: var(--ds-color-on-solid);
   text-shadow: none;
 }
 
@@ -180,6 +182,11 @@ table {
 /* ============================================================
    HEADINGS
    ============================================================ */
+h1, h2, h3 {
+  font-family: var(--ds-font-display);
+  letter-spacing: -0.015em;
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-weight: var(--ds-font-weight-semibold);
   line-height: var(--ds-line-height-tight);
@@ -319,19 +326,19 @@ button.btn-success,
 .btn-sm {
   min-height: 2rem;
   padding: 0 1rem;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-14);
 }
 
 .btn-md {
   min-height: 2.5rem;
   padding: 0 1.25rem;
-  font-size: 1rem;
+  font-size: var(--ds-font-size-16);
 }
 
 .btn-lg {
   min-height: 3rem;
   padding: 0 1.5rem;
-  font-size: 1.125rem;
+  font-size: var(--ds-font-size-18);
 }
 
 .btn-full {
@@ -407,16 +414,16 @@ button.btn-success,
 
 /* DANGER */
 .btn-danger {
-  background-color: var(--ds-color-danger);
+  background-color: var(--ds-color-danger-solid);
   color: white;
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: #DC2626;
+  background-color: var(--ds-color-danger-solid-hover);
 }
 
 .btn-danger:active:not(:disabled) {
-  background-color: #B91C1C;
+  background-color: var(--ds-color-danger-solid-hover);
 }
 
 .btn-danger:focus-visible {
@@ -426,16 +433,16 @@ button.btn-success,
 
 /* SUCCESS */
 .btn-success {
-  background-color: var(--ds-color-success);
+  background-color: var(--ds-color-success-solid);
   color: white;
 }
 
 .btn-success:hover:not(:disabled) {
-  background-color: #059669;
+  background-color: var(--ds-color-success-solid-hover);
 }
 
 .btn-success:active:not(:disabled) {
-  background-color: #047857;
+  background-color: var(--ds-color-success-solid-hover);
 }
 
 .btn-success:focus-visible {
@@ -515,21 +522,21 @@ button.iconbtn-success,
 }
 
 .iconbtn-danger {
-  background-color: var(--ds-color-danger);
+  background-color: var(--ds-color-danger-solid);
   color: white;
 }
 
 .iconbtn-danger:hover:not(:disabled) {
-  background-color: #DC2626;
+  background-color: var(--ds-color-danger-solid-hover);
 }
 
 .iconbtn-success {
-  background-color: var(--ds-color-success);
+  background-color: var(--ds-color-success-solid);
   color: white;
 }
 
 .iconbtn-success:hover:not(:disabled) {
-  background-color: #059669;
+  background-color: var(--ds-color-success-solid-hover);
 }
 
 /* Desabilitado é cinza; carregando (aria-busy) mantém a cor */

@@ -21,14 +21,15 @@
 
 .tx-page__title {
   margin: 0 0 4px;
-  font-size: 28px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26);
   font-weight: 700;
   color: var(--ds-color-text);
 }
 
 .tx-page__subtitle {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   color: var(--ds-color-text-secondary);
 }
 
@@ -71,13 +72,14 @@
 
 .tx-summary-card__label {
   margin: 0 0 6px;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 600;
 }
 
 .tx-summary-card__value {
   margin: 0 0 4px;
-  font-size: 28px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -93,7 +95,7 @@
 
 .tx-summary-card__meta {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
@@ -204,7 +206,7 @@
 .tx-list__date {
   margin: 0;
   padding: 14px 16px 6px;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: 500;
   color: var(--ds-color-text-secondary);
   opacity: 0.85;
@@ -304,7 +306,7 @@
 
 .tx-item__title {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 600;
   color: var(--ds-color-text);
   overflow: hidden;
@@ -315,14 +317,14 @@
 
 .tx-item__hint {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   line-height: 1.35;
   color: var(--ds-color-text-muted);
 }
 
 .tx-item__amount {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -364,14 +366,15 @@
 
 .tx-form__title {
   margin: 0 0 4px;
-  font-size: 20px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-21);
   font-weight: 700;
   color: var(--ds-color-text);
 }
 
 .tx-form__subtitle {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
@@ -399,7 +402,7 @@
   border: 2px solid var(--ds-color-border);
   border-radius: 12px;
   background: transparent;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 600;
   color: var(--ds-color-text-secondary);
   cursor: pointer;
@@ -430,7 +433,7 @@
 
 .tx-form__suggestion-hint {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
@@ -445,14 +448,15 @@
 }
 
 .tx-form__money .ds-input-container > span:first-child {
-  font-size: 16px;
+  font-size: var(--ds-font-size-16);
   font-weight: 600;
   color: var(--ds-color-text-secondary);
 }
 
 .tx-form__money .ds-input-container input {
   text-align: left !important;
-  font-size: 28px !important;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26) !important;
   font-weight: 700 !important;
   line-height: 1.2 !important;
   flex: 1;
@@ -580,7 +584,7 @@
   }
 
   .tx-list__date {
-    font-size: 12px;
+    font-size: var(--ds-font-size-13);
   }
 
   .tx-item {
@@ -604,7 +608,7 @@
   }
 
   .tx-item__title {
-    font-size: 13px;
+    font-size: var(--ds-font-size-13);
     line-height: 1.35;
     white-space: normal;
     display: -webkit-box;
@@ -620,7 +624,7 @@
   }
 
   .tx-item__amount {
-    font-size: 13px;
+    font-size: var(--ds-font-size-13);
     line-height: 1.2;
   }
 

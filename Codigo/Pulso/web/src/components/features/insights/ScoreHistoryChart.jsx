@@ -42,7 +42,7 @@ export function ScoreHistoryChart({ pontos = [] }) {
           <CartesianGrid stroke={palette.grid} strokeDasharray="3 3" vertical={false} />
           <XAxis
             dataKey="eixo"
-            tick={{ fill: palette.tick, fontSize: 11 }}
+            tick={{ fill: palette.tick, fontSize: 13 }}
             tickLine={false}
             axisLine={false}
             minTickGap={24}
@@ -50,7 +50,7 @@ export function ScoreHistoryChart({ pontos = [] }) {
           <YAxis
             domain={[0, 100]}
             ticks={[0, 50, 100]}
-            tick={{ fill: palette.tick, fontSize: 11 }}
+            tick={{ fill: palette.tick, fontSize: 13 }}
             tickLine={false}
             axisLine={false}
           />

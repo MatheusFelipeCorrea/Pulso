@@ -35,27 +35,27 @@ export const Alert = ({ type = 'info', title, message, dismissible = false, onDi
   const config = {
     info: {
       icon: Info,
-      iconBg: 'bg-[#3B82F6]',
-      borderColor: 'border-l-[#3B82F6]',
-      bgColor: 'bg-[#3B82F6]/10',
+      iconBg: 'bg-[var(--ds-color-info)]',
+      borderColor: 'border-l-[var(--ds-color-info)]',
+      bgColor: 'bg-[color-mix(in_srgb,var(--ds-color-info)_10%,transparent)]',
     },
     success: {
       icon: CheckCircle,
-      iconBg: 'bg-[#10B981]',
-      borderColor: 'border-l-[#10B981]',
-      bgColor: 'bg-[#10B981]/10',
+      iconBg: 'bg-[var(--ds-color-success)]',
+      borderColor: 'border-l-[var(--ds-color-success)]',
+      bgColor: 'bg-[color-mix(in_srgb,var(--ds-color-success)_10%,transparent)]',
     },
     warning: {
       icon: AlertTriangle,
-      iconBg: 'bg-[#F59E0B]',
-      borderColor: 'border-l-[#F59E0B]',
-      bgColor: 'bg-[#F59E0B]/10',
+      iconBg: 'bg-[var(--ds-color-warning)]',
+      borderColor: 'border-l-[var(--ds-color-warning)]',
+      bgColor: 'bg-[color-mix(in_srgb,var(--ds-color-warning)_10%,transparent)]',
     },
     error: {
       icon: XCircle,
-      iconBg: 'bg-[#EF4444]',
-      borderColor: 'border-l-[#EF4444]',
-      bgColor: 'bg-[#EF4444]/10',
+      iconBg: 'bg-[var(--ds-color-danger)]',
+      borderColor: 'border-l-[var(--ds-color-danger)]',
+      bgColor: 'bg-[color-mix(in_srgb,var(--ds-color-danger)_10%,transparent)]',
     },
   }
 
@@ -82,7 +82,7 @@ export const Alert = ({ type = 'info', title, message, dismissible = false, onDi
     >
       {/* Ícone */}
       <div className={cn('flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center', iconBg)}>
-        <Icon size={24} className="text-white" />
+        <Icon size={24} className="text-[var(--ds-color-card-bg)]" />
       </div>
 
       {/* Conteúdo */}

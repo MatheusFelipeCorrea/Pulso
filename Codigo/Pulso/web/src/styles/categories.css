@@ -33,7 +33,8 @@
 .category-form__header h2,
 .category-manage__header h2 {
   margin: 0 0 4px;
-  font-size: 20px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-21);
   font-weight: 700;
   color: var(--ds-color-text);
   line-height: 1.25;
@@ -42,7 +43,7 @@
 .category-form__header p,
 .category-manage__header p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   line-height: 1.45;
   color: var(--ds-color-text-secondary);
 }
@@ -106,7 +107,7 @@
 }
 
 .category-form__preview-text strong {
-  font-size: 16px;
+  font-size: var(--ds-font-size-16);
   font-weight: 700;
   color: var(--ds-color-text);
   overflow: hidden;
@@ -115,7 +116,7 @@
 }
 
 .category-form__preview-text span {
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: 600;
   color: var(--ds-color-text-secondary);
 }
@@ -123,7 +124,7 @@
 .category-form__tipo-label {
   display: block;
   margin-bottom: 8px;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: 600;
   color: var(--ds-color-text-secondary);
   text-transform: uppercase;
@@ -145,7 +146,7 @@
   border: 2px solid var(--ds-color-border);
   border-radius: 12px;
   background: transparent;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 600;
   font-family: inherit;
   color: var(--ds-color-text-secondary);
@@ -183,7 +184,7 @@
 
 .category-form__beneficio-intro {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   line-height: 1.45;
   color: var(--ds-color-text-secondary);
 }
@@ -222,19 +223,19 @@
 }
 
 .category-form__beneficio-preset-title {
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   font-weight: 700;
   color: var(--ds-color-text);
 }
 
 .category-form__beneficio-preset-desc {
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   line-height: 1.4;
   color: var(--ds-color-text);
 }
 
 .category-form__beneficio-preset-hint {
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   line-height: 1.4;
   color: var(--ds-color-text-secondary);
 }
@@ -260,7 +261,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: 600;
   color: var(--ds-color-text-secondary);
   text-transform: uppercase;
@@ -385,7 +386,7 @@
 
 .category-manage__empty h3 {
   margin: 4px 0 0;
-  font-size: 17px;
+  font-size: var(--ds-font-size-16);
   font-weight: 700;
   color: var(--ds-color-text);
 }
@@ -393,7 +394,7 @@
 .category-manage__empty p {
   margin: 0;
   max-width: 320px;
-  font-size: 14px;
+  font-size: var(--ds-font-size-14);
   line-height: 1.5;
   color: var(--ds-color-text-secondary);
 }
@@ -410,7 +411,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--ds-font-size-13);
   font-weight: 600;
   color: var(--ds-color-text-secondary);
 }
@@ -462,7 +463,7 @@
 }
 
 .category-manage__item-body strong {
-  font-size: 15px;
+  font-size: var(--ds-font-size-15);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -473,7 +474,7 @@
   align-self: flex-start;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--ds-font-size-13);
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -506,7 +507,7 @@
 
 .category-manage__footer p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   line-height: 1.45;
   color: var(--ds-color-text-secondary);
 }

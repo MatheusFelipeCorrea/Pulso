@@ -19,6 +19,7 @@
 }
 
 .profile-page__header h1 {
+  font-family: var(--ds-font-display);
   font-size: var(--ds-font-size-2xl);
   font-weight: var(--ds-font-weight-bold);
   color: var(--ds-color-text);
@@ -130,6 +131,7 @@
 }
 
 .profile-identity__info h2 {
+  font-family: var(--ds-font-display);
   font-size: var(--ds-font-size-xl);
   font-weight: var(--ds-font-weight-bold);
 }
@@ -238,6 +240,7 @@
 }
 
 .profile-modal__header h2 {
+  font-family: var(--ds-font-display);
   font-size: var(--ds-font-size-xl);
   font-weight: var(--ds-font-weight-bold);
 }
@@ -342,7 +345,7 @@
 .cfg-nav__label {
   margin: 0 0 4px 10px;
   color: var(--ds-color-text-secondary);
-  font-size: 11px;
+  font-size: var(--ds-font-size-13);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -412,7 +415,7 @@
 
 .cfg-nav__text small {
   color: var(--ds-color-text-secondary);
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
 }
 
 .cfg-panel {
@@ -452,6 +455,7 @@
 
 .cfg-hero h2 {
   margin: 0;
+  font-family: var(--ds-font-display);
   font-size: var(--ds-font-size-xl);
   font-weight: var(--ds-font-weight-bold);
 }
@@ -477,7 +481,7 @@
 .cfg-group h3 {
   margin: 0;
   color: var(--ds-color-text-secondary);
-  font-size: 12px;
+  font-size: var(--ds-font-size-13);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -593,7 +597,8 @@
 }
 
 .cfg-total strong {
-  font-size: 30px;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26);
   line-height: 1.2;
 }
 

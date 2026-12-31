@@ -6,8 +6,51 @@
 
 ## 🌗 Cores Base (Light vs Dark)
 
-| Token | ☀️ Light | 🌙 Dark | Uso |
+Valores do redesign, em vigor desde 31/12/2026. A fonte é `Codigo/Pulso/web/src/design-system/styles/tokens.css`; use sempre a variável, nunca o código da cor.
+
+| Uso | Variável | ☀️ Light | 🌙 Dark |
 |---|---|---|---|
+| Fundo da tela | `--ds-color-background` | `#F4F4F5` | `#09090B` |
+| Cartão | `--ds-color-card-bg` | `#FFFFFF` | `#18181B` |
+| Texto | `--ds-color-text` | `#18181B` | `#FAFAFA` |
+| Texto de apoio | `--ds-color-text-secondary` | `#63636C` | `#A1A1AA` |
+| Borda | `--ds-color-border` | `#E4E4E7` | `#27272A` |
+| Trilho de barra | `--ds-color-track` | `#ECECF0` | `#2E2E33` |
+| Realce e campo | `--ds-color-hover` | `#F4F4F5` | `#242428` |
+| Roxo de texto e ícone | `--ds-color-primary` | `#6D28D9` | `#A78BFA` |
+| Roxo suave | `--ds-color-primary-soft` | `#EDE9FE` | `#2A2140` |
+| Botão principal | `--ds-color-button-primary` | `#7C3AED` | `#7C3AED` |
+| Destaque da tela | `--ds-color-hero` | `#5B21B6` | `#3B1A86` |
+| Verde | `--ds-color-success` | `#047857` | `#34D399` |
+| Âmbar | `--ds-color-warning` | `#B45309` | `#FBBF24` |
+| Perigo | `--ds-color-danger` | `#C92A2A` | `#F87171` |
+
+### Cores de módulo
+
+`--ds-mod-<cor>` para ícone e texto; `--ds-mod-<cor>-solid` para fundo cheio com texto branco (igual nos dois temas).
+
+| Cor | ☀️ Light | 🌙 Dark |
+|---|---|---|
+| roxo | `#7C3AED` | `#A78BFA` |
+| laranja | `#C2410C` | `#FB923C` |
+| verde | `#047857` | `#34D399` |
+| azul | `#1D4ED8` | `#60A5FA` |
+| rosa | `#BE185D` | `#F472B6` |
+| ciano | `#0E7490` | `#22D3EE` |
+| ambar | `#B45309` | `#FBBF24` |
+| indigo | `#4338CA` | `#A5B4FC` |
+| vermelho | `#B91C1C` | `#F87171` |
+| cinza | `#52525B` | `#A1A1AA` |
+
+### Letra, cantos e movimento
+
+- **Letra:** Funnel Display em títulos e números grandes, Funnel Sans no resto. Tamanhos: 13, 14, 15, 16, 18, 21, 26, 34, 46 e 58
+- **Cantos:** 12, 16, 22 e 28
+- **Movimento:** 200, 320 e 420 ms, com `--ds-ease-out` (aparece e assenta) e `--ds-ease-move` (anda de um lugar para outro)
+
+As tabelas abaixo são do visual antigo e vão sendo trocadas a cada tela redesenhada.
+
+---|---|---|---|
 | primary | `#7C3AED` | `#A78BFA` | Cor principal, botões, links, destaques |
 | primary-light | `#A78BFA` | `#C4B5FD` | Hover, estados secundários |
 | primary-dark | `#5B21B6` | `#7C3AED` | Texto sobre fundo, ênfase |

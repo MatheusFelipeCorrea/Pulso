@@ -1,6 +1,7 @@
 import { useRef, useEffect } from 'react'
 import { cn } from '../../../utils/cn.js'
 import { tabsListVariants, tabButtonVariants } from './Tabs.styles.jsx'
+import { comportamentoDaRolagem } from '@/design-system/hooks/useReducedMotion.js'
 
 /**
  * Tabs — navegação por abas (controlado)
@@ -21,7 +22,7 @@ export const Tabs = ({
   useEffect(() => {
     if (orientation !== 'horizontal') return
     const el = tabRefs.current[activeKey]
-    el?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+    el?.scrollIntoView({ behavior: comportamentoDaRolagem(), block: 'nearest', inline: 'nearest' })
   }, [activeKey, orientation])
 
   return (

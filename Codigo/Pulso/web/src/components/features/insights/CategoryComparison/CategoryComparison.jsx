@@ -79,7 +79,7 @@ export function CategoryComparison({ categorias = [] }) {
                 <CartesianGrid stroke={palette.grid} strokeDasharray="3 3" horizontal={false} />
                 <XAxis
                   type="number"
-                  tick={{ fill: palette.tick, fontSize: 11 }}
+                  tick={{ fill: palette.tick, fontSize: 13 }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={compacto}
@@ -88,7 +88,7 @@ export function CategoryComparison({ categorias = [] }) {
                   type="category"
                   dataKey="eixo"
                   width={78}
-                  tick={{ fill: palette.tick, fontSize: 11 }}
+                  tick={{ fill: palette.tick, fontSize: 13 }}
                   tickLine={false}
                   axisLine={false}
                 />

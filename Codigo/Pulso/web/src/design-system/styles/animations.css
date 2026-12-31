@@ -226,41 +226,41 @@
    CLASSES UTILITÁRIAS - FADE
    ============================================================ */
 .animate-fade-in {
-  animation: fade-in var(--ds-transition-normal) ease;
+  animation: fade-in var(--ds-duration-fast) var(--ds-ease-out);
 }
 
 .animate-fade-out {
-  animation: fade-out var(--ds-transition-normal) ease;
+  animation: fade-out var(--ds-duration-fast) var(--ds-ease-out);
 }
 
 /* ============================================================
    CLASSES UTILITÁRIAS - SLIDE
    ============================================================ */
 .animate-slide-up {
-  animation: slide-up var(--ds-transition-normal) ease;
+  animation: slide-up var(--ds-duration-fast) var(--ds-ease-out);
 }
 
 .animate-slide-down {
-  animation: slide-down var(--ds-transition-normal) ease;
+  animation: slide-down var(--ds-duration-fast) var(--ds-ease-out);
 }
 
 .animate-slide-left {
-  animation: slide-left var(--ds-transition-normal) ease;
+  animation: slide-left var(--ds-duration-fast) var(--ds-ease-out);
 }
 
 .animate-slide-right {
-  animation: slide-right var(--ds-transition-normal) ease;
+  animation: slide-right var(--ds-duration-fast) var(--ds-ease-out);
 }
 
 /* ============================================================
    CLASSES UTILITÁRIAS - SCALE
    ============================================================ */
 .animate-scale-in {
-  animation: scale-in var(--ds-transition-normal) ease;
+  animation: scale-in var(--ds-duration-fast) var(--ds-ease-out);
 }
 
 .animate-scale-out {
-  animation: scale-out var(--ds-transition-normal) ease;
+  animation: scale-out var(--ds-duration-fast) var(--ds-ease-out);
 }
 
 /* ============================================================
@@ -302,26 +302,26 @@
    CLASSES UTILITÁRIAS - TOAST
    ============================================================ */
 .animate-toast-enter {
-  animation: toast-enter 200ms ease;
+  animation: toast-enter var(--ds-duration-fast) var(--ds-ease-out);
 }
 
 .animate-toast-exit {
-  animation: toast-exit 200ms ease;
+  animation: toast-exit var(--ds-duration-fast) var(--ds-ease-out);
 }
 
 /* ============================================================
    DURAÇÃO CUSTOMIZADA
    ============================================================ */
 .duration-fast {
-  animation-duration: var(--ds-transition-fast) !important;
+  animation-duration: var(--ds-duration-fast) !important;
 }
 
 .duration-normal {
-  animation-duration: var(--ds-transition-normal) !important;
+  animation-duration: var(--ds-duration-base) !important;
 }
 
 .duration-slow {
-  animation-duration: var(--ds-transition-slow) !important;
+  animation-duration: var(--ds-duration-slow) !important;
 }
 
 /* ============================================================
@@ -352,26 +352,26 @@
    ============================================================ */
 .transition-colors {
   transition-property: color, background-color, border-color;
-  transition-timing-function: ease;
-  transition-duration: var(--ds-transition-fast);
+  transition-timing-function: var(--ds-ease-out);
+  transition-duration: var(--ds-duration-fast);
 }
 
 .transition-transform {
   transition-property: transform;
-  transition-timing-function: ease;
-  transition-duration: var(--ds-transition-fast);
+  transition-timing-function: var(--ds-ease-out);
+  transition-duration: var(--ds-duration-fast);
 }
 
 .transition-opacity {
   transition-property: opacity;
-  transition-timing-function: ease;
-  transition-duration: var(--ds-transition-fast);
+  transition-timing-function: var(--ds-ease-out);
+  transition-duration: var(--ds-duration-fast);
 }
 
 .transition-all {
   transition-property: all;
-  transition-timing-function: ease;
-  transition-duration: var(--ds-transition-normal);
+  transition-timing-function: var(--ds-ease-out);
+  transition-duration: var(--ds-duration-fast);
 }
 
 /* ============================================================
@@ -382,8 +382,10 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }

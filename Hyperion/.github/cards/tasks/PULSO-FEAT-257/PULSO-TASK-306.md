@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-306"
 title: "Cores e temas do protótipo em variáveis"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Highest"
 sprint: null
@@ -34,14 +34,15 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Nenhum componente usa cor escrita à mão
-- [ ] Texto normal com contraste mínimo de 4,5:1 nos dois temas
-- [ ] O tema segue o que a pessoa escolheu ou o do aparelho
+- [x] Nenhum componente usa cor escrita à mão
+- [x] Texto normal com contraste mínimo de 4,5:1 nos dois temas
+- [x] O tema segue o que a pessoa escolheu ou o do aparelho
 
 ## 📋 Resumo
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Variáveis de cor nos dois temas, com teste de contraste. O design system não tem mais cor escrita à mão; nas outras telas um teste só deixa a quantidade cair, até zerar na PULSO-FEAT-267
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

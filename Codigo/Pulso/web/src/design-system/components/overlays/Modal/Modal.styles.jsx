@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority'
 
 export const modalOverlayVariants = cva(
-  'fixed inset-0 z-[var(--ds-z-modal)] overflow-y-auto bg-[var(--ds-color-overlay)] p-4 sm:p-6 animate-[fade-in_var(--ds-transition-fast)_ease]'
+  'fixed inset-0 z-[var(--ds-z-modal)] overflow-y-auto bg-[var(--ds-color-overlay)] p-4 sm:p-6 animate-[fade-in_var(--ds-duration-fast)_var(--ds-ease-out)]'
 )
 
 export const modalContentVariants = cva(
@@ -10,7 +10,7 @@ export const modalContentVariants = cva(
     'flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden',
     'rounded-[var(--ds-radius-xl)] border border-[var(--ds-color-border)]',
     'bg-[var(--ds-color-modal-bg)] shadow-[var(--ds-shadow-lg)]',
-    'animate-[scale-in_var(--ds-transition-normal)_ease]',
+    'animate-[scale-in_var(--ds-duration-base)_var(--ds-ease-move)]',
   ],
   {
     variants: {

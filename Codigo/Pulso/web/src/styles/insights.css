@@ -20,6 +20,7 @@
 }
 
 .insights-page__intro h1 {
+  font-family: var(--ds-font-display);
   font-size: var(--ds-font-size-2xl);
   font-weight: var(--ds-font-weight-bold);
   letter-spacing: -0.02em;
@@ -285,7 +286,7 @@
 
 .insights-bloco__titulo {
   margin: 0;
-  font-size: var(--ds-font-size-lg, 1.125rem);
+  font-size: var(--ds-font-size-lg);
   font-weight: var(--ds-font-weight-semibold);
   letter-spacing: -0.02em;
   color: var(--ds-color-text);
@@ -625,7 +626,8 @@ p.insights-muted {
 }
 
 .insights-gauge__score strong {
-  font-size: 1.75rem;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-26);
   line-height: 1;
   font-weight: var(--ds-font-weight-bold);
   letter-spacing: -0.04em;
@@ -701,7 +703,7 @@ p.insights-muted {
   grid-template-columns: auto 1fr auto;
   gap: 8px;
   align-items: center;
-  font-size: 10px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-secondary);
 }
 
@@ -732,7 +734,8 @@ p.insights-muted {
 }
 
 .insights-score__value {
-  font-size: 2.6rem;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-46);
   font-weight: var(--ds-font-weight-bold);
   letter-spacing: -0.04em;
   line-height: 1;
@@ -949,7 +952,8 @@ p.insights-muted {
 }
 
 .insights-kpi__value {
-  font-size: 1.25rem;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-font-size-21);
   letter-spacing: -0.02em;
   color: var(--ds-color-text);
 }
@@ -1014,7 +1018,7 @@ p.insights-muted {
 
 .insights-forecast dd {
   margin: 0;
-  font-size: var(--ds-font-size-lg, 1.125rem);
+  font-size: var(--ds-font-size-lg);
   font-weight: var(--ds-font-weight-semibold);
   color: var(--ds-color-text);
   font-variant-numeric: tabular-nums;
@@ -1377,7 +1381,7 @@ p.insights-muted {
 }
 
 .insights-cenario__horizons dt {
-  font-size: 10px;
+  font-size: var(--ds-font-size-13);
   color: var(--ds-color-text-muted);
 }
 
@@ -1508,7 +1512,8 @@ p.insights-muted {
 
 .insights-renda h2 {
   margin: 0;
-  font-size: clamp(1.25rem, 2vw, 1.7rem);
+  font-family: var(--ds-font-display);
+  font-size: clamp(var(--ds-font-size-21), 2vw, var(--ds-font-size-26));
   line-height: 1.25;
   letter-spacing: -0.03em;
   color: var(--ds-color-text);
@@ -1633,7 +1638,7 @@ p.insights-muted {
 .insights-renda__kpi strong {
   display: block;
   margin-top: 2px;
-  font-size: 1.05rem;
+  font-size: var(--ds-font-size-16);
   color: var(--ds-color-text);
 }
 

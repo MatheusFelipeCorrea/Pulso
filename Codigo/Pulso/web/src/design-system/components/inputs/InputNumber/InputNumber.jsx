@@ -26,7 +26,7 @@ export const InputNumber = forwardRef(
     const stepBtnClass = (side, isAtLimit) =>
       cn(
         'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
-        'transition-all duration-[var(--ds-transition-fast)]',
+        'transition-all duration-[var(--ds-duration-fast)]',
         isAtLimit || disabled
           ? 'cursor-not-allowed text-[var(--ds-color-placeholder)]'
           : cn(

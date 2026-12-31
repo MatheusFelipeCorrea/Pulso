@@ -5,6 +5,7 @@ import { CurrencyFlag } from '@/components/features/trips/CurrencyFlag.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { comportamentoDaRolagem } from '@/design-system/hooks/useReducedMotion.js'
 
 const CAROUSEL_THRESHOLD = 5
 
@@ -65,7 +66,7 @@ export function TripFavoriteCurrencies({ favoritas = [], catalog = [], onToggleF
     const gap = 12
     const step = firstItem ? firstItem.getBoundingClientRect().width + gap : track.clientWidth * 0.8
 
-    track.scrollBy({ left: direction * step, behavior: 'smooth' })
+    track.scrollBy({ left: direction * step, behavior: comportamentoDaRolagem() })
   }
 
   const listClassName = isCarousel ? 'trips-favorites__track' : 'trips-favorites__grid'
