@@ -59,3 +59,10 @@
         font-family: var(--ds-font-display);
     }
 }
+
+.carregando-tela {
+  display: grid;
+  place-items: center;
+  min-height: 60dvh;
+  animation: fade-in var(--ds-duration-slow) var(--ds-ease-out) 200ms both;
+}

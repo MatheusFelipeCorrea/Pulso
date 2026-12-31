@@ -158,6 +158,10 @@
   --ds-mod-cinza-deep: #3F3F46;
   --ds-mod-tint: 8%;
 
+  /* Faixa de atenção: amarela nos dois temas */
+  --ds-aviso-bg: #FDE68A;
+  --ds-aviso-text: #422006;
+
   /* Aviso: sempre escuro, nos dois temas */
   --ds-toast-bg: #2E1065;
   --ds-toast-success: #6EE7B7;

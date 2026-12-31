@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Maximize2, MessageCircle, MessageSquarePlus, X } from 'lucide-react'
+import { Maximize2, MessageSquarePlus, X } from 'lucide-react'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
+import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
 import { useChatbot } from '@/hooks/useChatbot.js'
 import { EVENTO_DADOS_ATUALIZADOS } from '@/utils/chatbotUtils.js'
 import { ChatPanel } from './ChatPanel.jsx'
@@ -54,11 +55,15 @@ function PainelFlutuante({ aberto, onFechar }) {
     <section
       className={`chat-launcher__panel${aberto ? ' chat-launcher__panel--open' : ''}`}
       role="dialog"
-      aria-label="Assistente Pulso"
+      aria-label="Pulsinho"
       aria-hidden={!aberto}
+      inert={!aberto}
     >
       <header className="chat-launcher__header">
-        <strong>Assistente Pulso</strong>
+        <strong>
+          <Pulsinho tamanho={34} parado />
+          Pulsinho
+        </strong>
         <span className="chat-launcher__tools">
           <Tooltip position="bottom" content="Nova conversa">
             <IconButton
@@ -94,90 +99,66 @@ function PainelFlutuante({ aberto, onFechar }) {
 }
 
 /**
- * Botão flutuante do assistente: aparece só no Dashboard.
- * Pode ser ocultado; a escolha fica guardada e um atalho discreto traz o botão de volta.
+ * Pulsinho flutuante: conversa com o assistente em qualquer tela.
+ * No celular quem abre é a barra de baixo (`comBotao={false}`).
+ * Dá para esconder o botão; a escolha fica guardada e uma aba na borda traz de volta.
  */
-export function ChatLauncher() {
+export function ChatLauncher({ aberto, onAberto, comBotao = true }) {
   const { pathname } = useLocation()
-  const [aberto, setAberto] = useState(false)
   const [jaAbriu, setJaAbriu] = useState(false)
   const [oculto, setOculto] = useState(lerOculto)
   const rolandoParaBaixo = useRolandoParaBaixo()
 
-  if (pathname !== '/dashboard') return null
-
   const definirOculto = (valor) => {
     setOculto(valor)
     gravarOculto(valor)
-    if (valor) setAberto(false)
+    if (valor) onAberto(false)
   }
 
-  const alternar = () => {
-    setJaAbriu(true)
-    setAberto((atual) => !atual)
-  }
-
-  if (oculto) {
-    return (
-      <div className="chat-launcher">
-        <Tooltip position="left" content="Mostrar o assistente">
-          <button
-            type="button"
-            className="chat-launcher__restore"
-            onClick={() => definirOculto(false)}
-            aria-label="Mostrar o assistente"
-          >
-            <MessageCircle size={16} aria-hidden />
-            Assistente
-          </button>
-        </Tooltip>
-      </div>
-    )
-  }
+  // montado só depois da primeira abertura
+  if (aberto && !jaAbriu) setJaAbriu(true)
+  if (pathname === '/chatbot') return null
 
   return (
     <div className={`chat-launcher${rolandoParaBaixo && !aberto ? ' chat-launcher--recolhido' : ''}`}>
-      {jaAbriu ? <PainelFlutuante aberto={aberto} onFechar={() => setAberto(false)} /> : null}
-      <div className={`chat-launcher__dock${aberto ? ' chat-launcher__dock--open' : ''}`}>
-        {aberto ? (
-          <Tooltip position="left" content="Fechar assistente">
+      {jaAbriu ? <PainelFlutuante aberto={aberto} onFechar={() => onAberto(false)} /> : null}
+      {comBotao && oculto && !aberto ? (
+        <Tooltip position="left" content="Mostrar o Pulsinho" bare>
+          <button
+            type="button"
+            className="chat-launcher__aba"
+            onClick={() => definirOculto(false)}
+            aria-label="Mostrar o Pulsinho"
+          >
+            <Pulsinho tamanho={24} parado />
+          </button>
+        </Tooltip>
+      ) : null}
+      {comBotao && (!oculto || aberto) ? (
+        <div className="chat-launcher__doca">
+          <Tooltip position="left" content={aberto ? 'Fechar' : 'Falar com o Pulsinho'} bare>
             <button
               type="button"
-              className="chat-launcher__fab chat-launcher__fab--open"
-              onClick={alternar}
-              aria-label="Fechar assistente"
+              className="chat-launcher__fab"
+              onClick={() => onAberto(!aberto)}
+              aria-label={aberto ? 'Fechar conversa' : 'Falar com o Pulsinho'}
               aria-expanded={aberto}
             >
-              <X size={22} aria-hidden />
+              {aberto ? <X size={24} aria-hidden /> : <Pulsinho tamanho={50} parado />}
             </button>
           </Tooltip>
-        ) : (
-          <div className="chat-launcher__pill">
-            <Tooltip position="left" content="Falar com o assistente">
-              <button
-                type="button"
-                className="chat-launcher__fab"
-                onClick={alternar}
-                aria-label="Abrir assistente"
-                aria-expanded={aberto}
-              >
-                <MessageCircle size={20} aria-hidden />
-                <span>Assistente</span>
-              </button>
-            </Tooltip>
-            <Tooltip position="top" content="Ocultar o assistente">
-              <button
-                type="button"
-                className="chat-launcher__hide"
-                aria-label="Ocultar o assistente"
-                onClick={() => definirOculto(true)}
-              >
-                <X size={16} aria-hidden />
-              </button>
-            </Tooltip>
-          </div>
-        )}
-      </div>
+          {aberto ? null : (
+            <button
+              type="button"
+              className="chat-launcher__esconder"
+              onClick={() => definirOculto(true)}
+              aria-label="Esconder o Pulsinho"
+            >
+              <X size={13} strokeWidth={3} aria-hidden />
+            </button>
+          )}
+        </div>
+      ) : null}
     </div>
   )
 }

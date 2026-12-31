@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Cena } from '@/components/illustrations/Cena.jsx'
@@ -8,7 +8,7 @@ import * as Desenhos from '@/components/illustrations/desenhos/index.js'
 import { CENAS, GRUPOS_DE_CENA } from '@/components/illustrations/cenas/catalogo.js'
 import { buscarCena, escolherCena } from '@/components/illustrations/cenas.js'
 
-const SRC = join(__dirname, '../../../../src')
+const SRC = resolve('src')
 const jsx = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? jsx(join(dir, e.name)) : e.name.endsWith('.jsx') ? [join(dir, e.name)] : []

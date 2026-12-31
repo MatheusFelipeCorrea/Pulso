@@ -1,27 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { SIDEBAR_NAV, SIDEBAR_NAV_FOOTER } from '@/config/sidebarNavigation'
+import { SIDEBAR_NAV } from '@/config/sidebarNavigation'
 import { useAppSelector } from '@/store/hooks'
 import { filterSidebarNavForUser } from '@/utils/transportUtils.js'
 
 const STORAGE_KEY = 'sidebar_collapsed'
-
-export function flattenNavItems(items = SIDEBAR_NAV) {
-  const flat = []
-
-  for (const item of items) {
-    if (item.path) {
-      flat.push({ ...item, parentLabel: null })
-    }
-    if (item.children) {
-      for (const child of item.children) {
-        flat.push({ ...child, parentLabel: item.label })
-      }
-    }
-  }
-
-  return flat
-}
 
 const semAcento = (texto) =>
   String(texto ?? '')
@@ -30,103 +13,71 @@ const semAcento = (texto) =>
     .trim()
     .toLowerCase()
 
+/** A tela atual é esta página ou algo dentro dela (/trips/123 continua em Viagens). */
+export const estaEm = (path, pathname) => pathname === path || pathname.startsWith(`${path}/`)
+
+/** Itens que combinam com a busca; achar o nome do grupo traz o grupo inteiro. */
+export function filtrarMenu(menu, busca) {
+  const query = semAcento(busca)
+  if (!query) return menu
+  return menu
+    .map((item) => {
+      const combina = semAcento(item.label).includes(query)
+      if (item.path || combina) return combina ? item : null
+      const children = item.children.filter((child) => semAcento(child.label).includes(query))
+      return children.length ? { ...item, children } : null
+    })
+    .filter(Boolean)
+}
+
+const lerRecolhido = () => {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
 export function useSidebarState() {
-  const location = useLocation()
+  const { pathname } = useLocation()
   const user = useAppSelector((state) => state.auth.user)
-  const navForUser = useMemo(() => filterSidebarNavForUser(SIDEBAR_NAV, user), [user])
-  const [isCollapsed, setIsCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEY) === 'true'
-    } catch {
-      return false
-    }
-  })
+  const menu = useMemo(() => filterSidebarNavForUser(SIDEBAR_NAV, user), [user])
+  const [isCollapsed, setIsCollapsed] = useState(lerRecolhido)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [openGroups, setOpenGroups] = useState({})
+  const [openGroup, setOpenGroup] = useState(null)
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, String(isCollapsed))
     } catch {
-      /* ignore */
+      // sem armazenamento, a escolha vale só nesta visita
     }
   }, [isCollapsed])
 
-  // Abre o grupo do item ativo ao navegar
-  useEffect(() => {
-    const path = location.pathname
-    for (const item of navForUser) {
-      if (item.children?.some((child) => child.path === path)) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
-        setOpenGroups((prev) => ({ ...prev, [item.id]: true }))
-      }
-    }
+  // Ao trocar de tela: abre o grupo dela e fecha o menu do celular
+  const [telaVista, setTelaVista] = useState(null)
+  if (telaVista !== pathname) {
+    setTelaVista(pathname)
+    const grupo = menu.find((item) => item.children?.some((child) => estaEm(child.path, pathname)))
+    if (grupo) setOpenGroup(grupo.id)
     setMobileOpen(false)
-  }, [location.pathname, navForUser])
+    setSearchQuery('')
+  }
 
-  const toggleCollapse = useCallback(() => {
-    setIsCollapsed((prev) => !prev)
-  }, [])
-
-  const toggleGroup = useCallback((groupId) => {
-    setOpenGroups((prev) => {
-      const isOpen = prev[groupId]
-      return isOpen ? {} : { [groupId]: true }
-    })
-  }, [])
-
-  const filteredNav = useMemo(() => {
-    const query = semAcento(searchQuery)
-    if (!query) return navForUser
-
-    return navForUser.map((item) => {
-      if (item.path) {
-        return semAcento(item.label).includes(query) ? item : null
-      }
-
-      const matchingChildren = item.children?.filter(
-        (child) =>
-          semAcento(child.label).includes(query) ||
-          semAcento(item.label).includes(query)
-      )
-
-      if (matchingChildren?.length) {
-        return { ...item, children: matchingChildren }
-      }
-
-      return semAcento(item.label).includes(query) ? item : null
-    }).filter(Boolean)
-  }, [searchQuery, navForUser])
-
-  const filteredFooter = useMemo(() => {
-    const query = semAcento(searchQuery)
-    if (!query) return SIDEBAR_NAV_FOOTER
-
-    return SIDEBAR_NAV_FOOTER.filter((item) => semAcento(item.label).includes(query))
-  }, [searchQuery])
-
-  const allFlatItems = useMemo(() => {
-    const main = flattenNavItems(filteredNav)
-    const footer = filteredFooter
-      .filter((item) => item.path)
-      .map((item) => ({ ...item, parentLabel: 'Conta' }))
-    return [...main, ...footer]
-  }, [filteredNav, filteredFooter])
+  const toggleGroup = useCallback((id) => setOpenGroup((atual) => (atual === id ? null : id)), [])
+  const filteredNav = useMemo(() => filtrarMenu(menu, searchQuery), [menu, searchQuery])
 
   return {
     isCollapsed,
     mobileOpen,
     searchQuery,
-    openGroups,
     filteredNav,
-    filteredFooter,
-    allFlatItems,
+    isGroupOpen: (id) => Boolean(searchQuery.trim()) || openGroup === id,
     setSearchQuery,
-    toggleCollapse,
+    toggleCollapse: useCallback(() => setIsCollapsed((atual) => !atual), []),
     toggleGroup,
-    setMobileOpen,
-    openMobile: () => setMobileOpen(true),
-    closeMobile: () => setMobileOpen(false),
+    openMobile: useCallback(() => setMobileOpen(true), []),
+    closeMobile: useCallback(() => setMobileOpen(false), []),
   }
 }

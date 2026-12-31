@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ChevronDown, LogOut, Moon, Settings, Sun, UserRound } from 'lucide-react'
+import { ChevronDown, Gamepad2, LogOut, Settings, UserRound } from 'lucide-react'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
-import { SegmentedControl } from '@/design-system/components/navigation/SegmentedControl/SegmentedControl.jsx'
-import { useTheme } from '@/design-system/hooks/useTheme.js'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { clearUser } from '@/store/slices/authSlice'
 import { clearAuthTokens, logout as logoutApi } from '@/services/authService'
@@ -13,9 +11,9 @@ export function UserMenu({ compact = false }) {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const user = useAppSelector((state) => state.auth.user)
-  const { theme, setThemePreference } = useTheme()
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
+  const gatilhoRef = useRef(null)
 
   const nome = getUserDisplayName(user?.nome)
   const avatarUrl = user?.urlAvatar ?? null
@@ -29,8 +27,27 @@ export function UserMenu({ compact = false }) {
       }
     }
 
+    const aoTeclar = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        gatilhoRef.current?.focus()
+        return
+      }
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+      const itens = [...(rootRef.current?.querySelectorAll('[role="menuitem"]') ?? [])]
+      if (!itens.length) return
+      event.preventDefault()
+      const atual = itens.indexOf(document.activeElement)
+      const passo = event.key === 'ArrowDown' ? 1 : -1
+      itens[(atual + passo + itens.length) % itens.length].focus()
+    }
+
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', aoTeclar)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', aoTeclar)
+    }
   }, [open])
 
   const handleLogout = async () => {
@@ -48,45 +65,47 @@ export function UserMenu({ compact = false }) {
   return (
     <div className="user-menu" ref={rootRef}>
       <button
+        ref={gatilhoRef}
         type="button"
         className="user-menu__trigger"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={compact ? `Menu de ${nome}` : undefined}
+        aria-label={`Menu de ${nome}`}
       >
-        <Avatar src={avatarUrl} name={nome} size={compact ? 'sm' : 'md'} fallback="color" />
-        {!compact ? <span className="user-menu__name">{nome}</span> : null}
-        <ChevronDown size={14} className={`user-menu__chevron${open ? ' user-menu__chevron--open' : ''}`} aria-hidden />
+        <Avatar src={avatarUrl} name={nome} size="sm" fallback="color" />
+        {compact ? null : (
+          <>
+            <span className="user-menu__name">{nome.split(' ')[0]}</span>
+            <ChevronDown size={16} className="user-menu__chevron" aria-hidden />
+          </>
+        )}
       </button>
 
       {open ? (
-        <div className="user-menu__dropdown" role="menu">
-          <div className="user-menu__theme" role="group" aria-label="Tema da interface">
-            <span className="user-menu__theme-label">Tema</span>
-            <SegmentedControl
-              size="sm"
-              fullWidth
-              aria-label="Tema"
-              options={[
-                { value: 'light', label: 'Claro', ariaLabel: 'Modo claro', icon: <Sun size={14} strokeWidth={2} /> },
-                { value: 'dark', label: 'Escuro', ariaLabel: 'Modo escuro', icon: <Moon size={14} strokeWidth={2} /> },
-              ]}
-              value={theme}
-              onChange={setThemePreference}
-            />
+        <div className="user-menu__dropdown" role="menu" aria-label="Conta">
+          <div className="user-menu__quem">
+            <Avatar src={avatarUrl} name={nome} size="md" fallback="color" />
+            <span>
+              <strong>{nome}</strong>
+              {user?.email ? <small>{user.email}</small> : null}
+            </span>
           </div>
 
-          <div className="user-menu__divider" aria-hidden />
-
           <Link to="/profile" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
-            <UserRound size={16} aria-hidden />
+            <UserRound size={18} aria-hidden />
             Meu perfil
           </Link>
           <Link to="/settings" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
-            <Settings size={16} aria-hidden />
+            <Settings size={18} aria-hidden />
             Configurações
           </Link>
+          <Link to="/achievements" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
+            <Gamepad2 size={18} aria-hidden />
+            Conquistas
+          </Link>
+
+          <div className="user-menu__divider" aria-hidden />
 
           <button
             type="button"
@@ -94,7 +113,7 @@ export function UserMenu({ compact = false }) {
             role="menuitem"
             onClick={handleLogout}
           >
-            <LogOut size={16} aria-hidden />
+            <LogOut size={18} aria-hidden />
             Sair
           </button>
         </div>

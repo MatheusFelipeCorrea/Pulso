@@ -1,0 +1,22 @@
+/* Estilos da área logada, na ordem em que um cobre o outro. Baixam só depois de entrar. */
+@import './pulso-components.css';
+@import './gamification.css';
+@import './achievements.css';
+@import './casca.css';
+@import './transactions.css';
+@import './categories.css';
+@import './budget.css';
+@import './calendar.css';
+@import './transport.css';
+@import './debts.css';
+@import './goals.css';
+@import './trips.css';
+@import './groups.css';
+@import './purchase-planning.css';
+@import './expense-split.css';
+@import './dashboard.css';
+@import './reports.css';
+@import './insights.css';
+@import './profile.css';
+@import './chatbot.css';
+@import './responsive.css';

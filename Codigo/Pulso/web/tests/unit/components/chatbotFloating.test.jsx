@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -59,18 +60,23 @@ describe('ChatLauncher', () => {
     window.localStorage.removeItem('pulso:assistente-oculto')
   })
 
+  const Controlado = () => {
+    const [aberto, setAberto] = useState(false)
+    return <ChatLauncher aberto={aberto} onAberto={setAberto} />
+  }
+
   const renderLauncher = (url) =>
     render(
       <ThemeProvider>
         <MemoryRouter initialEntries={[url]}>
-          <ChatLauncher />
+          <Controlado />
         </MemoryRouter>
       </ThemeProvider>
     )
 
   it('não chama a API enquanto o assistente nunca foi aberto', async () => {
     renderLauncher('/dashboard')
-    expect(screen.getByRole('button', { name: 'Abrir assistente' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Falar com o Pulsinho' })).toBeInTheDocument()
     expect(chatbotService.listarAtalhos).not.toHaveBeenCalled()
   })
 
@@ -81,39 +87,40 @@ describe('ChatLauncher', () => {
       resposta: { ...resposta, conteudo: 'Olá! Como posso ajudar?', metadados: { tipo: 'resposta' } },
     })
     renderLauncher('/dashboard')
-    await userEvent.click(screen.getByRole('button', { name: 'Abrir assistente' }))
-    expect(await screen.findByRole('dialog', { name: 'Assistente Pulso' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Falar com o Pulsinho' }))
+    expect(await screen.findByRole('dialog', { name: 'Pulsinho' })).toBeInTheDocument()
     expect(chatbotService.listarAtalhos).toHaveBeenCalledTimes(1)
 
     await userEvent.type(screen.getByLabelText('Mensagem para o assistente'), 'oi{Enter}')
     expect(await screen.findByText('Olá! Como posso ajudar?')).toBeInTheDocument()
 
     await userEvent.click(
-      within(screen.getByRole('dialog', { name: 'Assistente Pulso' })).getByRole('button', {
+      within(screen.getByRole('dialog', { name: 'Pulsinho' })).getByRole('button', {
         name: 'Fechar assistente',
       })
     )
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Abrir assistente' })).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Falar com o Pulsinho' })).toBeInTheDocument())
   })
 
-  it('tem link para a tela cheia e só aparece no dashboard', async () => {
+  it('tem link para a tela cheia e aparece em toda tela, menos na própria conversa', async () => {
     const { unmount } = renderLauncher('/dashboard')
-    await userEvent.click(screen.getByRole('button', { name: 'Abrir assistente' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Falar com o Pulsinho' }))
     expect(screen.getByRole('link', { name: 'Abrir em tela cheia' })).toHaveAttribute('href', '/chatbot')
     unmount()
 
-    renderLauncher('/transactions')
-    expect(screen.queryByRole('button', { name: 'Abrir assistente' })).not.toBeInTheDocument()
+    renderLauncher('/transactions').unmount()
+    renderLauncher('/chatbot')
+    expect(screen.queryByRole('button', { name: 'Falar com o Pulsinho' })).not.toBeInTheDocument()
   })
 
   it('pode ser ocultado e trazido de volta', async () => {
     renderLauncher('/dashboard')
-    await userEvent.click(screen.getByRole('button', { name: 'Ocultar o assistente' }))
-    expect(screen.queryByRole('button', { name: 'Abrir assistente' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Esconder o Pulsinho' }))
+    expect(screen.queryByRole('button', { name: 'Falar com o Pulsinho' })).not.toBeInTheDocument()
     expect(window.localStorage.getItem('pulso:assistente-oculto')).toBe('1')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Mostrar o assistente' }))
-    expect(screen.getByRole('button', { name: 'Abrir assistente' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar o Pulsinho' }))
+    expect(screen.getByRole('button', { name: 'Falar com o Pulsinho' })).toBeInTheDocument()
     expect(window.localStorage.getItem('pulso:assistente-oculto')).toBeNull()
   })
 })

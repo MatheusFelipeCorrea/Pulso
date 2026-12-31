@@ -1,8 +1,10 @@
-import { Outlet } from 'react-router-dom'
-import { Menu } from 'lucide-react'
+import { useState } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { CalendarDays, Moon, Sun } from 'lucide-react'
 import { Sidebar, SidebarDrawer } from '@/components/layouts/Sidebar/Sidebar'
 import { useSidebarState } from '@/components/layouts/Sidebar/useSidebarState'
 import { useIsDesktop } from '@/design-system/hooks/useMediaQuery'
+import { useTheme } from '@/design-system/hooks/useTheme.js'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
 import { NotificationBell } from '@/components/layouts/NotificationBell/NotificationBell.jsx'
 import { UserMenu } from '@/components/layouts/UserMenu/UserMenu.jsx'
@@ -10,57 +12,88 @@ import { useUserSync } from '@/hooks/useUserSync.js'
 import { ValuesToggle } from '@/components/layouts/ValuesToggle/ValuesToggle.jsx'
 import { useValoresOcultos } from '@/hooks/useValoresOcultos.js'
 import { ChatLauncher } from '@/components/features/chatbot/ChatLauncher.jsx'
+import { PulsoBrand } from '@/components/features/auth/PulsoBrand'
+import { SemInternet } from '@/components/layouts/SemInternet.jsx'
+import { BarraCelular } from './BarraCelular.jsx'
+import '@/styles/area-logada.css'
 
-export function MainLayout() {
+const dataDeHoje = () => {
+  const texto = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+  return texto.replace('-feira', '').replace(/^./, (l) => l.toUpperCase())
+}
+
+function BotaoTema() {
+  const { theme, setThemePreference } = useTheme()
+  const escuro = theme === 'dark'
+  return (
+    <IconButton
+      variant="ghost"
+      tooltipPosition="bottom"
+      ariaLabel={escuro ? 'Usar modo claro' : 'Usar modo escuro'}
+      icon={escuro ? <Sun size={20} /> : <Moon size={20} />}
+      onClick={() => setThemePreference(escuro ? 'light' : 'dark')}
+    />
+  )
+}
+
+export default function MainLayout() {
   const isDesktop = useIsDesktop()
   const sidebarState = useSidebarState()
   const { isCollapsed, mobileOpen, openMobile, closeMobile } = sidebarState
+  const [assistenteAberto, setAssistenteAberto] = useState(false)
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
   useUserSync()
   const [valoresOcultos] = useValoresOcultos()
 
   return (
-    <div
-      className="main-layout"
-      data-sidebar-collapsed={isDesktop && isCollapsed ? 'true' : 'false'}
-    >
+    <div className="casca main-layout" data-sidebar-collapsed={isDesktop && isCollapsed ? 'true' : 'false'}>
+      <a className="pular-menu" href="#conteudo">
+        Pular para o conteúdo
+      </a>
+
       {isDesktop ? (
         <Sidebar sidebarState={sidebarState} />
       ) : (
         <SidebarDrawer open={mobileOpen} onClose={closeMobile} sidebarState={sidebarState} />
       )}
 
-      <div className="main-layout__content">
-        {!isDesktop && (
-          <header className="main-layout__mobile-header">
-            <IconButton
-              variant="ghost"
-              size="md"
-              ariaLabel="Abrir menu"
-              icon={<Menu size={22} />}
-              onClick={openMobile}
-            />
-            <span className="main-layout__mobile-title">Pulso</span>
+      <div className="casca__corpo">
+        <header className="topo">
+          {isDesktop ? (
+            <p className="topo__data">
+              <CalendarDays size={18} aria-hidden="true" />
+              {dataDeHoje()}
+            </p>
+          ) : (
+            <PulsoBrand to="/dashboard" showTagline={false} className="topo__marca" />
+          )}
+          <div className="topo__acoes">
             <ValuesToggle />
             <NotificationBell />
-            <UserMenu compact />
-          </header>
-        )}
+            <BotaoTema />
+            <UserMenu compact={!isDesktop} />
+          </div>
+        </header>
 
-        {isDesktop ? (
-          <header className="main-layout__toolbar">
-            <ValuesToggle />
-            <NotificationBell />
-            <UserMenu compact />
-          </header>
-        ) : null}
+        <SemInternet />
 
         {/* A chave recria a tela para os valores já formatados acompanharem o "ocultar" */}
-        <main className="main-layout__main" key={valoresOcultos ? 'ocultos' : 'visiveis'}>
+        <main className="casca__conteudo" id="conteudo" tabIndex={-1} key={valoresOcultos ? 'ocultos' : 'visiveis'}>
           <Outlet />
         </main>
       </div>
 
-      <ChatLauncher />
+      <ChatLauncher aberto={assistenteAberto} onAberto={setAssistenteAberto} comBotao={isDesktop} />
+
+      {isDesktop ? null : (
+        <BarraCelular
+          menuAberto={mobileOpen}
+          onMenu={openMobile}
+          assistenteAberto={assistenteAberto}
+          onAssistente={() => (pathname === '/chatbot' ? navigate('/dashboard') : setAssistenteAberto((v) => !v))}
+        />
+      )}
     </div>
   )
 }

@@ -1,137 +1,124 @@
-import { useNavigate } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, User } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
 import { PulsoBrand, PulsoLogoMark } from '@/components/features/auth/PulsoBrand'
 import { InputSearch } from '@/design-system/components/inputs/InputSearch/InputSearch.jsx'
-import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
 import { cn } from '@/design-system/utils/cn.js'
-import { useAppDispatch } from '@/store/hooks'
-import { clearUser } from '@/store/slices/authSlice'
-import { clearAuthTokens, logout as logoutApi } from '@/services/authService'
-import { UserInfoCard } from './UserInfoCard'
-import { SidebarNavItem, SidebarFooterItem } from './SidebarNavItem'
+import { SidebarNavItem } from './SidebarNavItem'
 
 export function Sidebar({ mobile = false, onClose, sidebarState }) {
-  const navigate = useNavigate()
-  const dispatch = useAppDispatch()
-  const {
-    isCollapsed,
-    searchQuery,
-    openGroups,
-    filteredNav,
-    filteredFooter,
-    setSearchQuery,
-    toggleCollapse,
-    toggleGroup,
-  } = sidebarState
-
+  const { isCollapsed, searchQuery, filteredNav, isGroupOpen, setSearchQuery, toggleCollapse, toggleGroup } =
+    sidebarState
   const collapsed = !mobile && isCollapsed
+  const buscaRef = useRef(null)
 
-  const handleLogout = async () => {
-    try {
-      await logoutApi()
-    } catch {
-      /* ignore */
-    }
-    clearAuthTokens()
-    dispatch(clearUser())
-    navigate('/login', { replace: true })
-  }
-
-  const handleNavigate = () => {
-    if (mobile) onClose?.()
+  const abrirBusca = () => {
+    toggleCollapse()
+    // o campo só existe depois que o menu abre
+    requestAnimationFrame(() => buscaRef.current?.querySelector('input')?.focus())
   }
 
   return (
-    <aside
-      className={cn('sidebar', collapsed && 'sidebar--collapsed', mobile && 'sidebar--mobile')}
-      aria-label="Navegação principal"
-    >
-      <div className="sidebar__inner">
-        {/* Header */}
-        <div className="sidebar-header">
-          <div className="sidebar-header__brand">
-            {collapsed ? (
-              <PulsoLogoMark size={32} className="sidebar-header__mark" />
-            ) : (
-              <PulsoBrand to="/dashboard" showTagline className="sidebar-header__logo" />
-            )}
-          </div>
-          {!mobile && (
-            <IconButton
-              variant="ghost"
-              size="sm"
-              tooltipPosition="bottom"
-              ariaLabel={collapsed ? 'Expandir menu' : 'Recolher menu'}
-              icon={collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-              onClick={toggleCollapse}
-              className="sidebar-header__toggle"
-            />
-          )}
-        </div>
-
-        {/* Busca */}
-        {!collapsed && (
-          <div className="sidebar-search">
-            <InputSearch size="compact" placeholder="Buscar..." value={searchQuery} onChange={setSearchQuery} />
-          </div>
-        )}
-
-        {/* User card */}
-        <UserInfoCard collapsed={collapsed} />
-
-        {/* Nav principal */}
-        <nav className="sidebar-nav" aria-label="Menus">
-          {filteredNav.length === 0 && !collapsed ? (
-            <p className="sidebar-search__empty" role="status">
-              Nada encontrado
-            </p>
-          ) : null}
-          {filteredNav.map((item) => (
-            <SidebarNavItem
-              key={item.id}
-              item={item}
-              collapsed={collapsed}
-              isOpen={Boolean(openGroups[item.id])}
-              onToggle={() => toggleGroup(item.id)}
-              onNavigate={handleNavigate}
-            />
-          ))}
-        </nav>
-
-        {/* Rodapé — Conta */}
-        <div className="sidebar-footer">
-          {!collapsed && (
-            <div className="sidebar-footer__heading">
-              <User size={16} aria-hidden />
-              <span>Conta</span>
-            </div>
-          )}
-          <div className="sidebar-footer__items">
-            {filteredFooter.map((item) => (
-              <SidebarFooterItem
-                key={item.id}
-                item={item}
-                collapsed={collapsed}
-                onLogout={handleLogout}
-                onNavigate={handleNavigate}
-              />
-            ))}
-          </div>
-        </div>
+    <aside className={cn('menu', collapsed && 'menu--recolhido', mobile && 'menu--celular')}>
+      <div className="menu__topo">
+        {collapsed ? <PulsoLogoMark size={34} /> : <PulsoBrand to="/dashboard" showTagline={false} />}
+        {mobile ? (
+          <button type="button" className="menu__fechar" onClick={onClose} aria-label="Fechar menu">
+            <X size={18} strokeWidth={2.3} aria-hidden="true" />
+          </button>
+        ) : null}
       </div>
+
+      <div className="menu__busca" ref={buscaRef}>
+        {collapsed ? (
+          <Tooltip content="Buscar no menu" position="right" bare>
+            <button type="button" className="menu__lupa" onClick={abrirBusca} aria-label="Buscar no menu">
+              <Search size={18} aria-hidden="true" />
+            </button>
+          </Tooltip>
+        ) : (
+          <InputSearch
+            size="compact"
+            placeholder="Buscar no menu"
+            aria-label="Buscar no menu"
+            value={searchQuery}
+            onChange={setSearchQuery}
+          />
+        )}
+      </div>
+
+      <nav className="menu__lista" aria-label="Principal">
+        {filteredNav.length === 0 ? (
+          <p className="menu__nada" role="status">
+            Nada com esse nome
+          </p>
+        ) : null}
+        {filteredNav.map((item) => (
+          <SidebarNavItem
+            key={item.id}
+            item={item}
+            collapsed={collapsed}
+            aberto={isGroupOpen(item.id)}
+            onToggle={() => toggleGroup(item.id)}
+          />
+        ))}
+      </nav>
+
+      {mobile ? null : (
+        <div className="menu__pe">
+          <button
+            type="button"
+            className="menu__recolher"
+            onClick={toggleCollapse}
+            aria-label={collapsed ? 'Expandir menu' : undefined}
+          >
+            {collapsed ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+            {collapsed ? null : 'Recolher menu'}
+          </button>
+        </div>
+      )}
     </aside>
   )
 }
 
+/** Menu completo do celular: ocupa a tela e devolve o foco a quem abriu. */
 export function SidebarDrawer({ open, onClose, sidebarState }) {
-  if (!open) return null
+  const raiz = useRef(null)
+  const fechar = useRef(onClose)
+  useEffect(() => {
+    fechar.current = onClose
+  })
 
+  useEffect(() => {
+    if (!open) return undefined
+    const anterior = document.activeElement
+    const rolagem = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    raiz.current?.querySelector('button')?.focus()
+
+    const aoTeclar = (e) => {
+      if (e.key === 'Escape') fechar.current?.()
+      if (e.key !== 'Tab') return
+      const itens = [...raiz.current.querySelectorAll('a[href], button, input')].filter((x) => !x.closest('[inert]'))
+      const [primeiro, ultimo] = [itens[0], itens.at(-1)]
+      const sai = e.shiftKey ? document.activeElement === primeiro : document.activeElement === ultimo
+      if (sai) {
+        e.preventDefault()
+        ;(e.shiftKey ? ultimo : primeiro).focus()
+      }
+    }
+    document.addEventListener('keydown', aoTeclar)
+    return () => {
+      document.removeEventListener('keydown', aoTeclar)
+      document.body.style.overflow = rolagem
+      anterior?.focus?.()
+    }
+  }, [open])
+
+  if (!open) return null
   return (
-    <>
-      <button type="button" className="sidebar-backdrop" aria-label="Fechar menu" onClick={onClose} />
-      <div className="sidebar-drawer">
-        <Sidebar mobile onClose={onClose} sidebarState={sidebarState} />
-      </div>
-    </>
+    <div className="menu-celular" ref={raiz} role="dialog" aria-modal="true" aria-label="Menu">
+      <Sidebar mobile onClose={onClose} sidebarState={sidebarState} />
+    </div>
   )
 }

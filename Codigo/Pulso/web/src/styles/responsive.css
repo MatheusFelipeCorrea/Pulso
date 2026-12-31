@@ -1,39 +1,10 @@
 /* Telefone — uso do Pulso no navegador enquanto o app mobile não existe. */
 
 @media (max-width: 1023px) {
-  .main-layout__main {
-    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .sidebar--mobile {
-    width: 100%;
-  }
 
   .chatbot-page {
     height: calc(100dvh - 72px);
     min-height: 0;
-  }
-
-  .chat-launcher {
-    right: max(12px, env(safe-area-inset-right, 0px));
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .chat-launcher__fab span,
-  .chat-launcher__restore {
-    font-size: 0;
-  }
-
-  .chat-launcher__restore {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .chat-launcher__panel {
-    width: min(400px, calc(100vw - 16px));
-    height: min(560px, calc(100dvh - 96px - env(safe-area-inset-bottom, 0px)));
   }
 }
 
@@ -52,16 +23,6 @@
 }
 
 @media (max-width: 767px) {
-  .ds-toast-container {
-    top: 12px;
-    right: 12px;
-    left: 12px;
-  }
-
-  .ds-toast-container > * {
-    width: 100%;
-    max-width: none;
-  }
 
   .insights-page__actions,
   .insights-page__header {
