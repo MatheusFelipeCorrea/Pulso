@@ -1,5 +1,7 @@
 # 🎨 Pulso — Sistema de Cores
 
+> **Referência atual:** o [protótipo do redesign](./Redesign/README.md), aprovado em 30/12/2026. As imagens das pastas Auth e Financeiro são do visual antigo e ficam só como histórico.
+
 ---
 
 ## 🌗 Cores Base (Light vs Dark)

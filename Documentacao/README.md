@@ -1,4 +1,4 @@
-﻿# Documentação do Pulso
+# Documentação do Pulso
 
 **Índice da pasta `Documentacao/`** — produto, engenharia, auditorias, diagramas e protótipos.  
 Visão geral do repositório: [README na raiz](../README.md) · Automação/agents: [`.github/INDEX.md`](../.github/INDEX.md)
@@ -10,7 +10,7 @@ Documentacao/
 ├── 02-Engenharia/            API, Web, deploy, módulos técnicos, commits
 ├── 03-Auditorias/            Relatórios históricos (+ redirect para .github/audits)
 ├── 04-Diagramas/             UML, DER, arquitetura
-└── 05-Prototipos/            Telas de referência (PNG)
+└── 05-Prototipos/            Redesign navegável (referência final) e telas antigas (PNG)
 ```
 
 Código-fonte: [`Codigo/`](../Codigo/) · Epics: [`.github/plans/`](../.github/plans/) · Comandos do pack: [`.github/COMMANDS.md`](../.github/COMMANDS.md)
