@@ -78,7 +78,7 @@ export default function Profile() {
             <PersonalDataCard perfil={perfil} onChange={aoMudar} />
             <div className="vt-coluna">
               <SecurityCard perfil={perfil} onDone={carregar} />
-              <SessionsCard />
+              <SessionsCard key={perfil.senhaAlteradaEm} />
               <DangerZone perfil={perfil} />
             </div>
           </div>

@@ -30,12 +30,21 @@ import { getGroupTripTotalInCurrency, mesclarMensagensChat } from '@/utils/group
 const TYPING_TTL_MS = 4000
 const ABAS = ['dinheiro', 'viagem', 'pessoas', 'conversa']
 
+const maisNova = (mensagens) => mensagens.reduce((data, m) => (m.criadoEm > data ? m.criadoEm : data), '')
+
+/** Um grupo por vez: ao ir direto de um para outro, nada do anterior pode ficar na tela nem receber a ação. */
 export default function GroupDetailPage() {
   const { id } = useParams()
+  return <Grupo key={id} id={id} />
+}
+
+function Grupo({ id }) {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const aba = ABAS.includes(params.get('parte')) ? params.get('parte') : 'dinheiro'
-  const [naoLidas, setNaoLidas] = useState(0)
+  // data da última mensagem que já estava aqui ou que a pessoa viu; `null` até a primeira busca
+  const [vistoAte, setVistoAte] = useState(null)
+  const [rascunho, setRascunho] = useState('')
   const [falhou, setFalhou] = useState(false)
   const toast = useToast()
   const toastRef = useRef(toast)
@@ -156,7 +165,6 @@ export default function GroupDetailPage() {
   useSocketEvent('chat:message', (payload) => {
     if (payload?.grupoId !== id || !payload.mensagem) return
     setChatMensagens((prev) => mesclarMensagensChat(prev, [payload.mensagem]))
-    if (aba !== 'conversa') setNaoLidas((n) => n + 1)
     setDigitando((prev) => prev.filter((item) => item.usuarioId !== payload.mensagem.usuarioId))
   })
 
@@ -218,6 +226,7 @@ export default function GroupDetailPage() {
         const recentes = data.mensagens ?? []
         setChatMensagens((prev) => mesclarMensagensChat(prev, recentes))
         setChatPaginas((prev) => Math.max(data.paginas ?? 1, prev))
+        setVistoAte((prev) => prev ?? maisNova(recentes))
       } catch {
         // silencioso
       }
@@ -552,9 +561,17 @@ export default function GroupDetailPage() {
   }
 
   const abrirAba = (nova) => {
-    if (nova === 'conversa') setNaoLidas(0)
     setParams(nova === 'dinheiro' ? {} : { parte: nova }, { replace: true })
   }
+
+  // na conversa tudo é visto na hora; fora dela conta o que chegou depois, venha do tempo real ou da busca
+  const ultimaMensagem = maisNova(chatMensagens)
+  if (aba === 'conversa' && vistoAte !== null && ultimaMensagem > vistoAte) setVistoAte(ultimaMensagem)
+  const meuId = grupo?.membros?.find((m) => m.souEu)?.id
+  const naoLidas =
+    vistoAte === null || aba === 'conversa'
+      ? 0
+      : chatMensagens.filter((m) => m.criadoEm > vistoAte && m.usuarioId !== meuId).length
 
   if (falhou && !grupo) {
     return (
@@ -645,7 +662,9 @@ export default function GroupDetailPage() {
       {aba === 'conversa' ? (
         <GroupConversa
           mensagens={chatMensagens}
-          meuId={grupo.membros?.find((m) => m.souEu)?.id}
+          meuId={meuId}
+          rascunho={rascunho}
+          onRascunho={setRascunho}
           digitando={digitando.map((item) => item.nome)}
           onTyping={handleTyping}
           onSend={handleSendMessage}

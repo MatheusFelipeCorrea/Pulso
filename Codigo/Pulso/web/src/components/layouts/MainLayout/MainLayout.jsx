@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CalendarDays, Moon, Sun } from 'lucide-react'
 import { Sidebar, SidebarDrawer } from '@/components/layouts/Sidebar/Sidebar'
@@ -15,7 +15,21 @@ import { ChatLauncher } from '@/components/features/chatbot/ChatLauncher.jsx'
 import { PulsoBrand } from '@/components/features/auth/PulsoBrand'
 import { SemInternet } from '@/components/layouts/SemInternet.jsx'
 import { BarraCelular } from './BarraCelular.jsx'
+import { EVENTO_DADOS_ATUALIZADOS } from '@/utils/chatbotUtils.js'
 import '@/styles/area-logada.css'
+
+// telas que mostram lançamentos; o painel já escuta o aviso sozinho e atualiza sem piscar
+const MOSTRAM_LANCAMENTOS = [
+  '/transactions',
+  '/transport-voucher',
+  '/budget',
+  '/calendar',
+  '/goals',
+  '/debts',
+  '/expense-split',
+  '/reports',
+  '/insights',
+]
 
 const dataDeHoje = () => {
   const texto = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -45,6 +59,15 @@ export default function MainLayout() {
   const navigate = useNavigate()
   useUserSync()
   const [valoresOcultos] = useValoresOcultos()
+
+  // o Pulsinho anotou algo: a tela de trás busca de novo, senão parece que não salvou
+  const [versao, setVersao] = useState(0)
+  useEffect(() => {
+    if (!MOSTRAM_LANCAMENTOS.includes(pathname)) return undefined
+    const aoMudar = () => setVersao((v) => v + 1)
+    window.addEventListener(EVENTO_DADOS_ATUALIZADOS, aoMudar)
+    return () => window.removeEventListener(EVENTO_DADOS_ATUALIZADOS, aoMudar)
+  }, [pathname])
 
   return (
     <div className="casca main-layout" data-sidebar-collapsed={isDesktop && isCollapsed ? 'true' : 'false'}>
@@ -80,7 +103,9 @@ export default function MainLayout() {
 
         {/* A chave recria a tela para os valores já formatados acompanharem o "ocultar" */}
         <main className="casca__conteudo" id="conteudo" tabIndex={-1} key={valoresOcultos ? 'ocultos' : 'visiveis'}>
-          <Outlet />
+          <Fragment key={versao}>
+            <Outlet />
+          </Fragment>
         </main>
       </div>
 

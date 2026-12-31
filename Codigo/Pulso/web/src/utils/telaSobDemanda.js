@@ -30,6 +30,11 @@ export const abrirTela = async (importar, recarregar = () => window.location.rel
     marcar(null)
     return modulo
   } catch (erro) {
+    // sem internet, recarregar trocaria o Pulso pela página de erro do navegador: espera a conexão voltar
+    if (navigator.onLine === false) {
+      await new Promise((voltou) => window.addEventListener('online', voltou, { once: true }))
+      return abrirTela(importar, recarregar)
+    }
     if (jaRecarregou() || !marcar('1')) throw erro
     recarregar()
     return new Promise(() => {})

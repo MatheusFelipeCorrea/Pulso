@@ -107,9 +107,14 @@ export default function TripsPage() {
       } else {
         const viagem = await viagemService.criarViagem(payload)
         if (payload.grupoId) {
-          await grupoService.criarViagemGrupo(payload.grupoId, { viagemId: viagem.id })
-        }
-        toast.success(payload.grupoId ? 'Viagem criada e posta no grupo' : 'Viagem criada')
+          // a viagem já existe: falhar aqui não pode deixar a janela aberta, senão tentar de novo cria outra
+          try {
+            await grupoService.criarViagemGrupo(payload.grupoId, { viagemId: viagem.id })
+            toast.success('Viagem criada e posta no grupo')
+          } catch {
+            toast.warning('Viagem criada, mas não consegui pôr no grupo. Dá pra ligar por lá.')
+          }
+        } else toast.success('Viagem criada')
       }
       setFormOpen(false)
       setSelected(null)

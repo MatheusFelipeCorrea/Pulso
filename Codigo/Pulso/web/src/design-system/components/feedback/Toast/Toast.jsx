@@ -15,7 +15,17 @@ const SAIDA_MS = 200
  * Aviso com ícone, texto e uma ação opcional ("Desfazer").
  * O tempo para enquanto o mouse ou o foco está em cima, para dar tempo de ler e agir.
  */
-export const Toast = ({ id, type = 'info', title, message, icon: IconeProprio, action, duration = 4000, onClose, className }) => {
+export const Toast = ({
+  id,
+  type = 'info',
+  title,
+  message,
+  icon: IconeProprio,
+  action,
+  duration = 4000,
+  onClose,
+  className,
+}) => {
   const [saindo, setSaindo] = useState(false)
   const [pausado, setPausado] = useState(false)
   const restante = useRef(duration)
@@ -38,7 +48,9 @@ export const Toast = ({ id, type = 'info', title, message, icon: IconeProprio, a
 
   const pausar = () => setPausado(true)
   const continuar = (e) => {
-    if (!e.currentTarget.contains(e.relatedTarget)) setPausado(false)
+    // sair da janela manda `window` aqui, que não é um elemento
+    const para = e.relatedTarget
+    if (!(para instanceof Node) || !e.currentTarget.contains(para)) setPausado(false)
   }
 
   return (

@@ -391,6 +391,26 @@
   border-radius: 8px;
 }
 
+.quadro > .viagem-legenda {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 6px 16px;
+  font-size: var(--ds-font-size-14);
+  color: var(--ds-color-text-secondary);
+}
+
+.viagem-legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.viagem-legenda i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
 /* escolher destino e moeda */
 .trip-currency-picker,
 .trip-destination-picker {

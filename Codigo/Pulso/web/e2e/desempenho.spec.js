@@ -8,7 +8,8 @@ import { preparar } from './apoio.js'
  */
 const INICIAL_KB = 250
 const TOTAL_KB = 300
-const LIMITE_MS = 2500
+// as máquinas do CI variam de velocidade: lá o tempo só pega piora grande, e o peso é que manda
+const LIMITE_MS = process.env.CI ? 4500 : 2500
 
 const kb = (bytes) => Math.round(bytes / 1024)
 const somar = (itens) => itens.reduce((soma, item) => soma + item.peso, 0)

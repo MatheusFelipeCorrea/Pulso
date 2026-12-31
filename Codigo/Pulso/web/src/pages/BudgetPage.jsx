@@ -12,7 +12,7 @@ import { Tela } from '@/components/tela/Tela.jsx'
 import * as budgetService from '@/services/budgetService.js'
 import { mesReferenciaAnterior, periodoAtual, periodoToMesReferencia } from '@/utils/budgetUtils.js'
 
-const MES = /^\d{4}-\d{2}$/
+const MES = /^\d{4}-(0[1-9]|1[0-2])$/
 
 export default function BudgetPage() {
   const toast = useToast()
@@ -103,7 +103,7 @@ export default function BudgetPage() {
     <Tela
       titulo="Orçamento"
       acoes={
-        <Button leftIcon={<Pencil size={18} />} onClick={() => abrirModal()} disabled={!status}>
+        <Button leftIcon={<Pencil size={18} />} onClick={() => abrirModal()} disabled={!status || loading}>
           Ajustar limites
         </Button>
       }

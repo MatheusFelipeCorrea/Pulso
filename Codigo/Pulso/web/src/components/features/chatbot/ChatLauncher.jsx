@@ -117,7 +117,12 @@ export function ChatLauncher({ aberto, onAberto, comBotao = true }) {
 
   // montado só depois da primeira abertura
   if (aberto && !jaAbriu) setJaAbriu(true)
-  if (pathname === '/chatbot') return null
+  // na tela cheia o painel fecha de vez, senão reabriria vazio na tela seguinte
+  const naTelaCheia = pathname === '/chatbot'
+  useEffect(() => {
+    if (naTelaCheia && aberto) onAberto(false)
+  }, [naTelaCheia, aberto, onAberto])
+  if (naTelaCheia) return null
 
   return (
     <div className={`chat-launcher${rolandoParaBaixo && !aberto ? ' chat-launcher--recolhido' : ''}`}>

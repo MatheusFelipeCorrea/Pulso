@@ -97,18 +97,26 @@ export default function DebtsPage() {
     setAbertas(todas.dividas)
   }, [])
 
+  // apagou o último da última página: volta para a que ainda existe, em vez de parecer que não há nada
+  const guardarLista = useCallback((data) => {
+    setLista(data)
+    setFalhou(false)
+    const ultima = Math.max(1, data.paginas ?? 1)
+    setFiltros((prev) => (prev.pagina > ultima ? { ...prev, pagina: ultima } : prev))
+  }, [])
+
   const recarregarTudo = useCallback(async () => {
     const requestId = ++listaRequestRef.current
     const [listaData] = await Promise.all([debtService.buscarDividas(apiFiltros), buscarResumo()])
     if (requestId !== listaRequestRef.current) return
-    setLista(listaData)
+    guardarLista(listaData)
     setDetailsTarget((current) => {
       if (!current) return null
       const atualizada = listaData.dividas.find((item) => item.id === current.id)
       if (!atualizada) setDetailsOpen(false)
       return atualizada ?? null
     })
-  }, [apiFiltros, buscarResumo])
+  }, [apiFiltros, buscarResumo, guardarLista])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -134,8 +142,7 @@ export default function DebtsPage() {
       .buscarDividas(apiFiltros, { signal: controller.signal })
       .then((data) => {
         if (!atual()) return
-        setLista(data)
-        setFalhou(false)
+        guardarLista(data)
       })
       .catch(() => {
         if (atual()) setFalhou(true)
@@ -144,7 +151,7 @@ export default function DebtsPage() {
         if (!controller.signal.aborted) setLoadingLista(false)
       })
     return () => controller.abort()
-  }, [apiFiltros])
+  }, [apiFiltros, guardarLista])
 
   const setTabAtiva = (tab) => {
     setTab(tab)
@@ -336,12 +343,7 @@ export default function DebtsPage() {
             <ErrorState
               title="Não consegui abrir as dívidas"
               message="Elas tão guardadas, foi só a busca que falhou."
-              onRetry={() =>
-                recarregarTudo().then(
-                  () => setFalhou(false),
-                  () => {}
-                )
-              }
+              onRetry={() => recarregarTudo().catch(() => {})}
             />
           ) : loadingLista && !dividasVisiveis.length ? (
             <div className="cartazes">

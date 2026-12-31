@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -64,5 +64,37 @@ describe('TransportVoucherPage', () => {
     transportService.obterSaldo.mockRejectedValue(new Error('rede'))
     abrir()
     expect(await screen.findByRole('button', { name: /Tentar/ })).toBeInTheDocument()
+  })
+
+  it('falha ao carregar não mostra saldo zerado nem deixa vender', async () => {
+    transportService.obterSaldo.mockRejectedValue(new Error('rede'))
+    abrir()
+    expect(await screen.findByText('Não consegui abrir seu vale')).toBeInTheDocument()
+    expect(screen.queryByText(/R\$\s*0,00/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Vendi passagem' })).toBeDisabled()
+  })
+
+  describe('semana que começou no mês passado', () => {
+    beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-01T12:00:00') }))
+    afterEach(() => vi.useRealTimers())
+
+    it('mostra os usos dos dois meses', async () => {
+      transportService.listarUsos.mockImplementation(async (mes) => ({
+        usos: mes === '2026-12' ? [{ ...uso('d'), data: '2026-12-30T12:00:00' }] : [],
+        paginacao: { paginaAtual: 1, totalPaginas: 1 },
+      }))
+      abrir()
+      expect(await screen.findByRole('button', { name: /30 de dezembro, 2 passagens/ })).toBeInTheDocument()
+    })
+  })
+
+  it('escolher o mesmo mês não apaga a tela', async () => {
+    abrir()
+    await screen.findByText('10 passagens')
+    const [nome] = new Date().toLocaleDateString('pt-BR', { month: 'long' }).split(' ')
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(`${nome} 20`, 'i') }))
+    const mes = await screen.findAllByRole('button', { name: new RegExp(`^${nome.slice(0, 3)}`, 'i') })
+    await userEvent.click(mes.at(-1))
+    expect(screen.getByText('10 passagens')).toBeInTheDocument()
   })
 })

@@ -19,7 +19,11 @@ export function Sidebar({ mobile = false, onClose, sidebarState }) {
   }
 
   return (
-    <aside className={cn('menu', collapsed && 'menu--recolhido', mobile && 'menu--celular')}>
+    <aside
+      className={cn('menu', collapsed && 'menu--recolhido', mobile && 'menu--celular')}
+      // tocar na tela em que já está também fecha: sem troca de endereço, nada mais fecharia
+      onClick={mobile ? (e) => e.target.closest('a') && onClose?.() : undefined}
+    >
       <div className="menu__topo">
         {collapsed ? <PulsoLogoMark size={34} /> : <PulsoBrand to="/dashboard" showTagline={false} />}
         {mobile ? (

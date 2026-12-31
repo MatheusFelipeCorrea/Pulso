@@ -39,6 +39,9 @@ export default function ExpenseSplitPage() {
   const [loadingHistorico, setLoadingHistorico] = useState(true)
   const [aba, setAba] = useState('abertas')
   const [falhou, setFalhou] = useState(false)
+  const [falhouHistorico, setFalhouHistorico] = useState(false)
+  // sem nenhuma acertada os botões somem, e a pessoa ficaria presa na parte vazia
+  const abaAtual = historico.total ? aba : 'abertas'
   const [marcandoId, setMarcandoId] = useState(null)
   const [paginaHistorico, setPaginaHistorico] = useState(1)
 
@@ -93,9 +96,13 @@ export default function ExpenseSplitPage() {
       try {
         const data = await expenseSplitService.listarHistorico({ pagina: paginaHistorico }, { signal })
         setHistorico(data)
-      } catch (err) {
+        setFalhouHistorico(false)
+        // desfazer o último da última página: volta para a que ainda existe
+        if (paginaHistorico > Math.max(1, data.paginas)) setPaginaHistorico(Math.max(1, data.paginas))
+      } catch {
         if (signal?.aborted) return
-        toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar histórico')
+        setFalhouHistorico(true)
+        toastRef.current.error('Não consegui buscar as divisões acertadas')
       } finally {
         if (!signal?.aborted) setLoadingHistorico(false)
       }
@@ -242,7 +249,7 @@ export default function ExpenseSplitPage() {
     }
   }
 
-  const vendo = aba === 'acertadas' ? historico.divisoes : ativas
+  const vendo = abaAtual === 'acertadas' ? historico.divisoes : ativas
   const conhecidos = useMemo(() => pessoasConhecidas([...ativas, ...historico.divisoes]), [ativas, historico.divisoes])
 
   return (
@@ -254,12 +261,12 @@ export default function ExpenseSplitPage() {
         </Button>
       }
     >
-      {falhou ? (
+      {falhou || (falhouHistorico && !ativas.length && !historico.total) ? (
         <ErrorState
           title="Não consegui abrir suas divisões"
           message="Elas tão guardadas, foi só a busca que falhou."
           onRetry={recarregarTudo}
-          loading={loadingAtivas}
+          loading={loadingAtivas || loadingHistorico}
         />
       ) : !loadingAtivas && !loadingHistorico && !ativas.length && !historico.total ? (
         <EmptyState
@@ -270,11 +277,16 @@ export default function ExpenseSplitPage() {
         />
       ) : (
         <>
-          <ExpenseSplitResumo resumo={resumo} ativas={ativas} loading={loadingResumo} />
+          <ExpenseSplitResumo
+            resumo={resumo}
+            ativas={ativas}
+            loading={loadingResumo}
+            onRetry={() => carregarResumo()}
+          />
           {historico.total ? (
             <Chips
               aria-label="Quais divisões"
-              value={aba}
+              value={abaAtual}
               onChange={setAba}
               options={[
                 { value: 'abertas', label: `Em aberto ${ativas.length}` },
@@ -282,13 +294,13 @@ export default function ExpenseSplitPage() {
               ]}
             />
           ) : null}
-          {(aba === 'acertadas' ? loadingHistorico : loadingAtivas) && !vendo.length ? (
+          {(abaAtual === 'acertadas' ? loadingHistorico : loadingAtivas) && !vendo.length ? (
             <div className="cartazes">
               <Skeleton variant="card" height={300} />
               <Skeleton variant="card" height={300} />
               <Skeleton variant="card" height={300} />
             </div>
-          ) : aba === 'acertadas' ? (
+          ) : abaAtual === 'acertadas' ? (
             <section className="ds-card quadro" aria-label="Acertadas" aria-busy={loadingHistorico || undefined}>
               <ul>
                 {historico.divisoes.map((d) => (
@@ -383,7 +395,9 @@ export default function ExpenseSplitPage() {
         submitting={criandoLembrete}
         divisao={lembreteTarget}
         participantesPendentes={
-          lembreteTarget ? getParticipantesVisiveis(lembreteTarget).filter((p) => p.status === 'PENDENTE' && !p.ehOrganizador) : []
+          lembreteTarget
+            ? getParticipantesVisiveis(lembreteTarget).filter((p) => p.status === 'PENDENTE' && !p.ehOrganizador)
+            : []
         }
       />
     </Tela>

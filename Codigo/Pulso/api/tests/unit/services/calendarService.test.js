@@ -284,7 +284,7 @@ describe('calendarService', () => {
             await calendarService.obterVisaoMes('u1', { mes: '2026-01' });
 
             expect(reminderRepository.listarProximos).toHaveBeenCalledWith('u1', {
-                limite: 10,
+                limite: 50,
                 aPartirDe: new Date('2026-01-15T03:00:00.000Z'),
             });
         });
@@ -302,7 +302,7 @@ describe('calendarService', () => {
                 '2026-01-25',
             ]);
             expect(reminderRepository.listarProximos).toHaveBeenCalledWith('u1', {
-                limite: 10,
+                limite: 50,
                 aPartirDe: undefined,
             });
         });

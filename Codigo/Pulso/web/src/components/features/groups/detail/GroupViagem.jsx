@@ -155,7 +155,7 @@ export function GroupViagem({
             </ul>
             {isAdmin ? null : <p className="ds-dica">Quem cuida do grupo escolhe como dividir.</p>}
           </Quadro>
-          {grupoId ? <GroupTransporte grupoId={grupoId} /> : null}
+          {grupoId ? <GroupTransporte key={`${viagem.destino}|${viagem.dataPrevista}`} grupoId={grupoId} /> : null}
         </div>
       </div>
     </div>

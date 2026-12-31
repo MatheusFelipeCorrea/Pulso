@@ -8,6 +8,7 @@ import { PasswordRulesChecklist } from '@/components/auth/PasswordStrengthHints'
 import { AceiteDosTermos } from '@/components/features/auth/AceiteDosTermos.jsx'
 import { registerSchema } from '@/schemas/authSchemas'
 import * as authService from '@/services/authService'
+import { SO_ESTES_SIMBOLOS, temCaractereRecusado } from '@/utils/passwordStrength.js'
 
 export default function Register() {
   const toast = useToast()
@@ -20,7 +21,7 @@ export default function Register() {
     handleSubmit,
     watch,
     setValue,
-    formState: { errors, isValid },
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(registerSchema),
     mode: 'onBlur',
@@ -33,9 +34,10 @@ export default function Register() {
     },
   })
 
-  const aceitarTermos = watch('aceitarTermos')
-  const senha = watch('senha')
-  const canSubmit = isValid && aceitarTermos && !isSubmitting
+  const valores = watch()
+  const { senha } = valores
+  // confere o que tá escrito agora: esperar sair do campo travava o botão de quem marca os termos por último
+  const canSubmit = registerSchema.safeParse(valores).success && !isSubmitting
 
   const onSubmit = async (data) => {
     setIsSubmitting(true)
@@ -105,6 +107,7 @@ export default function Register() {
             <InputPassword
               {...field}
               label="Cria uma senha"
+              error={temCaractereRecusado(field.value) ? SO_ESTES_SIMBOLOS : undefined}
               autoComplete="new-password"
               onChange={(e) => {
                 field.onChange(e)

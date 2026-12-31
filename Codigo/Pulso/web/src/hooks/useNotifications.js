@@ -175,8 +175,9 @@ export function useNotificationList({ enabled = true, lida = false, limite = PAG
 
   const loadMore = useCallback(() => {
     if (loadingMore || pagina >= paginas) return
-    reload(undefined, { page: pagina + 1, append: true })
-  }, [loadingMore, pagina, paginas, reload])
+    // conta pelo que está na tela: ler um aviso puxa os de baixo para cima, e `pagina + 1` pularia alguns
+    reload(undefined, { page: Math.floor(notificacoes.length / limite) + 1, append: true })
+  }, [loadingMore, pagina, paginas, reload, notificacoes.length, limite])
 
   const reset = useCallback(() => {
     setPagina(1)
@@ -195,6 +196,13 @@ export function useNotificationList({ enabled = true, lida = false, limite = PAG
   }, [enabled, lida, limite, reload, reset])
 
   const hasMore = pagina < paginas
+
+  // leu tudo o que estava na tela, mas ainda há mais: busca em vez de dizer que acabou
+  const acabouSoNaTela = enabled && lida === false && !loading && !falhou && !notificacoes.length && hasMore
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca os próximos avisos
+    if (acabouSoNaTela) reload()
+  }, [acabouSoNaTela, reload])
 
   return {
     notificacoes,

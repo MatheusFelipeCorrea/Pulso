@@ -106,7 +106,12 @@ export default function PurchasePlanningPage() {
       }
 
       if (imageFile && saved?.id) {
-        await purchasePlanningService.enviarImagemItem(saved.id, imageFile)
+        // o desejo já tá salvo: se só a foto falhar, a janela fecha para tentar de novo não criar outro
+        try {
+          await purchasePlanningService.enviarImagemItem(saved.id, imageFile)
+        } catch {
+          toast.warning('Salvei o desejo, mas a foto não foi. Tenta pôr de novo editando.')
+        }
       }
 
       setFormOpen(false)

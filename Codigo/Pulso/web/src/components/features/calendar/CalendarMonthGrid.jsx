@@ -5,6 +5,7 @@ import { ArrowDownLeft, ArrowUpRight, Banknote, Bell } from 'lucide-react'
 import { getCalendarDays } from '@/design-system/components/pickers/shared/calendarUtils.js'
 import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { valoresOcultos } from '@/design-system/utils/valoresOcultos.js'
 import { cn } from '@/design-system/utils/cn.js'
 
 const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
@@ -81,7 +82,7 @@ export function CalendarMonthGrid({ monthDate, selectedDate, dias = {}, onSelect
               </span>
               <span className="cal-dia__topo" aria-hidden="true">
                 <b>{format(dia, 'd')}</b>
-                {resultado ? (
+                {resultado && !valoresOcultos() ? (
                   <small className={resultado > 0 ? 'cal-dia__entrou' : undefined}>
                     {resultado > 0 ? '+' : '−'}
                     {curto.format(Math.abs(resultado))}

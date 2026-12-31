@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputMoney } from '@/design-system/components/inputs/InputMoney/InputMoney.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import { DatePicker } from '@/design-system/components/pickers/DatePicker/DatePicker.jsx'
@@ -17,6 +18,7 @@ const NOVA = 'nova'
 // eslint-disable-next-line react-refresh/only-export-components -- usado junto do componente
 export function useMetasAtivas(aberta) {
   const [metas, setMetas] = useState(null)
+  const [tentativa, setTentativa] = useState(0)
   useEffect(() => {
     if (!aberta) return undefined
     const controller = new AbortController()
@@ -24,10 +26,17 @@ export function useMetasAtivas(aberta) {
       .buscarMetas({ status: 'ATIVA', limite: 50, pagina: 1 }, { signal: controller.signal })
       .then((r) => setMetas(r.metas ?? []))
       .catch(() => {
-        if (!controller.signal.aborted) setMetas([])
+        if (controller.signal.aborted) return
+        setMetas({
+          falhou: true,
+          tentar: () => {
+            setMetas(null)
+            setTentativa((n) => n + 1)
+          },
+        })
       })
     return () => controller.abort()
-  }, [aberta])
+  }, [aberta, tentativa])
   return metas
 }
 
@@ -67,6 +76,13 @@ export function VincularMeta({ metas, valor, onChange, comNova = true, titulo = 
       <Pergunta titulo={titulo}>
         {metas === null ? (
           <Skeleton variant="card" height={120} />
+        ) : metas.falhou ? (
+          <div className="vazio-curto" role="alert">
+            <p>Não consegui buscar suas metas.</p>
+            <Button variant="secondary" size="sm" onClick={metas.tentar}>
+              Tentar de novo
+            </Button>
+          </div>
         ) : (
           <div className="vincular" role="group" aria-label="Metas">
             {metas.map((m) => (

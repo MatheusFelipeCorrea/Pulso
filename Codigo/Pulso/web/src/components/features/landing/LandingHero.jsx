@@ -11,7 +11,7 @@ import { horaDoVale, PONTOS_DO_VALE, Vale } from '@/components/illustrations/Val
 import { MES_DE_EXEMPLO } from './landingData.js'
 
 const { saldos, eventos } = MES_DE_EXEMPLO
-const reais = (v) => formatCurrency(v).replace(',00', '')
+const reais = (v) => formatCurrency(v, 'pt-BR', 'BRL', { sempreVisivel: true }).replace(',00', '')
 const posicao = (dia) => ({ left: `${PONTOS_DO_VALE.x[dia - 1]}%`, top: `${PONTOS_DO_VALE.y[dia - 1]}%` })
 
 export function LandingHero() {

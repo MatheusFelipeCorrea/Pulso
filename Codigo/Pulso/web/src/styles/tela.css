@@ -220,20 +220,6 @@
   color: inherit;
 }
 
-.btn-heroi {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 14px;
-  font-size: var(--ds-font-size-15);
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background-color var(--ds-transition-fast);
-}
-
 .btn-heroi:hover,
 .heroi .escolher-mes button:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.24);
@@ -1341,35 +1327,6 @@ a.linha:hover {
   .fluxo__meio {
     display: none;
   }
-}
-
-.tela-quebrou {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 100vh;
-  padding: 24px;
-  background: var(--ds-color-hero);
-  text-align: center;
-  color: var(--ds-color-on-hero);
-}
-
-.tela-quebrou h1 {
-  margin: 0;
-  font-size: var(--ds-font-size-34);
-}
-
-.tela-quebrou p {
-  margin: 0 0 12px;
-}
-
-.tela-quebrou div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
 }
 
 section:has(> .titulo-parte) {

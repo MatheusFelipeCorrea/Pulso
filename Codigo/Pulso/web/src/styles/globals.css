@@ -66,3 +66,52 @@
   min-height: 60dvh;
   animation: fade-in var(--ds-duration-slow) var(--ds-ease-out) 200ms both;
 }
+
+/* Aqui, e não em tela.css: a tela que travou pode aparecer antes de a área logada baixar */
+.btn-heroi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-size: var(--ds-font-size-15);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--ds-transition-fast);
+}
+
+.btn-heroi--claro {
+  background: var(--ds-color-on-solid);
+  color: var(--ds-mod-roxo-deep);
+}
+
+.tela-quebrou {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--ds-color-hero);
+  text-align: center;
+  color: var(--ds-color-on-hero);
+}
+
+.tela-quebrou h1 {
+  margin: 0;
+  font-size: var(--ds-font-size-34);
+}
+
+.tela-quebrou p {
+  margin: 0 0 12px;
+}
+
+.tela-quebrou div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}

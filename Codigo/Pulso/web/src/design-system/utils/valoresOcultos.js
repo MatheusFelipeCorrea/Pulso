@@ -29,5 +29,9 @@ export function assinarValoresOcultos(ouvinte) {
   return () => ouvintes.delete(ouvinte)
 }
 
+/** Para frases prontas da API que trazem dinheiro no meio. */
+export const mascararFrase = (texto) =>
+  ocultos && typeof texto === 'string' ? texto.replace(/R\$\s?-?[\d.,]*\d/g, 'R$ ••••') : texto
+
 /** Para textos de dinheiro formatados fora do formatCurrency. */
 export const mascararValor = (texto, simbolo = 'R$') => (ocultos ? `${simbolo} ••••` : texto)

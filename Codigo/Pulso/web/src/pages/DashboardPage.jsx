@@ -40,11 +40,13 @@ export default function DashboardPage() {
       setLoading(true)
       try {
         const payload = await dashboardService.obterDashboard({ mes: periodo }, { signal })
-        setData(payload)
+        setData({ ...payload, mesDaTela: periodo })
         setFalhou(false)
       } catch (err) {
         if (signal?.aborted) return
         setFalhou(true)
+        // o mês anterior não pode ficar na tela com o nome deste
+        setData((atual) => (atual?.mesDaTela === periodo ? atual : null))
         toastRef.current.error(err.response?.data?.message ?? 'Não consegui abrir seu resumo')
       } finally {
         if (!signal?.aborted) setLoading(false)

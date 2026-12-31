@@ -21,8 +21,14 @@ export const faltaDoItem = (item) => Math.max(0, Number(item.valorEstimado) - Nu
  */
 export function montarFila(itens = [], sobra = 0, hoje = new Date()) {
   let acumulado = 0
+  // dois desejos podem usar a mesma meta: o dinheiro dela só paga uma vez
+  const naMeta = new Map()
   return itens.map((item) => {
-    acumulado += faltaDoItem(item)
+    const preco = Number(item.valorEstimado)
+    const guardado = item.meta ? (naMeta.get(item.meta.id) ?? Number(item.meta.valorAtual ?? 0)) : 0
+    const usa = Math.min(preco, guardado)
+    if (item.meta) naMeta.set(item.meta.id, guardado - usa)
+    acumulado += preco - usa
     const daqui = acumulado <= 0 ? 0 : sobra > 0 ? Math.ceil(acumulado / sobra) : null
     return { item, daqui, mes: daqui === null ? null : startOfMonth(addMonths(hoje, daqui)) }
   })

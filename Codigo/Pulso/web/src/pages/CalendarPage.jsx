@@ -9,6 +9,7 @@ import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
 import { CalendarInsightCard } from '@/components/features/calendar/CalendarInsightCard.jsx'
 import { CalendarProximos } from '@/components/features/calendar/CalendarProximos.jsx'
 import { EscolherMes } from '@/components/tela/EscolherMes.jsx'
+import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
 import { Tela } from '@/components/tela/Tela.jsx'
 import { CalendarMonthGrid, dateToApiKey } from '@/components/features/calendar/CalendarMonthGrid.jsx'
 import { CalendarDayPanel } from '@/components/features/calendar/CalendarDayPanel.jsx'
@@ -43,6 +44,7 @@ export default function CalendarPage() {
 
   const [visaoMes, setVisaoMes] = useState(null)
 
+  const [falhouMes, setFalhouMes] = useState(false)
   const [loadingMes, setLoadingMes] = useState(true)
 
   const [selectedDate, setSelectedDate] = useState(() => new Date())
@@ -86,10 +88,14 @@ export default function CalendarPage() {
       try {
         const data = await calendarService.obterVisaoMes(periodo, { signal, incluirHistorico })
 
-        setVisaoMes(data)
+        setVisaoMes({ ...data, periodo })
+        setFalhouMes(false)
       } catch (err) {
         if (signal?.aborted || err.code === 'ERR_CANCELED') return
 
+        // o mês anterior não pode ficar na tela com o nome deste
+        setVisaoMes((atual) => (atual?.periodo === periodo ? atual : null))
+        setFalhouMes(true)
         toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar calendário')
       } finally {
         if (!signal?.aborted) setLoadingMes(false)
@@ -105,10 +111,11 @@ export default function CalendarPage() {
       try {
         const data = await calendarService.obterDetalheDia(dateToApiKey(date), { signal, incluirHistorico })
 
-        setDetalheDia(data)
+        setDetalheDia({ ...data, dia: dateToApiKey(date) })
       } catch (err) {
         if (signal?.aborted || err.code === 'ERR_CANCELED') return
 
+        setDetalheDia((atual) => (atual?.dia === dateToApiKey(date) ? atual : null))
         toastRef.current.error(err.response?.data?.message ?? 'Erro ao carregar detalhes do dia')
       } finally {
         if (!signal?.aborted) setLoadingDia(false)
@@ -150,7 +157,7 @@ export default function CalendarPage() {
 
   useEffect(() => {
     const mes = searchParams.get('mes')
-    if (mes && /^\d{4}-\d{2}$/.test(mes)) {
+    if (mes && /^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado no efeito; reescrever pode mudar o comportamento
       setPeriodo(mes)
     }
@@ -361,6 +368,8 @@ export default function CalendarPage() {
     </>
   )
 
+  const semMes = falhouMes && !visaoMes
+
   return (
     <Tela titulo="Calendário" acoes={acoes}>
       <GoogleResyncModal
@@ -388,12 +397,22 @@ export default function CalendarPage() {
           toast.warning('Nenhum lembrete foi sincronizado. Tente novamente ou reconecte o Google.')
         }}
       />
-      <CalendarProximos
-        items={visaoMes?.proximosVencimentos ?? []}
-        selectedDate={selectedDate}
-        onSelectDay={irPara}
-        onMarkPaid={handleMarcarPago}
-      />
+      {semMes ? (
+        <ErrorState
+          title="Não consegui abrir o calendário"
+          message="Seus lembretes tão guardados, foi só a busca que falhou."
+          onRetry={() => carregarMes()}
+          loading={loadingMes}
+        />
+      ) : (
+        <CalendarProximos
+          items={visaoMes?.proximosVencimentos ?? []}
+          loading={!visaoMes}
+          selectedDate={selectedDate}
+          onSelectDay={irPara}
+          onMarkPaid={handleMarcarPago}
+        />
+      )}
 
       <div className="duas duas--larga cal-mes">
         <section className="ds-card quadro" aria-label="Mês" aria-busy={loadingMes || undefined}>
@@ -425,13 +444,15 @@ export default function CalendarPage() {
         />
       </div>
 
-      <UpcomingReminders
-        items={visaoMes?.proximosVencimentos ?? []}
-        onCreate={abrirNovoLembrete}
-        {...acoesDoLembrete}
-      />
+      {visaoMes ? (
+        <UpcomingReminders
+          items={visaoMes.proximosVencimentos ?? []}
+          onCreate={abrirNovoLembrete}
+          {...acoesDoLembrete}
+        />
+      ) : null}
 
-      <CalendarInsightCard resumo={visaoMes?.resumo} loading={loadingMes} monthDate={monthDate} />
+      {semMes ? null : <CalendarInsightCard resumo={visaoMes?.resumo} loading={!visaoMes} monthDate={monthDate} />}
 
       <ConfirmModal
         isOpen={deleteModalOpen}

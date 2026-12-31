@@ -42,7 +42,7 @@ export function VtSemana({ usos, onUsar }) {
               <small>{passagens || ''}</small>
             </>
           )
-          const fala = `${format(data, "EEEE, d 'de' MMMM", { locale: ptBR })}, ${passagens || 'nenhuma'} ${passagens === 1 ? 'passagem' : 'passagens'}`
+          const fala = `${format(data, "EEEE, d 'de' MMMM", { locale: ptBR })}, ${passagens || 'nenhuma'} ${passagens > 1 ? 'passagens' : 'passagem'}`
           return (
             <li key={data.toISOString()} className={cn(hoje && 'vt-semana__hoje')}>
               {futuro ? (

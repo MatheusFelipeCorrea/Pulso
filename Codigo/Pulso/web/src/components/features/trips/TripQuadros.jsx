@@ -79,18 +79,24 @@ export function TripGastos({ despesas = [], moeda = 'BRL', onNovo, onEditar, onE
       }
     >
       {partes.length > 1 ? (
-        <div
-          className="viagem-fatias"
-          role="img"
-          aria-label={partes.map((p) => `${p.label} ${Math.round(p.percentual)}%`).join(', ')}
-        >
-          {partes.map((p) => (
-            <i
-              key={p.categoria}
-              style={{ flexGrow: p.percentual, background: getTripExpenseCategoryColor(p.categoria) }}
-            />
-          ))}
-        </div>
+        <>
+          <div className="viagem-fatias" aria-hidden="true">
+            {partes.map((p) => (
+              <i
+                key={p.categoria}
+                style={{ flexGrow: p.percentual, background: getTripExpenseCategoryColor(p.categoria) }}
+              />
+            ))}
+          </div>
+          <ul className="viagem-legenda" aria-label="Quanto vai em cada tipo">
+            {partes.map((p) => (
+              <li key={p.categoria}>
+                <i aria-hidden="true" style={{ background: getTripExpenseCategoryColor(p.categoria) }} />
+                {p.label} {Math.round(p.percentual)}%
+              </li>
+            ))}
+          </ul>
+        </>
       ) : null}
       {despesas.length ? (
         <ul>

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { CircleAlert, CircleCheck, Flag, Repeat, Store } from 'lucide-react'
+import { mascararFrase } from '@/design-system/utils/valoresOcultos.js'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
 import { resolveBadgeIcon } from '@/components/badges/iconRegistry.jsx'
@@ -51,7 +52,7 @@ export function InsightsNota({ score, pontos = [] }) {
         </span>
       }
     >
-      <p className="ins-texto">{score.comentario || score.mensagem}</p>
+      <p className="ins-texto">{mascararFrase(score.comentario || score.mensagem)}</p>
       <ul>
         {(score.checklist ?? []).map((item) => (
           <li key={item.id} className="ins-item">
@@ -60,7 +61,7 @@ export function InsightsNota({ score, pontos = [] }) {
             </Tile>
             <span>
               <span className="sr-only">{item.ok ? 'Tudo certo: ' : 'Falta: '}</span>
-              {item.texto}
+              {mascararFrase(item.texto)}
             </span>
           </li>
         ))}
@@ -143,7 +144,7 @@ export function InsightsAtencao({ alertas = [], anomalias = [] }) {
               <Tile cor={grave ? 'vermelho' : 'ambar'} tamanho={34}>
                 <CircleAlert size={18} />
               </Tile>
-              <span>{texto}</span>
+              <span>{mascararFrase(texto)}</span>
             </li>
           ))}
         </ul>

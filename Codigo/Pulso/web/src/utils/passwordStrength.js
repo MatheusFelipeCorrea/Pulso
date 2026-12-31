@@ -44,6 +44,10 @@ export function getPasswordStrength(password) {
   return { label: 'Forte', color: 'var(--ds-color-success)', segments: 4, fillColor: 'var(--ds-color-success)' }
 }
 
+/** A API só aceita estes símbolos; acento, espaço e hífen são recusados. */
+export const SO_ESTES_SIMBOLOS = 'Só letras sem acento, números e @$!%*?&#.'
+export const temCaractereRecusado = (senha) => /[^A-Za-z\d@$!%*?&#]/.test(senha ?? '')
+
 export function allPasswordRulesPassed(password) {
   return PASSWORD_RULES.every((rule) => rule.test(password))
 }

@@ -156,7 +156,8 @@ const obterVisaoMes = async (usuarioId, query) => {
         obterMarcadoresDias(usuarioId, intervaloDias.inicio, intervaloDias.fim, { incluirHistorico }),
         // reminderRepository.listarProximos(usuarioId, { limite: 10 }), // PRD-10: incluía vencidos
         reminderRepository.listarProximos(usuarioId, {
-            limite: 10,
+            // com 10, dez contas vencidas escondiam as da semana e a soma dos próximos dias saía menor
+            limite: 50,
             aPartirDe: incluirHistorico ? undefined : startOfDay(todayInTimezone()),
         }),
         prisma.configuracaoUsuario.findUnique({ where: { usuarioId } }),

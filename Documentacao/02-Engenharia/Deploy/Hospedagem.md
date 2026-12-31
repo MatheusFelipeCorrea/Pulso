@@ -95,7 +95,7 @@ O prefixo (`AMQP_QUEUE_PREFIX`) isola `prod`, `dev` e `local` mesmo que comparti
 - Servidor no mesmo `http.Server` da API, no path **`/api/socket.io`** (o cookie `pulso_access` tem `path: '/api'`).
 - Handshake autenticado pelo cookie de acesso, por `auth.token` (app mobile) ou `Authorization: Bearer`.
 - Salas: `user:{id}` (automática) e `group:{id}` (via `chat:join`, só para membros).
-- Eventos: `notification:new`, `chat:message`, `chat:typing`, `group:updated`.
+- Eventos: `notification:new`, `notification:read` (lido em outra aba ou aparelho), `chat:message`, `chat:typing`, `group:updated`.
 - No front, `VITE_WS_URL` é opcional: sem ela a origem é derivada de `VITE_API_URL`. O polling antigo só roda enquanto o socket estiver desconectado.
 
 ### Health

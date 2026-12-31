@@ -97,7 +97,7 @@ export function ReminderFormModal({
         categoria: lembrete.categoria ?? 'OUTRO',
         sincronizarGoogle: Boolean(lembrete.sincronizado),
         repetirMensal: Boolean(lembrete.repetirMensal),
-        diaRecorrencia: lembrete.diaRecorrencia ?? vencimento.getDate(),
+        diaRecorrencia: lembrete.diaRecorrencia ?? Math.min(28, vencimento.getDate()),
       })
     } else {
       setForm(emptyForm(defaultDate, googleConnected))

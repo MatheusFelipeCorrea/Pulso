@@ -10,6 +10,9 @@ import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
 import { getResourceConfig } from '@/components/tela/recursos.js'
 import { APP_DOWNLOADS, AUDIENCE, BENEFITS, FEATURE_GROUPS, FEATURES, VALES_DE_EXEMPLO } from './landingData.js'
 
+// números de exemplo: não seguem o "ocultar valores" de quem já usou o Pulso aqui
+const exemplo = (v) => formatCurrency(v, 'pt-BR', 'BRL', { sempreVisivel: true })
+
 const solido = (cor) => `var(--ds-mod-${cor}-solid)`
 
 export function LandingVales() {
@@ -36,7 +39,7 @@ export function LandingVales() {
         </div>
         <p className="home-vales__total" aria-live="polite">
           {separado ? 'De verdade, você tem' : 'Parece que você tem'}
-          <strong>{formatCurrency(total)}</strong>
+          <strong>{exemplo(total)}</strong>
         </p>
         <div className={cn('home-vales', !separado && 'home-vales--somado')}>
           {VALES_DE_EXEMPLO.map(({ recurso, valor, texto }) => {
@@ -50,7 +53,7 @@ export function LandingVales() {
                   <b>{label}</b>
                 </span>
                 <span>
-                  <strong>{formatCurrency(valor)}</strong>
+                  <strong>{exemplo(valor)}</strong>
                   {texto}
                 </span>
               </div>

@@ -10,7 +10,8 @@ export function SegurancaSection() {
   return (
     <>
       <SecurityCard perfil={perfil} onDone={carregar} />
-      <SessionsCard />
+      {/* trocar a senha derruba os outros aparelhos: a lista busca de novo */}
+      <SessionsCard key={perfil.senhaAlteradaEm} />
     </>
   )
 }

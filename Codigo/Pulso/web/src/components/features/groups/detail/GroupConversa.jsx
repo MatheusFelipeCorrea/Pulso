@@ -27,8 +27,16 @@ export function GroupConversa({
   loadingOlder = false,
   digitando = NENHUMA,
   onTyping,
+  rascunho = '',
+  onRascunho,
 }) {
-  const [texto, setTexto] = useState('')
+  const [texto, setTextoLocal] = useState(rascunho)
+  // guardado na tela do grupo: trocar de parte e voltar não apaga o que tava escrito
+  const setTexto = (valor) => {
+    setTextoLocal(valor)
+    onRascunho?.(valor)
+  }
+  const digitado = useRef('')
   const lista = useRef(null)
   const alturaAntes = useRef(0)
   const primeira = mensagens[0]?.id
@@ -49,11 +57,14 @@ export function GroupConversa({
     event.preventDefault()
     const conteudo = texto.trim()
     if (!conteudo || sending) return
+    // limpa já: o que a pessoa escrever enquanto envia é a próxima mensagem
+    digitado.current = ''
+    setTexto('')
     try {
       await onSend?.(conteudo)
-      setTexto('')
     } catch {
-      // o aviso aparece na tela do grupo, e o texto fica para tentar de novo
+      // o aviso aparece na tela do grupo, e o texto volta para tentar de novo
+      setTexto([conteudo, digitado.current].filter(Boolean).join(' '))
     }
   }
 
@@ -111,6 +122,7 @@ export function GroupConversa({
           maxLength={2000}
           autoComplete="off"
           onChange={(e) => {
+            digitado.current = e.target.value
             setTexto(e.target.value)
             if (e.target.value.trim()) onTyping?.()
           }}

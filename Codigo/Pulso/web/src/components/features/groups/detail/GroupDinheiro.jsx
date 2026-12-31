@@ -12,6 +12,7 @@ import { Potes } from '@/components/illustrations/desenhos/Potes.jsx'
 import { Cartaz } from '@/components/tela/Cartaz.jsx'
 import { corCheia, corDoItem } from '@/components/tela/cores.js'
 import { Quadro } from '@/components/tela/Tela.jsx'
+import { roundMoney } from '@/utils/debtBalanceUtils.js'
 import { calcProgressoMeta } from '@/utils/goalBalanceUtils.js'
 import { mergeMetaAportes } from '@/utils/groupDetailUtils.js'
 import { nomeNoGrupo } from '../aparencia.js'
@@ -27,7 +28,7 @@ export function potesDaMeta(meta, membros = []) {
     return {
       ...a,
       posto,
-      falta: Math.max(0, parte - posto),
+      falta: Math.max(0, roundMoney(parte - posto)),
       cheio: parte > 0 ? Math.min(100, (posto / parte) * 100) : 0,
     }
   })

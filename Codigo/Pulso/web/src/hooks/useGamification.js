@@ -11,6 +11,12 @@ const mensagemDeErro = (error, padrao) => error?.response?.data?.message ?? padr
 export function useRecurso(carregar, mensagem, chave = null) {
   const [estado, setEstado] = useState({ dados: null, carregando: true, erro: null })
   const [versao, setVersao] = useState(0)
+  const [chaveAtual, setChaveAtual] = useState(chave)
+  // filtro novo: os dados do anterior não podem aparecer com o nome deste
+  if (chave !== chaveAtual) {
+    setChaveAtual(chave)
+    setEstado({ dados: null, carregando: true, erro: null })
+  }
   const silenciosoRef = useRef(false)
   const carregarRef = useRef(carregar)
 

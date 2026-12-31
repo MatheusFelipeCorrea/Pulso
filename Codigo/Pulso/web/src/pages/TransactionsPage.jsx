@@ -272,16 +272,19 @@ export default function TransactionsPage() {
 
   return (
     <Tela titulo="Transações" acoes={acoes}>
-      <TransactionDestaque
-        resumo={resumo}
-        loading={loading}
-        recurso={filtros.recurso === 'TODOS' ? null : filtros.recurso}
-        serie={soPeriodo ? doMes?.serie : null}
-        periodo={mes}
-        hoje={formatDateParam(new Date())}
-        diaEscolhido={umDia}
-        onDia={escolherDia}
-      />
+      {/* sem resposta não há resultado: zero pareceria verdade */}
+      {erroCarga && !loading ? null : (
+        <TransactionDestaque
+          resumo={resumo}
+          loading={loading}
+          recurso={filtros.recurso === 'TODOS' ? null : filtros.recurso}
+          serie={soPeriodo ? doMes?.serie : null}
+          periodo={mes}
+          hoje={formatDateParam(new Date())}
+          diaEscolhido={umDia}
+          onDia={escolherDia}
+        />
+      )}
 
       <TransactionFilters
         filtros={filtros}

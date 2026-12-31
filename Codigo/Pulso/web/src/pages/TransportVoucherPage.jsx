@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { format, startOfWeek } from 'date-fns'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Bus, HandCoins } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
@@ -13,6 +14,7 @@ import { VtSaleModal } from '@/components/features/transport/VtSaleModal.jsx'
 import { VtSemana } from '@/components/features/transport/VtSemana.jsx'
 import { VtUsageModal } from '@/components/features/transport/VtUsageModal.jsx'
 import { Onibus } from '@/components/illustrations/desenhos/Onibus.jsx'
+import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
 import { Tela } from '@/components/tela/Tela.jsx'
 import * as transportService from '@/services/transportService.js'
 import { periodoAtual } from '@/utils/transactionRecurrence.js'
@@ -38,7 +40,9 @@ export default function TransportVoucherPage() {
   toastRef.current = toast
 
   const [periodo, setPeriodo] = useState(() => periodoAtual())
+  const periodoRef = useRef(periodo)
   const [aba, setAba] = useState('usos')
+  const [usosDaSemana, setUsosDaSemana] = useState([])
   const [dados, setDados] = useState({ saldo: null, usos: null, vendas: null })
   const [loading, setLoading] = useState(true)
   const [falhou, setFalhou] = useState(false)
@@ -86,16 +90,33 @@ export default function TransportVoucherPage() {
   }, [canUse, carregar])
 
   const mudarPeriodo = (novo) => {
+    if (novo === periodo) return
+    periodoRef.current = novo
     setDados({ saldo: null, usos: null, vendas: null })
     setPeriodo(novo)
   }
+
+  // semana que começou no mês passado: sem esses usos os dias parecem vazios e a pessoa anota de novo
+  useEffect(() => {
+    const mesDaSegunda = format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM')
+    if (!canUse || periodo !== periodoAtual() || mesDaSegunda === periodo) return undefined
+    const ctrl = new AbortController()
+    transportService
+      .listarUsos(mesDaSegunda, 1, LIMITE, { signal: ctrl.signal })
+      .then((r) => setUsosDaSemana(r.usos ?? []))
+      .catch(() => {})
+    return () => ctrl.abort()
+  }, [canUse, periodo, usos])
 
   const buscarMais = async () => {
     const buscar = aba === 'usos' ? transportService.listarUsos : transportService.listarVendas
     setBuscandoMais(true)
     try {
+      const pedido = periodo
       const mais = await buscar(periodo, dados[aba].paginacao.paginaAtual + 1, LIMITE)
-      setDados((d) => ({ ...d, [aba]: { ...mais, [aba]: [...d[aba][aba], ...mais[aba]] } }))
+      // trocou de mês enquanto buscava: essas linhas não são mais daqui
+      if (periodoRef.current !== pedido) return
+      setDados((d) => (d[aba] ? { ...d, [aba]: { ...mais, [aba]: [...d[aba][aba], ...mais[aba]] } } : d))
     } catch (err) {
       toast.error(err.response?.data?.message ?? 'Não consegui buscar mais')
     } finally {
@@ -191,7 +212,12 @@ export default function TransportVoucherPage() {
       titulo="Vale-Transporte"
       acoes={
         <>
-          <Button variant="outline" leftIcon={<HandCoins size={18} />} onClick={() => setModalVenda(true)}>
+          <Button
+            variant="outline"
+            leftIcon={<HandCoins size={18} />}
+            disabled={!saldo}
+            onClick={() => setModalVenda(true)}
+          >
             Vendi passagem
           </Button>
           <Button leftIcon={<Bus size={18} />} onClick={() => abrirUso()}>
@@ -200,27 +226,38 @@ export default function TransportVoucherPage() {
         </>
       }
     >
-      <VtPassagens saldo={saldo} periodo={periodo} onChangePeriodo={mudarPeriodo} loading={loading} />
+      {falhou && !saldo ? (
+        <ErrorState
+          title="Não consegui abrir seu vale"
+          message="Tá tudo guardado, foi só a busca que falhou."
+          onRetry={() => carregar()}
+          loading={loading}
+        />
+      ) : (
+        <>
+          <VtPassagens saldo={saldo} periodo={periodo} onChangePeriodo={mudarPeriodo} loading={loading} />
 
-      <div className="duas duas--larga vt-corpo">
-        <div className="vt-coluna">
-          {mesAtual ? <VtSemana usos={usos?.usos} onUsar={abrirUso} /> : null}
-          <VtHistorico
-            aba={aba}
-            onAba={setAba}
-            usos={usos}
-            vendas={vendas}
-            loading={loading}
-            falhou={falhou}
-            onRetry={() => carregar()}
-            onUsar={() => abrirUso()}
-            onVender={() => setModalVenda(true)}
-            onMais={buscarMais}
-            buscandoMais={buscandoMais}
-          />
-        </div>
-        <VtRecarga saldo={saldo} periodo={periodo} />
-      </div>
+          <div className="duas duas--larga vt-corpo">
+            <div className="vt-coluna">
+              {mesAtual ? <VtSemana usos={[...(usos?.usos ?? []), ...usosDaSemana]} onUsar={abrirUso} /> : null}
+              <VtHistorico
+                aba={aba}
+                onAba={setAba}
+                usos={usos}
+                vendas={vendas}
+                loading={loading}
+                falhou={falhou}
+                onRetry={() => carregar()}
+                onUsar={() => abrirUso()}
+                onVender={() => setModalVenda(true)}
+                onMais={buscarMais}
+                buscandoMais={buscandoMais}
+              />
+            </div>
+            <VtRecarga saldo={saldo} periodo={periodo} />
+          </div>
+        </>
+      )}
 
       <VtSaleModal
         open={modalVenda}

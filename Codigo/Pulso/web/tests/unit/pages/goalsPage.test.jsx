@@ -109,4 +109,17 @@ describe('GoalsPage', () => {
     render(<GoalsPage />)
     expect(await screen.findByText('Não consegui abrir suas metas')).toBeInTheDocument()
   })
+
+  it('página que deixou de existir volta para a última', async () => {
+    comMetas()
+    metaService.buscarMetas.mockImplementation(async ({ pagina = 1 }) =>
+      pagina > 1
+        ? { metas: [], total: 1, paginas: 1, pagina }
+        : { metas: [meta], total: 11, paginas: 2, pagina: 1 }
+    )
+    render(<GoalsPage />)
+    await userEvent.click(await screen.findByRole('button', { name: /2/ }))
+    await waitFor(() => expect(screen.queryByText('O que você quer conquistar?')).toBeNull())
+    expect(await screen.findByRole('heading', { name: 'Notebook' })).toBeInTheDocument()
+  })
 })

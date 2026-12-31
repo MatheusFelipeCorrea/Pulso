@@ -3,7 +3,7 @@ import { InputPassword } from '@/design-system/components/inputs/InputPassword/I
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { useToast } from '@/design-system/components'
 import { PasswordRulesChecklist, PasswordStrengthBar } from '@/components/auth/PasswordStrengthHints.jsx'
-import { allPasswordRulesPassed } from '@/utils/passwordStrength.js'
+import { allPasswordRulesPassed, SO_ESTES_SIMBOLOS, temCaractereRecusado } from '@/utils/passwordStrength.js'
 import * as perfilService from '@/services/perfilService.js'
 import { formatarData, mensagemDeErro } from '@/utils/modoUso.js'
 import { ProfileModal } from './ProfileModal.jsx'
@@ -21,7 +21,7 @@ export function PasswordModal({ perfil, onClose, onDone }) {
 
   const igualAtual = !definindo && Boolean(nova) && nova === atual
   const conferem = Boolean(confirmar) && nova === confirmar
-  const caractereInvalido = /[^A-Za-z\d@$!%*?&#]/.test(nova)
+  const caractereInvalido = temCaractereRecusado(nova)
   const valido =
     (definindo || Boolean(atual)) && allPasswordRulesPassed(nova) && conferem && !igualAtual && !caractereInvalido
 
@@ -78,7 +78,7 @@ export function PasswordModal({ perfil, onClose, onDone }) {
           autoComplete="new-password"
           error={
             caractereInvalido
-              ? 'Só letras sem acento, números e @$!%*?&#.'
+              ? SO_ESTES_SIMBOLOS
               : igualAtual
                 ? 'A nova senha precisa ser diferente da atual.'
                 : undefined

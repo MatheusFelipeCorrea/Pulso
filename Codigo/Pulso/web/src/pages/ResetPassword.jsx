@@ -6,7 +6,7 @@ import { SpinnerDots } from '@/design-system/components/feedback/Spinner/Spinner
 import { AuthLayout, Recado } from '@/components/layouts/AuthLayout'
 import { Button, InputPassword, useToast } from '@/design-system/components'
 import { PasswordRulesChecklist } from '@/components/auth/PasswordStrengthHints'
-import { allPasswordRulesPassed } from '@/utils/passwordStrength'
+import { allPasswordRulesPassed, SO_ESTES_SIMBOLOS, temCaractereRecusado } from '@/utils/passwordStrength'
 import { resetPasswordSchema } from '@/schemas/authSchemas'
 import * as authService from '@/services/authService'
 
@@ -30,7 +30,8 @@ export default function ResetPassword() {
   })
 
   const senha = watch('senha')
-  const canSubmit = allPasswordRulesPassed(senha) && !isSubmitting
+  const recusado = temCaractereRecusado(senha)
+  const canSubmit = allPasswordRulesPassed(senha) && !recusado && !isSubmitting
 
   useEffect(() => {
     if (validatedRef.current || !token) return
@@ -107,6 +108,7 @@ export default function ResetPassword() {
             <InputPassword
               {...field}
               label="Senha nova"
+              error={recusado ? SO_ESTES_SIMBOLOS : undefined}
               autoComplete="new-password"
               onChange={(e) => {
                 field.onChange(e)

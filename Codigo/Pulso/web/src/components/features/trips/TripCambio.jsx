@@ -44,8 +44,10 @@ export function TripCambio({ catalog = [], favoritas = [], estrangeira = 'USD', 
   const [origem, setOrigem] = useState('BRL')
   const [invertido, setInvertido] = useState(false)
   const [buscadas, setBuscadas] = useState([])
-  const [erro, setErro] = useState('')
+  const [falha, setErro] = useState('')
   const [dias, setDias] = useState(30)
+  // tocar numa moeda da lista pode igualar os dois lados, e trocar euro por euro não diz nada
+  if (origem === estrangeira && origem !== 'BRL') setOrigem('BRL')
   const historico = useHistorico(estrangeira, dias)
 
   const [de, para] = invertido ? [estrangeira, origem] : [origem, estrangeira]
@@ -54,6 +56,9 @@ export function TripCambio({ catalog = [], favoritas = [], estrangeira = 'USD', 
     [favoritas, buscadas]
   )
   const faltam = [origem, estrangeira].filter((c) => !emReais(c, cotacoes)).join(',')
+
+  // o erro é de uma cotação que faltava; com todas na mão ele não vale mais
+  const erro = faltam ? falha : ''
 
   useEffect(() => {
     if (!faltam) return undefined

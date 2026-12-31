@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CalendarClock, ChartPie, CircleCheck, Flag, Lightbulb } from 'lucide-react'
+import { mascararFrase } from '@/design-system/utils/valoresOcultos.js'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
@@ -66,8 +67,8 @@ export function InsightsSugestoes({
                   </span>
                 )}
               </header>
-              <h3>{s.titulo}</h3>
-              <p>{s.texto}</p>
+              <h3>{mascararFrase(s.titulo)}</h3>
+              <p>{mascararFrase(s.texto)}</p>
               {s.economiaMensal > 0 ? (
                 <p className="ins-sugestao__ganho">Pode liberar uns {formatCurrency(s.economiaMensal)} por mês</p>
               ) : null}

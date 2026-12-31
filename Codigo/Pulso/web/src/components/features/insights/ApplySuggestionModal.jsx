@@ -1,4 +1,5 @@
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { mascararFrase } from '@/design-system/utils/valoresOcultos.js'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 import { Lampada } from '@/components/illustrations/desenhos/Lampada.jsx'
 import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
@@ -30,7 +31,7 @@ export function ApplySuggestionModal({ sugestao, loading = false, disabled = fal
             </>
           }
         >
-          <p className="ins-texto">{sugestao.texto}</p>
+          <p className="ins-texto">{mascararFrase(sugestao.texto)}</p>
           <div className="ins-acao">
             Vou fazer isso
             <strong>{sugestao.acao.resumo}</strong>

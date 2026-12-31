@@ -73,11 +73,19 @@ export default function GoalsPage() {
     setAtivas(doTempo.metas)
   }, [])
 
+  // apagou o último da última página: volta para a que ainda existe, em vez de parecer que não há nada
+  const guardarLista = useCallback((data) => {
+    setLista(data)
+    setFalhou(false)
+    const ultima = Math.max(1, data.paginas ?? 1)
+    setFiltros((prev) => (prev.pagina > ultima ? { ...prev, pagina: ultima } : prev))
+  }, [])
+
   const recarregarTudo = useCallback(async () => {
     const requestId = ++listaRequestRef.current
     const [listaData] = await Promise.all([metaService.buscarMetas(apiFiltros), buscarResumo()])
-    if (requestId === listaRequestRef.current) setLista(listaData)
-  }, [apiFiltros, buscarResumo])
+    if (requestId === listaRequestRef.current) guardarLista(listaData)
+  }, [apiFiltros, buscarResumo, guardarLista])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -103,8 +111,7 @@ export default function GoalsPage() {
       .buscarMetas(apiFiltros, { signal: controller.signal })
       .then((data) => {
         if (!atual()) return
-        setLista(data)
-        setFalhou(false)
+        guardarLista(data)
       })
       .catch(() => {
         if (atual()) setFalhou(true)
@@ -113,7 +120,7 @@ export default function GoalsPage() {
         if (!controller.signal.aborted) setLoadingLista(false)
       })
     return () => controller.abort()
-  }, [apiFiltros])
+  }, [apiFiltros, guardarLista])
 
   const setTabAtiva = (tab) => {
     setTab(tab)
@@ -299,12 +306,7 @@ export default function GoalsPage() {
         <ErrorState
           title="Não consegui abrir suas metas"
           message="Elas tão guardadas, foi só a busca que falhou."
-          onRetry={() =>
-            recarregarTudo().then(
-              () => setFalhou(false),
-              () => {}
-            )
-          }
+          onRetry={() => recarregarTudo().catch(() => {})}
         />
       ) : loadingLista && !metas.length ? (
         <div className="cartazes">

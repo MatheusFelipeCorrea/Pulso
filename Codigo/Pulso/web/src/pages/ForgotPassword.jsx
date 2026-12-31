@@ -19,7 +19,7 @@ export default function ForgotPassword() {
     formState: { errors, isValid },
   } = useForm({
     resolver: zodResolver(forgotPasswordSchema),
-    mode: 'onBlur',
+    mode: 'onTouched',
     defaultValues: {
       email: '',
     },

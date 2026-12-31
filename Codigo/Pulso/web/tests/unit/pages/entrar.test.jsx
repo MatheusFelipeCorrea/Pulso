@@ -119,6 +119,29 @@ describe('Criar conta', () => {
   })
 })
 
+describe('Senha que a API recusa', () => {
+  beforeEach(() => vi.resetAllMocks())
+
+  it('trocar a senha explica o símbolo que não vale', async () => {
+    authService.validateResetToken.mockResolvedValue({})
+    abrir('/reset-password/abc')
+    fireEvent.change(await screen.findByLabelText('Senha nova'), { target: { value: 'Minha-senha@1' } })
+    expect(await screen.findByText(/Só letras sem acento/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Trocar senha' })).toBeDisabled()
+  })
+
+  it('criar conta libera o botão ao marcar os termos por último', async () => {
+    abrir('/register')
+    escrever('Como você se chama?', 'Ana Lima')
+    escrever('Email', 'ana@email.com')
+    escrever('Cria uma senha', 'Segredo-1@')
+    expect(await screen.findByText(/Só letras sem acento/)).toBeInTheDocument()
+    escrever('Cria uma senha', 'Segredo@1')
+    fireEvent.click(screen.getByRole('checkbox'))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Criar conta' })).toBeEnabled())
+  })
+})
+
 describe('Recuperar a senha', () => {
   beforeEach(() => vi.resetAllMocks())
 

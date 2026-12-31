@@ -3,6 +3,7 @@ import { ptBR } from 'date-fns/locale'
 import { Check } from 'lucide-react'
 import { cn } from '@/design-system/utils/cn.js'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
 import { reminderHasPayment } from '@/utils/reminderUtils.js'
 import { Quadro } from '@/components/tela/Tela.jsx'
 import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
@@ -11,7 +12,14 @@ import { IconeDoLembrete, quandoVence } from './lembretes.jsx'
 const nomeDoDia = (dia, i) => (i === 0 ? 'hoje' : i === 1 ? 'amanhã' : format(dia, 'EEEEEE', { locale: ptBR }))
 
 /** A próxima conta em destaque e os sete dias que vêm. */
-export function CalendarProximos({ items = [], selectedDate, onSelectDay, onMarkPaid, hoje = new Date() }) {
+export function CalendarProximos({
+  items = [],
+  loading = false,
+  selectedDate,
+  onSelectDay,
+  onMarkPaid,
+  hoje = new Date(),
+}) {
   const proxima = items.find((i) => !i.pago)
   const dias = Array.from({ length: 7 }, (_, i) => ({
     i,
@@ -19,6 +27,14 @@ export function CalendarProximos({ items = [], selectedDate, onSelectDay, onMark
     itens: items.filter((item) => Number(item.diasAteVencimento) === i),
   }))
   const total = dias.flatMap((d) => d.itens).reduce((s, i) => s + (reminderHasPayment(i) ? Number(i.valor) : 0), 0)
+
+  if (loading)
+    return (
+      <div className="duas cal-proximos" aria-busy="true">
+        <Skeleton variant="card" height={190} />
+        <Skeleton variant="card" height={190} />
+      </div>
+    )
 
   return (
     <div className="duas cal-proximos">

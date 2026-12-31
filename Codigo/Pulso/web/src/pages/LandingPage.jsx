@@ -21,7 +21,7 @@ export default function LandingPage() {
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated)
   const sessionChecked = useAppSelector((state) => state.auth.sessionChecked)
 
-  const { hash } = useLocation()
+  const { hash, key } = useLocation()
 
   useEffect(() => {
     const id = hash.replace('#', '')
@@ -30,7 +30,8 @@ export default function LandingPage() {
       document.getElementById(id)?.scrollIntoView({ behavior: comportamentoDaRolagem(), block: 'start' })
     }, 100)
     return () => window.clearTimeout(timer)
-  }, [hash])
+    // `key` muda a cada clique: tocar de novo no mesmo link rola de novo
+  }, [hash, key])
 
   if (sessionChecked && isAuthenticated) {
     return <Navigate to={DEFAULT_AUTHENTICATED_ROUTE} replace />

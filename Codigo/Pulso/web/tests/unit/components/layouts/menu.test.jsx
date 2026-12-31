@@ -139,6 +139,13 @@ describe('celular', () => {
     expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull()
   })
 
+  it('tocar na tela em que já está também fecha o menu', () => {
+    montar('/dashboard')
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('link', { name: 'Início' }))
+    expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull()
+  })
+
   it('o Pulsinho abre e fecha a conversa', () => {
     montar('/goals')
     const botao = screen.getByRole('button', { name: 'Falar com o Pulsinho' })
