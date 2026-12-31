@@ -8,6 +8,23 @@ const PAGE_SIZE = 20
 const MAX_TRACKED_IDS = 500
 export const NOTIFICATION_EVENT = 'notification:new'
 
+export const READ_EVENT = 'notification:read'
+
+/** Chama `onLido({ ids } | { todas: true })` quando algo é lido aqui, em outra aba ou em outro aparelho. */
+export function useAvisoLido(onLido, { enabled = true } = {}) {
+  const ref = useRef(onLido)
+  useEffect(() => {
+    ref.current = onLido
+  })
+  useSocketEvent(READ_EVENT, (payload) => ref.current(payload ?? {}), { enabled })
+  useEffect(() => {
+    if (!enabled) return undefined
+    const aoLer = (event) => ref.current(event.detail ?? {})
+    window.addEventListener(notificationService.AVISO_LIDO, aoLer)
+    return () => window.removeEventListener(notificationService.AVISO_LIDO, aoLer)
+  }, [enabled])
+}
+
 const TOAST_VARIANTS = {
   ALERTA_ORCAMENTO: 'warning',
   ORCAMENTO_ESTOURADO: 'error',
@@ -33,20 +50,25 @@ export function useNotificationCount({ enabled = true } = {}) {
   const connected = useSocketConnected({ enabled })
   const seenIdsRef = useRef(new Set())
 
-  const reload = useCallback(async (signal) => {
-    if (!enabled) return
-    try {
-      const data = await notificationService.contarNaoLidas({ signal })
-      setQuantidade(data.quantidade ?? 0)
-    } catch (err) {
-      if (signal?.aborted || err.code === 'ERR_CANCELED') return
-    } finally {
-      if (!signal?.aborted) setLoading(false)
-    }
-  }, [enabled])
+  const reload = useCallback(
+    async (signal) => {
+      if (!enabled) return
+      try {
+        const data = await notificationService.contarNaoLidas({ signal })
+        setQuantidade(data.quantidade ?? 0)
+      } catch (err) {
+        if (signal?.aborted || err.code === 'ERR_CANCELED') return
+      } finally {
+        if (!signal?.aborted) setLoading(false)
+      }
+    },
+    [enabled]
+  )
+
+  // o mesmo aviso pode sair pela aba e pelo tempo real: contar de novo no servidor evita descontar duas vezes
+  useAvisoLido(({ todas }) => (todas ? setQuantidade(0) : reload()), { enabled })
 
   // PULSO-TASK-224 (BUG-22): deduplicar eventos notification:new por id no contador
-  // useSocketEvent(NOTIFICATION_EVENT, () => setQuantidade((prev) => prev + 1), { enabled })
   useSocketEvent(
     NOTIFICATION_EVENT,
     (payload) => {
@@ -91,6 +113,7 @@ export function useNotificationList({ enabled = true, lida = false, limite = PAG
   const [pagina, setPagina] = useState(1)
   const [paginas, setPaginas] = useState(1)
   const [total, setTotal] = useState(0)
+  const [falhou, setFalhou] = useState(false)
 
   const reload = useCallback(
     async (signal, { page = 1, append = false } = {}) => {
@@ -99,20 +122,20 @@ export function useNotificationList({ enabled = true, lida = false, limite = PAG
       else setLoading(true)
 
       try {
-        const data = await notificationService.listarNotificacoes(
-          { lida, limite, pagina: page },
-          { signal }
-        )
+        const data = await notificationService.listarNotificacoes({ lida, limite, pagina: page }, { signal })
 
+        setFalhou(false)
         setPagina(data.pagina)
         setPaginas(data.paginas)
         setTotal(data.total)
 
         setNotificacoes((prev) =>
-          append ? [...prev, ...data.notificacoes] : data.notificacoes
+          // aviso que chega empurra a página: o repetido não entra de novo
+          append ? [...prev, ...data.notificacoes.filter((n) => !prev.some((p) => p.id === n.id))] : data.notificacoes
         )
       } catch (err) {
         if (signal?.aborted || err.code === 'ERR_CANCELED') return
+        setFalhou(true)
       } finally {
         if (!signal?.aborted) {
           setLoading(false)
@@ -121,6 +144,16 @@ export function useNotificationList({ enabled = true, lida = false, limite = PAG
       }
     },
     [enabled, lida, limite]
+  )
+
+  useAvisoLido(
+    ({ todas, ids = [] }) => {
+      const foi = (n) => todas || ids.includes(n.id)
+      setNotificacoes((prev) =>
+        lida === false ? prev.filter((n) => !foi(n)) : prev.map((n) => (foi(n) ? { ...n, read: true } : n))
+      )
+    },
+    { enabled }
   )
 
   const knownIdsRef = useRef(new Set())
@@ -167,6 +200,7 @@ export function useNotificationList({ enabled = true, lida = false, limite = PAG
     notificacoes,
     loading,
     loadingMore,
+    falhou,
     reload,
     loadMore,
     hasMore,

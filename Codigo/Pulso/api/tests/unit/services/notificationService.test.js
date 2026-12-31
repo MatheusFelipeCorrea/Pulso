@@ -1,5 +1,7 @@
+jest.mock('../../../src/realtime/emitters', () => ({ emitToUser: jest.fn() }));
 jest.mock('../../../src/repositories/notificationRepository');
 
+const { emitToUser } = require('../../../src/realtime/emitters');
 const notificationRepository = require('../../../src/repositories/notificationRepository');
 const notificationService = require('../../../src/services/notificationService');
 const { onNotificationCreated } = require('../../../src/messaging/consumers/notificationConsumer');
@@ -122,6 +124,7 @@ describe('notificationService', () => {
         const result = await notificationService.marcarComoLida('usr-1', 'not-2');
 
         expect(notificationRepository.marcarComoLida).toHaveBeenCalledWith('not-2', 'usr-1');
+        expect(emitToUser).toHaveBeenCalledWith('usr-1', 'notification:read', { ids: ['not-2'] });
         expect(result.lida).toBe(true);
         expect(result.criadoEm).toBe('2026-01-10T09:00:00.000Z');
     });
@@ -132,6 +135,7 @@ describe('notificationService', () => {
         const result = await notificationService.marcarTodasLidas('usr-1');
 
         expect(notificationRepository.marcarTodasLidas).toHaveBeenCalledWith('usr-1');
+        expect(emitToUser).toHaveBeenCalledWith('usr-1', 'notification:read', { todas: true });
         expect(result).toEqual({ quantidadeMarcada: 4 });
     });
 

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-337"
 title: "Perfil e Configurações"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null
@@ -35,9 +35,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Excluir conta continua pedindo confirmação digitada
-- [ ] Claro e escuro, de 390px a 1440px, sem rolagem lateral
-- [ ] Funciona só com o teclado e com leitor de tela
+- [x] Excluir conta continua pedindo confirmação digitada
+- [x] Claro e escuro, de 390px a 1440px, sem rolagem lateral
+- [x] Funciona só com o teclado e com leitor de tela
 
 ## 🔗 Depende de
 
@@ -48,6 +48,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Perfil, um cartão por assunto com busca, e "O que você usa"
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

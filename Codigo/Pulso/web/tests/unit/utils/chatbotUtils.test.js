@@ -88,15 +88,15 @@ describe('chatbotUtils', () => {
     it('aceita JPG/PNG/WEBP até 5 MB e recusa o resto', () => {
       expect(validarFoto({ type: 'image/png', size: 1000 })).toBeNull()
       expect(validarFoto({ type: 'image/webp', size: 5 * 1024 * 1024 })).toBeNull()
-      expect(validarFoto({ type: 'application/pdf', size: 1000 })).toMatch(/Formato inválido/)
+      expect(validarFoto({ type: 'application/pdf', size: 1000 })).toMatch(/não serve/)
       expect(validarFoto({ type: 'image/jpeg', size: 5 * 1024 * 1024 + 1 })).toMatch(/5 MB/)
-      expect(validarFoto(null)).toMatch(/Selecione/)
+      expect(validarFoto(null)).toMatch(/Escolhe/)
     })
   })
 
   describe('mensagemDeErro', () => {
     it('429, mensagem da API e padrão', () => {
-      expect(mensagemDeErro({ response: { status: 429 } }, 'x')).toMatch(/Aguarde um minuto/)
+      expect(mensagemDeErro({ response: { status: 429 } }, 'x')).toMatch(/Espera um minuto/)
       expect(mensagemDeErro({ response: { status: 400, data: { message: 'Ruim' } } }, 'x')).toBe('Ruim')
       expect(mensagemDeErro(new Error('rede'), 'Padrão')).toBe('Padrão')
     })
@@ -104,7 +104,7 @@ describe('chatbotUtils', () => {
     it('prefere a mensagem da API no 429', () => {
       const limite = { response: { status: 429, data: { message: 'Limite de fotos atingido.' } } }
       expect(mensagemDeErro(limite, 'x')).toBe('Limite de fotos atingido.')
-      expect(mensagemDeErro({ response: { status: 429, data: { message: '' } } }, 'x')).toMatch(/Aguarde um minuto/)
+      expect(mensagemDeErro({ response: { status: 429, data: { message: '' } } }, 'x')).toMatch(/Espera um minuto/)
     })
   })
 })

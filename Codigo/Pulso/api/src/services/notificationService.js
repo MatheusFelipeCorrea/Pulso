@@ -3,6 +3,7 @@ const notificationRepository = require('../repositories/notificationRepository')
 const { categoriaDoTipo } = require('../constants/notificationCategories');
 const { mapNotificacao } = require('../utils/notificationMapper');
 const { emitEventSafely, EVENT_QUEUES } = require('../messaging/events');
+const { emitToUser } = require('../realtime/emitters');
 
 /** Falha ao ler a preferência não pode silenciar um aviso: na dúvida, envia. */
 const estaSilenciada = async (usuarioId, tipo) => {
@@ -44,11 +45,13 @@ const marcarComoLida = async (usuarioId, notificacaoId) => {
         throw new AppError('Notificação não encontrada', 404);
     }
 
+    emitToUser(usuarioId, 'notification:read', { ids: [notificacaoId] });
     return mapNotificacao(atualizada);
 };
 
 const marcarTodasLidas = async (usuarioId) => {
     const resultado = await notificationRepository.marcarTodasLidas(usuarioId);
+    emitToUser(usuarioId, 'notification:read', { todas: true });
     return { quantidadeMarcada: resultado.count };
 };
 

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Info } from 'lucide-react'
 import { InputPassword } from '@/design-system/components/inputs/InputPassword/InputPassword.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { useToast } from '@/design-system/components'
@@ -23,7 +22,8 @@ export function PasswordModal({ perfil, onClose, onDone }) {
   const igualAtual = !definindo && Boolean(nova) && nova === atual
   const conferem = Boolean(confirmar) && nova === confirmar
   const caractereInvalido = /[^A-Za-z\d@$!%*?&#]/.test(nova)
-  const valido = (definindo || Boolean(atual)) && allPasswordRulesPassed(nova) && conferem && !igualAtual && !caractereInvalido
+  const valido =
+    (definindo || Boolean(atual)) && allPasswordRulesPassed(nova) && conferem && !igualAtual && !caractereInvalido
 
   const salvar = async () => {
     if (!valido || salvando) return
@@ -33,7 +33,7 @@ export function PasswordModal({ perfil, onClose, onDone }) {
       const dados = { novaSenha: nova, confirmarSenha: confirmar }
       if (definindo) await perfilService.definirSenha(dados)
       else await perfilService.trocarSenha({ ...dados, senhaAtual: atual })
-      toast.success(definindo ? 'Senha definida.' : 'Senha alterada. Os outros aparelhos foram desconectados.')
+      toast.success(definindo ? 'Senha criada' : 'Senha trocada. Saí dos outros aparelhos')
       await onDone()
       onClose()
     } catch (falha) {
@@ -44,26 +44,31 @@ export function PasswordModal({ perfil, onClose, onDone }) {
 
   return (
     <ProfileModal
-      isOpen
       onClose={onClose}
+      erro={erro}
       onSubmit={salvar}
-      titulo={definindo ? 'Definir senha' : 'Alterar senha'}
+      titulo={definindo ? 'Criar senha' : 'Trocar senha'}
       cor="roxo"
       desenho={<Escudo />}
-      subtitulo={definindo ? 'Para entrar também com email e senha.' : 'Escolha uma senha que você não usa em outro lugar.'}
+      subtitulo={definindo ? 'Pra entrar também com email e senha.' : 'Usa uma que você não usa em outro lugar.'}
       rodape={
         <>
           <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" loading={salvando} disabled={!valido}>
-            {definindo ? 'Definir senha' : 'Alterar senha'}
+            {definindo ? 'Criar senha' : 'Trocar senha'}
           </Button>
         </>
       }
     >
       {definindo ? null : (
-        <InputPassword label="Senha atual" value={atual} onChange={(e) => setAtual(e.target.value)} autoComplete="current-password" />
+        <InputPassword
+          label="Senha atual"
+          value={atual}
+          onChange={(e) => setAtual(e.target.value)}
+          autoComplete="current-password"
+        />
       )}
       <div>
         <InputPassword
@@ -73,7 +78,7 @@ export function PasswordModal({ perfil, onClose, onDone }) {
           autoComplete="new-password"
           error={
             caractereInvalido
-              ? 'Use só letras sem acento, números e @$!%*?&#.'
+              ? 'Só letras sem acento, números e @$!%*?&#.'
               : igualAtual
                 ? 'A nova senha precisa ser diferente da atual.'
                 : undefined
@@ -87,25 +92,17 @@ export function PasswordModal({ perfil, onClose, onDone }) {
           value={confirmar}
           onChange={(e) => setConfirmar(e.target.value)}
           autoComplete="new-password"
-          error={confirmar && !conferem ? 'As senhas não conferem.' : undefined}
+          error={confirmar && !conferem ? 'As duas não tão iguais.' : undefined}
         />
-        {conferem ? <p className="profile-ok">As senhas coincidem</p> : null}
+        {conferem ? <p className="senha-ok">As duas tão iguais</p> : null}
       </div>
       <PasswordRulesChecklist password={nova} />
       {definindo ? null : (
-        <p className="profile-info">
-          <Info size={16} aria-hidden />
-          <span>
-            {perfil.senhaAlteradaEm ? `Última alteração: ${formatarData(perfil.senhaAlteradaEm)}. ` : ''}
-            Ao alterar, você será desconectado dos outros dispositivos.
-          </span>
+        <p className="ds-dica">
+          {perfil.senhaAlteradaEm ? `Você trocou em ${formatarData(perfil.senhaAlteradaEm)}. ` : ''}
+          Ao trocar, eu saio dos outros aparelhos.
         </p>
       )}
-      {erro ? (
-        <p className="profile-erro" role="alert">
-          {erro}
-        </p>
-      ) : null}
     </ProfileModal>
   )
 }

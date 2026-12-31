@@ -7,7 +7,13 @@ import { estaEm } from './useSidebarState'
 const corDe = (cor) => ({ '--cor': `var(--ds-mod-${cor}-solid)`, '--cor-fio': `var(--ds-mod-${cor})` })
 
 const primeiraMaiuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1)
-const resumo = (filhos) => primeiraMaiuscula(filhos.slice(0, 3).map((f) => f.curto).join(', '))
+const resumo = (filhos) =>
+  primeiraMaiuscula(
+    filhos
+      .slice(0, 3)
+      .map((f) => f.curto)
+      .join(', ')
+  )
 
 /** Página do menu. `filho` usa o ícone de fio; o nível de cima usa o quadradinho colorido. */
 function Pagina({ item, cor, collapsed, filho = false }) {

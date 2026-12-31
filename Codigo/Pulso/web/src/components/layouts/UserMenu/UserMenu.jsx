@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ChevronDown, Gamepad2, LogOut, Settings, UserRound } from 'lucide-react'
+import { Bell, ChevronDown, Gamepad2, LogOut, Settings, UserRound } from 'lucide-react'
 import { Avatar } from '@/design-system/components/data-display/Avatar/Avatar.jsx'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { clearUser } from '@/store/slices/authSlice'
@@ -95,6 +95,10 @@ export function UserMenu({ compact = false }) {
           <Link to="/profile" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
             <UserRound size={18} aria-hidden />
             Meu perfil
+          </Link>
+          <Link to="/notifications" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
+            <Bell size={18} aria-hidden />
+            Notificações
           </Link>
           <Link to="/settings" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
             <Settings size={18} aria-hidden />

@@ -46,61 +46,57 @@ export function ChatInput({ onEnviar, onCupom, disabled = false, enviando = fals
 
   return (
     <form
-      className="chat-input"
+      className="chat-caixa"
       onSubmit={(evento) => {
         evento.preventDefault()
         enviar()
       }}
     >
-      <div className="chat-input__bar">
-        {onCupom ? (
-          <>
-            <input
-              ref={arquivoRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="sr-only"
-              tabIndex={-1}
-              aria-label="Foto do cupom"
-              onChange={aoEscolherFoto}
-            />
-            <Tooltip position="top" content="Enviar foto de um cupom">
-              <IconButton
-                variant="ghost"
-                size="md"
-                tooltip={false}
-                ariaLabel="Enviar foto de cupom"
-                icon={<Camera size={18} />}
-                onClick={() => arquivoRef.current?.click()}
-                disabled={bloqueado}
-              />
-            </Tooltip>
-          </>
-        ) : null}
-        <div className="chat-input__field">
-          <Textarea
-            ref={areaRef}
-            value={texto}
-            onChange={(evento) => setTexto(evento.target.value)}
-            onKeyDown={aoTeclar}
-            placeholder={placeholder ?? 'Pergunte algo ou diga "gastei 45 no almoço"'}
-            maxLength={MAX_CARACTERES}
-            rows={1}
-            resize="none"
-            disabled={disabled}
-            aria-label="Mensagem para o assistente"
+      {onCupom ? (
+        <>
+          <input
+            ref={arquivoRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            tabIndex={-1}
+            aria-label="Foto do cupom"
+            onChange={aoEscolherFoto}
           />
-        </div>
-        <IconButton
-          type="submit"
-          variant="primary"
-          size="md"
-          ariaLabel="Enviar mensagem"
-          icon={<SendHorizontal size={18} />}
-          loading={enviando}
-          disabled={disabled || vazio}
-        />
-      </div>
+          <Tooltip position="top" content="Mandar foto de um cupom">
+            <IconButton
+              variant="ghost"
+              size="md"
+              tooltip={false}
+              ariaLabel="Enviar foto de cupom"
+              icon={<Camera size={20} />}
+              onClick={() => arquivoRef.current?.click()}
+              disabled={bloqueado}
+            />
+          </Tooltip>
+        </>
+      ) : null}
+      <Textarea
+        ref={areaRef}
+        value={texto}
+        onChange={(evento) => setTexto(evento.target.value)}
+        onKeyDown={aoTeclar}
+        placeholder={placeholder ?? 'Pergunta algo ou diz: gastei 45 no almoço'}
+        maxLength={MAX_CARACTERES}
+        rows={1}
+        resize="none"
+        disabled={disabled}
+        aria-label="Mensagem para o assistente"
+      />
+      <IconButton
+        type="submit"
+        variant="primary"
+        size="md"
+        ariaLabel="Enviar mensagem"
+        icon={<SendHorizontal size={20} />}
+        loading={enviando}
+        disabled={disabled || vazio}
+      />
     </form>
   )
 }

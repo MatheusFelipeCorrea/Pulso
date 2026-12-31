@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { TriangleAlert } from 'lucide-react'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { InputPassword } from '@/design-system/components/inputs/InputPassword/InputPassword.jsx'
 import { InputText } from '@/design-system/components/inputs/InputText/InputText.jsx'
 import * as perfilService from '@/services/perfilService.js'
 import { mensagemDeErro } from '@/utils/modoUso.js'
-import { ProfileCard } from './ProfileCard.jsx'
+import { Quadro } from '@/components/tela/Tela.jsx'
 import { ProfileModal } from './ProfileModal.jsx'
 import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
 
@@ -32,42 +31,48 @@ function DeleteAccountModal({ perfil, onClose }) {
 
   return (
     <ProfileModal
-      isOpen
       onClose={onClose}
+      erro={erro}
       onSubmit={excluir}
-      titulo="Excluir minha conta"
+      titulo="Excluir a conta?"
       cor="vermelho"
       desenho={<Pulsinho humor="preocupado" tamanho={124} />}
-      subtitulo="Esta ação é definitiva e não pode ser desfeita."
+      subtitulo="Não tem volta."
       rodape={
         <>
           <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" variant="danger" loading={excluindo} disabled={!valido}>
-            Excluir definitivamente
+            Excluir de vez
           </Button>
         </>
       }
     >
-      <ul className="profile-list">
-        <li>Transações, metas, orçamentos, viagens, lembretes e conquistas serão apagados.</li>
-        <li>Nos grupos com outras pessoas, a administração passa para outro membro. Seus aportes, despesas e mensagens saem do grupo.</li>
-        <li>Grupos em que só você está serão apagados.</li>
+      <ul className="lista-pontos">
+        <li>Transações, metas, limites, viagens, lembretes e conquistas somem.</li>
+        <li>
+          Nos grupos com mais gente, outra pessoa passa a cuidar. O que você colocou, gastou e escreveu sai de lá.
+        </li>
+        <li>Grupos só com você somem também.</li>
       </ul>
-      <p className="profile-hint">
-        Quer guardar uma cópia? <Link to="/reports" className="profile-link">Exporte seus relatórios</Link> antes.
+      <p>
+        Quer guardar uma cópia?{' '}
+        <Link to="/reports" className="link-tela">
+          Baixa seus relatórios
+        </Link>{' '}
+        antes.
       </p>
       {perfil.temSenha ? (
-        <InputPassword label="Confirme sua senha" value={valor} onChange={(e) => setValor(e.target.value)} autoComplete="current-password" />
+        <InputPassword
+          label="Sua senha, pra confirmar"
+          value={valor}
+          onChange={(e) => setValor(e.target.value)}
+          autoComplete="current-password"
+        />
       ) : (
-        <InputText label="Digite EXCLUIR para confirmar" value={valor} onChange={(e) => setValor(e.target.value)} />
+        <InputText label="Escreve EXCLUIR pra confirmar" value={valor} onChange={(e) => setValor(e.target.value)} />
       )}
-      {erro ? (
-        <p className="profile-erro" role="alert">
-          {erro}
-        </p>
-      ) : null}
     </ProfileModal>
   )
 }
@@ -76,11 +81,13 @@ export function DangerZone({ perfil }) {
   const [aberto, setAberto] = useState(false)
 
   return (
-    <ProfileCard titulo="Zona de perigo" descricao="Apaga sua conta e todos os seus dados." icone={TriangleAlert} perigo>
-      <Button variant="danger" onClick={() => setAberto(true)}>
-        Excluir minha conta
-      </Button>
+    <Quadro titulo="Excluir a conta" texto="Apaga tudo que é seu, e não tem volta.">
+      <div>
+        <Button variant="danger" onClick={() => setAberto(true)}>
+          Excluir minha conta
+        </Button>
+      </div>
       {aberto ? <DeleteAccountModal perfil={perfil} onClose={() => setAberto(false)} /> : null}
-    </ProfileCard>
+    </Quadro>
   )
 }

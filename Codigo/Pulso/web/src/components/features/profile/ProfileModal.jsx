@@ -1,35 +1,24 @@
+import { CorpoDaJanela } from '@/components/tela/Janela.jsx'
 import { Modal } from '@/design-system/components/overlays/Modal/Modal.jsx'
 
-/** Casca dos modais do perfil: cabeçalho, corpo e rodapé. */
-export function ProfileModal({ isOpen, onClose, titulo, subtitulo, cor = 'roxo', desenho, children, rodape, onSubmit }) {
-  const Corpo = onSubmit ? 'form' : 'div'
-
+/** Casca das janelas do perfil: capa, corpo, erro e rodapé. */
+export function ProfileModal({ onClose, titulo, subtitulo, cor = 'roxo', desenho, erro, children, rodape, onSubmit }) {
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      size="md"
-      capa={{
-        titulo,
-        texto: subtitulo,
-        cor,
-        desenho,
-      }}
-    >
-      <Corpo
-        onSubmit={
-          onSubmit
-            ? (event) => {
-                event.preventDefault()
-                onSubmit()
-              }
-            : undefined
-        }
-        noValidate={onSubmit ? true : undefined}
+    <Modal isOpen onClose={onClose} size="md" capa={{ titulo, texto: subtitulo, cor, desenho }}>
+      <CorpoDaJanela
+        onSubmit={(event) => {
+          event.preventDefault()
+          onSubmit()
+        }}
+        rodape={rodape}
       >
-        <div className="janela__corpo">{children}</div>
-        {rodape ? <footer className="janela__rodape">{rodape}</footer> : null}
-      </Corpo>
+        {children}
+        {erro ? (
+          <p className="pergunta__erro" role="alert">
+            {erro}
+          </p>
+        ) : null}
+      </CorpoDaJanela>
     </Modal>
   )
 }

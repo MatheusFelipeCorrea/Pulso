@@ -91,7 +91,7 @@ function PainelFlutuante({ aberto, onFechar }) {
       </header>
       <ChatPanel
         chat={chat}
-        placeholder="Pergunte algo..."
+        placeholder="Pergunta algo"
         onMudouDados={() => window.dispatchEvent(new Event(EVENTO_DADOS_ATUALIZADOS))}
       />
     </section>

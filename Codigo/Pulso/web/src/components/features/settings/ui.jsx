@@ -1,40 +1,44 @@
-/** Peças das telas de configurações: grupo com título e linhas "texto à esquerda, controle à direita". */
-export function Grupo({ titulo, children }) {
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { Quadro } from '@/components/tela/Tela.jsx'
+
+/** Um assunto com as linhas dele. */
+export function Grupo({ titulo, texto, children }) {
   return (
-    <section className="cfg-group">
-      {titulo ? <h3>{titulo}</h3> : null}
-      <div className="cfg-group__card">{children}</div>
-    </section>
+    <Quadro titulo={titulo} texto={texto} className="ajustes">
+      <div>{children}</div>
+    </Quadro>
   )
 }
 
-export function Linha({ icone: Icone, titulo, descricao, children }) {
+/** "Texto à esquerda, controle à direita". */
+export function Linha({ icone: Icone, cor, titulo, descricao, children }) {
   return (
-    <div className="cfg-row">
+    <div className="ajuste">
       {Icone ? (
-        <span className="cfg-row__icon" aria-hidden="true">
-          <Icone size={18} />
-        </span>
+        <Tile cor={cor}>
+          <Icone size={19} />
+        </Tile>
       ) : null}
-      <div className="cfg-row__text">
+      <div className="ajuste__texto">
         <strong>{titulo}</strong>
         {descricao ? <span>{descricao}</span> : null}
       </div>
-      {children ? <div className="cfg-row__control">{children}</div> : null}
+      {children}
     </div>
   )
 }
 
-export function Aviso({ erro, onRetry }) {
-  if (!erro) return null
+/** Enquanto carrega, ou quando a busca falha. */
+export function Espera({ erro, onRetry }) {
+  if (!erro) return <Skeleton variant="card" height={220} />
   return (
-    <p className="profile-erro" role="alert">
-      {erro}{' '}
-      {onRetry ? (
-        <button type="button" className="profile-link" onClick={onRetry}>
-          Tentar de novo
-        </button>
-      ) : null}
-    </p>
+    <div className="ds-card ajustes-erro" role="alert">
+      <p>{erro}</p>
+      <Button variant="secondary" onClick={onRetry}>
+        Tentar de novo
+      </Button>
+    </div>
   )
 }

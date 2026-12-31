@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { MessageCircle } from 'lucide-react'
+import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
 import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
 import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
 import { idDoUltimoLoteDesfazivel } from '@/utils/chatbotUtils.js'
@@ -8,19 +8,10 @@ import { ChatShortcuts } from '../ChatShortcuts.jsx'
 
 function Boasvindas({ atalhos, onAtalho, disabled }) {
   return (
-    <div className="chat-welcome">
-      <div className="chat-welcome__head">
-        <span className="chat-welcome__icon" aria-hidden>
-          <MessageCircle size={20} />
-        </span>
-        <div>
-          <h2>Como posso ajudar?</h2>
-          <p>
-            Pergunte sobre saldo, gastos, orçamento ou metas. Para lançar algo, eu mostro a prévia e só gravo depois do
-            Confirmar.
-          </p>
-        </div>
-      </div>
+    <div className="chat-ola">
+      <Pulsinho humor="curioso" tamanho={124} />
+      <h2>O que você quer saber?</h2>
+      <p>Pergunta do seu dinheiro ou me conta um gasto. Eu só gravo depois que você confirmar.</p>
       <ChatShortcuts atalhos={atalhos} onEscolher={onAtalho} disabled={disabled} />
     </div>
   )
@@ -57,7 +48,7 @@ export function ChatWindow({
 
   if (carregando) {
     return (
-      <div className="chat-window" ref={janelaRef} aria-busy>
+      <div className="chat-janela" ref={janelaRef} aria-busy>
         <Skeleton variant="card" height={64} />
         <Skeleton variant="card" height={96} />
       </div>
@@ -66,17 +57,24 @@ export function ChatWindow({
 
   if (erro) {
     return (
-      <div className="chat-window" ref={janelaRef}>
-        <ErrorState variant="inline" title="Não foi possível abrir a conversa" message={erro} />
+      <div className="chat-janela" ref={janelaRef}>
+        <ErrorState variant="inline" title="Não consegui abrir a conversa" message={erro} />
       </div>
     )
   }
 
   return (
-    <div className="chat-window" ref={janelaRef} role="log" aria-live="polite" aria-label="Conversa com o assistente">
+    <div
+      className="chat-janela"
+      ref={janelaRef}
+      tabIndex={0}
+      role="log"
+      aria-live="polite"
+      aria-label="Conversa com o assistente"
+    >
       {visiveis.length === 0 ? <Boasvindas atalhos={atalhos} onAtalho={onAtalho} disabled={enviando} /> : null}
       {visiveis.length > 0 ? (
-        <ul className="chat-messages">
+        <ul className="chat-mensagens">
           {visiveis.map((mensagem) => (
             <ChatMessage
               key={mensagem.id}
@@ -93,7 +91,7 @@ export function ChatWindow({
         </ul>
       ) : null}
       {enviando ? (
-        <div className="chat-typing" role="status" aria-label="O assistente está respondendo">
+        <div className="chat-digitando" role="status" aria-label="O Pulsinho tá respondendo">
           <span />
           <span />
           <span />

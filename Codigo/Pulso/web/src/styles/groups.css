@@ -297,7 +297,7 @@
   margin: 2px 0;
   padding: 10px 15px;
   border-radius: 18px;
-  background: var(--ds-color-surface-elevated);
+  background: var(--ds-color-hover);
   font-size: var(--ds-font-size-15);
   text-align: left;
   white-space: pre-wrap;
@@ -408,7 +408,7 @@
 }
 
 .convite__jeito--calmo {
-  background: var(--ds-color-surface-elevated);
+  background: var(--ds-color-hover);
   color: var(--ds-color-text-primary);
 }
 

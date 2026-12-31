@@ -1,300 +1,215 @@
-import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { StreakCounter } from '@/components/features/gamification/StreakCounter/StreakCounter.jsx'
-import { FinancialLevel } from '@/components/features/gamification/FinancialLevel/FinancialLevel.jsx'
-import { MonthlyChallenge } from '@/components/features/gamification/MonthlyChallenge/MonthlyChallenge.jsx'
-import { DailyQuizCard } from '@/components/features/gamification/DailyQuizCard.jsx'
-import { DailyTip } from '@/components/features/gamification/DailyTip.jsx'
-import { XpHistory } from '@/components/features/gamification/XpHistory.jsx'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { Conquistas } from '@/components/features/gamification/Conquistas.jsx'
+import { EloHeroi } from '@/components/features/gamification/EloHeroi.jsx'
 import { GamificationToggle } from '@/components/features/gamification/GamificationToggle.jsx'
-import { AchievementsList } from '@/components/features/gamification/AchievementsList/AchievementsList.jsx'
-import { calendarioDeAtividade, estatisticasDoNivel, xpPorDia } from '@/utils/gamification/achievementsView.js'
-import { AlmostThere } from '@/components/features/gamification/AlmostThere.jsx'
+import { Desafio, Dica, QuizDoDia, Sequencia } from '@/components/features/gamification/Hoje.jsx'
+import { XpHistory } from '@/components/features/gamification/XpHistory.jsx'
+import { calendarioDeAtividade, xpPorDia } from '@/utils/gamification/achievementsView.js'
 import { CATALOGO, HISTORICO, RESUMO } from '../../mocks/gamificationFixtures.js'
 
-// PULSO-TASK-264/265/266/267: blocos da tela de gamificação, estado a estado.
-describe('StreakCounter', () => {
-  it('ativo: mostra os dias e o recorde', () => {
-    render(<StreakCounter streak={{ atual: 1, recorde: 4, ativoHoje: true, emRisco: false }} />)
-    expect(screen.getByText('dia consecutivo')).toBeInTheDocument()
-    expect(screen.getByText('Maior: 4 dias')).toBeInTheDocument()
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+// PULSO-TASK-264/265/266/267 e PULSO-TASK-340: partes da tela de gamificação, estado a estado.
+beforeEach(() => localStorage.clear())
+
+describe('EloHeroi', () => {
+  it('diz quanto falta, marca o elo atual e mede o caminho', () => {
+    render(<EloHeroi xp={RESUMO.xp} />)
+    expect(screen.getByRole('heading', { name: 'Bronze II' })).toBeInTheDocument()
+    expect(screen.getByText('Faltam 80 XP pra Bronze I')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '20')
+    const escada = within(screen.getByRole('list', { name: 'Todos os elos' })).getAllByRole('listitem')
+    expect(escada).toHaveLength(6)
+    expect(escada[0]).toHaveAttribute('aria-current', 'step')
   })
 
-  it('em risco: avisa que falta atividade hoje', () => {
-    render(<StreakCounter streak={{ atual: 3, recorde: 3, ativoHoje: false, emRisco: true }} />)
-    expect(screen.getByRole('status')).toHaveTextContent('para não perder a sequência')
+  it('no topo não promete o próximo', () => {
+    render(
+      <EloHeroi xp={{ total: 9000, elo: { tier: 'LENDARIO', divisao: 'I', rotulo: 'Lendário', proximo: null } }} />
+    )
+    expect(screen.getByText('Você chegou no topo!')).toBeInTheDocument()
   })
 
-  it('zerado: convida a começar', () => {
-    render(<StreakCounter streak={{ atual: 0, recorde: 0, ativoHoje: false, emRisco: false }} />)
-    expect(screen.getByText('Comece hoje')).toBeInTheDocument()
-  })
-
-  it('carregando e com erro', async () => {
-    const onRetry = vi.fn()
-    const { rerender } = render(<StreakCounter loading />)
-    expect(screen.getByRole('status', { name: /Carregando/ })).toBeInTheDocument()
-
-    rerender(<StreakCounter error="Falhou" onRetry={onRetry} />)
-    await userEvent.click(screen.getByRole('button', { name: /Tentar novamente/ }))
-    expect(onRetry).toHaveBeenCalled()
-  })
-})
-
-describe('FinancialLevel', () => {
-  it('mostra quanto falta para o próximo elo', () => {
-    render(<FinancialLevel xp={RESUMO.xp} />)
-    expect(screen.getByText('Faltam 80 XP para Bronze I')).toBeInTheDocument()
-  })
-
-  it('no elo máximo não há próximo', () => {
-    const xp = {
-      total: 90000,
-      elo: { ...RESUMO.xp.elo, tier: 'LENDARIO', divisao: null, rotulo: 'Lendário', proximo: null },
-    }
-    render(<FinancialLevel xp={xp} />)
-    expect(screen.getByText(/Elo máximo/)).toBeInTheDocument()
-  })
-
-  it('mostra a jornada de elos com o atual destacado', () => {
-    render(<FinancialLevel xp={RESUMO.xp} />)
-    const jornada = screen.getByRole('list', { name: 'Jornada de elos' })
-    expect(jornada.querySelector('[data-estado="atual"]')).toHaveTextContent('Bronze')
-    expect(jornada.querySelectorAll('[data-estado="futuro"]')).toHaveLength(5)
-  })
-
-  it('abre a animação de promoção quando o elo subiu desde a última visita', async () => {
-    const user = userEvent.setup()
+  it('comemora a subida desde a última visita, uma vez, e deixa rever', async () => {
     localStorage.setItem(
       'pulso:gamificacao:ultimo-elo',
       JSON.stringify({ tier: 'BRONZE', divisao: 'III', rotulo: 'Bronze III' })
     )
-    render(<FinancialLevel xp={RESUMO.xp} />)
-
+    render(<EloHeroi xp={RESUMO.xp} />)
     const promo = screen.getByRole('dialog', { name: 'Promoção de elo' })
-    expect(promo).toHaveTextContent('Bronze II')
-    expect(promo).toHaveTextContent('Você subiu de Bronze III')
-    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+    await userEvent.click(within(promo).getByRole('button', { name: 'Continuar' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(JSON.parse(localStorage.getItem('pulso:gamificacao:ultimo-elo')).divisao).toBe('II')
-
-    // clicar no brasão revê a animação
-    await user.click(screen.getByRole('button', { name: /rever animação de promoção/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Ver a subida de novo' }))
     expect(screen.getByRole('dialog', { name: 'Promoção de elo' })).toBeInTheDocument()
-    await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    localStorage.clear()
   })
 
-  it('sem elo anterior salvo não anima', () => {
-    localStorage.clear()
-    render(<FinancialLevel xp={RESUMO.xp} />)
+  it('primeira visita não comemora sozinha', () => {
+    render(<EloHeroi xp={RESUMO.xp} />)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
 
-describe('MonthlyChallenge', () => {
-  it('sem desafio mostra o vazio', () => {
-    render(<MonthlyChallenge desafio={null} />)
-    expect(screen.getByText(/O desafio do mês aparece aqui/)).toBeInTheDocument()
+describe('Sequencia', () => {
+  it('mostra dias, recorde e o aviso só quando tá em risco', () => {
+    const { rerender } = render(<Sequencia streak={RESUMO.streak} atividade={{ dias: 35, ativos: [] }} />)
+    expect(screen.getByText('5 dias')).toBeInTheDocument()
+    expect(screen.getByText(/recorde é 9 dias/)).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    rerender(<Sequencia streak={{ atual: 1, recorde: 4, ativoHoje: false, emRisco: true }} />)
+    expect(screen.getByText('1 dia')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('não perder a sequência')
+    rerender(<Sequencia streak={{ atual: 0, recorde: 4 }} />)
+    expect(screen.getByText('Começa hoje')).toBeInTheDocument()
   })
 
-  it('em andamento: progresso, XP e dias restantes', () => {
-    render(<MonthlyChallenge desafio={RESUMO.desafio} />)
-    expect(screen.getByText('+100 XP')).toBeInTheDocument()
-    expect(screen.getByText('Fácil')).toBeInTheDocument()
-    expect(screen.getByText('6 de 15 dias')).toBeInTheDocument()
+  it('o calendário acende os dias da sequência mesmo sem registro', () => {
+    const { semanas, ativos } = calendarioDeAtividade({ dias: 14, ativos: ['2026-12-10'] }, '2026-12-24', {
+      atual: 3,
+      ativoHoje: true,
+    })
+    expect(ativos).toBe(3)
+    expect(semanas.every((s) => s.length === 7)).toBe(true)
+    expect(
+      semanas
+        .flat()
+        .filter((d) => d?.ativo)
+        .map((d) => d.dia)
+    ).toEqual(['2026-12-22', '2026-12-23', '2026-12-24'])
+  })
+})
+
+describe('Desafio', () => {
+  it('sem desafio explica; em andamento mostra progresso, XP e prazo', () => {
+    const { rerender } = render(<Desafio desafio={null} />)
+    expect(screen.getByText(/monto um desafio/)).toBeInTheDocument()
+    rerender(<Desafio desafio={RESUMO.desafio} />)
+    expect(screen.getByRole('heading')).toHaveTextContent('Desafio de dezembro')
+    expect(screen.getByRole('progressbar', { name: '6 de 15 dias' })).toHaveAttribute('aria-valuenow', '40')
     expect(screen.getByText('7 dias restantes')).toBeInTheDocument()
+    expect(screen.getByText(/Fácil, vale 100 XP/)).toBeInTheDocument()
   })
 
-  it('concluído: mostra a recompensa conquistada', () => {
-    render(
-      <MonthlyChallenge desafio={{ ...RESUMO.desafio, status: 'CONCLUIDO', situacao: 'CONCLUIDO', progresso: 100 }} />
-    )
-    expect(screen.getByText(/Desafio concluído! \+100 XP conquistados/)).toBeInTheDocument()
-  })
-
-  it('limite estourado (fechamento): avisa que passou do limite', () => {
-    render(
-      <MonthlyChallenge
+  it('concluído e perdido falam o que aconteceu', () => {
+    const { rerender } = render(<Desafio desafio={{ ...RESUMO.desafio, status: 'CONCLUIDO', progresso: 100 }} />)
+    expect(screen.getByText('Você conseguiu!')).toBeInTheDocument()
+    rerender(
+      <Desafio
         desafio={{
           ...RESUMO.desafio,
-          modelo: 'REDUZIR_CATEGORIA',
           unidade: 'BRL',
-          fechamento: true,
-          alvo: 300,
           atual: 340,
+          alvo: 300,
+          progresso: 113,
           situacao: 'PERDIDO',
+          status: 'ATIVO',
         }}
       />
     )
-    expect(screen.getByText('Passou do limite deste mês')).toBeInTheDocument()
-    expect(screen.getByText('R$ 340,00 de R$ 300,00')).toBeInTheDocument()
+    expect(screen.getByText(/Passou do limite deste mês/)).toBeInTheDocument()
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100')
   })
 })
 
-describe('DailyQuizCard', () => {
-  const base = { total: 7, respondidas: 0, acertos: 0, xpGanho: 0, xpMaximo: 70 }
-
-  it('pendente', async () => {
+describe('QuizDoDia', () => {
+  it.each([
+    [{ status: 'PENDENTE', total: 7, respondidas: 0, xpMaximo: 70 }, /até 70 XP/, 'Começar'],
+    [{ status: 'EM_ANDAMENTO', total: 7, respondidas: 6 }, /Falta uma pergunta/, 'Continuar'],
+    [{ status: 'CONCLUIDO', total: 7, respondidas: 7, acertos: 5, xpGanho: 45 }, /ganhou 45 XP/, 'Ver respostas'],
+  ])('estado %#', async (quiz, texto, botao) => {
     const onAbrir = vi.fn()
-    render(<DailyQuizCard quizHoje={{ ...base, status: 'PENDENTE' }} onAbrir={onAbrir} />)
-    expect(screen.getByText('7 perguntas · até +70 XP')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Responder quiz' }))
+    render(<QuizDoDia quiz={quiz} onAbrir={onAbrir} />)
+    expect(screen.getByText(texto)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: botao }))
     expect(onAbrir).toHaveBeenCalled()
   })
 
-  it('em andamento', () => {
-    render(<DailyQuizCard quizHoje={{ ...base, status: 'EM_ANDAMENTO', respondidas: 3 }} onAbrir={vi.fn()} />)
-    expect(screen.getByText('Continuar · 3 de 7')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Continuar quiz' })).toBeInTheDocument()
-  })
-
-  it('concluído', () => {
-    render(
-      <DailyQuizCard
-        quizHoje={{ ...base, status: 'CONCLUIDO', respondidas: 7, acertos: 5, xpGanho: 45 }}
-        onAbrir={vi.fn()}
-      />
-    )
-    expect(screen.getByText('5 de 7 acertos')).toBeInTheDocument()
-    expect(screen.getByText('+45 XP ganhos hoje')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Ver respostas' })).toBeInTheDocument()
-  })
-
-  it('sem quiz disponível', () => {
-    render(<DailyQuizCard quizHoje={null} />)
-    expect(screen.getByText('O quiz do dia não está disponível agora.')).toBeInTheDocument()
+  it('sem quiz não mostra botão', () => {
+    render(<QuizDoDia quiz={null} />)
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })
 
-describe('DailyTip', () => {
-  it('mostra o tema e o texto', () => {
-    render(<DailyTip dica={RESUMO.dica} />)
-    expect(screen.getByText('Orçamento')).toBeInTheDocument()
-    expect(screen.getByText('Separe 50% para necessidades.')).toBeInTheDocument()
-  })
-
-  it('sem dica', () => {
-    render(<DailyTip dica={null} />)
-    expect(screen.getByText('Volte amanhã para uma nova dica.')).toBeInTheDocument()
-  })
-})
-
-describe('calendarioDeAtividade', () => {
-  it('monta semanas de domingo a sábado terminando hoje, com os dias ativos acesos', () => {
-    const { semanas, ativos, dias } = calendarioDeAtividade(
-      { dias: 35, ativos: ['2026-11-20', '2026-12-24', '2026-10-01'] },
-      '2026-12-24'
-    )
-    expect(dias).toBe(35)
-    expect(ativos).toBe(2)
-    semanas.forEach((s) => expect(s).toHaveLength(7))
-    const celulas = semanas.flat().filter(Boolean)
-    expect(celulas).toHaveLength(35)
-    expect(celulas[0]).toMatchObject({ dia: '2026-11-20', rotulo: '20/11', ativo: true })
-    // 20/11/2026 é sexta: 5 vazios antes
-    expect(semanas[0].slice(0, 5)).toEqual([null, null, null, null, null])
-    expect(celulas.at(-1)).toMatchObject({ dia: '2026-12-24', hoje: true, ativo: true })
-  })
-})
-
-it('calendarioDeAtividade acende os dias da sequência atual mesmo sem registro', () => {
-  const emRisco = calendarioDeAtividade({ dias: 35, ativos: [] }, '2026-12-24', {
-    atual: 3,
-    ativoHoje: false,
-    emRisco: true,
-  })
-  const acesos = emRisco.semanas
-    .flat()
-    .filter((c) => c?.ativo)
-    .map((c) => c.dia)
-  expect(acesos).toEqual(['2026-12-21', '2026-12-22', '2026-12-23'])
-  expect(calendarioDeAtividade({ dias: 35, ativos: [] }, '2026-12-24', { atual: 2, ativoHoje: false }).ativos).toBe(0)
-})
-
-describe('estatisticasDoNivel', () => {
-  it('junta XP da semana, % de conquistas, recorde e desafio', () => {
-    expect(estatisticasDoNivel(RESUMO, HISTORICO).map((s) => s.valor)).toEqual(['+25', '50%', '9 dias', '40%'])
-    expect(estatisticasDoNivel({ ...RESUMO, desafio: null }, null).map((s) => s.valor)).toEqual([
-      '—',
-      '50%',
-      '9 dias',
-      '—',
-    ])
-    expect(estatisticasDoNivel(null, HISTORICO)).toEqual([])
-  })
-})
-
-describe('AlmostThere', () => {
-  it('lista as bloqueadas com progresso e abre o detalhe', async () => {
-    const user = userEvent.setup()
-    const onSelecionar = vi.fn()
-    render(<AlmostThere catalogo={CATALOGO} onSelecionar={onSelecionar} />)
-    expect(screen.getAllByRole('listitem')).toHaveLength(1)
-    await user.click(screen.getByRole('button', { name: /Semana firme/ }))
-    expect(onSelecionar).toHaveBeenCalledWith('SEQUENCIA_7')
-  })
-
-  it('sem progresso em nenhuma mostra o vazio', () => {
-    render(<AlmostThere catalogo={CATALOGO.filter((c) => c.codigo !== 'SEQUENCIA_7')} />)
-    expect(screen.getByText(/Nenhuma conquista em andamento/)).toBeInTheDocument()
-  })
-})
-
-describe('xpPorDia', () => {
-  it('soma o XP de cada um dos 7 dias até hoje', () => {
-    const dias = xpPorDia(HISTORICO.eventos, { hoje: '2026-12-24' })
-    expect(dias).toHaveLength(7)
-    expect(dias[0]).toMatchObject({ dia: '2026-12-18', rotulo: 'sex', xp: 0 })
-    expect(dias[5]).toMatchObject({ dia: '2026-12-23', xp: 20 })
-    expect(dias[6]).toMatchObject({ dia: '2026-12-24', rotulo: 'qui', xp: 5 })
-  })
+it('Dica: texto do dia, ou o que esperar', () => {
+  const { rerender } = render(<Dica dica={RESUMO.dica} />)
+  expect(screen.getByText(RESUMO.dica.texto)).toBeInTheDocument()
+  rerender(<Dica dica={null} />)
+  expect(screen.getByText('Amanhã tem uma nova.')).toBeInTheDocument()
 })
 
 describe('XpHistory', () => {
-  it('lista os ganhos da semana com data e valor', () => {
-    render(<XpHistory historico={HISTORICO} />)
-    expect(screen.getByText('Total da semana: +25 XP')).toBeInTheDocument()
-    expect(screen.getByText('+5 XP')).toBeInTheDocument()
-    expect(screen.getByText('24/12 às 11:30')).toBeInTheDocument()
+  it('soma o XP de cada um dos 7 dias até hoje', () => {
+    const dias = xpPorDia(
+      [
+        { dia: '2026-12-24', xp: 5 },
+        { dia: '2026-12-24', xp: 20 },
+        { dia: '2026-12-01', xp: 9 },
+      ],
+      {
+        hoje: '2026-12-24',
+      }
+    )
+    expect(dias).toHaveLength(7)
+    expect(dias.at(-1)).toMatchObject({ dia: '2026-12-24', xp: 25 })
+    expect(dias.reduce((s, d) => s + d.xp, 0)).toBe(25)
   })
 
-  it('origem desconhecida usa o ícone padrão', () => {
-    const historico = {
-      totalXp: 3,
-      eventos: [{ id: 'x', origem: 'NOVA', descricao: 'Algo novo', xp: 3, criadoEm: '2026-12-24T12:00:00Z' }],
-    }
-    render(<XpHistory historico={historico} />)
-    expect(screen.getByText('Algo novo')).toBeInTheDocument()
+  it('lista os ganhos, abre o resto e aceita origem nova', async () => {
+    const eventos = Array.from({ length: 7 }, (_, i) => ({
+      ...HISTORICO.eventos[0],
+      id: `e${i}`,
+      descricao: `Ganho ${i}`,
+      origem: 'NOVA',
+    }))
+    render(<XpHistory historico={{ totalXp: 35, eventos }} />)
+    expect(screen.getByText('Na semana, 35 XP')).toBeInTheDocument()
+    expect(screen.queryByText('Ganho 6')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver mais 2' }))
+    expect(screen.getByText('Ganho 6')).toBeInTheDocument()
+  })
+
+  it('semana sem XP sugere o quiz', () => {
+    render(<XpHistory historico={{ totalXp: 0, eventos: [] }} />)
+    expect(screen.getByText(/Que tal o quiz/)).toBeInTheDocument()
+  })
+})
+
+describe('Conquistas', () => {
+  it('quase lá só com o que já começou, e abre o detalhe', async () => {
+    render(<Conquistas catalogo={CATALOGO} />)
+    const quase = screen.getByRole('heading', { name: 'Quase lá' }).closest('section')
+    expect(within(quase).getAllByRole('button')).toHaveLength(1)
+    await userEvent.click(within(quase).getByRole('button', { name: /Semana firme/ }))
+    const janela = screen.getByRole('dialog', { name: 'Semana firme' })
+    expect(janela).toHaveTextContent('Mantenha 7 dias de sequência.')
+    expect(janela).toHaveTextContent('3 de 7')
+    expect(janela).toHaveTextContent('40 XP')
+  })
+
+  it('filtra por situação e busca sem acento, conta e limpa', async () => {
+    render(<Conquistas catalogo={CATALOGO} />)
+    expect(screen.getByText('Você tem 2 de 4')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Faltam' }))
+    expect(screen.getByRole('status')).toHaveTextContent('2 conquistas')
+    await userEvent.type(screen.getByRole('searchbox'), 'sequencia')
+    expect(screen.getByRole('status')).toHaveTextContent(/^1 conquista(?!s)/)
+    expect(screen.queryByRole('region', { name: 'Metas' })).not.toBeInTheDocument()
+    await userEvent.type(screen.getByRole('searchbox'), 'zzz')
+    expect(screen.getByText('Nenhuma conquista com esses filtros.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    expect(screen.getByRole('region', { name: 'Metas' })).toHaveTextContent('1 de 2')
   })
 })
 
 describe('GamificationToggle', () => {
-  it('ligar não pede confirmação', async () => {
-    const onChange = vi.fn()
-    render(<GamificationToggle ativa={false} onChange={onChange} />)
-    await userEvent.click(screen.getByRole('switch', { name: 'Gamificação ativa' }))
+  it('ligar é direto; desligar pede confirmação', async () => {
+    const onChange = vi.fn().mockResolvedValue()
+    const { rerender } = render(<GamificationToggle ativa={false} onChange={onChange} />)
+    await userEvent.click(screen.getByRole('switch', { name: 'Jogo ligado' }))
     expect(onChange).toHaveBeenCalledWith(true)
-  })
-
-  it('exibe o erro recebido', () => {
-    render(<GamificationToggle ativa onChange={vi.fn()} erro="Falhou" />)
-    expect(screen.getByRole('alert')).toHaveTextContent('Falhou')
-  })
-})
-
-describe('AchievementsList', () => {
-  it('sem conquistas desbloqueadas avisa e mostra só a faixa das próximas', () => {
-    render(<AchievementsList catalogo={CATALOGO.filter((c) => !c.desbloqueada)} />)
-    expect(screen.getByText(/Você ainda não desbloqueou conquistas/)).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'Conquistas desbloqueadas' })).not.toBeInTheDocument()
-  })
-
-  it('catálogo vazio mostra o vazio', () => {
-    render(<AchievementsList catalogo={[]} />)
-    expect(screen.getByText(/As conquistas aparecem aqui/)).toBeInTheDocument()
+    rerender(<GamificationToggle ativa onChange={onChange} />)
+    await userEvent.click(screen.getByRole('switch', { name: 'Jogo ligado' }))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Desligar' }))
+    expect(onChange).toHaveBeenLastCalledWith(false)
   })
 })

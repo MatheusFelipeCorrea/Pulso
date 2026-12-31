@@ -31,7 +31,13 @@ export function BarraCelular({ menuAberto, onMenu, assistenteAberto, onAssistent
       <Aba to="/reports" icone={BarChart3}>
         Relatórios
       </Aba>
-      <button type="button" className="barra-celular__item" onClick={onMenu} aria-expanded={menuAberto} aria-haspopup="dialog">
+      <button
+        type="button"
+        className="barra-celular__item"
+        onClick={onMenu}
+        aria-expanded={menuAberto}
+        aria-haspopup="dialog"
+      >
         <Ellipsis size={21} aria-hidden="true" />
         Menu
       </button>

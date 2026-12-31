@@ -4,6 +4,10 @@ const axiosConfig = (options = {}) => ({
   signal: options.signal,
 })
 
+/** Avisa sino e página, nesta aba, do que foi lido. Nas outras chega pelo tempo real (`notification:read`). */
+export const AVISO_LIDO = 'pulso:notificacao-lida'
+const sinalizar = (detail) => window.dispatchEvent(new CustomEvent(AVISO_LIDO, { detail }))
+
 export function mapNotificacao(item) {
   return {
     id: item.id,
@@ -40,10 +44,12 @@ export async function contarNaoLidas(options = {}) {
 
 export async function marcarComoLida(id, options = {}) {
   const { data } = await api.patch(`/notificacoes/${id}/marcar-lida`, {}, axiosConfig(options))
+  sinalizar({ ids: [id] })
   return data
 }
 
 export async function marcarTodasLidas(options = {}) {
   const { data } = await api.patch('/notificacoes/marcar-todas-lidas', {}, axiosConfig(options))
+  sinalizar({ todas: true })
   return data
 }

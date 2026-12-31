@@ -40,7 +40,7 @@ export function useDailyQuiz({ ativo = true } = {}) {
       }
     } catch (e) {
       if (abort.signal.aborted || e?.code === 'ERR_CANCELED') return
-      setErro({ status: e?.response?.status ?? null, mensagem: mensagemDeErro(e, 'Não foi possível carregar o quiz.') })
+      setErro({ status: e?.response?.status ?? null, mensagem: mensagemDeErro(e, 'Não consegui abrir o quiz.') })
       setFase('erro')
     }
   }, [])
@@ -90,7 +90,7 @@ export function useDailyQuiz({ ativo = true } = {}) {
         if (e?.response?.status === 409) {
           await carregar()
         } else {
-          setErroEnvio(mensagemDeErro(e, 'Não deu para enviar sua resposta. Tente de novo.'))
+          setErroEnvio(mensagemDeErro(e, 'Não consegui mandar sua resposta. Tenta de novo.'))
         }
       } finally {
         setEnviando(false)

@@ -483,7 +483,7 @@
 
 .home-vales > div > span {
   font-size: var(--ds-font-size-15);
-  transition: opacity var(--ds-transition-base);
+  transition: opacity var(--ds-transition-fast);
 }
 
 .home-vales > div > span:first-child {

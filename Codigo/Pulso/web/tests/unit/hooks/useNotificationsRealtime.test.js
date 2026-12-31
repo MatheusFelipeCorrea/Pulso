@@ -6,6 +6,7 @@ vi.mock('@/services/notificationService.js', async (importOriginal) => {
   const actual = await importOriginal()
   return {
     mapNotificacao: actual.mapNotificacao,
+    AVISO_LIDO: actual.AVISO_LIDO,
     contarNaoLidas: vi.fn(),
     listarNotificacoes: vi.fn(),
   }
@@ -115,5 +116,31 @@ describe('hooks/useNotifications — tempo real', () => {
       title: 'T',
       message: 'D',
     })
+  })
+
+  it('aviso lido em outro aparelho sai da lista de não lidas e vira lido na lista completa', async () => {
+    const item = (id) => ({ id, type: 'CONQUISTA', title: id, timestamp: '2026-12-01T12:00:00Z', read: false })
+    notificationService.contarNaoLidas.mockResolvedValue({ quantidade: 2 })
+    notificationService.listarNotificacoes.mockResolvedValue({
+      notificacoes: [item('a'), item('b')],
+      total: 2,
+      paginas: 1,
+      pagina: 1,
+    })
+    const novas = renderHook(() => useNotificationList({ lida: false }))
+    const todas = renderHook(() => useNotificationList({ lida: null }))
+    const conta = renderHook(() => useNotificationCount())
+    await waitFor(() => expect(todas.result.current.notificacoes).toHaveLength(2))
+    await waitFor(() => expect(conta.result.current.quantidade).toBe(2))
+
+    notificationService.contarNaoLidas.mockResolvedValue({ quantidade: 1 })
+    act(() => fakeSocket.trigger('notification:read', { ids: ['a'] }))
+    expect(novas.result.current.notificacoes.map((n) => n.id)).toEqual(['b'])
+    expect(todas.result.current.notificacoes.map((n) => n.read)).toEqual([true, false])
+    await waitFor(() => expect(conta.result.current.quantidade).toBe(1))
+
+    act(() => window.dispatchEvent(new CustomEvent(notificationService.AVISO_LIDO, { detail: { todas: true } })))
+    expect(novas.result.current.notificacoes).toEqual([])
+    expect(conta.result.current.quantidade).toBe(0)
   })
 })

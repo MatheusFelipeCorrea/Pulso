@@ -6,7 +6,6 @@ import {
   filtrarConquistas,
   formatarData,
   formatarDataHora,
-  miniaturasDoResumo,
   percentual,
   proximasConquistas,
   subtituloDaConquista,
@@ -31,14 +30,6 @@ describe('achievementsView', () => {
     expect(proximasConquistas(CATALOGO).map((c) => c.codigo)).toEqual(['SEQUENCIA_7', 'META_1'])
   })
 
-  it('miniaturas completam as desbloqueadas com as bloqueadas mais próximas, respeitando o limite', () => {
-    expect(miniaturasDoResumo(CATALOGO, 3).map((c) => c.codigo)).toEqual([
-      'META_2',
-      'PRIMEIRA_TRANSACAO',
-      'SEQUENCIA_7',
-    ])
-  })
-
   it('filtra por status, categoria, raridade e busca sem acento', () => {
     expect(filtrarConquistas(CATALOGO, { status: 'DESBLOQUEADAS' })).toHaveLength(2)
     expect(filtrarConquistas(CATALOGO, { status: 'BLOQUEADAS', categoria: 'METAS' })).toHaveLength(1)
@@ -61,9 +52,9 @@ describe('achievementsView', () => {
   })
 
   it('subtítulo do cartão: data, progresso ou bloqueada', () => {
-    expect(subtituloDaConquista(CATALOGO[0])).toBe('Desbloqueada em 20/12/2026')
+    expect(subtituloDaConquista(CATALOGO[0])).toBe('Sua desde 20/12/2026')
     expect(subtituloDaConquista(CATALOGO[1])).toBe('3 de 7')
-    expect(subtituloDaConquista({ desbloqueada: false, progresso: null })).toBe('Bloqueada')
+    expect(subtituloDaConquista({ desbloqueada: false, progresso: null })).toBe('Falta conseguir')
   })
 })
 

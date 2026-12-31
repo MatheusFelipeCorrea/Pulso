@@ -1,4 +1,4 @@
-import { NOTIFICATION_TYPES } from '@/components/features/dashboard/NotificationPanel/notificationConfig.js'
+import { NOTIFICATION_TYPES } from '@/components/features/notifications/avisos.js'
 
 /** Rota padrão por tipo quando `linkAcao` não vier da API */
 const ROUTE_BY_TYPE = {

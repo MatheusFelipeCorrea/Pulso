@@ -112,6 +112,11 @@
      ============================================================ */
   --ds-color-primary-soft: #EDE9FE;
   --ds-color-track: #ECECF0;
+  /* amostras do seletor de tema: iguais nos dois modos */
+  --ds-tema-claro: #F3F3F4;
+  --ds-tema-cartao-claro: #FFFFFF;
+  --ds-tema-escuro: #0B0B0D;
+  --ds-tema-cartao-escuro: #1C1C20;
   --ds-color-hero: #5B21B6;
   --ds-cambio-bg: #1E1B4B;
   --ds-color-hero-line: #6D28D9;

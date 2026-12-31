@@ -3,10 +3,11 @@ import { useSearchParams } from 'react-router-dom'
 import { useToast } from '@/design-system/components'
 import { ErrorState } from '@/design-system/components/feedback/ErrorState/ErrorState.jsx'
 import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
-import { IdentityCard } from '@/components/features/profile/IdentityCard.jsx'
 import { PersonalDataCard } from '@/components/features/profile/PersonalDataCard.jsx'
 import { SecurityCard } from '@/components/features/profile/SecurityCard.jsx'
-import { ProgressCard } from '@/components/features/profile/ProgressCard.jsx'
+import { ProfileHero } from '@/components/features/profile/ProfileHero.jsx'
+import { SessionsCard } from '@/components/features/profile/SessionsCard.jsx'
+import { Tela } from '@/components/tela/Tela.jsx'
 import { DangerZone } from '@/components/features/profile/DangerZone.jsx'
 import { useAtualizarUsuario } from '@/hooks/useAtualizarUsuario.js'
 import * as perfilService from '@/services/perfilService.js'
@@ -26,7 +27,7 @@ export default function Profile() {
       setPerfil(await perfilService.obterPerfil())
       setErro(null)
     } catch (falha) {
-      setErro(mensagemDeErro(falha, 'Não foi possível carregar o perfil.'))
+      setErro(mensagemDeErro(falha, 'Foi só a busca que falhou.'))
     }
   }, [])
 
@@ -46,12 +47,12 @@ export default function Profile() {
     setParams({}, { replace: true })
 
     if (falhou) {
-      toast.error('A conexão com o Google foi cancelada ou falhou.')
+      toast.error('O Google não conectou. Tenta de novo.')
       return
     }
     perfilService
       .confirmarGoogle(token)
-      .then(() => toast.success('Conta Google conectada.'))
+      .then(() => toast.success('Conta Google conectada'))
       .catch((falha) => toast.error(mensagemDeErro(falha)))
       .finally(carregar)
   }, [params, setParams, toast, carregar])
@@ -62,32 +63,27 @@ export default function Profile() {
   }
 
   return (
-    <div className="profile-page">
-      <header className="profile-page__header">
-        <h1>Meu Perfil</h1>
-        <p>Seus dados, segurança e progresso</p>
-      </header>
-
-      {!perfil && erro ? <ErrorState message={erro} onRetry={carregar} /> : null}
+    <Tela titulo="Seu perfil">
+      {!perfil && erro ? <ErrorState title="Não consegui abrir seu perfil" message={erro} onRetry={carregar} /> : null}
       {!perfil && !erro ? (
-        <div className="profile-grid" aria-busy="true" aria-label="Carregando perfil">
-          <Skeleton variant="rect" height={320} />
-          <Skeleton variant="rect" height={320} />
+        <div className="tela" aria-busy="true">
+          <Skeleton variant="card" height={170} />
+          <Skeleton variant="card" height={420} />
         </div>
       ) : null}
       {perfil ? (
-        <div className="profile-grid">
-          <div className="profile-column">
-            <IdentityCard perfil={perfil} onChange={aoMudar} />
+        <>
+          <ProfileHero perfil={perfil} onChange={aoMudar} />
+          <div className="duas perfil-duas">
             <PersonalDataCard perfil={perfil} onChange={aoMudar} />
+            <div className="vt-coluna">
+              <SecurityCard perfil={perfil} onDone={carregar} />
+              <SessionsCard />
+              <DangerZone perfil={perfil} />
+            </div>
           </div>
-          <div className="profile-column">
-            <SecurityCard perfil={perfil} onDone={carregar} />
-            <ProgressCard />
-            <DangerZone perfil={perfil} />
-          </div>
-        </div>
+        </>
       ) : null}
-    </div>
+    </Tela>
   )
 }

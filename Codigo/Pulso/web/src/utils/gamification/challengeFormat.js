@@ -52,11 +52,11 @@ export const situacaoDoDesafio = (desafio) => {
     case 'CONCLUIDO':
       return { texto: 'Concluído', tom: 'success' }
     case 'CUMPRINDO':
-      return { texto: 'Dentro do limite — mantenha até o fim do mês', tom: 'success' }
+      return { texto: 'Dentro do limite, segura até o fim do mês', tom: 'success' }
     case 'PERDIDO':
       return { texto: 'Passou do limite deste mês', tom: 'danger' }
     case 'NAO_CONCLUIDO':
-      return { texto: 'Não concluído', tom: 'neutral' }
+      return { texto: 'Não deu dessa vez', tom: 'neutral' }
     default:
       return null
   }

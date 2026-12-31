@@ -22,7 +22,7 @@ export function GoogleModal({ perfil, onClose, onDone }) {
     try {
       if (conectado) {
         await perfilService.desconectarGoogle(senha)
-        toast.success('Conta Google desconectada.')
+        toast.success('Conta Google desconectada')
         await onDone()
         onClose()
       } else {
@@ -36,35 +36,36 @@ export function GoogleModal({ perfil, onClose, onDone }) {
 
   return (
     <ProfileModal
-      isOpen
       onClose={onClose}
+      erro={erro}
       onSubmit={confirmar}
       titulo={conectado ? 'Desconectar Google' : 'Conectar Google'}
       cor="azul"
       desenho={<Escudo />}
-      subtitulo={
-        conectado
-          ? 'Você passa a entrar somente com email e senha.'
-          : 'Depois de conectar, o botão "Entrar com Google" abre esta conta.'
-      }
+      subtitulo={conectado ? 'Você entra só com email e senha.' : 'Aí o botão "Entrar com Google" abre esta conta.'}
       rodape={
         <>
           <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" variant={conectado ? 'danger' : 'primary'} loading={enviando} disabled={perfil.temSenha && !senha}>
+          <Button
+            type="submit"
+            variant={conectado ? 'danger' : 'primary'}
+            loading={enviando}
+            disabled={perfil.temSenha && !senha}
+          >
             {conectado ? 'Desconectar' : 'Continuar no Google'}
           </Button>
         </>
       }
     >
       {perfil.temSenha ? (
-        <InputPassword label="Sua senha" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" />
-      ) : null}
-      {erro ? (
-        <p className="profile-erro" role="alert">
-          {erro}
-        </p>
+        <InputPassword
+          label="Sua senha"
+          value={senha}
+          onChange={(e) => setSenha(e.target.value)}
+          autoComplete="current-password"
+        />
       ) : null}
     </ProfileModal>
   )

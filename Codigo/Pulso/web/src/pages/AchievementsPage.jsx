@@ -1,132 +1,102 @@
 import { useState } from 'react'
-import { useGamification } from '@/hooks/useGamification.js'
-import { StreakCounter } from '@/components/features/gamification/StreakCounter/StreakCounter.jsx'
-import { FinancialLevel } from '@/components/features/gamification/FinancialLevel/FinancialLevel.jsx'
-import { AchievementsSummary } from '@/components/features/gamification/AchievementsSummary.jsx'
-import { MonthlyChallenge } from '@/components/features/gamification/MonthlyChallenge/MonthlyChallenge.jsx'
-import { AchievementsList } from '@/components/features/gamification/AchievementsList/AchievementsList.jsx'
-import { AllAchievementsModal } from '@/components/features/gamification/AllAchievementsModal.jsx'
-import { DailyTip } from '@/components/features/gamification/DailyTip.jsx'
-import { DailyQuizCard } from '@/components/features/gamification/DailyQuizCard.jsx'
-import { XpHistory } from '@/components/features/gamification/XpHistory.jsx'
-import { GamificationToggle } from '@/components/features/gamification/GamificationToggle.jsx'
-import { GamificationDisabled } from '@/components/features/gamification/GamificationDisabled.jsx'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Gamepad2, Settings2 } from 'lucide-react'
+import { Conquistas } from '@/components/features/gamification/Conquistas.jsx'
 import { DailyQuizModal } from '@/components/features/gamification/DailyQuiz/DailyQuizModal.jsx'
-import { AlmostThere } from '@/components/features/gamification/AlmostThere.jsx'
-import { ActivityCalendar } from '@/components/features/gamification/ActivityCalendar.jsx'
+import { EloHeroi } from '@/components/features/gamification/EloHeroi.jsx'
+import { Desafio, Dica, QuizDoDia, Sequencia } from '@/components/features/gamification/Hoje.jsx'
+import { Parte } from '@/components/features/gamification/Parte.jsx'
 import { RankingCard } from '@/components/features/gamification/RankingCard.jsx'
-import { estatisticasDoNivel } from '@/utils/gamification/achievementsView.js'
+import { XpHistory } from '@/components/features/gamification/XpHistory.jsx'
+import { Trofeu } from '@/components/illustrations/desenhos/Trofeu.jsx'
+import { Tela } from '@/components/tela/Tela.jsx'
+import { EmptyState } from '@/design-system/components/feedback/EmptyState/EmptyState.jsx'
+import { Chips } from '@/design-system/components/navigation/Chips/Chips.jsx'
+import { useGamification } from '@/hooks/useGamification.js'
 
-/** Estado de carregamento/erro de um bloco a partir do recurso do hook. */
-const estadoDo = (recurso) => ({
-  loading: recurso.carregando && !recurso.dados,
-  error: recurso.erro && !recurso.dados ? recurso.erro : null,
-  onRetry: () => recurso.recarregar(),
-})
+const ABAS = [
+  { value: 'hoje', label: 'Hoje' },
+  { value: 'conquistas', label: 'Conquistas' },
+  { value: 'ranking', label: 'Ranking' },
+]
 
-/**
- * Gamificação (PULSO-FEAT-107): streak, elo, conquistas, desafio do mês, dica, quiz e histórico de XP.
- * Cada bloco carrega e falha sozinho; com o módulo desligado a tela vira um convite para ativar.
- */
+/** Gamificação (PULSO-FEAT-107): elo no topo e o resto em abas. Cada parte carrega e falha sozinha. */
 export default function AchievementsPage() {
   const g = useGamification()
-  const [todasAberto, setTodasAberto] = useState(false)
-  const [codigoInicial, setCodigoInicial] = useState(null)
+  const [params, setParams] = useSearchParams()
   const [quizAberto, setQuizAberto] = useState(false)
-
+  const aba = ABAS.some((a) => a.value === params.get('parte')) ? params.get('parte') : 'hoje'
   const resumo = g.resumo.dados
-  const catalogo = g.conquistas.dados?.conquistas ?? []
-  const estadoResumo = estadoDo(g.resumo)
-  const estadoConquistas = estadoDo(g.conquistas)
 
-  const abrirTodas = (codigo = null) => {
-    setCodigoInicial(typeof codigo === 'string' ? codigo : null)
-    setTodasAberto(true)
+  if (g.moduloAtivo === false) {
+    return (
+      <Tela titulo="Gamificação">
+        <EmptyState
+          title="O jogo tá desligado"
+          description="Liga pra ter sequência, elo, conquistas, desafio do mês e o quiz do dia. O que você já ganhou tá guardado."
+          desenho={<Trofeu />}
+          action={{ label: 'Ligar o jogo', onClick: () => g.alternarModulo(true), leftIcon: <Gamepad2 size={18} /> }}
+        />
+        {g.erroModulo ? (
+          <p className="pergunta__erro" role="alert">
+            {g.erroModulo}
+          </p>
+        ) : null}
+      </Tela>
+    )
   }
-  const fecharQuiz = () => {
-    setQuizAberto(false)
-    g.recarregar({ silencioso: true })
-  }
-
-  const desligada = g.moduloAtivo === false
 
   return (
-    <div className="ach-page" aria-busy={g.resumo.carregando}>
-      <header className="ach-page__header">
-        <div className="ach-page__intro">
-          <h1>Gamificação</h1>
-          <p>Seu progresso financeiro</p>
-        </div>
-        {g.moduloAtivo !== null ? (
-          <GamificationToggle
-            className="ach-page__toggle"
-            ativa={g.moduloAtivo}
-            onChange={g.alternarModulo}
-            disabled={g.alternando}
-            erro={g.erroModulo}
-          />
-        ) : null}
-      </header>
-
-      {desligada ? (
-        <GamificationDisabled onAtivar={() => g.alternarModulo(true)} ativando={g.alternando} erro={g.erroModulo} />
-      ) : (
+    <Tela
+      titulo="Gamificação"
+      acoes={
+        <Link to="/settings/gamificacao" className="voltar">
+          <Settings2 size={18} aria-hidden="true" />
+          Ajustar
+        </Link>
+      }
+    >
+      <Parte recurso={g.resumo} altura={210}>
+        {resumo?.xp ? <EloHeroi xp={resumo.xp} /> : null}
+      </Parte>
+      <Chips
+        inline
+        aria-label="Partes do jogo"
+        value={aba}
+        onChange={(nova) => setParams(nova === 'hoje' ? {} : { parte: nova }, { replace: true })}
+        options={ABAS}
+      />
+      {aba === 'hoje' ? (
         <>
-          <div className="ach-grid ach-grid--topo">
-            <FinancialLevel
-              xp={resumo?.xp}
-              estatisticas={estatisticasDoNivel(resumo, g.historico.dados)}
-              {...estadoResumo}
-            />
-            <div className="ach-pilha">
-              <StreakCounter streak={resumo?.streak} {...estadoResumo} />
-              <AchievementsSummary
-                conquistas={resumo?.conquistas}
-                catalogo={catalogo}
-                {...estadoResumo}
-                onSelecionar={abrirTodas}
-                onVerTodas={() => abrirTodas()}
-              />
+          {resumo ? (
+            <div className="jogo-hoje">
+              <QuizDoDia quiz={resumo.quizHoje} onAbrir={() => setQuizAberto(true)} />
+              <Desafio desafio={resumo.desafio} />
+              <Dica dica={resumo.dica} />
             </div>
-          </div>
-
-          <MonthlyChallenge desafio={resumo?.desafio} {...estadoResumo} className="ach-page__desafio" />
-
-          <AchievementsList
-            catalogo={catalogo}
-            {...estadoConquistas}
-            onSelecionar={abrirTodas}
-            onVerTodas={() => abrirTodas()}
-            className="ach-page__vitrine"
-          />
-
-          <div className="ach-grid ach-grid--meio">
-            <AlmostThere
-              catalogo={g.conquistas.dados ? catalogo : null}
-              {...estadoConquistas}
-              onSelecionar={abrirTodas}
-            />
-            <ActivityCalendar atividade={resumo?.atividade} streak={resumo?.streak} {...estadoResumo} />
-            <RankingCard />
-          </div>
-
-          <div className="ach-grid ach-grid--base">
-            <div className="ach-pilha">
-              <DailyTip dica={resumo?.dica} {...estadoResumo} />
-              <DailyQuizCard quizHoje={resumo?.quizHoje} {...estadoResumo} onAbrir={() => setQuizAberto(true)} />
-            </div>
-            <XpHistory historico={g.historico.dados} {...estadoDo(g.historico)} className="ach-historico" />
+          ) : null}
+          <div className="duas">
+            {resumo ? <Sequencia streak={resumo.streak} atividade={resumo.atividade} /> : null}
+            <Parte recurso={g.historico}>
+              <XpHistory historico={g.historico.dados ?? {}} />
+            </Parte>
           </div>
         </>
-      )}
-
-      <AllAchievementsModal
-        isOpen={todasAberto && !desligada}
-        onClose={() => setTodasAberto(false)}
-        catalogo={catalogo}
-        codigoInicial={codigoInicial}
+      ) : null}
+      {aba === 'conquistas' ? (
+        <Parte recurso={g.conquistas} altura={420}>
+          <Conquistas catalogo={g.conquistas.dados?.conquistas ?? []} />
+        </Parte>
+      ) : null}
+      {aba === 'ranking' ? <RankingCard /> : null}
+      <DailyQuizModal
+        isOpen={quizAberto}
+        onClose={() => {
+          setQuizAberto(false)
+          g.recarregar({ silencioso: true })
+        }}
+        onConcluido={() => g.recarregar({ silencioso: true })}
       />
-      <DailyQuizModal isOpen={quizAberto} onClose={fecharQuiz} onConcluido={() => g.recarregar({ silencioso: true })} />
-    </div>
+    </Tela>
   )
 }

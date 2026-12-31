@@ -1,39 +1,78 @@
 import { useState } from 'react'
 import { BellRing, CalendarClock, HandCoins, PiggyBank, Receipt, Sparkles, Target, Trophy, Users } from 'lucide-react'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
-import { Spinner, useToast } from '@/design-system/components'
+import { useToast } from '@/design-system/components'
 import { useCarregar } from '@/hooks/useCarregar.js'
 import * as perfilService from '@/services/perfilService.js'
 import { mensagemDeErro } from '@/utils/modoUso.js'
-import { Aviso, Grupo, Linha } from './ui.jsx'
+import { Espera, Grupo, Linha } from './ui.jsx'
 
 const GRUPOS = [
   {
     titulo: 'Dinheiro',
     itens: [
-      { id: 'orcamento', titulo: 'Orçamento', descricao: 'Quando uma categoria está perto do limite ou estoura.', icone: PiggyBank },
-      { id: 'lembretes', titulo: 'Lembretes e vencimentos', descricao: 'Contas chegando na data.', icone: CalendarClock },
-      { id: 'transacoes', titulo: 'Lançamentos', descricao: 'Receitas, despesas e transferências registradas.', icone: Receipt },
-      { id: 'dividas', titulo: 'Dívidas e cobranças', descricao: 'O que você deve e o que te devem.', icone: HandCoins },
-      { id: 'metas', titulo: 'Metas', descricao: 'Quando uma meta é atingida.', icone: Target },
+      {
+        id: 'orcamento',
+        titulo: 'Limites',
+        descricao: 'Uma categoria apertou ou passou.',
+        icone: PiggyBank,
+        cor: 'laranja',
+      },
+      {
+        id: 'lembretes',
+        titulo: 'Contas vencendo',
+        descricao: 'A data tá chegando.',
+        icone: CalendarClock,
+        cor: 'azul',
+      },
+      {
+        id: 'transacoes',
+        titulo: 'Transações',
+        descricao: 'Quando algo entra, sai ou muda de lugar.',
+        icone: Receipt,
+        cor: 'verde',
+      },
+      {
+        id: 'dividas',
+        titulo: 'Dívidas',
+        descricao: 'O que você deve e o que te devem.',
+        icone: HandCoins,
+        cor: 'rosa',
+      },
+      { id: 'metas', titulo: 'Metas', descricao: 'Quando você chega lá.', icone: Target, cor: 'roxo' },
     ],
   },
   {
-    titulo: 'Pulso',
+    titulo: 'O resto',
     itens: [
-      { id: 'grupos', titulo: 'Grupos', descricao: 'Novidades dos grupos de que você participa.', icone: Users },
-      { id: 'gamificacao', titulo: 'Streak e conquistas', descricao: 'Sequência em risco e conquistas novas.', icone: Trophy },
-      { id: 'insights', titulo: 'Insights e resumo semanal', descricao: 'Análises prontas para você.', icone: Sparkles },
+      { id: 'grupos', titulo: 'Grupos', descricao: 'O que rola nos seus grupos.', icone: Users, cor: 'ciano' },
+      {
+        id: 'gamificacao',
+        titulo: 'Sequência e conquistas',
+        descricao: 'Sequência em risco e conquista nova.',
+        icone: Trophy,
+        cor: 'laranja',
+      },
+      {
+        id: 'insights',
+        titulo: 'Insights e resumo da semana',
+        descricao: 'O que eu percebi no seu dinheiro.',
+        icone: Sparkles,
+        cor: 'indigo',
+      },
     ],
   },
 ]
 
 export function NotificacoesSection() {
   const toast = useToast()
-  const { dados, setDados, erro, carregar } = useCarregar(perfilService.obterPreferenciasUsuario, 'Não foi possível carregar as notificações.')
+  const { dados, setDados, erro, carregar } = useCarregar(
+    perfilService.obterPreferenciasUsuario,
+    'Não consegui abrir seus avisos.'
+  )
   const [salvando, setSalvando] = useState(false)
 
-  if (!dados) return erro ? <Aviso erro={erro} onRetry={carregar} /> : <Spinner />
+  if (!dados) return <Espera erro={erro} onRetry={carregar} />
 
   const alternar = async (notificacoes) => {
     setSalvando(true)
@@ -50,11 +89,11 @@ export function NotificacoesSection() {
   const ligadas = ids.filter((id) => dados.notificacoes[id]).length
 
   return (
-    <div className="cfg-stack">
+    <>
       <Grupo>
-        <Linha icone={BellRing} titulo="Todas as notificações" descricao={`${ligadas} de ${ids.length} ligadas`}>
+        <Linha icone={BellRing} cor="roxo" titulo="Todos os avisos" descricao={`${ligadas} de ${ids.length} ligados`}>
           <Toggle
-            aria-label="Todas as notificações"
+            aria-label="Todos os avisos"
             checked={ligadas > 0}
             disabled={salvando}
             onChange={(ligar) => alternar(Object.fromEntries(ids.map((id) => [id, ligar])))}
@@ -63,8 +102,8 @@ export function NotificacoesSection() {
       </Grupo>
       {GRUPOS.map((grupo) => (
         <Grupo key={grupo.titulo} titulo={grupo.titulo}>
-          {grupo.itens.map(({ id, titulo, descricao, icone }) => (
-            <Linha key={id} icone={icone} titulo={titulo} descricao={descricao}>
+          {grupo.itens.map(({ id, titulo, descricao, icone, cor }) => (
+            <Linha key={id} icone={icone} cor={cor} titulo={titulo} descricao={descricao}>
               <Toggle
                 aria-label={titulo}
                 checked={dados.notificacoes[id]}
@@ -75,6 +114,6 @@ export function NotificacoesSection() {
           ))}
         </Grupo>
       ))}
-    </div>
+    </>
   )
 }

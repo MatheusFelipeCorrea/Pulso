@@ -21,9 +21,9 @@ export function GamificationToggle({ ativa, onChange, disabled = false, erro = n
 
   return (
     <div className={className}>
-      <Toggle checked={ativa} onChange={aoMudar} disabled={disabled} label="Gamificação ativa" />
+      <Toggle checked={ativa} onChange={aoMudar} disabled={disabled} aria-label="Jogo ligado" />
       {erro ? (
-        <p className="ach-toggle__erro" role="alert">
+        <p className="pergunta__erro" role="alert">
           {erro}
         </p>
       ) : null}
@@ -31,10 +31,10 @@ export function GamificationToggle({ ativa, onChange, disabled = false, erro = n
         isOpen={confirmando}
         onClose={() => setConfirmando(false)}
         onConfirm={confirmar}
-        title="Desligar a gamificação?"
-        message="Seu progresso fica guardado; o streak recomeça quando você voltar."
+        title="Desligar o jogo?"
+        message="O que você ganhou fica guardado. Só a sequência recomeça quando você voltar."
         confirmLabel="Desligar"
-        cancelLabel="Manter ativa"
+        cancelLabel="Deixar ligado"
         tone="warning"
         loading={disabled}
       />

@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-FEAT-266"
 title: "Conta, assistente e gamificação no visual novo"
-status: "Backlog"
+status: "Done"
 type: "Feature"
 priority: "Medium"
 sprint: null
@@ -31,11 +31,11 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ## ✅ Critérios de aceite
 
-- [ ] Perfil e Configurações
-- [ ] Notificações
-- [ ] Assistente
-- [ ] Gamificação
-- [ ] Nenhuma função que existe hoje deixa de funcionar
+- [x] Perfil e Configurações
+- [x] Notificações
+- [x] Assistente
+- [x] Gamificação
+- [x] Nenhuma função que existe hoje deixa de funcionar
 
 ## 🔗 Sub-issues
 
@@ -48,6 +48,7 @@ Como abrir: `node Documentacao/05-Prototipos/Redesign/abrir.mjs`. O protótipo �
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Conta, avisos, assistente e jogo no visual novo, com spec e testes
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

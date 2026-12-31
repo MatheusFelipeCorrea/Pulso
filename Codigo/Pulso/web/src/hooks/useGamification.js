@@ -50,9 +50,9 @@ const carregarConquistas = (opcoes) => gamificationService.listarConquistas(opco
  * com o seu carregamento e erro (um bloco que falha não derruba os outros), mais o interruptor do módulo.
  */
 export function useGamification() {
-  const resumo = useRecurso(carregarResumo, 'Não foi possível carregar seu progresso.')
-  const historico = useRecurso(carregarHistorico, 'Não foi possível carregar o histórico de XP.')
-  const conquistas = useRecurso(carregarConquistas, 'Não foi possível carregar as conquistas.')
+  const resumo = useRecurso(carregarResumo, 'Não consegui abrir seu progresso.')
+  const historico = useRecurso(carregarHistorico, 'Não consegui abrir seu XP.')
+  const conquistas = useRecurso(carregarConquistas, 'Não consegui abrir as conquistas.')
   const [alternando, setAlternando] = useState(false)
   const [erroModulo, setErroModulo] = useState(null)
 
@@ -78,7 +78,7 @@ export function useGamification() {
         recarregar({ silencioso: true })
         return true
       } catch (error) {
-        setErroModulo(mensagemDeErro(error, 'Não foi possível alterar a gamificação. Tente de novo.'))
+        setErroModulo(mensagemDeErro(error, 'Não consegui mudar o jogo. Tenta de novo.'))
         return false
       } finally {
         setAlternando(false)

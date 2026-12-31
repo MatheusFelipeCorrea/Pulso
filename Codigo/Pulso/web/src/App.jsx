@@ -34,6 +34,7 @@ const TripsPage = telaSobDemanda(() => import('./pages/TripsPage'))
 const TripDetailPage = telaSobDemanda(() => import('./pages/TripDetailPage'))
 const GroupsPage = telaSobDemanda(() => import('./pages/GroupsPage'))
 const GroupDetailPage = telaSobDemanda(() => import('./pages/GroupDetailPage'))
+const NotificationsPage = telaSobDemanda(() => import('./pages/NotificationsPage'))
 const GroupJoinRedirect = telaSobDemanda(() => import('./pages/GroupJoinRedirect'))
 const PurchasePlanningPage = telaSobDemanda(() => import('./pages/PurchasePlanningPage'))
 const ExpenseSplitPage = telaSobDemanda(() => import('./pages/ExpenseSplitPage'))
@@ -101,6 +102,7 @@ function App() {
                 <Route path="insights" element={<InsightsPage />} />
                 <Route path="chatbot" element={<ChatbotPage />} />
                 <Route path="achievements" element={<AchievementsPage />} />
+                <Route path="notifications" element={<NotificationsPage />} />
                 <Route path="profile" element={<Profile />} />
                 <Route path="settings/:secao?" element={<SettingsPage />} />
               </Route>

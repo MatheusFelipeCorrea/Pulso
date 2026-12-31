@@ -1,60 +1,83 @@
-import { Navigate, NavLink, useParams } from 'react-router-dom'
-import { GRUPOS_DO_MENU, SECOES } from '@/components/features/settings/secoes.js'
+import { useState } from 'react'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { ArrowLeft, ChevronRight } from 'lucide-react'
+import { buscarSecoes, GRUPOS, SECOES } from '@/components/features/settings/secoes.js'
+import { Tela } from '@/components/tela/Tela.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
+import { InputSearch } from '@/design-system/components/inputs/InputSearch/InputSearch.jsx'
 
-/** Configurações (PULSO-EPIC-021): menu por assunto à esquerda, um assunto por vez à direita. */
+function Cartoes({ secoes }) {
+  return (
+    <ul className="cfg-cartoes">
+      {secoes.map(({ id, titulo, resumo, icone: Icone, cor, para }) => (
+        <li key={id}>
+          <Link to={para ?? `/settings/${id}`} className="ds-card cfg-cartao">
+            <Tile cor={cor} estilo="cheio" tamanho={46}>
+              <Icone size={21} />
+            </Tile>
+            <ChevronRight size={20} aria-hidden="true" />
+            <strong>{titulo}</strong>
+            <span>{resumo}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Configurações: um cartão por assunto, e cada assunto com o próprio endereço. */
 export default function SettingsPage() {
   const { secao } = useParams()
-  const atual = SECOES.find((item) => item.id === (secao ?? SECOES[0].id))
+  const [busca, setBusca] = useState('')
+  const atual = SECOES.find((item) => item.id === secao)
 
-  if (!atual) return <Navigate to="/settings" replace />
+  if (secao && !atual) return <Navigate to="/settings" replace />
+  if (atual?.para) return <Navigate to={atual.para} replace />
 
-  const { Conteudo, icone: Icone } = atual
-
-  return (
-    <div className="profile-page">
-      <header className="profile-page__header">
-        <h1>Configurações</h1>
-        <p>Deixe o Pulso do seu jeito</p>
-      </header>
-      <div className="cfg-layout">
-        <nav className="cfg-nav" aria-label="Seções de configurações">
-          {GRUPOS_DO_MENU.map((grupo) => (
-            <div key={grupo} className="cfg-nav__group">
-              <p className="cfg-nav__label">{grupo}</p>
-              {SECOES.filter((item) => item.grupo === grupo).map(({ id, titulo, resumo, icone: ItemIcone, cor }) => (
-                <NavLink
-                  key={id}
-                  to={`/settings/${id}`}
-                  className="cfg-nav__item"
-                  aria-current={id === atual.id ? 'page' : undefined}
-                  style={{ '--cfg-cor': cor }}
-                >
-                  <span className="cfg-nav__icon" aria-hidden="true">
-                    <ItemIcone size={18} />
-                  </span>
-                  <span className="cfg-nav__text">
-                    <strong>{titulo}</strong>
-                    <small>{resumo}</small>
-                  </span>
-                </NavLink>
-              ))}
-            </div>
-          ))}
-        </nav>
-        <section className="cfg-panel" style={{ '--cfg-cor': atual.cor }} aria-labelledby="cfg-titulo">
-          <header className="cfg-hero">
-            <span className="cfg-nav__icon cfg-nav__icon--grande" aria-hidden="true">
-              <Icone size={24} />
-            </span>
-            <div>
-              <h2 id="cfg-titulo">{atual.titulo}</h2>
-              <p>{atual.resumo}</p>
-            </div>
-            <Icone className="cfg-hero__marca" size={132} aria-hidden="true" />
-          </header>
+  if (atual) {
+    const { Conteudo } = atual
+    return (
+      <div className="tela">
+        <Link to="/settings" className="voltar">
+          <ArrowLeft size={18} aria-hidden="true" />
+          Configurações
+        </Link>
+        <h1 className="cfg-titulo">{atual.titulo}</h1>
+        <div className="cfg-assunto">
           <Conteudo key={atual.id} />
-        </section>
+        </div>
       </div>
-    </div>
+    )
+  }
+
+  const achadas = busca.trim() ? buscarSecoes(busca) : null
+  return (
+    <Tela
+      titulo="Configurações"
+      acoes={
+        <InputSearch
+          aria-label="Buscar nas configurações"
+          placeholder="Buscar: senha, tema, vale"
+          value={busca}
+          onChange={setBusca}
+        />
+      }
+    >
+      {achadas ? (
+        <>
+          <p className="sr-only" role="status">
+            {achadas.length === 1 ? '1 assunto' : `${achadas.length} assuntos`}
+          </p>
+          {achadas.length ? <Cartoes secoes={achadas} /> : <p className="vazio-curto">Não achei nada com esse nome.</p>}
+        </>
+      ) : (
+        GRUPOS.map((grupo) => (
+          <section key={grupo}>
+            <h2 className="titulo-parte">{grupo}</h2>
+            <Cartoes secoes={SECOES.filter((s) => s.grupo === grupo)} />
+          </section>
+        ))
+      )}
+    </Tela>
   )
 }

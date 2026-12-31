@@ -1,47 +1,46 @@
-import { BellPlus, Check, PiggyBank, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { BellPlus, Check, PiggyBank } from 'lucide-react'
+import { Linha } from '@/components/tela/Linha.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { Badge } from '@/design-system/components/data-display/Badge/Badge.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { resumoDaAcao, ROTULO_STATUS } from '@/utils/chatbotUtils.js'
+import { Situacao } from './Situacao.jsx'
 
-const VARIANTE_STATUS = { PENDENTE: 'warning', CONFIRMADA: 'success', DESCARTADA: 'neutral' }
-const DESTINO = { APORTE: { to: '/goals', rotulo: 'Ver metas' }, LEMBRETE: { to: '/calendar', rotulo: 'Ver calendário' } }
+const DESTINO = {
+  APORTE: { to: '/goals', rotulo: 'Ver metas' },
+  LEMBRETE: { to: '/calendar', rotulo: 'Ver calendário' },
+}
 
-/** Aporte em meta ou lembrete proposto pelo assistente: só acontece depois do "Confirmar". */
+/** Guardar numa meta ou criar lembrete: só acontece depois do "Confirmar". */
 export function ActionPreviewCard({ mensagem, ocupado, onConfirmar, onDescartar }) {
   const acao = mensagem.metadados?.acao
   if (!acao) return null
-  const Icone = acao.tipo === 'APORTE' ? PiggyBank : BellPlus
+  const guardar = acao.tipo === 'APORTE'
+  const destino = acao.status === 'CONFIRMADA' ? DESTINO[acao.tipo] : null
 
   return (
-    <div className="chat-card" aria-label="Ação sugerida">
-      <div className="chat-action">
-        <span className="chat-action__icon" aria-hidden>
-          <Icone size={20} />
-        </span>
-        <div className="chat-action__info">
-          <strong>{resumoDaAcao(acao, formatCurrency)}</strong>
-          <Badge variant={VARIANTE_STATUS[acao.status] ?? 'neutral'} size="sm">
-            {ROTULO_STATUS[acao.status] ?? acao.status}
-          </Badge>
-        </div>
-      </div>
-
+    <div className="chat-cartao" role="group" aria-label="Ação sugerida">
+      <Linha
+        icone={
+          <Tile cor={guardar ? 'verde' : 'azul'}>{guardar ? <PiggyBank size={19} /> : <BellPlus size={19} />}</Tile>
+        }
+        nome={resumoDaAcao(acao, formatCurrency)}
+        apoio={<Situacao status={acao.status}>{ROTULO_STATUS[acao.status] ?? acao.status}</Situacao>}
+      />
       {acao.status === 'PENDENTE' ? (
-        <div className="chat-card__actions">
-          <Button size="sm" leftIcon={<Check size={16} />} onClick={() => onConfirmar(mensagem)} loading={ocupado}>
+        <div className="chat-cartao__acoes">
+          <Button leftIcon={<Check size={18} />} onClick={() => onConfirmar(mensagem)} loading={ocupado}>
             Confirmar
           </Button>
-          <Button size="sm" variant="outline" leftIcon={<X size={16} />} onClick={() => onDescartar(mensagem)} disabled={ocupado}>
+          <Button variant="outline" onClick={() => onDescartar(mensagem)} disabled={ocupado}>
             Cancelar
           </Button>
         </div>
       ) : null}
-
-      {acao.status === 'CONFIRMADA' && DESTINO[acao.tipo] ? (
-        <Link className="chat-link" to={DESTINO[acao.tipo].to}>
-          {DESTINO[acao.tipo].rotulo}
+      {destino ? (
+        <Link className="link-tela" to={destino.to}>
+          {destino.rotulo}
         </Link>
       ) : null}
     </div>

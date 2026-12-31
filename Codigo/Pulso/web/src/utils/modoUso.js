@@ -1,9 +1,9 @@
 /** O que cada modo de uso enxerga (RF-103 e RF-104). Trocar de modo só esconde, nunca apaga. */
 export const MODOS_USO = [
-  { value: 'ESTAGIARIO', label: 'Estagiário', ajuda: 'Bolsa, VA, VR e Vale Transporte.' },
-  { value: 'CLT', label: 'CLT', ajuda: 'Salário, VA, VR e Vale Transporte.' },
-  { value: 'PJ', label: 'PJ / Freelancer', ajuda: 'Sem VA e VR. O Vale Transporte é opcional.' },
-  { value: 'PESSOA_FISICA', label: 'Pessoa física', ajuda: 'Só a renda principal, sem benefícios.' },
+  { value: 'ESTAGIARIO', label: 'Estagiário', ajuda: 'Bolsa, vales e transporte' },
+  { value: 'CLT', label: 'CLT', ajuda: 'Salário, vales e transporte' },
+  { value: 'PJ', label: 'PJ / Freelancer', ajuda: 'Renda que varia, vale se tiver' },
+  { value: 'PESSOA_FISICA', label: 'Pessoa física', ajuda: 'Só a renda principal' },
 ]
 
 export function camposDeReceita(modoUso, vtHabilitado) {
@@ -22,7 +22,7 @@ export function camposDeReceita(modoUso, vtHabilitado) {
   ]
 }
 
-export const mensagemDeErro = (erro, padrao = 'Não foi possível concluir. Tente novamente.') =>
+export const mensagemDeErro = (erro, padrao = 'Não deu certo. Tenta de novo.') =>
   erro?.response?.data?.message || padrao
 
 export const formatarData = (valor) => (valor ? new Date(valor).toLocaleDateString('pt-BR') : null)

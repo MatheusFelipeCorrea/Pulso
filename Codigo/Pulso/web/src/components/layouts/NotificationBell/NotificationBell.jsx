@@ -1,38 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Bell } from 'lucide-react'
+import { Aviso } from '@/components/features/notifications/Aviso.jsx'
+import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
+import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { IconButton } from '@/design-system/components/buttons/IconButton/IconButton.jsx'
+import { Skeleton } from '@/design-system/components/feedback/Skeleton/Skeleton.jsx'
 import { useToast } from '@/design-system/components/feedback/Toast/useToast.js'
-import { NotificationPanel } from '@/components/features/dashboard/NotificationPanel/NotificationPanel.jsx'
+import { useAbrirAviso } from '@/hooks/useAbrirAviso.js'
 import { useNotificationCount, useNotificationList, useNotificationToasts } from '@/hooks/useNotifications.js'
-import * as notificationService from '@/services/notificationService.js'
-import { resolveNotificationRoute } from '@/utils/notificationRoutes.js'
 
 const JANELA_AGRUPAMENTO_MS = 1200
 
 export function NotificationBell() {
-  const navigate = useNavigate()
   const toast = useToast()
   const toastRef = useRef(toast)
   // eslint-disable-next-line react-hooks/refs -- ref lida/atualizada no render de forma intencional (padrão latest-ref)
   toastRef.current = toast
   const [open, setOpen] = useState(false)
-  const [markingReadId, setMarkingReadId] = useState(null)
   const [liveMessage, setLiveMessage] = useState('')
   const rootRef = useRef(null)
   const panelRef = useRef(null)
   const triggerRef = useRef(null)
 
-  const { quantidade, reload: reloadCount, setQuantidade } = useNotificationCount()
+  const { ler, lerTudo, abrir, lendo } = useAbrirAviso()
+  const { quantidade } = useNotificationCount()
   const {
     notificacoes,
     loading,
-    loadingMore,
+    falhou,
     reload: reloadList,
-    loadMore,
-    hasMore,
-    total,
-    setNotificacoes,
     reset,
   } = useNotificationList({
     enabled: open,
@@ -51,10 +48,7 @@ export function NotificationBell() {
     if (fila.length === 0) return
 
     const variante = ['error', 'warning', 'success'].find((v) => fila.some((item) => item.variant === v))
-    const texto =
-      fila.length === 1
-        ? fila[0].text
-        : `${fila.length} novas notificações. Abra o sino para ver.`
+    const texto = fila.length === 1 ? fila[0].text : `${fila.length} avisos novos no sino`
     setLiveMessage(texto)
     const mostrar = toastRef.current[variante] ?? toastRef.current.info
     mostrar(texto)
@@ -107,50 +101,9 @@ export function NotificationBell() {
     })
   }
 
-  const handleMarkRead = async (id) => {
-    if (!id || markingReadId) return
-    setMarkingReadId(id)
-    try {
-      await notificationService.marcarComoLida(id)
-      setQuantidade((prev) => Math.max(0, prev - 1))
-      setNotificacoes((prev) => prev.filter((n) => n.id !== id))
-      reloadCount()
-    } catch (err) {
-      toast.error(err.response?.data?.message ?? 'Erro ao marcar notificação')
-    } finally {
-      setMarkingReadId(null)
-    }
-  }
-
-  const handleView = async (notification) => {
-    if (!notification.read) {
-      try {
-        await notificationService.marcarComoLida(notification.id)
-        setQuantidade((prev) => Math.max(0, prev - 1))
-        setNotificacoes((prev) => prev.filter((n) => n.id !== notification.id))
-      } catch (err) {
-        toast.error(err.response?.data?.message ?? 'Erro ao marcar notificação')
-        return
-      }
-    }
-
+  const abrirAviso = (aviso) => {
     setOpen(false)
-    reset()
-    const route = resolveNotificationRoute(notification)
-    if (route) navigate(route)
-  }
-
-  const handleMarkAll = async () => {
-    try {
-      await notificationService.marcarTodasLidas()
-      setQuantidade(0)
-      setNotificacoes([])
-      reset()
-      reloadCount()
-      toast.success('Todas as notificações foram marcadas como lidas')
-    } catch (err) {
-      toast.error(err.response?.data?.message ?? 'Erro ao marcar notificações')
-    }
+    abrir(aviso)
   }
 
   return (
@@ -187,19 +140,34 @@ export function NotificationBell() {
           aria-label="Painel de notificações"
           tabIndex={-1}
         >
-          <NotificationPanel
-            notifications={notificacoes}
-            loading={loading}
-            loadingMore={loadingMore}
-            hasMore={hasMore}
-            total={total}
-            onLoadMore={loadMore}
-            onMarkRead={handleMarkRead}
-            onMarkAllRead={handleMarkAll}
-            onView={handleView}
-            markingReadId={markingReadId}
-            className="notification-bell__panel"
-          />
+          <header className="sino__topo">
+            <h2>Notificações</h2>
+            {notificacoes.length ? (
+              <Button variant="ghost" size="sm" onClick={lerTudo}>
+                Marcar tudo como lido
+              </Button>
+            ) : null}
+          </header>
+          {loading && !notificacoes.length ? (
+            <div className="sino__lista" aria-busy="true">
+              <Skeleton height={60} />
+              <Skeleton height={60} />
+            </div>
+          ) : notificacoes.length ? (
+            <ul className="sino__lista">
+              {notificacoes.map((aviso) => (
+                <Aviso key={aviso.id} aviso={aviso} curto onAbrir={abrirAviso} onLer={ler} lendo={lendo === aviso.id} />
+              ))}
+            </ul>
+          ) : (
+            <div className="sino__vazio">
+              <Pulsinho humor={falhou ? 'preocupado' : 'feliz'} tamanho={84} />
+              <p>{falhou ? 'Não consegui buscar os avisos agora.' : 'Tudo em dia, nada novo.'}</p>
+            </div>
+          )}
+          <Link to="/notifications" className="sino__todas" onClick={() => setOpen(false)}>
+            Ver todas
+          </Link>
         </div>
       ) : null}
     </div>

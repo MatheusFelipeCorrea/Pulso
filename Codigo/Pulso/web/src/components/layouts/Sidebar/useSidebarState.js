@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { SIDEBAR_NAV } from '@/config/sidebarNavigation'
+import { useModulosEscondidos } from '@/hooks/useModulosEscondidos.js'
 import { useAppSelector } from '@/store/hooks'
 import { filterSidebarNavForUser } from '@/utils/transportUtils.js'
 
@@ -30,6 +31,16 @@ export function filtrarMenu(menu, busca) {
     .filter(Boolean)
 }
 
+/** Tira do menu o que a pessoa desligou; grupo que ficou vazio sai junto. */
+export function tirarEscondidos(menu, escondidos) {
+  if (!escondidos.length) return menu
+  return menu
+    .map((item) =>
+      item.children ? { ...item, children: item.children.filter((c) => !escondidos.includes(c.id)) } : item
+    )
+    .filter((item) => item.path || item.children.length)
+}
+
 const lerRecolhido = () => {
   try {
     return localStorage.getItem(STORAGE_KEY) === 'true'
@@ -41,7 +52,11 @@ const lerRecolhido = () => {
 export function useSidebarState() {
   const { pathname } = useLocation()
   const user = useAppSelector((state) => state.auth.user)
-  const menu = useMemo(() => filterSidebarNavForUser(SIDEBAR_NAV, user), [user])
+  const [escondidos] = useModulosEscondidos()
+  const menu = useMemo(
+    () => tirarEscondidos(filterSidebarNavForUser(SIDEBAR_NAV, user), escondidos),
+    [user, escondidos]
+  )
   const [isCollapsed, setIsCollapsed] = useState(lerRecolhido)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')

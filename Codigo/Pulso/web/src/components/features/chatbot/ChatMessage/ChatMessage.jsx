@@ -1,6 +1,5 @@
-import { Bot, Wand2 } from 'lucide-react'
-import { Badge } from '@/design-system/components/data-display/Badge/Badge.jsx'
-import { Tooltip } from '@/design-system/components/data-display/Tooltip/Tooltip.jsx'
+import { Pulsinho } from '@/components/illustrations/Pulsinho.jsx'
+import { cn } from '@/design-system/utils/cn.js'
 import { horaDaMensagem } from '@/utils/chatbotUtils.js'
 import { renderizarMarkdown } from '@/utils/chatMarkdown.jsx'
 import { TransactionPreviewCard } from '../cards/TransactionPreviewCard.jsx'
@@ -29,21 +28,12 @@ export function ChatMessage({
   const textoLiteral = doUsuario || TIPOS_DE_PREVIA.has(meta?.tipo)
 
   return (
-    <li
-      className={`chat-message chat-message--${doUsuario ? 'user' : 'assistant'}${meta?.tipo === 'recusa' ? ' chat-message--refusal' : ''}`}
-    >
-      {doUsuario ? null : (
-        <span className="chat-message__avatar" aria-hidden>
-          <Bot size={18} />
-        </span>
-      )}
-      <div className="chat-message__content">
-        <div className={`chat-bubble${mensagem.temporaria ? ' chat-bubble--pending' : ''}`}>
-          {textoLiteral ? (
-            <p className="chat-bubble__text">{mensagem.conteudo}</p>
-          ) : (
-            <div className="chat-bubble__text chat-bubble__text--md">{renderizarMarkdown(mensagem.conteudo)}</div>
-          )}
+    <li className={cn('chat-fala', doUsuario && 'chat-fala--minha')}>
+      {doUsuario ? null : <Pulsinho tamanho={38} parado />}
+      <div className="chat-fala__corpo">
+        <div className={cn('chat-balao', mensagem.temporaria && 'chat-balao--indo')}>
+          <span className="sr-only">{doUsuario ? 'Você: ' : 'Pulsinho: '}</span>
+          {textoLiteral ? <p>{mensagem.conteudo}</p> : renderizarMarkdown(mensagem.conteudo)}
         </div>
 
         {meta?.tipo === 'lancamentos' ? (
@@ -68,19 +58,10 @@ export function ChatMessage({
         {meta?.tipo === 'simulacao' ? <SimulationCard simulacao={meta.simulacao} /> : null}
         {meta?.tipo === 'conteudo' ? <VideoSuggestions videos={meta.videos} links={meta.links} /> : null}
 
-        <div className="chat-message__meta">
-          <span>{horaDaMensagem(mensagem.criadoEm)}</span>
-          {meta?.limitado ? (
-            <Tooltip
-              position="top"
-              content="A IA está indisponível agora, então respondi com regras simples. Os números continuam sendo os seus."
-            >
-              <Badge variant="neutral" size="sm" icon={<Wand2 size={12} />}>
-                Modo limitado
-              </Badge>
-            </Tooltip>
-          ) : null}
-        </div>
+        <small>
+          {horaDaMensagem(mensagem.criadoEm)}
+          {meta?.limitado ? '. Respondi no modo simples, a IA tá fora agora. Os números são os seus.' : ''}
+        </small>
       </div>
     </li>
   )

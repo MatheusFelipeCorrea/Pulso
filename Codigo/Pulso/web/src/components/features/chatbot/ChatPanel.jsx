@@ -32,7 +32,7 @@ export function ChatPanel({
     if (!resultado.ok) return
     const { criados, falhas } = resultado.resultado
     if (criados > 0) {
-      toast.success(criados === 1 ? 'Lançamento registrado!' : `${criados} lançamentos registrados!`)
+      toast.success(criados === 1 ? 'Anotado' : `Anotei ${criados}`)
       onMudouDados?.()
     }
     falhas.forEach((falha) => toast.error(falha.mensagem))
@@ -41,14 +41,14 @@ export function ChatPanel({
   const aoDesfazer = async (mensagem) => {
     const resultado = avisarErro(await chat.desfazerLancamentos(mensagem))
     if (!resultado.ok) return
-    toast.success('Lançamentos desfeitos.')
+    toast.success('Desfiz')
     onMudouDados?.()
   }
 
   const aoConfirmarAcao = async (mensagem) => {
     const resultado = avisarErro(await chat.confirmarAcao(mensagem))
     if (!resultado.ok) return
-    toast.success('Pronto! Ação confirmada.')
+    toast.success('Pronto')
     onMudouDados?.()
   }
 
@@ -58,11 +58,6 @@ export function ChatPanel({
 
   return (
     <div className="chat-panel">
-      <div className="chat-aura" aria-hidden>
-        <span className="chat-aura__blob chat-aura__blob--a" />
-        <span className="chat-aura__blob chat-aura__blob--b" />
-        <span className="chat-aura__blob chat-aura__blob--c" />
-      </div>
       <ChatWindow
         mensagens={chat.mensagens}
         carregando={chat.carregandoMensagens}

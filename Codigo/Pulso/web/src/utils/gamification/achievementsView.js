@@ -15,14 +15,10 @@ export const desbloqueadasRecentes = (catalogo = []) => catalogo.filter((c) => c
 /** As bloqueadas mais perto de sair, com maior progresso primeiro. */
 export const proximasConquistas = (catalogo = []) => catalogo.filter((c) => !c.desbloqueada).sort(porProgressoDesc)
 
-/** Mini badges do resumo: recentes primeiro, completando com as bloqueadas mais próximas. */
-export const miniaturasDoResumo = (catalogo = [], quantidade = 12) =>
-  [...desbloqueadasRecentes(catalogo), ...proximasConquistas(catalogo)].slice(0, quantidade)
-
 export const STATUS_FILTRO = [
   { valor: 'TODAS', rotulo: 'Todas' },
-  { valor: 'DESBLOQUEADAS', rotulo: 'Desbloqueadas' },
-  { valor: 'BLOQUEADAS', rotulo: 'Bloqueadas' },
+  { valor: 'DESBLOQUEADAS', rotulo: 'Suas' },
+  { valor: 'BLOQUEADAS', rotulo: 'Faltam' },
 ]
 
 const semAcento = (texto) =>
@@ -82,10 +78,10 @@ export const formatarData = (iso) => (iso ? formatadorData.format(new Date(iso))
 
 /** Frase curta do que falta (ou de quando foi desbloqueada) para o cartão da conquista. */
 export const subtituloDaConquista = (conquista) => {
-  if (conquista.desbloqueada) return `Desbloqueada em ${formatarData(conquista.desbloqueadaEm)}`
+  if (conquista.desbloqueada) return `Sua desde ${formatarData(conquista.desbloqueadaEm)}`
   const { progresso } = conquista
   if (progresso?.alvo) return `${Number(progresso.atual)} de ${Number(progresso.alvo)}`
-  return 'Bloqueada'
+  return 'Falta conseguir'
 }
 
 const formatadorDataHora = new Intl.DateTimeFormat('pt-BR', {
@@ -151,16 +147,4 @@ export const calendarioDeAtividade = (atividade, hoje = hojeEmSaoPaulo(), streak
   const semanas = []
   for (let i = 0; i < grade.length; i += 7) semanas.push(grade.slice(i, i + 7))
   return { semanas, ativos: celulas.filter((c) => c.ativo).length, dias }
-}
-/** Números do card de nível: XP da semana, % de conquistas, recorde do streak e progresso do desafio. */
-export const estatisticasDoNivel = (resumo, historico) => {
-  if (!resumo?.xp) return []
-  const { desbloqueadas = 0, total = 0 } = resumo.conquistas ?? {}
-  const recorde = resumo.streak?.recorde ?? 0
-  return [
-    { rotulo: 'XP na semana', valor: historico ? `+${historico.totalXp}` : '—' },
-    { rotulo: 'Conquistas', valor: `${total ? Math.round((desbloqueadas / total) * 100) : 0}%` },
-    { rotulo: 'Recorde', valor: `${recorde} ${recorde === 1 ? 'dia' : 'dias'}` },
-    { rotulo: 'Desafio do mês', valor: resumo.desafio ? `${Math.round(Number(resumo.desafio.progresso) || 0)}%` : '—' },
-  ]
 }

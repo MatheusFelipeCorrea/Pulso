@@ -9,8 +9,8 @@ export const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp']
 export const TITULO_LANCAMENTO_RAPIDO = 'Lançamentos rápidos'
 
 export const ROTULO_STATUS = {
-  PENDENTE: 'Aguardando confirmação',
-  CONFIRMADA: 'Registrado',
+  PENDENTE: 'Esperando você confirmar',
+  CONFIRMADA: 'Anotado',
   DESCARTADA: 'Descartado',
   DESFEITA: 'Desfeito',
 }
@@ -24,10 +24,10 @@ export const ROTULO_RECURSO = {
 }
 
 export const ROTULO_VEREDITO = {
-  CABE: 'Cabe no orçamento',
+  CABE: 'Cabe no mês',
   APERTADO: 'Cabe, mas fica apertado',
   NAO_CABE: 'Não cabe agora',
-  SEM_BASE: 'Sem dados suficientes',
+  SEM_BASE: 'Falta informação pra eu dizer',
 }
 
 export function mensagemDeErro(erro, padrao) {
@@ -35,7 +35,7 @@ export function mensagemDeErro(erro, padrao) {
   if (erro?.response?.status === 429) {
     return typeof mensagem === 'string' && mensagem.trim()
       ? mensagem
-      : 'Muitas mensagens seguidas. Aguarde um minuto e tente de novo.'
+      : 'Foi muita mensagem seguida. Espera um minuto e tenta de novo.'
   }
   return mensagem ?? padrao
 }
@@ -64,6 +64,18 @@ export function agruparConversas(conversas, agora = new Date()) {
     else grupos[3].itens.push(conversa)
   }
   return grupos.filter((g) => g.itens.length > 0)
+}
+
+const limpar = (texto) =>
+  String(texto ?? '')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .trim()
+    .toLowerCase()
+
+export const buscarConversas = (conversas, texto) => {
+  const busca = limpar(texto)
+  return busca ? conversas.filter((c) => limpar(c.titulo).includes(busca)) : conversas
 }
 
 export const horaDaMensagem = (iso) => {
@@ -101,8 +113,8 @@ export const resumoDaAcao = (acao, formatar) => {
 }
 
 export function validarFoto(arquivo) {
-  if (!arquivo) return 'Selecione uma foto do cupom.'
-  if (!TIPOS_FOTO.includes(arquivo.type)) return 'Formato inválido. Use JPG, PNG ou WEBP.'
-  if (arquivo.size > MAX_FOTO_BYTES) return 'A foto deve ter no máximo 5 MB.'
+  if (!arquivo) return 'Escolhe uma foto do cupom.'
+  if (!TIPOS_FOTO.includes(arquivo.type)) return 'Essa foto não serve. Usa JPG, PNG ou WEBP.'
+  if (arquivo.size > MAX_FOTO_BYTES) return 'A foto passa de 5 MB.'
   return null
 }

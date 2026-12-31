@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/services/notificationService.js', () => ({
+  AVISO_LIDO: 'pulso:notificacao-lida',
   contarNaoLidas: vi.fn(),
   listarNotificacoes: vi.fn(),
 }))

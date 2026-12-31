@@ -62,7 +62,7 @@ function Conteudo({ onMudouDados }) {
       chat={{ ...chat, enviar: aoEnviar, enviarCupom: aoEnviarCupom }}
       onMudouDados={onMudouDados}
       apenasUltimaTroca
-      placeholder='Ex.: gastei 45 no almoço'
+      placeholder="Gastei 45 no almoço"
     />
   )
 }
@@ -76,7 +76,7 @@ export function QuickAddModal({ isOpen, onClose, onMudouDados }) {
       className="chat-quick"
       capa={{
         titulo: 'Lançamento rápido',
-        texto: 'Escreva como falaria: gastei 45 no almoço. Você confere antes de registrar.',
+        texto: 'Conta como você falaria. Eu só gravo depois que você confirmar.',
         cor: 'roxo',
         desenho: <Pulsinho humor="feliz" tamanho={130} />,
       }}

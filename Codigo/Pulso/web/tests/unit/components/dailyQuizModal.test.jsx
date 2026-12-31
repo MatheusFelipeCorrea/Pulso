@@ -71,11 +71,11 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
     abrir()
     expect(await screen.findByText('Pergunta 1 de 7')).toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: 'Quiz do dia' })).toBeInTheDocument()
-    expect(screen.getByText('+XP')).toBeInTheDocument()
+    expect(screen.getByText('Cada acerto vale XP.')).toBeInTheDocument()
     expect(screen.getByRole('radiogroup')).toBeInTheDocument()
     expect(screen.getAllByRole('radio')).toHaveLength(4)
     expect(screen.getByRole('progressbar', { name: '' })).toHaveAttribute('aria-valuemax', '7')
-    expect(screen.getByRole('button', { name: 'Confirmar resposta' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Conferir' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Pular pergunta' })).toBeEnabled()
   })
 
@@ -83,10 +83,10 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
     const user = userEvent.setup()
     abrir()
     await user.click(await screen.findByRole('radio', { name: /Alt C1/ }))
-    await user.click(screen.getByRole('button', { name: 'Confirmar resposta' }))
+    await user.click(screen.getByRole('button', { name: 'Conferir' }))
 
     expect(responderQuiz).toHaveBeenCalledWith({ ordem: 1, escolha: 2 })
-    expect(await screen.findByText('Correto!')).toBeInTheDocument()
+    expect(await screen.findByText('Isso aí!')).toBeInTheDocument()
     expect(screen.getByText('Porque sim.')).toBeInTheDocument()
     expect(await screen.findByText(/^\+5 XP$/)).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /Alt C1/ })).toHaveClass('pulso-quiz__alternativa--certa')
@@ -105,7 +105,7 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
     const user = userEvent.setup()
     abrir()
     await user.click(await screen.findByRole('radio', { name: /Alt A1/ }))
-    await user.click(screen.getByRole('button', { name: 'Confirmar resposta' }))
+    await user.click(screen.getByRole('button', { name: 'Conferir' }))
 
     expect(await screen.findByText('Quase!')).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /Alt A1/ })).toHaveClass('pulso-quiz__alternativa--errada')
@@ -135,7 +135,7 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
     const user = userEvent.setup()
     abrir()
     await user.click(await screen.findByRole('radio', { name: /Alt C1/ }))
-    await user.click(screen.getByRole('button', { name: 'Confirmar resposta' }))
+    await user.click(screen.getByRole('button', { name: 'Conferir' }))
     await user.click(await screen.findByRole('button', { name: /Próxima pergunta/ }))
 
     expect(await screen.findByText('Pergunta 2 de 7')).toBeInTheDocument()
@@ -190,13 +190,13 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
     const user = userEvent.setup()
     abrir()
     await user.click(await screen.findByRole('radio', { name: /Alt C7/ }))
-    await user.click(screen.getByRole('button', { name: 'Confirmar resposta' }))
+    await user.click(screen.getByRole('button', { name: 'Conferir' }))
     await user.click(await screen.findByRole('button', { name: 'Ver resultado' }))
 
-    expect(await screen.findByText('Quiz concluído!')).toBeInTheDocument()
+    expect(await screen.findByText('Terminou!')).toBeInTheDocument()
     expect(screen.getByText('Você acertou 5 de 7')).toBeInTheDocument()
     expect(screen.getByLabelText('45 de XP ganhos')).toBeInTheDocument()
-    expect(screen.getByText('Você subiu para Bronze II!')).toBeInTheDocument()
+    expect(screen.getByText('Você subiu pra Bronze II!')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Elo Bronze II' })).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Progresso no elo' })).toHaveAttribute('aria-valuenow', '40')
     expect(screen.getByText(/Próximo: Bronze I/)).toBeInTheDocument()
@@ -207,7 +207,7 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
       quizBase({ status: 'CONCLUIDO', resultado: { ...RESULTADO, perfeito: true, subiuDeElo: false } })
     )
     abrir()
-    expect(await screen.findByText('Quiz perfeito!')).toBeInTheDocument()
+    expect(await screen.findByText('Acertou tudo!')).toBeInTheDocument()
     expect(screen.queryByRole('radiogroup')).toBeNull()
     expect(responderQuiz).not.toHaveBeenCalled()
   })
@@ -217,23 +217,23 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
     const user = userEvent.setup()
     abrir()
     await user.click(await screen.findByRole('radio', { name: /Alt C1/ }))
-    await user.click(screen.getByRole('button', { name: 'Confirmar resposta' }))
+    await user.click(screen.getByRole('button', { name: 'Conferir' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Não deu para enviar')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não consegui mandar')
     expect(screen.getByRole('radio', { name: /Alt C1/ })).toBeChecked()
 
-    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
     expect(responderQuiz).toHaveBeenCalledTimes(2)
     expect(responderQuiz).toHaveBeenLastCalledWith({ ordem: 1, escolha: 2 })
-    expect(await screen.findByText('Correto!')).toBeInTheDocument()
+    expect(await screen.findByText('Isso aí!')).toBeInTheDocument()
   })
 
   it('erro ao carregar mostra a mensagem e tenta de novo', async () => {
     obterQuizDeHoje.mockRejectedValueOnce(Object.assign(new Error('x'), { response: { status: 500 } }))
     const user = userEvent.setup()
     abrir()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o quiz.')
-    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não consegui abrir o quiz.')
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
     expect(await screen.findByText('Pergunta 1 de 7')).toBeInTheDocument()
   })
 
@@ -241,7 +241,7 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
     obterQuizDeHoje.mockRejectedValue({ response: { status: 403, data: { message: 'A gamificação está desligada.' } } })
     abrir()
     expect(await screen.findByRole('alert')).toHaveTextContent('A gamificação está desligada.')
-    expect(screen.queryByRole('button', { name: 'Tentar novamente' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull()
   })
 
   it('409 (já respondida em outra aba) recarrega o quiz', async () => {
@@ -261,7 +261,7 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
     const user = userEvent.setup()
     abrir()
     await user.click(await screen.findByRole('radio', { name: /Alt C1/ }))
-    await user.click(screen.getByRole('button', { name: 'Confirmar resposta' }))
+    await user.click(screen.getByRole('button', { name: 'Conferir' }))
     expect(await screen.findByText('Pergunta 2 de 7')).toBeInTheDocument()
   })
 
@@ -278,7 +278,7 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
       fireEvent.keyDown(dialogo, { key: 'c' })
       fireEvent.keyDown(dialogo, { key: 'Enter' })
 
-      expect(await screen.findByText('Correto!')).toBeInTheDocument()
+      expect(await screen.findByText('Isso aí!')).toBeInTheDocument()
       expect(responderQuiz).toHaveBeenCalledWith({ ordem: 1, escolha: 2 })
 
       fireEvent.keyDown(dialogo, { key: 'Enter' })
@@ -300,7 +300,7 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
       await screen.findByText('Pergunta 1 de 7')
       const dialogo = screen.getByRole('dialog')
       const pular = within(dialogo).getByRole('button', { name: 'Pular pergunta' })
-      const fechar = within(dialogo).getByRole('button', { name: 'Fechar quiz' })
+      const fechar = within(dialogo).getByRole('button', { name: 'Fechar' })
 
       await act(async () =>
         within(dialogo)
@@ -327,7 +327,7 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
       const user = userEvent.setup()
       abrir()
       await user.click(await screen.findByRole('radio', { name: /Alt A1/ }))
-      await user.click(screen.getByRole('button', { name: 'Confirmar resposta' }))
+      await user.click(screen.getByRole('button', { name: 'Conferir' }))
       await waitFor(() =>
         expect(document.querySelector('[aria-live="assertive"]')).toHaveTextContent(
           'Resposta incorreta. A certa era: Alt C1.'
@@ -335,10 +335,18 @@ describe('DailyQuizModal (PULSO-TASK-262)', () => {
       )
     })
 
+    it('Enter em cima de "Fechar" não responde a pergunta', async () => {
+      abrir()
+      await screen.findByText('Pergunta 1 de 7')
+      fireEvent.keyDown(screen.getByRole('dialog'), { key: '2' })
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Fechar' }), { key: 'Enter' })
+      expect(responderQuiz).not.toHaveBeenCalled()
+    })
+
     it('fechar pelo botão chama onClose', async () => {
       const user = userEvent.setup()
       const onClose = abrir()
-      await user.click(await screen.findByRole('button', { name: 'Fechar quiz' }))
+      await user.click(await screen.findByRole('button', { name: 'Fechar' }))
       expect(onClose).toHaveBeenCalled()
     })
   })

@@ -1371,3 +1371,19 @@ a.linha:hover {
   justify-content: center;
   gap: 10px;
 }
+
+section:has(> .titulo-parte) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* campo solto no fundo da página precisa de papel */
+.tela__acoes .ds-input-container {
+  background: var(--ds-color-card-bg);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.tela__acoes .voltar {
+  justify-content: center;
+}

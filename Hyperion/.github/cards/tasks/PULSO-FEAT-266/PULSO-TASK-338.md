@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-338"
 title: "Notificações"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null
@@ -32,9 +32,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] Marcar como lida em tempo real nas duas pontas
-- [ ] Claro e escuro, de 390px a 1440px, sem rolagem lateral
-- [ ] Funciona só com o teclado e com leitor de tela
+- [x] Marcar como lida em tempo real nas duas pontas
+- [x] Claro e escuro, de 390px a 1440px, sem rolagem lateral
+- [x] Funciona só com o teclado e com leitor de tela
 
 ## 🔗 Depende de
 
@@ -45,6 +45,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Página por dia, ação de cada aviso e leitura em tempo real
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada

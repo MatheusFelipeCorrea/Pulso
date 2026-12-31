@@ -21,7 +21,7 @@ describe('PasswordModal', () => {
   it('só habilita o envio com todos os requisitos e a confirmação', async () => {
     const user = userEvent.setup()
     renderModal({ temSenha: true })
-    const botao = screen.getByRole('button', { name: 'Alterar senha' })
+    const botao = screen.getByRole('button', { name: 'Trocar senha' })
 
     await user.type(screen.getByLabelText('Senha atual'), 'Antiga@123')
     await user.type(screen.getByLabelText('Nova senha'), 'Nova@1234')
@@ -41,7 +41,7 @@ describe('PasswordModal', () => {
     renderModal({ temSenha: false })
 
     expect(screen.queryByLabelText('Senha atual')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Definir senha' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Criar senha' })).toBeDisabled()
   })
 })
 

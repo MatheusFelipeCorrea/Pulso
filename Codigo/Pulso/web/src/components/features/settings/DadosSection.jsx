@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BarChart3, Download, TriangleAlert } from 'lucide-react'
+import { BarChart3, Download } from 'lucide-react'
+import { DangerZone } from '@/components/features/profile/DangerZone.jsx'
+import { useCarregar } from '@/hooks/useCarregar.js'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
 import { useToast } from '@/design-system/components'
 import * as perfilService from '@/services/perfilService.js'
-import { Grupo, Linha } from './ui.jsx'
+import { Espera, Grupo, Linha } from './ui.jsx'
 
 export function DadosSection() {
   const toast = useToast()
+  const { dados: perfil, erro, carregar } = useCarregar(perfilService.obterPerfil, 'Não consegui abrir seus dados.')
   const [baixando, setBaixando] = useState(false)
 
   const baixar = async () => {
@@ -19,36 +22,40 @@ export function DadosSection() {
       link.download = 'meus-dados-pulso.json'
       link.click()
       URL.revokeObjectURL(url)
-      toast.success('Arquivo gerado.')
+      toast.success('Tá na sua pasta de downloads')
     } catch {
       // a resposta de erro vem como Blob: a mensagem da API não é legível aqui
-      toast.error('Não foi possível gerar o arquivo. Aguarde um minuto e tente de novo.')
+      toast.error('Não consegui montar o arquivo. Espera um minuto e tenta de novo.')
     } finally {
       setBaixando(false)
     }
   }
 
   return (
-    <div className="cfg-stack">
-      <Grupo titulo="Cópia">
-        <Linha icone={Download} titulo="Baixar meus dados" descricao="Um arquivo JSON com tudo que o Pulso guarda sobre você, sem senhas.">
-          <Button variant="outline" size="sm" loading={baixando} onClick={baixar}>
+    <>
+      <Grupo titulo="Levar com você">
+        <Linha
+          icone={Download}
+          cor="azul"
+          titulo="Baixar tudo"
+          descricao="Um arquivo com tudo que eu guardo sobre você, sem senhas."
+        >
+          <Button variant="secondary" size="sm" loading={baixando} onClick={baixar}>
             Baixar
           </Button>
         </Linha>
-        <Linha icone={BarChart3} titulo="Relatórios" descricao="Para planilha ou PDF, com o período que você escolher.">
-          <Link to="/reports" className="profile-link">
+        <Linha
+          icone={BarChart3}
+          cor="roxo"
+          titulo="Relatórios"
+          descricao="Em planilha ou PDF, no período que você quiser."
+        >
+          <Link to="/reports" className="link-tela">
             Abrir relatórios
           </Link>
         </Linha>
       </Grupo>
-      <Grupo titulo="Exclusão">
-        <Linha icone={TriangleAlert} titulo="Excluir minha conta" descricao="Definitivo. Fica na zona de perigo do seu perfil.">
-          <Link to="/profile" className="profile-link cfg-link--perigo">
-            Ir para o perfil
-          </Link>
-        </Linha>
-      </Grupo>
-    </div>
+      {perfil ? <DangerZone perfil={perfil} /> : <Espera erro={erro} onRetry={carregar} />}
+    </>
   )
 }

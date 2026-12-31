@@ -2,13 +2,13 @@ import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Gamepad2, Medal, Trophy } from 'lucide-react'
 import { Toggle } from '@/design-system/components/forms/Toggle/Toggle.jsx'
-import { Spinner, useToast } from '@/design-system/components'
+import { useToast } from '@/design-system/components'
 import { GamificationToggle } from '@/components/features/gamification/GamificationToggle.jsx'
 import { useCarregar } from '@/hooks/useCarregar.js'
 import * as gamificationService from '@/services/gamificationService.js'
 import * as perfilService from '@/services/perfilService.js'
 import { mensagemDeErro } from '@/utils/modoUso.js'
-import { Aviso, Grupo, Linha } from './ui.jsx'
+import { Espera, Grupo, Linha } from './ui.jsx'
 
 export function GamificacaoSection() {
   const toast = useToast()
@@ -19,10 +19,10 @@ export function GamificacaoSection() {
     ])
     return { ativa: modulo.ativa, participaRanking: preferencias.participaRanking }
   }, [])
-  const { dados, setDados, erro, carregar } = useCarregar(buscar, 'Não foi possível carregar a gamificação.')
+  const { dados, setDados, erro, carregar } = useCarregar(buscar, 'Não consegui abrir o jogo.')
   const [salvando, setSalvando] = useState(false)
 
-  if (!dados) return erro ? <Aviso erro={erro} onRetry={carregar} /> : <Spinner />
+  if (!dados) return <Espera erro={erro} onRetry={carregar} />
 
   const salvar = async (acao, mudanca) => {
     setSalvando(true)
@@ -37,9 +37,14 @@ export function GamificacaoSection() {
   }
 
   return (
-    <div className="cfg-stack">
-      <Grupo titulo="Módulo">
-        <Linha icone={Gamepad2} titulo="Streak, elos e conquistas" descricao="Desligar não apaga o progresso; só o streak recomeça.">
+    <>
+      <Grupo titulo="Jogar">
+        <Linha
+          icone={Gamepad2}
+          cor="laranja"
+          titulo="Sequência, elos e conquistas"
+          descricao="Desligar não apaga o que você ganhou. Só a sequência recomeça."
+        >
           <GamificationToggle
             ativa={dados.ativa}
             disabled={salvando}
@@ -47,14 +52,15 @@ export function GamificacaoSection() {
           />
         </Linha>
       </Grupo>
-      <Grupo titulo="Ranking Brasil">
+      <Grupo titulo="Ranking">
         <Linha
           icone={Medal}
+          cor="roxo"
           titulo="Aparecer no ranking"
           descricao={
             dados.ativa
-              ? 'Outras pessoas veem seu primeiro nome, a inicial do sobrenome, o XP e o elo.'
-              : 'Com a gamificação desligada você já está fora do ranking.'
+              ? 'Os outros veem seu primeiro nome, a letra do sobrenome, o XP e o elo.'
+              : 'Com o jogo desligado você já tá fora do ranking.'
           }
         >
           <Toggle
@@ -68,10 +74,10 @@ export function GamificacaoSection() {
         </Linha>
       </Grupo>
       {dados.ativa ? (
-        <Link to="/achievements" className="profile-link cfg-link">
-          <Trophy size={16} aria-hidden /> Ver minha gamificação
+        <Link to="/achievements" className="link-tela">
+          <Trophy size={18} aria-hidden /> Ver minhas conquistas
         </Link>
       ) : null}
-    </div>
+    </>
   )
 }

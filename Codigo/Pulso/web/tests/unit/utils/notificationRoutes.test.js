@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NOTIFICATION_TYPES } from '@/components/features/dashboard/NotificationPanel/notificationConfig.js'
+import { NOTIFICATION_TYPES } from '@/components/features/notifications/avisos.js'
 import { resolveNotificationRoute } from '@/utils/notificationRoutes.js'
 
 describe('resolveNotificationRoute', () => {

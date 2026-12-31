@@ -115,7 +115,7 @@ describe('ChatbotPage', () => {
       resposta: mensagem('m2', 'assistant', 'Seu saldo total é R$ 1.500,50.', { tipo: 'resposta' }, { conversaId: 'c2' }),
     })
     renderPagina()
-    expect(await screen.findByRole('heading', { name: 'Como posso ajudar?' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'O que você quer saber?' })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Ver saldo' }))
 
@@ -144,7 +144,7 @@ describe('ChatbotPage', () => {
 
   it('preenche a caixa com a pergunta da URL sem enviar', async () => {
     renderPagina('/chatbot?pergunta=Me%20indique%20conte%C3%BAdos')
-    await screen.findByRole('heading', { name: 'Como posso ajudar?' })
+    await screen.findByRole('heading', { name: 'O que você quer saber?' })
     expect(caixa()).toHaveValue('Me indique conteúdos')
     expect(chatbotService.enviarMensagem).not.toHaveBeenCalled()
   })
@@ -215,7 +215,7 @@ describe('ChatbotPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Meu saldo' }))
     await userEvent.click(screen.getByRole('button', { name: 'Excluir conversa Meu saldo' }))
     await userEvent.click(screen.getByRole('button', { name: 'Excluir' }))
-    expect(await screen.findByRole('heading', { name: 'Como posso ajudar?' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'O que você quer saber?' })).toBeInTheDocument()
     expect(caixa()).toBeEnabled()
   })
 
@@ -227,16 +227,16 @@ describe('ChatbotPage', () => {
     await screen.findByText('Sumiu')
     await userEvent.click(screen.getByRole('button', { name: 'Excluir conversa Meu saldo' }))
     await userEvent.click(screen.getByRole('button', { name: 'Excluir' }))
-    expect(await screen.findByRole('heading', { name: 'Como posso ajudar?' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'O que você quer saber?' })).toBeInTheDocument()
     expect(caixa()).toBeEnabled()
   })
 
   it('devolve o texto à caixa e avisa quando o envio falha', async () => {
     chatbotService.enviarMensagem.mockRejectedValue({ response: { status: 429 } })
     renderPagina()
-    await screen.findByRole('heading', { name: 'Como posso ajudar?' })
+    await screen.findByRole('heading', { name: 'O que você quer saber?' })
     await userEvent.type(caixa(), 'oi{Enter}')
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/Aguarde um minuto/)))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/Espera um minuto/)))
     expect(caixa()).toHaveValue('oi')
   })
 
@@ -262,23 +262,23 @@ describe('ChatbotPage', () => {
     })
 
     renderPagina()
-    await screen.findByRole('heading', { name: 'Como posso ajudar?' })
+    await screen.findByRole('heading', { name: 'O que você quer saber?' })
     await userEvent.type(caixa(), 'gastei 45 no almoço{Enter}')
 
-    expect(await screen.findByText('Aguardando confirmação')).toBeInTheDocument()
+    expect(await screen.findByText('Esperando você confirmar')).toBeInTheDocument()
     expect(screen.getByText('Almoço')).toBeInTheDocument()
     expect(chatbotService.confirmarLancamentos).not.toHaveBeenCalled()
 
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
     // o cliente manda só os ids, nunca valores
     expect(chatbotService.confirmarLancamentos).toHaveBeenCalledWith({ conversaId: 'c1', mensagemId: 'm2', previaIds: undefined })
-    expect(await screen.findByText('Registrado')).toBeInTheDocument()
-    expect(toast.success).toHaveBeenCalledWith('Lançamento registrado!')
+    expect(await screen.findByText('Anotado')).toBeInTheDocument()
+    expect(toast.success).toHaveBeenCalledWith('Anotado')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Desfazer lançamento' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }))
     expect(chatbotService.desfazerLancamentos).toHaveBeenCalledWith({ conversaId: 'c1', mensagemId: 'm2' })
     expect(await screen.findByText('Desfeito')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Desfazer lançamento' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Desfazer' })).not.toBeInTheDocument()
   })
 
   it('descartar a prévia não grava nada', async () => {
@@ -292,7 +292,7 @@ describe('ChatbotPage', () => {
       mensagem: { ...lancamentos, metadados: { tipo: 'lancamentos', previas: [previa({ status: 'DESCARTADA' })] } },
     })
     renderPagina()
-    await screen.findByRole('heading', { name: 'Como posso ajudar?' })
+    await screen.findByRole('heading', { name: 'O que você quer saber?' })
     await userEvent.type(caixa(), 'gastei 45{Enter}')
     await userEvent.click(await screen.findByRole('button', { name: 'Descartar' }))
     expect(await screen.findByText('Descartado')).toBeInTheDocument()
@@ -315,11 +315,11 @@ describe('ChatbotPage', () => {
       mensagem: { ...lancamentos, metadados: { tipo: 'lancamentos', previas: [previa({ status: 'CONFIRMADA' }), previa({ id: 'p2', status: 'PENDENTE' })] } },
     })
     renderPagina()
-    await screen.findByRole('heading', { name: 'Como posso ajudar?' })
+    await screen.findByRole('heading', { name: 'O que você quer saber?' })
     await userEvent.type(caixa(), 'almoço 45; uber 20{Enter}')
-    await userEvent.click(await screen.findByRole('button', { name: 'Confirmar 2 lançamentos' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Confirmar 2' }))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Data futura'))
-    expect(toast.success).toHaveBeenCalledWith('Lançamento registrado!')
+    expect(toast.success).toHaveBeenCalledWith('Anotado')
   })
 
   it('confirma um aporte proposto pelo assistente', async () => {
@@ -336,12 +336,12 @@ describe('ChatbotPage', () => {
       mensagem: { ...aporte, metadados: { tipo: 'aporte', acao: { ...aporte.metadados.acao, status: 'CONFIRMADA' } } },
     })
     renderPagina()
-    await screen.findByRole('heading', { name: 'Como posso ajudar?' })
+    await screen.findByRole('heading', { name: 'O que você quer saber?' })
     await userEvent.type(caixa(), 'guardar 200 na viagem{Enter}')
     expect(await screen.findByText(/Guardar/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
     expect(chatbotService.confirmarAcao).toHaveBeenCalledWith({ conversaId: 'c1', mensagemId: 'm2' })
-    expect(await screen.findByText('Registrado')).toBeInTheDocument()
+    expect(await screen.findByText('Anotado')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ver metas' })).toHaveAttribute('href', '/goals')
   })
 
@@ -356,7 +356,7 @@ describe('ChatbotPage', () => {
       mensagem: { ...proposta, metadados: { tipo: 'lembrete', acao: { ...proposta.metadados.acao, status: 'CONFIRMADA' } } },
     })
     renderPagina()
-    await screen.findByRole('heading', { name: 'Como posso ajudar?' })
+    await screen.findByRole('heading', { name: 'O que você quer saber?' })
     await userEvent.type(caixa(), 'luz{Enter}')
 
     const cartao = await screen.findByLabelText('Ação sugerida')
@@ -365,7 +365,7 @@ describe('ChatbotPage', () => {
 
     await userEvent.click(within(cartao).getByRole('button', { name: 'Confirmar' }))
     expect(chatbotService.confirmarAcao).toHaveBeenCalledWith({ conversaId: 'c1', mensagemId: 'm2' })
-    expect(await screen.findByText('Registrado')).toBeInTheDocument()
+    expect(await screen.findByText('Anotado')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ver calendário' })).toHaveAttribute('href', '/calendar')
   })
 
@@ -393,7 +393,7 @@ describe('ChatbotPage', () => {
     await act(async () =>
       um.resolver({ mensagem: { ...primeira, metadados: { tipo: 'lembrete', acao: { ...primeira.metadados.acao, status: 'CONFIRMADA' } } } })
     )
-    expect(await screen.findAllByText('Registrado')).toHaveLength(2)
+    expect(await screen.findAllByText('Anotado')).toHaveLength(2)
   })
 
   it('mostra o texto das prévias sem interpretar Markdown', async () => {
@@ -427,7 +427,7 @@ describe('ChatbotPage', () => {
     renderPagina()
     await userEvent.click(await screen.findByRole('button', { name: 'Meu saldo' }))
     const cartao = await screen.findByLabelText('Simulação de compra')
-    expect(cartao).toHaveTextContent('Sem dados suficientes')
+    expect(cartao).toHaveTextContent('Falta informação pra eu dizer')
     expect(within(cartao).queryByText('Sobra mensal')).not.toBeInTheDocument()
     expect(within(cartao).queryByText('Total')).not.toBeInTheDocument()
   })
@@ -456,21 +456,21 @@ describe('ChatbotPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Meu saldo' }))
 
     expect(await screen.findByLabelText('Dívidas em aberto')).toHaveTextContent('João')
-    expect(screen.getByLabelText('Simulação de compra')).toHaveTextContent('Cabe no orçamento')
+    expect(screen.getByLabelText('Simulação de compra')).toHaveTextContent('Cabe no mês')
     const video = screen.getByRole('link', { name: /Como montar um orçamento/ })
     expect(video).toHaveAttribute('target', '_blank')
     expect(video).toHaveAttribute('rel', expect.stringContaining('noopener'))
     expect(screen.getByRole('link', { name: /Buscar no YouTube/ })).toHaveAttribute('href', expect.stringContaining('youtube.com/results'))
   })
 
-  it('selo "Modo limitado" quando a IA está fora do ar', async () => {
+  it('avisa que respondeu no modo simples quando a IA está fora do ar', async () => {
     chatbotService.listarMensagens.mockResolvedValue({
       conversa: conversa('c1', 'Meu saldo'),
       mensagens: [mensagem('m2', 'assistant', 'Seu saldo total é R$ 1.500,50.', { tipo: 'resposta', limitado: true })],
     })
     renderPagina()
     await userEvent.click(await screen.findByRole('button', { name: 'Meu saldo' }))
-    expect(await screen.findByText('Modo limitado')).toBeInTheDocument()
+    expect(await screen.findByText(/modo simples/)).toBeInTheDocument()
   })
 
   it('renderiza o texto do assistente como texto puro (sem HTML)', async () => {
@@ -491,7 +491,7 @@ describe('ChatbotPage', () => {
     expect(chatbotService.excluirConversa).not.toHaveBeenCalled()
     await userEvent.click(screen.getByRole('button', { name: 'Excluir' }))
     expect(chatbotService.excluirConversa).toHaveBeenCalledWith('c1')
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Conversa excluída.'))
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Conversa excluída'))
     expect(screen.queryByRole('button', { name: 'Excluir conversa Meu saldo' })).not.toBeInTheDocument()
   })
 
@@ -499,7 +499,7 @@ describe('ChatbotPage', () => {
     chatbotService.renomearConversa.mockResolvedValue(conversa('c1', 'Orçamento de janeiro'))
     renderPagina()
     await userEvent.click(await screen.findByRole('button', { name: 'Renomear conversa Meu saldo' }))
-    const campo = screen.getByLabelText('Título')
+    const campo = screen.getByLabelText('Nome da conversa')
     await userEvent.clear(campo)
     await userEvent.type(campo, 'Orçamento de janeiro')
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
@@ -511,7 +511,7 @@ describe('ChatbotPage', () => {
     const resposta = mensagem('m2', 'assistant', 'Li o cupom: Despesa de R$ 87,90.', { tipo: 'lancamentos', previas: [previa({ valor: 87.9 })] })
     chatbotService.enviarCupom.mockResolvedValue({ conversa: conversa('c1', 'Cupom fiscal'), mensagemUsuario: mensagem('m1', 'user', '📷 Enviei a foto de um cupom'), resposta })
     const { container } = renderPagina()
-    await screen.findByRole('heading', { name: 'Como posso ajudar?' })
+    await screen.findByRole('heading', { name: 'O que você quer saber?' })
     const entrada = container.querySelector('input[type="file"]')
 
     await userEvent.upload(entrada, new File(['x'], 'cupom.png', { type: 'image/png' }), { applyAccept: false })
@@ -520,7 +520,7 @@ describe('ChatbotPage', () => {
 
     await userEvent.upload(entrada, new File(['x'], 'cupom.pdf', { type: 'application/pdf' }), { applyAccept: false })
     expect(chatbotService.enviarCupom).toHaveBeenCalledTimes(1)
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/Formato inválido/)))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/não serve/)))
   })
 
   it('avisa quando o histórico não abre', async () => {

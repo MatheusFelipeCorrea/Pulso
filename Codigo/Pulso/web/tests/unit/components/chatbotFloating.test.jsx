@@ -165,7 +165,7 @@ describe('QuickAddModal', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Confirmar' }))
     await waitFor(() => expect(onMudouDados).toHaveBeenCalledTimes(1))
-    expect(toast.success).toHaveBeenCalledWith('Lançamento registrado!')
+    expect(toast.success).toHaveBeenCalledWith('Anotado')
   })
 
   it('reaproveita a conversa de lançamentos rápidos que já existe', async () => {

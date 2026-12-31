@@ -72,7 +72,11 @@ export function Sidebar({ mobile = false, onClose, sidebarState }) {
             onClick={toggleCollapse}
             aria-label={collapsed ? 'Expandir menu' : undefined}
           >
-            {collapsed ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+            {collapsed ? (
+              <PanelLeftOpen size={18} aria-hidden="true" />
+            ) : (
+              <PanelLeftClose size={18} aria-hidden="true" />
+            )}
             {collapsed ? null : 'Recolher menu'}
           </button>
         </div>

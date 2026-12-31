@@ -1,16 +1,16 @@
-import { ArrowDownCircle, ArrowUpCircle, Check, Undo2, X } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Check, Undo2 } from 'lucide-react'
+import { format, parseISO } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
+import { Linha } from '@/components/tela/Linha.jsx'
 import { Button } from '@/design-system/components/buttons/Button/Button.jsx'
-import { Badge } from '@/design-system/components/data-display/Badge/Badge.jsx'
+import { Tile } from '@/design-system/components/data-display/Tile/Tile.jsx'
 import { formatCurrency } from '@/design-system/utils/formatCurrency.js'
 import { previasPendentes, ROTULO_RECURSO, ROTULO_STATUS } from '@/utils/chatbotUtils.js'
-
-const VARIANTE_STATUS = { PENDENTE: 'warning', CONFIRMADA: 'success', DESCARTADA: 'neutral', DESFEITA: 'neutral' }
-
-const dataBr = (iso) => String(iso ?? '').split('-').reverse().join('/')
+import { Situacao } from './Situacao.jsx'
 
 /**
- * Prévia de lançamento(s) rápido(s): nada é gravado até o usuário confirmar (RN-180).
- * Os valores exibidos vêm do servidor; esta tela só manda "confirmar", nunca os números.
+ * Prévia do que vai ser anotado: nada é gravado até a pessoa confirmar (RN-180).
+ * Os valores vêm do servidor; a tela só manda "confirmar", nunca os números.
  */
 export function TransactionPreviewCard({ mensagem, ocupado, desfazivel, onConfirmar, onDescartar, onDesfazer }) {
   const previas = mensagem.metadados?.previas ?? []
@@ -18,59 +18,68 @@ export function TransactionPreviewCard({ mensagem, ocupado, desfazivel, onConfir
   const podeConfirmar = pendentes.some((p) => !p.aviso || p.categoriaNome)
 
   return (
-    <div className="chat-card" aria-label="Prévia de lançamento">
-      <ul className="chat-preview__list">
-        {previas.map((previa) => (
-          <li key={previa.id} className={`chat-preview__item chat-preview__item--${previa.status.toLowerCase()}`}>
-            <span
-              className={`chat-preview__icon chat-preview__icon--${previa.tipo === 'RECEITA' ? 'in' : 'out'}`}
-              aria-hidden
-            >
-              {previa.tipo === 'RECEITA' ? <ArrowUpCircle size={20} /> : <ArrowDownCircle size={20} />}
-            </span>
-            <div className="chat-preview__info">
-              <strong className="chat-preview__desc">{previa.descricao}</strong>
-              <span className="chat-muted">
-                {previa.categoriaNome ?? 'Sem categoria'} · {ROTULO_RECURSO[previa.recurso] ?? previa.recurso} ·{' '}
-                {dataBr(previa.data)}
-              </span>
-              {previa.aviso ? <span className="chat-preview__warn">{previa.aviso}</span> : null}
-            </div>
-            <div className="chat-preview__side">
-              <strong className={previa.tipo === 'RECEITA' ? 'chat-value--in' : 'chat-value--out'}>
-                {previa.tipo === 'RECEITA' ? '+' : '-'} {formatCurrency(previa.valor)}
-              </strong>
-              <Badge variant={VARIANTE_STATUS[previa.status] ?? 'neutral'} size="sm">
-                {ROTULO_STATUS[previa.status] ?? previa.status}
-              </Badge>
-            </div>
-          </li>
-        ))}
+    <div className="chat-cartao" role="group" aria-label="Prévia de lançamento">
+      <ul>
+        {previas.map((previa) => {
+          const entra = previa.tipo === 'RECEITA'
+          const fora = previa.status === 'DESCARTADA' || previa.status === 'DESFEITA'
+          return (
+            <Linha
+              key={previa.id}
+              as="li"
+              className={fora ? 'chat-fora' : undefined}
+              icone={
+                <Tile cor={entra ? 'verde' : 'rosa'}>
+                  {entra ? <ArrowUpRight size={19} /> : <ArrowDownLeft size={19} />}
+                </Tile>
+              }
+              nome={previa.descricao}
+              apoio={
+                <>
+                  {[
+                    previa.categoriaNome ?? 'Sem categoria',
+                    ROTULO_RECURSO[previa.recurso] ?? previa.recurso,
+                    previa.data && format(parseISO(previa.data), "d 'de' MMMM", { locale: ptBR }),
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                  {previa.aviso ? <span className="chat-aviso">{previa.aviso}</span> : null}
+                  <Situacao status={previa.status}>{ROTULO_STATUS[previa.status] ?? previa.status}</Situacao>
+                </>
+              }
+              valor={`${entra ? '+' : '-'} ${formatCurrency(previa.valor)}`}
+              tom={entra ? 'entrou' : undefined}
+            />
+          )
+        })}
       </ul>
-
-      {pendentes.length > 0 ? (
-        <div className="chat-card__actions">
+      {pendentes.length ? (
+        <div className="chat-cartao__acoes">
           <Button
-            size="sm"
-            leftIcon={<Check size={16} />}
+            leftIcon={<Check size={18} />}
             onClick={() => onConfirmar(mensagem)}
             loading={ocupado}
             disabled={!podeConfirmar}
           >
-            {pendentes.length > 1 ? `Confirmar ${pendentes.length} lançamentos` : 'Confirmar'}
+            {pendentes.length > 1 ? `Confirmar ${pendentes.length}` : 'Confirmar'}
           </Button>
-          <Button size="sm" variant="outline" leftIcon={<X size={16} />} onClick={() => onDescartar(mensagem)} disabled={ocupado}>
+          <Button variant="outline" onClick={() => onDescartar(mensagem)} disabled={ocupado}>
             Descartar
           </Button>
         </div>
       ) : null}
-
       {desfazivel ? (
-        <div className="chat-card__actions">
-          <Button size="sm" variant="outline" leftIcon={<Undo2 size={16} />} onClick={() => onDesfazer(mensagem)} loading={ocupado}>
-            Desfazer lançamento
+        <div className="chat-cartao__acoes">
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<Undo2 size={17} />}
+            onClick={() => onDesfazer(mensagem)}
+            loading={ocupado}
+          >
+            Desfazer
           </Button>
-          <span className="chat-muted">Você pode desfazer em até 24 horas.</span>
+          <span className="ds-dica">Dá pra desfazer por 24 horas.</span>
         </div>
       ) : null}
     </div>

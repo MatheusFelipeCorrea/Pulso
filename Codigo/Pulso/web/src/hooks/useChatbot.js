@@ -72,7 +72,7 @@ export function useChatbot({ comLista = true } = {}) {
       const dados = await chatbotService.listarMensagens(id)
       if (minha === abertura.current) setMensagens(dados.mensagens ?? [])
     } catch (err) {
-      if (minha === abertura.current) setErro(mensagemDeErro(err, 'Não foi possível abrir esta conversa.'))
+      if (minha === abertura.current) setErro(mensagemDeErro(err, 'Não consegui abrir essa conversa.'))
     } finally {
       if (minha === abertura.current) setCarregandoMensagens(false)
     }
@@ -105,7 +105,7 @@ export function useChatbot({ comLista = true } = {}) {
   const enviar = useCallback(
     async (texto) => {
       const conteudo = String(texto ?? '').trim()
-      if (!conteudo) return { ok: false, erro: 'Escreva uma mensagem.' }
+      if (!conteudo) return { ok: false, erro: 'Escreve alguma coisa.' }
       const origem = abertura.current
       const temporaria = mensagemTemporaria(conteudo)
       setMensagens((atual) => [...atual, temporaria])
@@ -116,7 +116,7 @@ export function useChatbot({ comLista = true } = {}) {
         return { ok: true, resposta: dados.resposta }
       } catch (err) {
         setMensagens((atual) => atual.filter((m) => m.id !== temporaria.id))
-        return { ok: false, erro: mensagemDeErro(err, 'Não foi possível enviar a mensagem agora.') }
+        return { ok: false, erro: mensagemDeErro(err, 'Não consegui mandar agora.') }
       } finally {
         setEnviando(false)
       }
@@ -129,7 +129,7 @@ export function useChatbot({ comLista = true } = {}) {
       const invalido = validarFoto(arquivo)
       if (invalido) return { ok: false, erro: invalido }
       const origem = abertura.current
-      const temporaria = mensagemTemporaria('📷 Lendo o cupom…')
+      const temporaria = mensagemTemporaria('Lendo o cupom')
       setMensagens((atual) => [...atual, temporaria])
       setEnviando(true)
       try {
@@ -138,7 +138,7 @@ export function useChatbot({ comLista = true } = {}) {
         return { ok: true, resposta: dados.resposta }
       } catch (err) {
         setMensagens((atual) => atual.filter((m) => m.id !== temporaria.id))
-        return { ok: false, erro: mensagemDeErro(err, 'Não consegui ler esse cupom. Tente outra foto.') }
+        return { ok: false, erro: mensagemDeErro(err, 'Não consegui ler esse cupom. Tenta outra foto.') }
       } finally {
         setEnviando(false)
       }
@@ -172,39 +172,38 @@ export function useChatbot({ comLista = true } = {}) {
 
   const confirmarLancamentos = useCallback(
     (mensagem, previaIds) =>
-      executar(
-        mensagem,
-        (alvo) => chatbotService.confirmarLancamentos({ ...alvo, previaIds }),
-        'Não foi possível registrar os lançamentos.'
-      ),
+      executar(mensagem, (alvo) => chatbotService.confirmarLancamentos({ ...alvo, previaIds }), 'Não consegui anotar.'),
     [executar]
   )
 
   const desfazerLancamentos = useCallback(
-    (mensagem) => executar(mensagem, chatbotService.desfazerLancamentos, 'Não foi possível desfazer os lançamentos.'),
+    (mensagem) => executar(mensagem, chatbotService.desfazerLancamentos, 'Não consegui desfazer.'),
     [executar]
   )
 
   const confirmarAcao = useCallback(
-    (mensagem) => executar(mensagem, chatbotService.confirmarAcao, 'Não foi possível confirmar a ação.'),
+    (mensagem) => executar(mensagem, chatbotService.confirmarAcao, 'Não consegui confirmar.'),
     [executar]
   )
 
   const descartarPendentes = useCallback(
-    (mensagem) => executar(mensagem, chatbotService.descartarPendentes, 'Não foi possível descartar.'),
+    (mensagem) => executar(mensagem, chatbotService.descartarPendentes, 'Não consegui descartar.'),
     [executar]
   )
 
-  const excluir = useCallback(async (id) => {
-    try {
-      await chatbotService.excluirConversa(id)
-      setConversas((atual) => atual.filter((c) => c.id !== id))
-      if (conversaRef.current === id) novaConversa()
-      return { ok: true }
-    } catch (err) {
-      return { ok: false, erro: mensagemDeErro(err, 'Não foi possível excluir a conversa.') }
-    }
-  }, [novaConversa])
+  const excluir = useCallback(
+    async (id) => {
+      try {
+        await chatbotService.excluirConversa(id)
+        setConversas((atual) => atual.filter((c) => c.id !== id))
+        if (conversaRef.current === id) novaConversa()
+        return { ok: true }
+      } catch (err) {
+        return { ok: false, erro: mensagemDeErro(err, 'Não consegui excluir a conversa.') }
+      }
+    },
+    [novaConversa]
+  )
 
   const renomear = useCallback(async (id, titulo) => {
     try {
@@ -212,7 +211,7 @@ export function useChatbot({ comLista = true } = {}) {
       setConversas((atual) => atual.map((c) => (c.id === id ? atualizada : c)))
       return { ok: true }
     } catch (err) {
-      return { ok: false, erro: mensagemDeErro(err, 'Não foi possível renomear a conversa.') }
+      return { ok: false, erro: mensagemDeErro(err, 'Não consegui trocar o nome.') }
     }
   }, [])
 

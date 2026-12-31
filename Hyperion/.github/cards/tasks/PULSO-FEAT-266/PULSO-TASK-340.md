@@ -1,7 +1,7 @@
 ---
 card_id: "PULSO-TASK-340"
 title: "Gamificação"
-status: "Backlog"
+status: "Done"
 type: "Task"
 priority: "Medium"
 sprint: null
@@ -34,9 +34,9 @@ categories:
 
 ## ✅ Critérios de Aceite
 
-- [ ] O XP e as conquistas de hoje são mantidos
-- [ ] Claro e escuro, de 390px a 1440px, sem rolagem lateral
-- [ ] Funciona só com o teclado e com leitor de tela
+- [x] O XP e as conquistas de hoje são mantidos
+- [x] Claro e escuro, de 390px a 1440px, sem rolagem lateral
+- [x] Funciona só com o teclado e com leitor de tela
 
 ## 🔗 Depende de
 
@@ -47,6 +47,7 @@ categories:
 
 ### ✅ Concluído
 - Protótipo aprovado em 30/12/2026
+- Elo, hoje, conquistas e ranking em abas, e quiz na janela nova
 
 ### ⏳ Pendente
-- Implementação e testes
+- Nada
